@@ -412,7 +412,7 @@
         "construire",
         {
           "code": 0,
-          "sortie": "Index : 30 pages, 30 mises à jour\n",
+          "sortie": "Index : 31 pages, 31 mises à jour\n",
           "erreur": ""
         }
       ],
@@ -421,7 +421,7 @@
         "construire",
         {
           "code": 0,
-          "sortie": "Index : 30 pages, 0 mises à jour\n",
+          "sortie": "Index : 31 pages, 0 mises à jour\n",
           "erreur": ""
         }
       ],
@@ -429,7 +429,7 @@
         "essai",
         "INDEX",
         {
-          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# essai\n\nUn projet pour les tests.\n\n57 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).\n\n- **[catalogue/](themes/catalogue.md)** (40) : dont Élément 00, Élément 01, Élément 02\n- **[cours/](themes/cours.md)** (3) : Les cours.\n- **[decisions/](themes/decisions.md)** (3) : dont Choix A, Choix B, Choix C\n- **[notes/](themes/notes.md)** (10) : dont Moteur à courant continu, Réseau d'eau, Bizarre\n- **[questions/](themes/questions.md)** (1) : dont Quel débit\n",
+          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# essai\n\nUn projet pour les tests.\n\n57 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md). Pour écrire sans le programme : [marche à suivre](sans-terminal.md).\n\n- **[catalogue/](themes/catalogue.md)** (40) : dont Élément 00, Élément 01, Élément 02\n- **[cours/](themes/cours.md)** (3) : Les cours.\n- **[decisions/](themes/decisions.md)** (3) : dont Choix A, Choix B, Choix C\n- **[notes/](themes/notes.md)** (10) : dont Moteur à courant continu, Réseau d'eau, Bizarre\n- **[questions/](themes/questions.md)** (1) : dont Quel débit\n",
           "index/controles.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Contrôles\n\n57 notes actives, environ 6 542 tokens au total. cours : 3, decision : 3, note : 49, question : 1, truc : 1.\n\n## Propositions à valider (1)\n\n- [Choix B](../decisions/choix-b.md) : Choisir B.\n\n## Questions ouvertes (1)\n\n- [Quel débit](../questions/q.md) : Quel débit ?\n\n## Anomalies (20)\n\n- erreur · decisions/choix-c.md : [[autre:note]] : projet « autre » non déclaré ici. Ce lien a sa place dans l'arbre mère\n- erreur · decisions/choix-c.md : date maj illisible, attendu AAAA-MM-JJ\n- erreur · decisions/choix-c.md : statut obligatoire pour ce type\n- erreur · decisions/choix-c.md : validée par « bob », absent des validateurs de memoire.toml\n- erreur · notes/bizarre.md : statut « fini » inconnu (propose, valide, remplace, ouvert, clos, refuse, actif). Déclare-le dans [statuts] de memoire.toml\n- erreur · notes/bizarre.md : type « truc » absent de memoire.toml\n- erreur · notes/moteur.md:11 : lien cassé [[inconnue]]\n- erreur · notes/perimee.md : preuve introuvable : absent.txt\n- erreur · notes/perimee.md : preuve périmée : « 80 N.m » n'est plus dans preuve.txt\n- erreur · notes/reseau.md : depend_de : « pompe » ambigu\n- erreur · notes/vanne.md : contredit : « pompe » ambigu\n- avertissement · cours/physique/pompe.md : même titre que notes/pompe.md : doublon possible\n- avertissement · decisions/choix-a.md : même titre que decisions/choix-c.md : doublon possible\n- avertissement · decisions/choix-a.md : validée sans empreinte du texte : à faire valider de nouveau par « memoire valider »\n- avertissement · maj : 2 note(s) sans date, donc jamais signalée(s) comme ancienne(s) : bizarre, sans-entete\n- avertissement · noms : portés par plusieurs notes, donc à préciser avec leur dossier : pompe\n- avertissement · notes/longue.md : environ 4987 tokens, à découper (budget 4000)\n- avertissement · notes/moteur.md:11 : lien ambigu [[pompe]] : précise le dossier\n- avertissement · notes/pompe.md : à revérifier : moteur a changé le 2026-06-10\n- avertissement · relations : champs avec des liens, mais sans sens déclaré dans [relations], donc non suivis : inspire (1)\n\n## Dates de péremption\n\n- 2026-06-14 : [Vanne](../notes/vanne.md)\n",
           "index/lexique/a.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- analyse → [suites num](../../cours/maths/suites%20num.md)\n",
           "index/lexique/b.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Bizarre → [bizarre](../../notes/bizarre.md)\n",
@@ -449,6 +449,7 @@
           "index/lexique/s.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Sans en-tête → [sans-entete](../../notes/sans-entete.md)\n- Suites (réelles) → [suites num](../../cours/maths/suites%20num.md)\n",
           "index/lexique/v.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Vanne → [vanne](../../notes/vanne.md)\n- Vieille note → [vieille](../../notes/vieille.md)\n",
           "index/lexique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n[a](lexique/a.md) [b](lexique/b.md) [c](lexique/c.md) [element0](lexique/element0.md) [element1](lexique/element1.md) [element2](lexique/element2.md) [element3](lexique/element3.md) [en](lexique/en.md) [f](lexique/f.md) [l](lexique/l.md) [m](lexique/m.md) [o](lexique/o.md) [p](lexique/p.md) [q](lexique/q.md) [r](lexique/r.md) [s](lexique/s.md) [v](lexique/v.md)\n",
+          "index/sans-terminal.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Écrire sans le programme\n\n1. Cherche d'abord la note qui existe : [accueil](accueil.md), [lexique](lexique.md). Un `⚠` signale une note douteuse.\n2. Relis le fichier juste avant de le modifier : une autre IA a pu y toucher. Ne change que ton passage.\n3. Mets `maj` à la date du jour. Ne marque jamais une note validée, et ne touche ni à `relu_avec`, ni à `texte_valide`, ni à `index/`.\n4. Ouvre les notes qui citent celle que tu as changée, et corrige-les ou dis à l'humain qu'elles sont à revoir.\n5. Dis à l'humain que les contrôles n'ont pas tourné : « memoire verifier » les fera.\n\nUne nouvelle note s'appelle `<dossier>/<nom-court>.md` et commence ainsi :\n\n```\n---\ntype: note\nresume: \"Une phrase.\"\nmaj: AAAA-MM-JJ\nsujets: [un, deux]\n---\n# Titre\n```\n\nTypes de ce projet :\n\n- `regle` dans `regles/`, avec `statut: propose` : un humain valide\n- `decision` dans `decisions/`, avec `statut: propose` : un humain valide\n- `question` dans `questions/`\n- `methode` dans `methodes/`, avec `statut: propose` : un humain valide\n- `note` dans `notes/`\n- `cours` dans `cours/`\n",
           "index/themes/catalogue.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# catalogue (1/4)\n\n[Remonter](../accueil.md)\n\n[Suite, à partir de « Élément 11 »](catalogue.p2.md)\n\n- [Élément 00](../../catalogue/c00.md) : Élément numéro 0 du catalogue.\n- [Élément 01](../../catalogue/c01.md) : Élément numéro 1 du catalogue.\n- [Élément 02](../../catalogue/c02.md) : Élément numéro 2 du catalogue.\n- [Élément 03](../../catalogue/c03.md) : Élément numéro 3 du catalogue.\n- [Élément 04](../../catalogue/c04.md) : Élément numéro 4 du catalogue.\n- [Élément 05](../../catalogue/c05.md) : Élément numéro 5 du catalogue.\n- [Élément 06](../../catalogue/c06.md) : Élément numéro 6 du catalogue.\n- [Élément 07](../../catalogue/c07.md) : Élément numéro 7 du catalogue.\n- [Élément 08](../../catalogue/c08.md) : Élément numéro 8 du catalogue.\n- [Élément 09](../../catalogue/c09.md) : Élément numéro 9 du catalogue.\n- [Élément 10](../../catalogue/c10.md) : Élément numéro 10 du catalogue.\n",
           "index/themes/catalogue.p2.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# catalogue (2/4)\n\n[Remonter](../accueil.md)\n\n[Suite, à partir de « Élément 22 »](catalogue.p3.md)\n\n- [Élément 11](../../catalogue/c11.md) : Élément numéro 11 du catalogue.\n- [Élément 12](../../catalogue/c12.md) : Élément numéro 12 du catalogue.\n- [Élément 13](../../catalogue/c13.md) : Élément numéro 13 du catalogue.\n- [Élément 14](../../catalogue/c14.md) : Élément numéro 14 du catalogue.\n- [Élément 15](../../catalogue/c15.md) : Élément numéro 15 du catalogue.\n- [Élément 16](../../catalogue/c16.md) : Élément numéro 16 du catalogue.\n- [Élément 17](../../catalogue/c17.md) : Élément numéro 17 du catalogue.\n- [Élément 18](../../catalogue/c18.md) : Élément numéro 18 du catalogue.\n- [Élément 19](../../catalogue/c19.md) : Élément numéro 19 du catalogue.\n- [Élément 20](../../catalogue/c20.md) : Élément numéro 20 du catalogue.\n- [Élément 21](../../catalogue/c21.md) : Élément numéro 21 du catalogue.\n",
           "index/themes/catalogue.p3.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# catalogue (3/4)\n\n[Remonter](../accueil.md)\n\n[Suite, à partir de « Élément 33 »](catalogue.p4.md)\n\n- [Élément 22](../../catalogue/c22.md) : Élément numéro 22 du catalogue.\n- [Élément 23](../../catalogue/c23.md) : Élément numéro 23 du catalogue.\n- [Élément 24](../../catalogue/c24.md) : Élément numéro 24 du catalogue.\n- [Élément 25](../../catalogue/c25.md) : Élément numéro 25 du catalogue.\n- [Élément 26](../../catalogue/c26.md) : Élément numéro 26 du catalogue.\n- [Élément 27](../../catalogue/c27.md) : Élément numéro 27 du catalogue.\n- [Élément 28](../../catalogue/c28.md) : Élément numéro 28 du catalogue.\n- [Élément 29](../../catalogue/c29.md) : Élément numéro 29 du catalogue.\n- [Élément 30](../../catalogue/c30.md) : Élément numéro 30 du catalogue.\n- [Élément 31](../../catalogue/c31.md) : Élément numéro 31 du catalogue.\n- [Élément 32](../../catalogue/c32.md) : Élément numéro 32 du catalogue.\n",
@@ -621,7 +622,7 @@
         "construire",
         {
           "code": 0,
-          "sortie": "Index : 30 pages, 7 mises à jour\n",
+          "sortie": "Index : 31 pages, 7 mises à jour\n",
           "erreur": ""
         }
       ],
@@ -629,7 +630,7 @@
         "essai",
         "INDEX",
         {
-          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# essai\n\nUn projet pour les tests.\n\n58 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).\n\n- **[catalogue/](themes/catalogue.md)** (40) : dont Élément 00, Élément 01, Élément 02\n- **[cours/](themes/cours.md)** (3) : Les cours.\n- **[decisions/](themes/decisions.md)** (3) : dont Choix B, Choix C, Moteur à courant alternatif\n- **[notes/](themes/notes.md)** (10) : dont Moteur à courant continu, Réseau d'eau, Bizarre\n- **[questions/](themes/questions.md)** (2) : dont Pourquoi ?, Quel débit\n",
+          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# essai\n\nUn projet pour les tests.\n\n58 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md). Pour écrire sans le programme : [marche à suivre](sans-terminal.md).\n\n- **[catalogue/](themes/catalogue.md)** (40) : dont Élément 00, Élément 01, Élément 02\n- **[cours/](themes/cours.md)** (3) : Les cours.\n- **[decisions/](themes/decisions.md)** (3) : dont Choix B, Choix C, Moteur à courant alternatif\n- **[notes/](themes/notes.md)** (10) : dont Moteur à courant continu, Réseau d'eau, Bizarre\n- **[questions/](themes/questions.md)** (2) : dont Pourquoi ?, Quel débit\n",
           "index/controles.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Contrôles\n\n58 notes actives, environ 6 601 tokens au total. cours : 3, decision : 3, note : 49, question : 2, truc : 1.\n\n## Propositions à valider (1)\n\n- [Moteur à courant alternatif](../decisions/2026-06-15-moteur-a-courant-alternatif.md) : À COMPLÉTER en une phrase\n\n## Questions ouvertes (2)\n\n- [Pourquoi ?](../questions/pourquoi.md) : Bref.\n- [Quel débit](../questions/q.md) : Quel débit ?\n\n## Anomalies (18)\n\n- erreur · decisions/choix-c.md : [[autre:note]] : projet « autre » non déclaré ici. Ce lien a sa place dans l'arbre mère\n- erreur · decisions/choix-c.md : date maj illisible, attendu AAAA-MM-JJ\n- erreur · decisions/choix-c.md : statut obligatoire pour ce type\n- erreur · decisions/choix-c.md : validée par « bob », absent des validateurs de memoire.toml\n- erreur · notes/bizarre.md : statut « fini » inconnu (propose, valide, remplace, ouvert, clos, refuse, actif). Déclare-le dans [statuts] de memoire.toml\n- erreur · notes/bizarre.md : type « truc » absent de memoire.toml\n- erreur · notes/moteur.md:11 : lien cassé [[inconnue]]\n- erreur · notes/perimee.md : preuve introuvable : absent.txt\n- erreur · notes/perimee.md : preuve périmée : « 80 N.m » n'est plus dans preuve.txt\n- erreur · notes/reseau.md : depend_de : « pompe » ambigu\n- erreur · notes/vanne.md : contredit : « pompe » ambigu\n- avertissement · cours/physique/pompe.md : même titre que notes/pompe.md : doublon possible\n- avertissement · maj : 2 note(s) sans date, donc jamais signalée(s) comme ancienne(s) : bizarre, sans-entete\n- avertissement · noms : portés par plusieurs notes, donc à préciser avec leur dossier : pompe\n- avertissement · notes/longue.md : environ 4987 tokens, à découper (budget 4000)\n- avertissement · notes/moteur.md:11 : lien ambigu [[pompe]] : précise le dossier\n- avertissement · notes/pompe.md : à revérifier : moteur a changé le 2026-06-10\n- avertissement · relations : champs avec des liens, mais sans sens déclaré dans [relations], donc non suivis : inspire (1)\n\n## Dates de péremption\n\n- 2026-06-14 : [Vanne](../notes/vanne.md)\n",
           "index/lexique/a.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- analyse → [suites num](../../cours/maths/suites%20num.md)\n",
           "index/lexique/b.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Bizarre → [bizarre](../../notes/bizarre.md)\n",
@@ -649,6 +650,7 @@
           "index/lexique/s.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Sans en-tête → [sans-entete](../../notes/sans-entete.md)\n- Suites (réelles) → [suites num](../../cours/maths/suites%20num.md)\n",
           "index/lexique/v.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Vanne → [vanne](../../notes/vanne.md)\n- Vieille note → [vieille](../../notes/vieille.md)\n",
           "index/lexique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n[a](lexique/a.md) [b](lexique/b.md) [c](lexique/c.md) [element0](lexique/element0.md) [element1](lexique/element1.md) [element2](lexique/element2.md) [element3](lexique/element3.md) [en](lexique/en.md) [f](lexique/f.md) [l](lexique/l.md) [m](lexique/m.md) [o](lexique/o.md) [p](lexique/p.md) [q](lexique/q.md) [r](lexique/r.md) [s](lexique/s.md) [v](lexique/v.md)\n",
+          "index/sans-terminal.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Écrire sans le programme\n\n1. Cherche d'abord la note qui existe : [accueil](accueil.md), [lexique](lexique.md). Un `⚠` signale une note douteuse.\n2. Relis le fichier juste avant de le modifier : une autre IA a pu y toucher. Ne change que ton passage.\n3. Mets `maj` à la date du jour. Ne marque jamais une note validée, et ne touche ni à `relu_avec`, ni à `texte_valide`, ni à `index/`.\n4. Ouvre les notes qui citent celle que tu as changée, et corrige-les ou dis à l'humain qu'elles sont à revoir.\n5. Dis à l'humain que les contrôles n'ont pas tourné : « memoire verifier » les fera.\n\nUne nouvelle note s'appelle `<dossier>/<nom-court>.md` et commence ainsi :\n\n```\n---\ntype: note\nresume: \"Une phrase.\"\nmaj: AAAA-MM-JJ\nsujets: [un, deux]\n---\n# Titre\n```\n\nTypes de ce projet :\n\n- `regle` dans `regles/`, avec `statut: propose` : un humain valide\n- `decision` dans `decisions/`, avec `statut: propose` : un humain valide\n- `question` dans `questions/`\n- `methode` dans `methodes/`, avec `statut: propose` : un humain valide\n- `note` dans `notes/`\n- `cours` dans `cours/`\n",
           "index/themes/catalogue.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# catalogue (1/4)\n\n[Remonter](../accueil.md)\n\n[Suite, à partir de « Élément 11 »](catalogue.p2.md)\n\n- [Élément 00](../../catalogue/c00.md) : Élément numéro 0 du catalogue.\n- [Élément 01](../../catalogue/c01.md) : Élément numéro 1 du catalogue.\n- [Élément 02](../../catalogue/c02.md) : Élément numéro 2 du catalogue.\n- [Élément 03](../../catalogue/c03.md) : Élément numéro 3 du catalogue.\n- [Élément 04](../../catalogue/c04.md) : Élément numéro 4 du catalogue.\n- [Élément 05](../../catalogue/c05.md) : Élément numéro 5 du catalogue.\n- [Élément 06](../../catalogue/c06.md) : Élément numéro 6 du catalogue.\n- [Élément 07](../../catalogue/c07.md) : Élément numéro 7 du catalogue.\n- [Élément 08](../../catalogue/c08.md) : Élément numéro 8 du catalogue.\n- [Élément 09](../../catalogue/c09.md) : Élément numéro 9 du catalogue.\n- [Élément 10](../../catalogue/c10.md) : Élément numéro 10 du catalogue.\n",
           "index/themes/catalogue.p2.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# catalogue (2/4)\n\n[Remonter](../accueil.md)\n\n[Suite, à partir de « Élément 22 »](catalogue.p3.md)\n\n- [Élément 11](../../catalogue/c11.md) : Élément numéro 11 du catalogue.\n- [Élément 12](../../catalogue/c12.md) : Élément numéro 12 du catalogue.\n- [Élément 13](../../catalogue/c13.md) : Élément numéro 13 du catalogue.\n- [Élément 14](../../catalogue/c14.md) : Élément numéro 14 du catalogue.\n- [Élément 15](../../catalogue/c15.md) : Élément numéro 15 du catalogue.\n- [Élément 16](../../catalogue/c16.md) : Élément numéro 16 du catalogue.\n- [Élément 17](../../catalogue/c17.md) : Élément numéro 17 du catalogue.\n- [Élément 18](../../catalogue/c18.md) : Élément numéro 18 du catalogue.\n- [Élément 19](../../catalogue/c19.md) : Élément numéro 19 du catalogue.\n- [Élément 20](../../catalogue/c20.md) : Élément numéro 20 du catalogue.\n- [Élément 21](../../catalogue/c21.md) : Élément numéro 21 du catalogue.\n",
           "index/themes/catalogue.p3.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# catalogue (3/4)\n\n[Remonter](../accueil.md)\n\n[Suite, à partir de « Élément 33 »](catalogue.p4.md)\n\n- [Élément 22](../../catalogue/c22.md) : Élément numéro 22 du catalogue.\n- [Élément 23](../../catalogue/c23.md) : Élément numéro 23 du catalogue.\n- [Élément 24](../../catalogue/c24.md) : Élément numéro 24 du catalogue.\n- [Élément 25](../../catalogue/c25.md) : Élément numéro 25 du catalogue.\n- [Élément 26](../../catalogue/c26.md) : Élément numéro 26 du catalogue.\n- [Élément 27](../../catalogue/c27.md) : Élément numéro 27 du catalogue.\n- [Élément 28](../../catalogue/c28.md) : Élément numéro 28 du catalogue.\n- [Élément 29](../../catalogue/c29.md) : Élément numéro 29 du catalogue.\n- [Élément 30](../../catalogue/c30.md) : Élément numéro 30 du catalogue.\n- [Élément 31](../../catalogue/c31.md) : Élément numéro 31 du catalogue.\n- [Élément 32](../../catalogue/c32.md) : Élément numéro 32 du catalogue.\n",
@@ -1092,7 +1094,7 @@
         "construire",
         {
           "code": 0,
-          "sortie": "Index : 15 pages, 15 mises à jour\n",
+          "sortie": "Index : 16 pages, 16 mises à jour\n",
           "erreur": ""
         }
       ],
@@ -1101,7 +1103,7 @@
         "construire",
         {
           "code": 0,
-          "sortie": "Index : 15 pages, 0 mises à jour\n",
+          "sortie": "Index : 16 pages, 0 mises à jour\n",
           "erreur": ""
         }
       ],
@@ -1109,7 +1111,7 @@
         "mere",
         "INDEX",
         {
-          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# mere\n\n2 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).\n\nAutres projets : [catalogue](projets.md), [thèmes communs](communs.md).\n\n- **[notes/](themes/notes.md)** (2) : dont Charte de l'entreprise, Synthèse\n",
+          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# mere\n\n2 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md). Pour écrire sans le programme : [marche à suivre](sans-terminal.md).\n\nAutres projets : [catalogue](projets.md), [thèmes communs](communs.md).\n\n- **[notes/](themes/notes.md)** (2) : dont Charte de l'entreprise, Synthèse\n",
           "index/communs/argent.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# argent\n\nTout ce qui se compte.\n\n## bourse\n\n- [bourse:Budget 2027](https://exemple.org/bourse/blob/HEAD/notes/Budget%202027.md) : Résumé de Budget 2027\n\n## direction\n\n- direction:salaires : Résumé de Salaires\n\n## entreprise\n\n- entreprise:charte : Résumé de Charte graphique\n",
           "index/communs/budget.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# budget\n\n## bourse\n\n- [bourse:Budget 2027](https://exemple.org/bourse/blob/HEAD/notes/Budget%202027.md) : Résumé de Budget 2027\n\n## direction\n\n- direction:salaires : Résumé de Salaires\n\n## entreprise\n\n- entreprise:charte : Résumé de Charte graphique\n",
           "index/communs/couleur.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# couleur\n\n## graphisme\n\n- graphisme:couleurs : Résumé de Couleurs\n\n## immo\n\n- immo:loyers : Résumé de Loyers\n",
@@ -1123,6 +1125,7 @@
           "index/lexique/s.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Synthèse → [synthese](../../notes/synthese.md)\n",
           "index/lexique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n[c](lexique/c.md) [s](lexique/s.md)\n",
           "index/projets.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Projets reliés\n\nPour citer une note d'un autre projet : `projet:nom-de-la-note`.\n\n- **direction** (entreprise) : Le projet direction.\n- **graphisme** (création) : Le projet graphisme.\n- **bourse** (finances) : Le projet bourse. · https://exemple.org/bourse.git\n- **immo** (finances) : Le projet immo.\n- **cours** (études) : Cours de l'école.\n",
+          "index/sans-terminal.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Écrire sans le programme\n\n1. Cherche d'abord la note qui existe : [accueil](accueil.md), [lexique](lexique.md). Un `⚠` signale une note douteuse.\n2. Relis le fichier juste avant de le modifier : une autre IA a pu y toucher. Ne change que ton passage.\n3. Mets `maj` à la date du jour. Ne marque jamais une note validée, et ne touche ni à `relu_avec`, ni à `texte_valide`, ni à `index/`.\n4. Ouvre les notes qui citent celle que tu as changée, et corrige-les ou dis à l'humain qu'elles sont à revoir.\n5. Dis à l'humain que les contrôles n'ont pas tourné : « memoire verifier » les fera.\n\nUne nouvelle note s'appelle `<dossier>/<nom-court>.md` et commence ainsi :\n\n```\n---\ntype: note\nresume: \"Une phrase.\"\nmaj: AAAA-MM-JJ\nsujets: [un, deux]\n---\n# Titre\n```\n\nTypes de ce projet :\n\n- `regle` dans `regles/`, avec `statut: propose` : un humain valide\n- `decision` dans `decisions/`, avec `statut: propose` : un humain valide\n- `question` dans `questions/`\n- `methode` dans `methodes/`, avec `statut: propose` : un humain valide\n- `note` dans `notes/`\n",
           "index/themes/notes.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# notes\n\n[Remonter](../accueil.md)\n\n- [Charte de l'entreprise](../../notes/methode-charte.md) · *methode · propose* : Résumé de Charte de l'entreprise\n- [Synthèse](../../notes/synthese.md) : Résumé de Synthèse\n"
         }
       ],
@@ -1176,7 +1179,7 @@
         "construire",
         {
           "code": 0,
-          "sortie": "Index : 8 pages, 8 mises à jour\n",
+          "sortie": "Index : 9 pages, 9 mises à jour\n",
           "erreur": ""
         }
       ],
@@ -1184,13 +1187,14 @@
         "direction",
         "INDEX",
         {
-          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# direction\n\n1 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).\n\nAutres projets : [catalogue](projets.md), [thèmes communs](communs.md).\n\n- **[notes/](themes/notes.md)** (1) : dont Salaires\n",
+          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# direction\n\n1 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md). Pour écrire sans le programme : [marche à suivre](sans-terminal.md).\n\nAutres projets : [catalogue](projets.md), [thèmes communs](communs.md).\n\n- **[notes/](themes/notes.md)** (1) : dont Salaires\n",
           "index/communs.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Thèmes communs à plusieurs projets\n\n\n",
           "index/controles.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Contrôles\n\n1 notes actives, environ 38 tokens au total. note : 1.\n",
           "index/lexique/d.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- dépenses → [salaires](../../notes/salaires.md)\n",
           "index/lexique/s.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Salaires → [salaires](../../notes/salaires.md)\n",
           "index/lexique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n[d](lexique/d.md) [s](lexique/s.md)\n",
           "index/projets.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Projets reliés\n\nPour citer une note d'un autre projet : `projet:nom-de-la-note`.\n\n- **entreprise** (entreprise) : Le projet entreprise.\n",
+          "index/sans-terminal.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Écrire sans le programme\n\n1. Cherche d'abord la note qui existe : [accueil](accueil.md), [lexique](lexique.md). Un `⚠` signale une note douteuse.\n2. Relis le fichier juste avant de le modifier : une autre IA a pu y toucher. Ne change que ton passage.\n3. Mets `maj` à la date du jour. Ne marque jamais une note validée, et ne touche ni à `relu_avec`, ni à `texte_valide`, ni à `index/`.\n4. Ouvre les notes qui citent celle que tu as changée, et corrige-les ou dis à l'humain qu'elles sont à revoir.\n5. Dis à l'humain que les contrôles n'ont pas tourné : « memoire verifier » les fera.\n\nUne nouvelle note s'appelle `<dossier>/<nom-court>.md` et commence ainsi :\n\n```\n---\ntype: note\nresume: \"Une phrase.\"\nmaj: AAAA-MM-JJ\nsujets: [un, deux]\n---\n# Titre\n```\n\nTypes de ce projet :\n\n- `regle` dans `regles/`, avec `statut: propose` : un humain valide\n- `decision` dans `decisions/`, avec `statut: propose` : un humain valide\n- `question` dans `questions/`\n- `methode` dans `methodes/`, avec `statut: propose` : un humain valide\n- `note` dans `notes/`\n",
           "index/themes/notes.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# notes\n\n[Remonter](../accueil.md)\n\n- [Salaires](../../notes/salaires.md) : Résumé de Salaires\n"
         }
       ],
@@ -1244,7 +1248,7 @@
         "construire",
         {
           "code": 0,
-          "sortie": "Index : 7 pages, 7 mises à jour\n",
+          "sortie": "Index : 8 pages, 8 mises à jour\n",
           "erreur": ""
         }
       ],
@@ -1252,12 +1256,13 @@
         "entreprise",
         "INDEX",
         {
-          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# entreprise\n\n2 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).\n\n- **[notes/](themes/notes.md)** (2) : dont Charte graphique, Equipe\n",
+          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# entreprise\n\n2 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md). Pour écrire sans le programme : [marche à suivre](sans-terminal.md).\n\n- **[notes/](themes/notes.md)** (2) : dont Charte graphique, Equipe\n",
           "index/controles.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Contrôles\n\n2 notes actives, environ 61 tokens au total. note : 2.\n",
           "index/lexique/c.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Charte graphique → [charte](../../notes/charte.md)\n- coûts → [charte](../../notes/charte.md)\n",
           "index/lexique/e.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Equipe → [equipe](../../notes/equipe.md)\n",
           "index/lexique/i.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- identité → [charte](../../notes/charte.md)\n",
           "index/lexique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n[c](lexique/c.md) [e](lexique/e.md) [i](lexique/i.md)\n",
+          "index/sans-terminal.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Écrire sans le programme\n\n1. Cherche d'abord la note qui existe : [accueil](accueil.md), [lexique](lexique.md). Un `⚠` signale une note douteuse.\n2. Relis le fichier juste avant de le modifier : une autre IA a pu y toucher. Ne change que ton passage.\n3. Mets `maj` à la date du jour. Ne marque jamais une note validée, et ne touche ni à `relu_avec`, ni à `texte_valide`, ni à `index/`.\n4. Ouvre les notes qui citent celle que tu as changée, et corrige-les ou dis à l'humain qu'elles sont à revoir.\n5. Dis à l'humain que les contrôles n'ont pas tourné : « memoire verifier » les fera.\n\nUne nouvelle note s'appelle `<dossier>/<nom-court>.md` et commence ainsi :\n\n```\n---\ntype: note\nresume: \"Une phrase.\"\nmaj: AAAA-MM-JJ\nsujets: [un, deux]\n---\n# Titre\n```\n\nTypes de ce projet :\n\n- `regle` dans `regles/`, avec `statut: propose` : un humain valide\n- `decision` dans `decisions/`, avec `statut: propose` : un humain valide\n- `question` dans `questions/`\n- `methode` dans `methodes/`, avec `statut: propose` : un humain valide\n- `note` dans `notes/`\n",
           "index/themes/notes.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# notes\n\n[Remonter](../accueil.md)\n\n- [Charte graphique](../../notes/charte.md) : Résumé de Charte graphique\n- [Equipe](../../notes/equipe.md) : Résumé de Equipe\n"
         }
       ],
@@ -1311,7 +1316,7 @@
         "construire",
         {
           "code": 0,
-          "sortie": "Index : 4 pages, 4 mises à jour\n",
+          "sortie": "Index : 5 pages, 5 mises à jour\n",
           "erreur": "Thèmes communs non recalculés : il manque la copie locale d'un projet.\n"
         }
       ],
@@ -1319,10 +1324,11 @@
         "trouee",
         "INDEX",
         {
-          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# trouee\n\n0 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).\n\nAutres projets : [catalogue](projets.md), [thèmes communs](communs.md).\n\n\n",
+          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# trouee\n\n0 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md). Pour écrire sans le programme : [marche à suivre](sans-terminal.md).\n\nAutres projets : [catalogue](projets.md), [thèmes communs](communs.md).\n\n\n",
           "index/controles.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Contrôles\n\n0 notes actives, environ 0 tokens au total. .\n\n## Anomalies (1)\n\n- erreur · memoire.toml : max lit cette couche sans avoir accès à graphisme\n",
           "index/lexique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n\n",
-          "index/projets.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Projets reliés\n\nPour citer une note d'un autre projet : `projet:nom-de-la-note`.\n\n- **graphisme** (création) : Le projet graphisme.\n- **loin** (création) : Le projet loin. · https://exemple.org/loin\n- **nulle** : Le projet nulle.\n"
+          "index/projets.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Projets reliés\n\nPour citer une note d'un autre projet : `projet:nom-de-la-note`.\n\n- **graphisme** (création) : Le projet graphisme.\n- **loin** (création) : Le projet loin. · https://exemple.org/loin\n- **nulle** : Le projet nulle.\n",
+          "index/sans-terminal.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Écrire sans le programme\n\n1. Cherche d'abord la note qui existe : [accueil](accueil.md), [lexique](lexique.md). Un `⚠` signale une note douteuse.\n2. Relis le fichier juste avant de le modifier : une autre IA a pu y toucher. Ne change que ton passage.\n3. Mets `maj` à la date du jour. Ne marque jamais une note validée, et ne touche ni à `relu_avec`, ni à `texte_valide`, ni à `index/`.\n4. Ouvre les notes qui citent celle que tu as changée, et corrige-les ou dis à l'humain qu'elles sont à revoir.\n5. Dis à l'humain que les contrôles n'ont pas tourné : « memoire verifier » les fera.\n\nUne nouvelle note s'appelle `<dossier>/<nom-court>.md` et commence ainsi :\n\n```\n---\ntype: note\nresume: \"Une phrase.\"\nmaj: AAAA-MM-JJ\nsujets: [un, deux]\n---\n# Titre\n```\n\nTypes de ce projet :\n\n- `regle` dans `regles/`, avec `statut: propose` : un humain valide\n- `decision` dans `decisions/`, avec `statut: propose` : un humain valide\n- `question` dans `questions/`\n- `methode` dans `methodes/`, avec `statut: propose` : un humain valide\n- `note` dans `notes/`\n"
         }
       ],
       [
@@ -1375,7 +1381,7 @@
         "construire",
         {
           "code": 0,
-          "sortie": "Index : 5 pages, 5 mises à jour\n",
+          "sortie": "Index : 6 pages, 6 mises à jour\n",
           "erreur": ""
         }
       ],
@@ -1383,11 +1389,12 @@
         "folle",
         "INDEX",
         {
-          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# folle\n\n0 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).\n\nAutres projets : [catalogue](projets.md), [thèmes communs](communs.md).\n\n\n",
+          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# folle\n\n0 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md). Pour écrire sans le programme : [marche à suivre](sans-terminal.md).\n\nAutres projets : [catalogue](projets.md), [thèmes communs](communs.md).\n\n\n",
           "index/communs.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Thèmes communs à plusieurs projets\n\n\n",
           "index/controles.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Contrôles\n\n0 notes actives, environ 0 tokens au total. .\n\n## Anomalies (4)\n\n- erreur · memoire.toml : thème w : remplace_par = « rien », qui n'existe pas\n- erreur · memoire.toml : thème x : boucle dans « dans »\n- erreur · memoire.toml : thème y : boucle dans « dans »\n- erreur · memoire.toml : « z » désigne deux thèmes : x et y\n",
           "index/lexique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n\n",
-          "index/projets.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Projets reliés\n\nPour citer une note d'un autre projet : `projet:nom-de-la-note`.\n\n- **cours** : Le projet cours.\n"
+          "index/projets.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Projets reliés\n\nPour citer une note d'un autre projet : `projet:nom-de-la-note`.\n\n- **cours** : Le projet cours.\n",
+          "index/sans-terminal.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Écrire sans le programme\n\n1. Cherche d'abord la note qui existe : [accueil](accueil.md), [lexique](lexique.md). Un `⚠` signale une note douteuse.\n2. Relis le fichier juste avant de le modifier : une autre IA a pu y toucher. Ne change que ton passage.\n3. Mets `maj` à la date du jour. Ne marque jamais une note validée, et ne touche ni à `relu_avec`, ni à `texte_valide`, ni à `index/`.\n4. Ouvre les notes qui citent celle que tu as changée, et corrige-les ou dis à l'humain qu'elles sont à revoir.\n5. Dis à l'humain que les contrôles n'ont pas tourné : « memoire verifier » les fera.\n\nUne nouvelle note s'appelle `<dossier>/<nom-court>.md` et commence ainsi :\n\n```\n---\ntype: note\nresume: \"Une phrase.\"\nmaj: AAAA-MM-JJ\nsujets: [un, deux]\n---\n# Titre\n```\n\nTypes de ce projet :\n\n- `regle` dans `regles/`, avec `statut: propose` : un humain valide\n- `decision` dans `decisions/`, avec `statut: propose` : un humain valide\n- `question` dans `questions/`\n- `methode` dans `methodes/`, avec `statut: propose` : un humain valide\n- `note` dans `notes/`\n"
         }
       ],
       [

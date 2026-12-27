@@ -23,7 +23,7 @@ Tu peux commencer par un seul projet et ne relier que plus tard : rien ne sera �
 
 L'outil est un petit programme pour Windows, Mac et Linux, sans base de données ni service en ligne. Version 0.5, à l'essai.
 
-**Sommaire :** [un projet](#un-projet) · [registres](#les-registres-en-tableau) · [installer](#installer) · [relier des projets](#relier-des-projets) · [l'exemple](#lexemple--la-documentation-de-ce-projet) · [limites](#limites-connues)
+**Sommaire :** [un projet](#un-projet) · [registres](#les-registres-en-tableau) · [ses mots](#garder-les-mots-du-projet) · [installer](#installer) · [relier des projets](#relier-des-projets) · [l'exemple](#lexemple--la-documentation-de-ce-projet) · [limites](#limites-connues)
 
 ## Un projet
 
@@ -60,8 +60,9 @@ Texte, avec des liens [[autre-note]].
 | `depend_de` | Si l'autre note change, celle-ci est signalée « à revérifier », ainsi que celles qui en dépendent |
 | `remplace` | L'ancienne note sort de la recherche, mais reste dans le dépôt |
 | `contredit` | La contradiction reste visible jusqu'à ce qu'elle soit tranchée |
-| `preuves` | Si le passage n'est plus dans le fichier, c'est une erreur |
+| `preuves` | `"fichier :: passage"` : une erreur si le passage n'y est plus. `"src/prix.py#total"` : à revérifier si la fonction change |
 | `revoir_le` | La note est signalée une fois la date passée |
+| `doute` | La note porte une alerte partout où elle apparaît |
 | `sujets` | La note rejoint un thème, y compris entre projets |
 
 Seul `resume` est vraiment utile partout. Des notes Obsidian marchent sans conversion.
@@ -76,6 +77,8 @@ flowchart RL
 ```
 
 Une note peut dépendre d'un seul passage : `depend_de: ["[[suites#Théorème 2.4]]"]` ne réagit qu'à ce théorème. Un passage est un titre, un paragraphe qui commence en gras, ou un encadré Obsidian. `memoire lire suites#Cesàro` le lit seul.
+
+**Une preuve peut viser une fonction du code**, `"src/prix.py#total"` ou `"src/prix.py#Panier.total"`. Changer des espaces ou une autre fonction ne déclenche rien. Le programme suit Python, R, JavaScript et TypeScript, Rust, C, Java et OCaml. Pour les autres fichiers, cite un passage.
 
 Une fois la note relue, `memoire revu <note>` retient la version vérifiée. Dans l'autre sens, `memoire impact src/prix.py` donne les notes à relire avant de toucher à un fichier de code cité dans des `preuves`.
 
@@ -116,15 +119,50 @@ statuts = { "✅" = "valide", "🟡" = "propose" }
 
 `chercher`, `fiche`, `lire`, `impact` et `liste` acceptent alors `D-012` comme une note. Une note peut dépendre d'une seule ligne, avec `depend_de: ["[[registre|D-012]]"]`. `memoire liste --type question --champ qui=luc` filtre sur une colonne. Le tableau reste tel quel, et un projet qui ne déclare rien n'est pas concerné.
 
+### Garder les mots du projet
+
+Un projet qui a déjà ses statuts, ses types et ses relations les garde. Il dit seulement ce que chacun veut dire, parmi un petit nombre de sens communs :
+
+```toml
+[statuts]
+echec = "refuse"          # signalé « ne la repropose pas »
+"en relecture" = "propose"
+
+[relations]
+demontre = "depend_de"    # propage le doute
+illustre = "cite"         # relie, sans conséquence
+
+[champs]
+modifie = "maj"
+```
+
+Les notes ne changent pas, et les commandes affichent les mots du projet. Les autres projets n'en lisent que le sens : l'arbre mère montre `choix (decision) · en relecture (propose)`. C'est ce qui permet de relier deux projets qui ne parlent pas pareil. `memoire examiner` lit un projet existant et propose ces blocs, sans rien écrire.
+
+Un mot rattaché au mauvais sens fausserait les contrôles sans bruit. Les sens communs ne peuvent donc pas être redéfinis, et `memoire fin` montre à l'humain tout changement de sens ou de validation. Pour un projet neuf, prends les mots de l'outil.
+
+### Comparer les chiffres à leurs preuves
+
+Pour un projet de recherche ou de finance, ajoute `chiffres = true` à un type. Chaque nombre du résumé doit alors se trouver dans les `preuves` de la note, à l'arrondi près. Un nombre calculé se déclare : `calcules: [13]`.
+
+**L'absence d'alerte ne veut pas dire que le chiffre est juste.** Le programme ne lit pas les unités, ne contrôle que le résumé, et ne sait pas si la preuve elle-même est fausse.
+
 **Rien d'autre n'est stocké.** `index/` se recalcule entièrement à partir des notes.
 
 ## Installer
 
-Le programme, une fois par machine, avec [Rust](https://rustup.rs) 1.89 ou plus :
+Le programme, une fois par machine, sans rien compiler. Sous Windows, dans PowerShell :
+
+```powershell
+irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.0/installer.ps1 | iex
+```
+
+Sous Mac et Linux :
 
 ```sh
-cargo install --locked --git https://github.com/parzival-data/memoire-ia
+curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.0/installer.sh | sh
 ```
+
+Les deux scripts prennent la version 0.5.0 et vérifient sa somme de contrôle. Avec [Rust](https://rustup.rs) 1.89 ou plus, tu peux aussi compiler : `cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.5.0`.
 
 Puis dans chaque projet :
 
@@ -136,7 +174,7 @@ memoire construire
 memoire verifier
 ```
 
-Aucun fichier existant n'est remplacé. Pour passer de la version 0.4 à la 0.5, recopie donc à la main les nouveautés du [modèle](modele/), puis fais valider de nouveau tes décisions : `verifier` les liste. Si tu as déjà un `AGENTS.md`, recopie dedans la partie « Mémoire » du [modèle](modele/AGENTS.md). À plusieurs, chacun peut recalculer `index/` sur sa branche : le fichier `.gitattributes` évite les conflits, et `memoire construire` remet l'index en ordre après la fusion.
+Aucun fichier existant n'est remplacé. Pour passer de la version 0.4 à la 0.5, recopie donc à la main les nouveautés du [modèle](modele/), puis fais valider de nouveau tes décisions : `verifier` les liste. `installer` affiche ce qu'il manque dans les fichiers que tu avais déjà. À plusieurs, chacun peut recalculer `index/` sur sa branche : le fichier `.gitattributes` évite les conflits, et `memoire construire` remet l'index en ordre après la fusion.
 
 Dans Codex, accepte une fois le contrôle automatique avec `/hooks`.
 
@@ -288,7 +326,9 @@ Les fiches ont été rédigées par une IA, et les chiffres sont ceux des auteur
 
 ## Limites connues
 
-- La recherche porte sur les mots, pas sur le sens. Il faut parfois reformuler.
+- La recherche porte sur les mots, pas sur le sens : « TVA » ne trouve pas « taxes ». Quand aucune note ne réunit l'essentiel de la demande, l'outil le dit et montre les sujets du projet, pour que l'IA reformule.
+- Une clé d'accès n'est reconnue que si elle a une forme connue (OpenAI, GitHub, AWS, Google, Slack, clé privée).
+- Sans Git, `memoire fin` ne sait pas ce qui vient de changer : il dit chaque anomalie une fois par conversation.
 - Deux notes qui donnent des chiffres contraires ne sont pas repérées sans `depend_de` ni `contredit`.
 - Une phrase fausse sans preuve ni dépendance n'est pas détectée.
 - Si une IA écrit une dépendance et change la note visée dans la même réponse, ce changement-là passe inaperçu.

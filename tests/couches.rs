@@ -91,7 +91,7 @@ fn le_bas_ignore_le_haut() {
     e.lancer("entreprise", &["construire"]);
     let vu = [tout(&e, "entreprise"), e.lancer("entreprise", &["chercher", "montants", "salaires", "couleurs"]).1,
               e.lancer("entreprise", &["fiche", "charte"]).1, e.lancer("entreprise", &["impact", "charte"]).1].join("\n");
-    for secret in ["direction", "graphisme", "Montants", "methode", "notes/salaires"] {
+    for secret in ["direction", "graphisme", "Montants", "charte-entreprise", "notes/salaires"] {
         assert!(!vu.contains(secret), "« {secret} » visible depuis l'entreprise");
     }
 }

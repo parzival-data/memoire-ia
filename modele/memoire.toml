@@ -51,6 +51,22 @@ dossier = "methodes"
 validation = "humain"
 fraicheur = 0
 
+# Le projet a déjà ses mots ? Garde-les, et rattache chacun à un sens commun. « memoire examiner » prépare ces blocs.
+# Un projet neuf n'en a pas besoin. Un mot rattaché au mauvais sens fausse les contrôles : relis-les.
+# [statuts]     # propose, valide, remplace, ouvert, clos, refuse, actif (aucun effet)
+# echec = "refuse"
+# [relations]   # depend_de (propage le doute), remplace, contredit, cite (aucun effet)
+# demontre = "depend_de"
+# [champs]      # type, titre, resume, statut, maj, verifie, revoir_le, doute, sujets, aliases, id, theme, preuves, valide_par
+# modifie = "maj"
+#
+# Un type au nom du projet :
+# [types.resultat]
+# sens = "note"               # le type commun dont il tient ses règles
+# dossier = "resultats"
+# afficher = ["fiabilite"]    # champs à montrer dans les listes et les fiches
+# chiffres = true             # signale un nombre du résumé absent de ses preuves ; un nombre calculé se déclare dans « calcules »
+
 # Un registre en tableau : chaque ligne qui commence par un identifiant devient un objet, avec son propre statut.
 # [[objets]]
 # type = "decision"

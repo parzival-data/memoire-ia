@@ -220,3 +220,13 @@ fn la_premiere_relecture_compare_la_fonction_a_git() {
     e.ecrire("p/src/prix.py", "def total():\n    return 2\n");
     assert!(session(&e, "p", "a").contains("calcul s'appuie sur le code"));
 }
+
+#[test]
+fn la_meme_version_partout() {
+    let ici = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for (f, forme) in [("installer.sh", "MEMOIRE_VERSION:-{}}"), ("installer.ps1", "else { \"{}\" }"), ("README.md", "/v{}/installer.sh"),
+                       ("README.md", "/v{}/installer.ps1"), ("modele/.github/workflows/memoire.yml", "/v{}/installer.sh")] {
+        let texte = std::fs::read_to_string(ici.join(f)).unwrap();
+        assert!(texte.contains(&forme.replace("{}", env!("CARGO_PKG_VERSION"))), "{f}");
+    }
+}

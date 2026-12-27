@@ -10,6 +10,7 @@ use std::path::Path;
 
 const ENTETE: &str = "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n";
 const MARQUE: &str = "<!-- Page calculée";
+const SANS_TERMINAL: &str = "index/sans-terminal.md";
 type Pages = BTreeMap<String, String>;
 
 fn lien(depuis: &str, vers: &str) -> String {
@@ -108,8 +109,8 @@ pub fn pages_index(mem: &Memoire) -> Result<Pages, String> {
                     lignes.push(mem.config.resume.clone());
                 }
                 lignes.push(format!(
-                    "{} notes. Tu connais le nom d'une notion : [lexique]({}). À trancher ou à vérifier : [contrôles]({}).",
-                    actives.len(), lien(&page, "index/lexique.md"), lien(&page, "index/controles.md")));
+                    "{} notes. Tu connais le nom d'une notion : [lexique]({}). À trancher ou à vérifier : [contrôles]({}). Pour écrire sans le programme : [marche à suivre]({}).",
+                    actives.len(), lien(&page, "index/lexique.md"), lien(&page, "index/controles.md"), lien(&page, SANS_TERMINAL)));
                 if couche {
                     lignes.push(format!("Autres projets : [catalogue]({}), [thèmes communs]({}).",
                                         lien(&page, "index/projets.md"), lien(&page, "index/communs.md")));
@@ -124,10 +125,43 @@ pub fn pages_index(mem: &Memoire) -> Result<Pages, String> {
     }
     lexique(&actives, utile, &mut pages);
     pages.insert("index/controles.md".into(), controles(mem, &actives)?);
+    pages.insert(SANS_TERMINAL.into(), sans_terminal(mem));
     if couche {
         pages.insert("index/projets.md".into(), catalogue(mem));
     }
     Ok(pages)
+}
+
+/// Comment écrire une note sans le programme. Hors d'AGENTS.md, pour ne rien coûter à ceux qui l'ont.
+fn sans_terminal(mem: &Memoire) -> String {
+    let types: Vec<String> = mem.config.types.iter().map(|g| {
+        let statut = if g.humain { format!(", avec `statut: {}` : un humain valide", mem.config.mots.mot_statut(&g.nom, "propose")) } else { String::new() };
+        format!("- `{}` dans `{}/`{statut}", g.nom, g.dossier.trim_matches('/'))
+    }).collect();
+    format!("{ENTETE}# Écrire sans le programme
+
+1. Cherche d'abord la note qui existe : [accueil](accueil.md), [lexique](lexique.md). Un `⚠` signale une note douteuse.
+2. Relis le fichier juste avant de le modifier : une autre IA a pu y toucher. Ne change que ton passage.
+3. Mets `maj` à la date du jour. Ne marque jamais une note validée, et ne touche ni à `relu_avec`, ni à `texte_valide`, ni à `index/`.
+4. Ouvre les notes qui citent celle que tu as changée, et corrige-les ou dis à l'humain qu'elles sont à revoir.
+5. Dis à l'humain que les contrôles n'ont pas tourné : « memoire verifier » les fera.
+
+Une nouvelle note s'appelle `<dossier>/<nom-court>.md` et commence ainsi :
+
+```
+---
+type: note
+resume: \"Une phrase.\"
+maj: AAAA-MM-JJ
+sujets: [un, deux]
+---
+# Titre
+```
+
+Types de ce projet :
+
+{}
+", types.join("\n"))
 }
 
 fn catalogue(mem: &Memoire) -> String {
