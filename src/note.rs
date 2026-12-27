@@ -510,8 +510,40 @@ impl Note {
         Some(if tokens(&texte) > budget { lignes[i].into() } else { texte })
     }
 
+    /// Les titres sous lesquels se trouve une section, du plus large au plus proche.
+    pub fn parents(&self, s: &Section) -> Vec<&Section> {
+        let mut sortie: Vec<&Section> = vec![];
+        for x in self.sections.iter().take_while(|x| x.ligne < s.ligne) {
+            sortie.retain(|p| p.niveau < x.niveau);
+            sortie.push(x);
+        }
+        sortie.retain(|p| p.niveau < s.niveau);
+        sortie
+    }
+
+    /// Le titre à écrire après `note#` : précédé de celui du dessus si un autre passage porte le même.
+    pub fn adresse(&self, s: &Section) -> String {
+        let double = self.sections.iter().filter(|x| x.titre == s.titre).count() > 1;
+        match self.parents(s).last().filter(|_| double) {
+            Some(p) => format!("{}#{}", p.titre, s.titre),
+            None => s.titre.clone(),
+        }
+    }
+
+    /// Les sections qui portent exactement ce titre. `Caution#Montant` précise sous quel titre.
+    pub fn homonymes(&self, nom: &str) -> Vec<&Section> {
+        let plat = |t: &str| espaces_simples(&sans_accents(t));
+        let (dessus, titre) = nom.rsplit_once('#').unwrap_or(("", nom));
+        self.sections.iter().filter(|s| plat(&s.titre) == plat(titre))
+            .filter(|s| dessus.is_empty() || self.parents(s).iter().any(|p| plat(&p.titre) == plat(dessus))).collect()
+    }
+
     /// Une section, ou à défaut un théorème, une définition ou un encadré, d'après un bout de son titre.
     pub fn passage(&self, nom: &str) -> Option<Section> {
+        let copie = |s: &Section| Section { titre: s.titre.clone(), ligne: s.ligne, fin: s.fin, niveau: s.niveau };
+        if let Some(s) = self.homonymes(nom).first() {
+            return Some(copie(s));
+        }
         let cherche = espaces_simples(&sans_accents(nom));
         // « 2.1 » ne désigne pas « 2.10 ».
         let convient = |titre: &str| {
@@ -523,9 +555,7 @@ impl Note {
         if cherche.is_empty() {
             return None;
         }
-        let exact = |titre: &str| espaces_simples(&sans_accents(titre)) == cherche;
-        let copie = |s: &Section| Section { titre: s.titre.clone(), ligne: s.ligne, fin: s.fin, niveau: s.niveau };
-        if let Some(s) = self.sections.iter().find(|s| exact(&s.titre)).or_else(|| self.sections.iter().find(|s| convient(&s.titre))) {
+        if let Some(s) = self.sections.iter().find(|s| convient(&s.titre)) {
             return Some(copie(s));
         }
         let lignes: Vec<&str> = self.texte.split('\n').collect();

@@ -1,0 +1,163 @@
+//! Ce que voit le contrôle de fin une fois le travail enregistré, et les contrôles qu'un projet choisit.
+
+mod outils;
+use outils::{Essai, programme};
+use std::process::Command;
+
+fn projet(nom: &str) -> Essai {
+    let e = Essai::nouveau(nom);
+    e.projet("p", &[], &[]);
+    e.note("p/notes/tarif", "", "Prix : 10.");
+    e.note("p/notes/budget", "depend_de: [\"[[tarif]]\"]\n", "On vend à 10.");
+    e.commit("p");
+    e
+}
+
+fn git(e: &Essai, dossier: &str, mots: &[&str]) {
+    let r = Command::new("git").args(["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.autocrlf=false"])
+        .args(mots).current_dir(e.chemin(dossier)).output().unwrap();
+    assert!(r.status.success(), "{mots:?} {}", String::from_utf8_lossy(&r.stderr));
+}
+
+fn session(e: &Essai, nom: &str, session: &str) -> String {
+    use std::io::Write;
+    let mut p = programme().arg("--racine").arg(e.chemin(nom)).arg("fin").env("MEMOIRE_JOUR", "2026-06-15")
+        .stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn().unwrap();
+    p.stdin.take().unwrap().write_all(format!("{{\"session_id\": \"{session}\"}}").as_bytes()).unwrap();
+    String::from_utf8(p.wait_with_output().unwrap().stdout).unwrap()
+}
+
+#[test]
+fn le_travail_deja_envoye_est_controle() {
+    let e = projet("envoye");
+    git(&e, ".", &["clone", "-q", "--bare", "p", "serveur"]);
+    // Une copie neuve, sans aucun contrôle précédent : le cas d'une IA dans le cloud.
+    git(&e, ".", &["clone", "-q", "serveur", "ia"]);
+    git(&e, "ia", &["switch", "-qc", "travail"]);
+    e.note("ia/notes/tarif", "type: inconnu\n", "Prix : 20.");
+    e.commit("ia");
+    git(&e, "ia", &["push", "-q", "-u", "origin", "travail"]);
+    let dit = session(&e, "ia", "a");
+    assert!(dit.contains("type « inconnu »") && dit.contains("budget dépend de tarif"), "{dit}");
+}
+
+#[test]
+fn un_commit_corrige_apres_coup_est_controle() {
+    let e = projet("amend");
+    assert_eq!(session(&e, "p", "a"), "");
+    git(&e, "p", &["add", "-A"]);
+    git(&e, "p", &["commit", "-qm", "relu_avec"]);
+    assert_eq!(session(&e, "p", "a"), "");
+    e.note("p/notes/tarif", "type: inconnu\n", "Prix : 10.");
+    git(&e, "p", &["add", "-A"]);
+    git(&e, "p", &["commit", "-q", "--amend", "-m", "prix"]);
+    assert!(session(&e, "p", "a").contains("type « inconnu »"));
+    e.ecrire("p/prix.py", "PRIX = 20\n");
+    git(&e, "p", &["add", "-A"]);
+    git(&e, "p", &["commit", "-qm", "prix"]);
+    assert!(session(&e, "p", "a").contains("Des fichiers ont changé, pas la mémoire"));
+    assert_eq!(session(&e, "p", "a"), "", "un rappel ne se répète pas");
+}
+
+#[test]
+fn le_travail_des_autres_n_est_pas_reproche() {
+    let e = projet("autres");
+    git(&e, ".", &["clone", "-q", "--bare", "p", "serveur"]);
+    for x in ["ia1", "ia2"] {
+        git(&e, ".", &["clone", "-q", "serveur", x]);
+        session(&e, x, "0");
+        git(&e, x, &["checkout", "-q", "."]);
+    }
+    // Même nom, même adresse : une seule personne avec deux IA.
+    e.note("ia1/notes/tarif", "type: inconnu\n", "Prix : 20.");
+    e.commit("ia1");
+    git(&e, "ia1", &["push", "-q"]);
+    git(&e, "ia2", &["fetch", "-q"]);
+    assert_eq!(session(&e, "ia2", "a"), "", "reçu, pas encore fusionné");
+    git(&e, "ia2", &["merge", "-q", "--ff-only", "origin/main"]);
+    assert!(!session(&e, "ia2", "a").contains("inconnu"));
+}
+
+#[test]
+fn un_reglage_du_sens_se_montre() {
+    let e = projet("reglage");
+    session(&e, "p", "a");
+    let t = e.lire("p/memoire.toml");
+    e.ecrire("p/memoire.toml", &format!("{t}[statuts]\nrelu = \"valide\"\n[types.decision]\nvalidation = \"ia\"\n"));
+    let dit = session(&e, "p", "a");
+    assert!(dit.contains("statuts : relu = \\\"valide\\\", avant : rien") && dit.contains("type decision, validation = \\\"ia\\\""), "{dit}");
+    assert_eq!(session(&e, "p", "a"), "");
+    e.ecrire("p/memoire.toml", &format!("{t}[statuts]\nvalide = \"propose\"\n"));
+    assert!(e.lancer("p", &["verifier"]).1.contains("son sens ne change pas"));
+}
+
+#[test]
+fn les_chiffres_se_controlent_si_le_type_le_demande() {
+    let e = projet("chiffres");
+    e.ecrire("p/releve.txt", "marge 0,3096 ; ventes 1 487 ; vente du 3 mars 2026\n");
+    let note = |resume: &str, suite: &str| e.ecrire("p/resultats/r.md", &format!("---\ntype: resultat\nresume: {resume}\nmaj: 2026-06-15\n{suite}---\n# Résultat\n"));
+    let verifier = || e.lancer("p", &["verifier"]).1;
+    let t = e.lire("p/memoire.toml");
+    let regler = |chiffres: &str| e.ecrire("p/memoire.toml", &format!("{t}[types.resultat]\ndossier = \"resultats\"\nvalidation = \"ia\"\n{chiffres}"));
+    regler("");
+    note("La marge est de 45 %.", "preuves: [\"releve.txt\"]\n");
+    assert!(!verifier().contains("chiffre"), "muet tant que le projet ne l'a pas demandé");
+    regler("chiffres = true\n");
+    assert!(verifier().contains("chiffre absent de ses preuves : 45"), "{}", verifier());
+    assert!(e.lancer("p", &["chercher", "marge"]).1.contains("⚠ chiffre absent"));
+    // Arrondi, pourcentage, milliers et dates.
+    note("Marge de 31 % en 2026, soit 30,96 %, pour 1487 ventes au 2026-06-12.", "preuves: [\"releve.txt\"]\n");
+    assert!(!verifier().contains("chiffre"), "{}", verifier());
+    note("Il manque 13 ventes.", "preuves: [\"releve.txt\"]\ncalcules: [13]\n");
+    assert!(!verifier().contains("chiffre"), "{}", verifier());
+    // Seul le passage cité compte, et sans preuve lisible l'outil ne laisse rien croire.
+    note("Il y a 1487 ventes.", "preuves: [\"releve.txt :: marge 0,3096\"]\n");
+    assert!(verifier().contains("preuves : 1487"), "{}", verifier());
+    note("La marge est de 45 %.", "preuves: [\"https://example.com\"]\n");
+    assert!(verifier().contains("chiffres non contrôlés"), "{}", verifier());
+}
+
+#[test]
+fn une_cle_d_acces_se_voit() {
+    let e = projet("cle");
+    let cle = format!("{}-fictif-0123456789abcdef", "sk");
+    e.note("p/notes/acces", "", &format!("Clé {cle}, commit 6dc156c0f1e2d3c4b5a69788, tâche risk-management-of-something-long."));
+    let dit = e.fin("p");
+    assert!(dit.contains("notes/acces.md:7 : ressemble à une clé") && !dit.contains(&cle), "{dit}");
+}
+
+#[test]
+fn un_nombre_se_cherche_en_entier() {
+    let e = projet("nombres");
+    e.note("p/notes/tournoi", "", "Il y a 13 tables de 4 joueurs.");
+    e.note("p/notes/stock", "", "Un seuil de 4,13 jeux pour 1 500 prêts, dit la section 2.4.");
+    for mots in ["4,13", "4.13", "1500", "2.4"] {
+        let r = e.lancer("p", &["chercher", mots]).1;
+        assert!(r.contains("stock notes/stock.md") && !r.contains("tournoi"), "{mots} : {r}");
+    }
+}
+
+#[test]
+fn deux_sections_du_meme_nom_se_distinguent() {
+    let e = projet("sections");
+    e.note("p/notes/frais", "", "## Adhésion\n\n### Montant\n\nOn paie 30 euros par an.\n\n## Caution\n\n### Montant\n\nOn bloque 50 euros.");
+    let r = e.lancer("p", &["chercher", "caution", "montant"]).1;
+    assert!(r.contains("§ Caution#Montant") && r.contains("frais.md:15"), "{r}");
+    let r = e.lancer("p", &["lire", "frais#Montant"]);
+    assert!(r.0 == 2 && r.1.contains("désigne 2 sections") && r.1.contains("frais:15  frais#Caution#Montant"), "{r:?}");
+    let r = e.lancer("p", &["lire", "frais#Caution#Montant"]).1;
+    assert!(r.contains("50 euros") && !r.contains("30 euros"), "{r}");
+    e.note("p/notes/recu", "depend_de: [\"[[frais#Montant]]\"]\n", "Reçu.");
+    assert!(e.lancer("p", &["verifier"]).1.contains("plusieurs passages « Montant »"));
+}
+
+#[test]
+fn l_outil_dit_ou_est_ce_qu_il_ne_montre_pas() {
+    let e = projet("ailleurs");
+    e.ecrire("p/AGENTS.md", "# Règles\n\n`memoire chercher`. Four interdit après 22 h (règle Vésuve).\n");
+    e.note("p/notes/vieux", "statut: remplace\n", "Propriétaire Zanzibar.");
+    e.note("p/notes/faute", "sujet: [four]\n", "Texte.");
+    assert!(e.lancer("p", &["chercher", "Vésuve"]).1.contains("Lis AGENTS.md pour Vésuve"));
+    assert!(e.lancer("p", &["chercher", "Zanzibar"]).1.contains("(vieux)"));
+    assert!(e.lancer("p", &["verifier"]).1.contains("sujet (1, pour sujets ?)"));
+}

@@ -4,18 +4,24 @@ use crate::couche::*;
 use crate::note::*;
 use crate::objet;
 use crate::texte::*;
-use crate::vocabulaire::Mots;
+use crate::vocabulaire::{CHAMPS, Mots, RELATIONS};
 use chrono::NaiveDate;
+use regex::Regex;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
+use std::sync::{LazyLock, OnceLock};
 
 type Resultat<T> = Result<T, String>;
 
 const NIVEAUX: [(&str, i64); 3] = [("sur", 30), ("equilibre", 90), ("econome", 0)];
 /// Jamais des notes, à tout niveau du projet.
 const TOUJOURS_IGNORES: [&str; 1] = ["node_modules"];
+/// Débuts connus de clés d'accès : ils ne se confondent pas avec un texte ordinaire.
+static CLE_ACCES: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+    r"\bsk-[A-Za-z0-9_-]{20,}|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_\w{30,}|\bAKIA[0-9A-Z]{16}\b|\bAIza[\w-]{30,}|\bxox[abprs]-[\w-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----").unwrap());
+/// Une date ou une année n'est pas un résultat à prouver.
+static DATES: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b\d{4}-\d{2}(-\d{2})?\b|\b\d{1,2}/\d{1,2}/\d{2,4}\b|\b(19|20)\d{2}\b").unwrap());
 const HORS_NOTES: [&str; 5] = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "ETAT.md", "README.md"];
 const DEFAUTS: &str = r#"
 [projet]
@@ -67,6 +73,8 @@ pub struct Genre {
     pub afficher: Vec<String>,
     pub dossier: String,
     pub humain: bool,
+    /// Vrai si les nombres du résumé doivent se trouver dans les preuves.
+    pub chiffres: bool,
     pub fraicheur: Option<i64>,
 }
 
@@ -143,6 +151,7 @@ impl Config {
                 afficher: textes(t.get("afficher")),
                 dossier: champ("dossier").and_then(|v| v.as_str()).unwrap_or("notes").into(),
                 humain: champ("validation").and_then(|v| v.as_str()) == Some("humain"),
+                chiffres: champ("chiffres").and_then(|v| v.as_bool()) == Some(true),
                 fraicheur: champ("fraicheur").and_then(|v| v.as_integer()),
             }
         };
@@ -284,6 +293,10 @@ pub struct Reponse {
     pub absents: Vec<(String, Vec<String>)>,
     /// Mots présents seulement dans des notes écartées par défaut : journal, notes remplacées.
     pub ecartes: Vec<String>,
+    /// Les notes écartées où ils se trouvent.
+    pub ou_ecartes: BTreeSet<String>,
+    /// Mots présents seulement dans un fichier lu au démarrage, comme AGENTS.md, et le nom de ce fichier.
+    pub dehors: Vec<(String, &'static str)>,
     /// Mots présents seulement dans des notes d'un autre type que celui demandé.
     pub autre_type: Vec<String>,
     pub resultats: Vec<Trouvaille>,
@@ -328,6 +341,13 @@ pub fn a_change(n: &Note, nom: &str, amont: &Note) -> Option<String> {
         (Some(maj), Some(vue)) if maj > vue => Some(format!("le {maj}")),
         _ => None,
     }
+}
+
+/// Vrai si `ecrit` est ce nombre, ou son arrondi, ou le même en pourcentage : 31 pour 30,96 et 45 pour 0,45.
+fn meme_nombre(ecrit: &str, connu: f64) -> bool {
+    let decimales = ecrit.split_once('.').map_or(0, |x| x.1.len()) as i32;
+    let Ok(v) = ecrit.parse::<f64>() else { return true }; // un numéro de version, pas une mesure
+    [connu, connu * 100.0].iter().any(|c| (c - v).abs() <= 0.5 * 10f64.powi(-decimales) + 1e-9)
 }
 
 pub fn normaliser(chemin: &str) -> String {
@@ -585,7 +605,7 @@ impl Memoire {
     }
 
     /// Vrai si une date absente laisse croire à tort que tout va bien : l'âge ou une dépendance se contrôle par la date.
-    fn date_utile(&self, n: &Note) -> bool {
+    pub fn date_utile(&self, n: &Note) -> bool {
         let limite = self.config.genre(&n.genre()).and_then(|g| g.fraicheur).unwrap_or(self.config.jours);
         !n.finie()
             && (limite != 0 || n.relation("depend_de").any(|d| !n.relu_avec().iter().any(|x| x.0 == cle_relue(d))))
@@ -687,7 +707,10 @@ impl Memoire {
             .filter(|x| x.2 || x.0 >= 0.25 * meilleur) // la queue faible coûte sans servir
             .map(|x| self.meilleur_passage(x.1, &voulus, &raretes, &identifiants)).collect();
         let (mut absents, mut ecartes, mut autre_type) = (vec![], vec![], vec![]);
+        let (mut ou_ecartes, mut dehors) = (BTreeSet::new(), vec![]);
         if freq.contains(&0) {
+            let demarrage: Vec<(&str, Vec<usize>)> = HORS_NOTES.iter()
+                .filter_map(|f| lire_texte(&self.racine.join(f)).ok().map(|t| (*f, compter(&sans_accents(&t), &voulus)))).collect();
             let demandees: HashSet<&str> = notes.iter().map(|n| n.chemin.as_str()).collect();
             let autres: Vec<&Note> = self.notes.iter().filter(|n| !demandees.contains(n.chemin.as_str())).collect();
             let vus = en_parallele(&autres, |n| compter(&sans_accents(&n.texte), &voulus));
@@ -695,17 +718,20 @@ impl Memoire {
             let vocabulaire: Vec<String> = vocabulaire.into_iter().collect();
             for (i, t) in voulus.iter().enumerate().filter(|x| freq[x.0] == 0) {
                 let mot = mot_demande(demande, t);
-                let mut ou = autres.iter().zip(&vus).filter(|(_, v)| v[i] > 0).map(|x| x.0).peekable();
-                if ou.peek().is_none() {
+                let ou: Vec<&Note> = autres.iter().zip(&vus).filter(|(_, v)| v[i] > 0).map(|x| *x.0).collect();
+                if ou.is_empty() && let Some((f, _)) = demarrage.iter().find(|x| x.1[i] > 0) {
+                    dehors.push((mot, *f));
+                } else if ou.is_empty() {
                     absents.push((mot, proches(t, &vocabulaire, 3, 0.75)));
-                } else if ou.any(|n| self.config.est_du_type(n, genre)) {
+                } else if ou.iter().any(|n| self.config.est_du_type(n, genre)) {
                     ecartes.push(mot);
+                    ou_ecartes.extend(ou.iter().filter(|n| self.config.est_du_type(n, genre)).map(|n| n.id.clone()));
                 } else {
                     autre_type.push(mot);
                 }
             }
         }
-        Ok(Reponse { total: scores.len(), absents, ecartes, autre_type, resultats })
+        Ok(Reponse { total: scores.len(), absents, ecartes, ou_ecartes, dehors, autre_type, resultats })
     }
 
     /// La ligne qui réunit les mots les plus rares de la demande.
@@ -715,6 +741,10 @@ impl Memoire {
         }
         let lignes: Vec<&str> = n.cherchable().split('\n').collect();
         let section = |ligne: usize| n.sections.iter().rev().find(|s| s.ligne <= ligne);
+        let dessus: Vec<Vec<bool>> = n.sections.iter().map(|s| {
+            let titres = n.parents(s).iter().map(|p| p.titre.as_str()).chain([s.titre.as_str()]).collect::<Vec<_>>().join(" ");
+            compter(&sans_accents(&titres), voulus).iter().map(|c| *c > 0).collect()
+        }).collect();
         let (mut meilleur, mut ligne, mut aussi) = (0.0, n.corps + 1, vec![]);
         for (i, l) in lignes.iter().enumerate().skip(n.corps) {
             let plat = sans_accents(l);
@@ -724,7 +754,11 @@ impl Memoire {
             }
             // Un nom de colonne dit moins que la ligne qui répond.
             let poids = if lignes.get(i + 1).is_some_and(|l| objet::separateur(l)) { 0.5 } else { 1.0 };
-            let score = poids * compter(&plat, voulus).iter().zip(raretes).filter(|x| *x.0 > 0).map(|x| x.1).sum::<f64>();
+            // Un mot du titre au-dessus éclaire la ligne : « 50 euros » sous « Caution » répond à « caution montant ».
+            let k = n.sections.partition_point(|s| s.ligne <= i + 1);
+            let score = poids * compter(&plat, voulus).iter().zip(raretes).enumerate()
+                .map(|(t, (c, r))| if *c > 0 { *r } else if k > 0 && dessus[k - 1][t] { r / 2.0 } else { 0.0 }).sum::<f64>();
+            let score = if compter(&plat, voulus).iter().any(|c| *c > 0) { score } else { 0.0 };
             if score > meilleur {
                 (meilleur, ligne, aussi) = (score, i + 1, vec![]);
             } else if score > 0.0 && score == meilleur {
@@ -739,8 +773,10 @@ impl Memoire {
         if aussi.len() > 3 {
             aussi.clear();
         }
-        let section = section(ligne).map(|s| s.titre.clone()).unwrap_or_default();
-        let extrait = if meilleur > 0.0 { court(lignes[ligne - 1], 120) } else { String::new() };
+        let section = section(ligne).map(|s| n.adresse(s)).unwrap_or_default();
+        let extrait = if meilleur > 0.0 {
+            court_autour(lignes[ligne - 1], 120, |t| compter(&sans_accents(t), voulus).iter().zip(raretes).filter(|x| *x.0 > 0).map(|x| x.1).sum())
+        } else { String::new() };
         Trouvaille { note: self.par_chemin[&n.chemin], ligne, section, extrait, aussi }
     }
 
@@ -776,12 +812,19 @@ impl Memoire {
                 dire(false, "en-tête", format!("lignes non comprises, donc ignorées. Une liste s'écrit « depend_de: [\"[[a]]\", \"[[b]]\"] » : {}", quelques_noms(&noms)));
             }
             let mut inconnues: BTreeMap<&str, usize> = BTreeMap::new();
+            let mut fautes: BTreeMap<(&str, String), usize> = BTreeMap::new();
+            let connus: Vec<String> = CHAMPS.iter().chain(&RELATIONS).map(|x| x.to_string()).collect();
             for n in self.notes.iter().filter(|n| !n.est_objet()) {
                 for (cle, v) in &n.champs.0 {
                     if self.config.mots.relation(cle).is_none() && self.config.mots.champ(&n.genre(), cle).is_none()
                         && cle != "relu_avec" && v.liste().iter().any(|v| v.contains("[["))
                     {
                         *inconnues.entry(cle).or_default() += 1;
+                    } else if self.config.mots.relation(cle).is_none() && self.config.mots.champ(&n.genre(), cle).is_none()
+                        && let [connu] = &proches(cle, &connus, 1, 0.83)[..]
+                        && n.champs.lire(connu).is_none()
+                    {
+                        *fautes.entry((cle, connu.clone())).or_default() += 1;
                     }
                 }
             }
@@ -789,6 +832,11 @@ impl Memoire {
                 let noms: Vec<String> = inconnues.iter().map(|(c, k)| format!("{c} ({k})")).collect();
                 let noms: Vec<&str> = noms.iter().map(String::as_str).collect();
                 dire(false, "relations", format!("champs avec des liens, mais sans sens déclaré dans [relations], donc non suivis : {}", quelques_noms(&noms)));
+            }
+            if !fautes.is_empty() {
+                let noms: Vec<String> = fautes.iter().map(|((c, connu), k)| format!("{c} ({k}, pour {connu} ?)")).collect();
+                let noms: Vec<&str> = noms.iter().map(String::as_str).collect();
+                dire(false, "en-tête", format!("champs inconnus, donc sans effet : {}", quelques_noms(&noms)));
             }
             let sans_date: Vec<&str> = self.actives().into_iter().filter(|n| n.maj().is_none() && self.date_utile(n)).map(|n| n.id.as_str()).collect();
             if !sans_date.is_empty() {
@@ -910,6 +958,11 @@ impl Memoire {
                 {
                     dire(false, ici, format!("{mot} : pas de passage « {passage} » dans {}", cible.id));
                 }
+                if let Some((_, passage)) = nom.split_once('#')
+                    && let [premier, _, ..] = cible.homonymes(passage)[..]
+                {
+                    dire(false, ici, format!("{mot} : plusieurs passages « {passage} » dans {}, seul le premier est suivi. Précise, par exemple [[{}#{}]]", cible.id, cible.id, cible.adresse(premier)));
+                }
                 if relation == "remplace" && (statut == "valide" || statut.is_empty()) && cible.statut() != "remplace" {
                     dire(true, &cible.chemin, format!("remplacée par {}, mais son statut n'est pas « remplace »", n.id));
                 }
@@ -949,9 +1002,15 @@ impl Memoire {
         if n.texte.contains("\n<<<<<<< ") && n.texte.contains("\n>>>>>>> ") {
             dire(true, ici, "fusion Git inachevée : choisis entre les deux versions, puis retire les marques".into());
         }
+        for (i, l) in n.texte.split('\n').enumerate() {
+            if CLE_ACCES.find(l).is_some_and(|c| c.as_str().starts_with('-') || c.as_str().contains(|x: char| x.is_ascii_digit())) {
+                dire(true, &format!("{ici}:{}", i + 1), "ressemble à une clé d'accès : retire-la, et change-la si elle a été envoyée".into());
+            }
+        }
         if statut == "remplace" {
             return Ok(());
         }
+        let mut prouve = vec![];
         for preuve in n.champs.liste("preuves") {
             let (fichier, passage) = preuve.split_once("::").unwrap_or((&preuve, ""));
             let (fichier, passage) = (fichier.trim(), passage.trim());
@@ -967,6 +1026,24 @@ impl Memoire {
                     dire(false, ici, format!("passage non contrôlable : {fichier} n'est pas du texte"));
                 } else {
                     dire(true, ici, format!("preuve périmée : « {} » n'est plus dans {fichier}", court(passage, 60)));
+                }
+            } else if !passage.is_empty() {
+                prouve.push(passage.to_string());
+            } else if let Some(t) = fs::read(&f).ok().filter(|o| !o.starts_with(b"%PDF") && !o.contains(&0)) {
+                prouve.push(String::from_utf8_lossy(&t).into_owned());
+            }
+        }
+        if connu.is_some_and(|g| g.chiffres) {
+            let sans_dates = |t: &str| nombres(&DATES.replace_all(t, " "));
+            let calcules = nombres(&n.champs.liste("calcules").join(" ; "));
+            let a_prouver: BTreeSet<String> = sans_dates(&n.resume).into_iter().filter(|x| !calcules.contains(x)).collect();
+            if prouve.is_empty() && !a_prouver.is_empty() {
+                dire(false, ici, "chiffres non contrôlés : aucune preuve lisible dans « preuves »".into());
+            } else {
+                let connus: Vec<f64> = prouve.iter().flat_map(|p| nombres(p)).filter_map(|x| x.parse().ok()).collect();
+                let perdus: Vec<&str> = a_prouver.iter().map(String::as_str).filter(|x| !connus.iter().any(|c| meme_nombre(x, *c))).collect();
+                if !perdus.is_empty() {
+                    dire(false, ici, format!("chiffre absent de ses preuves : {}. Corrige-le, ou écris « calcules: [{0}] » s'il en est déduit", perdus.join(", ")));
                 }
             }
         }
@@ -1024,7 +1101,7 @@ impl Memoire {
             }
             return Ok(vec![if par.is_empty() { "remplacée".into() } else { format!("remplacée par {}", par.join(", ")) }]);
         }
-        let debuts = ["à revérifier", "date de péremption", "preuve", "contradiction", "s'appuie", "modifiée après"];
+        let debuts = ["à revérifier", "date de péremption", "preuve", "contradiction", "s'appuie", "modifiée après", "chiffre"];
         let mut sortie: Vec<String> = self.verifier(Some(jour), Some(&BTreeSet::from([n.chemin.clone()])))?
             .into_iter().map(|c| c.message).filter(|m| debuts.iter().any(|d| m.starts_with(d))).collect();
         // On ne sait pas laquelle des deux est fausse : l'alerte vaut des deux côtés.

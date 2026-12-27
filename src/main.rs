@@ -16,7 +16,7 @@ use couche::*;
 use memoire::*;
 use note::{Note, lire_entete, modifier_entete};
 use serde_json::{Value, json};
-use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
 use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
@@ -249,7 +249,7 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
                 let vide = r.total == 0;
                 let paquet = montrer_reponse(autre, projet, &demande, r, &mut siennes)?;
                 if vide {
-                    lignes.extend(siennes.into_iter().filter(|l| l.starts_with(AVEC_TOUT) || l.starts_with(AUTRE_TYPE)).map(|l| format!("[{nom}] {l}")));
+                    lignes.extend(siennes.into_iter().filter(|l| [AVEC_TOUT, AUTRE_TYPE, DEHORS].iter().any(|d| l.starts_with(d))).map(|l| format!("[{nom}] {l}")));
                     vides.push(nom);
                 } else {
                     if projet.is_some() && !autre.config.acces.is_empty() {
@@ -277,6 +277,7 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 
 const AVEC_TOUT: &str = "Ajoute --tout pour ";
 const AUTRE_TYPE: &str = "Retire --type pour ";
+const DEHORS: &str = "Lis ";
 
 fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Reponse, lignes: &mut Vec<String>) -> Resultat<Value> {
     let (tete, base) = projet.map_or((String::new(), String::new()), |p| (format!("{p}:"), format!("{}/", affiche(&mem.racine))));
@@ -286,7 +287,12 @@ fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Repons
         lignes.push(format!("« {mot} » n'existe nulle part.{suite}"));
     }
     if !r.ecartes.is_empty() {
-        lignes.push(format!("{AVEC_TOUT}{} : seulement dans le journal ou une note remplacée", r.ecartes.join(", ")));
+        let reste = if r.ou_ecartes.len() > 3 { format!(" et {} autres", r.ou_ecartes.len() - 3) } else { String::new() };
+        let ou = r.ou_ecartes.iter().take(3).cloned().collect::<Vec<_>>().join(", ");
+        lignes.push(format!("{AVEC_TOUT}{} : seulement dans le journal ou une note remplacée ({ou}{reste})", r.ecartes.join(", ")));
+    }
+    for (mot, fichier) in &r.dehors {
+        lignes.push(format!("{DEHORS}{fichier} pour {mot} : absent des notes"));
     }
     if !r.autre_type.is_empty() {
         lignes.push(format!("{AUTRE_TYPE}{} : seulement dans des notes d'un autre type", r.autre_type.join(", ")));
@@ -316,7 +322,7 @@ fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Repons
         lignes.push("Rien trouvé. Reformule avec 2 à 4 mots-clés avant de conclure.".into());
     }
     let absents: serde_json::Map<String, Value> = r.absents.into_iter().map(|(k, v)| (k, json!(v))).collect();
-    Ok(json!({"demande": demande, "total": r.total, "absents": absents, "ecartes": r.ecartes, "autre_type": r.autre_type, "resultats": donnees}))
+    Ok(json!({"demande": demande, "total": r.total, "absents": absents, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "resultats": donnees}))
 }
 
 /// Le résumé, précédé du titre s'il n'a pas été écrit : une première phrase ne suffit pas à reconnaître la note.
@@ -452,8 +458,8 @@ fn fiche(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         format!("{} ({})", n.titre, n.id),
         format!("{} · {} · maj {} · {} · ~{} tk", n.genre(), if statut.is_empty() { "sans statut" } else { &statut },
                 ou_rien(n.maj(), "?"), n.chemin, n.taille),
-        court(&n.resume, 300),
     ];
+    l.extend(Some(court(&n.resume, 300)).filter(|r| !r.is_empty()));
     l.extend(alertes.iter().map(|m| format!("⚠ {m}")));
     l.extend(montres.iter().map(|(c, v)| format!("{c} : {v}")));
     l.extend(n.relations.iter().map(|r| format!("{} → {}", r.nom, r.cibles.join(", "))));
@@ -508,6 +514,11 @@ fn lire(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     }
     for m in mem.alertes(n, date_du_jour())? {
         *s += &format!("⚠ {m}\n");
+    }
+    let homonymes = n.homonymes(voulue);
+    if homonymes.len() > 1 {
+        let l: Vec<String> = homonymes.iter().map(|x| format!("  {0}:{1}  {0}#{2}", n.id, x.ligne, n.adresse(x))).collect();
+        return Err(format!("« {voulue} » désigne {} sections de {}. Précise laquelle :\n{}", homonymes.len(), n.id, l.join("\n")));
     }
     if !voulue.is_empty() {
         let Some(x) = n.passage(voulue) else {
@@ -637,7 +648,7 @@ fn a_revoir(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let mut risques: BTreeMap<&str, (f64, String)> = BTreeMap::new();
     for c in mem.verifier(Some(jour), None)? {
         let chemin = if mem.numero(&c.ou).is_some() { c.ou.as_str() } else { c.ou.rsplit_once(':').map_or(c.ou.as_str(), |x| x.0) };
-        let prouve = ["à revérifier", "date de péremption", "preuve", "s'appuie", "modifiée après"].iter().any(|p| c.message.starts_with(p));
+        let prouve = ["à revérifier", "date de péremption", "preuve", "s'appuie", "modifiée après", "chiffre"].iter().any(|p| c.message.starts_with(p));
         if let Some(i) = mem.numero(chemin).filter(|_| prouve) {
             let n = &mem.notes[i];
             risques.insert(&n.chemin, (1e6 + mem.entrants(n).len() as f64, c.message));
@@ -648,6 +659,8 @@ fn a_revoir(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         if age > 0 && !risques.contains_key(n.chemin.as_str()) {
             let poids = age as f64 * (1 + mem.entrants(n).len()) as f64;
             risques.insert(&n.chemin, (poids, format!("vérifiée il y a {age} jours")));
+        } else if n.maj().is_none() && mem.date_utile(n) && !risques.contains_key(n.chemin.as_str()) {
+            risques.insert(&n.chemin, (90.0 * (1 + mem.entrants(n).len()) as f64, "sans date, donc d'âge inconnu".into()));
         }
     }
     let mut tri: Vec<(&str, (f64, String))> = risques.into_iter().collect();
@@ -765,7 +778,7 @@ fn git(racine: &Path, arguments: &[&str]) -> Resultat<String> {
 }
 
 fn noms_changes(racine: &Path, reference: &[&str]) -> Resultat<Vec<String>> {
-    let sortie = git(racine, &[&["diff", "--name-only", "--relative"], reference].concat())?;
+    let sortie = git(racine, &[&["diff", "--name-only", "--no-renames", "--relative"], reference].concat())?;
     Ok(sortie.lines().map(str::to_string).collect())
 }
 
@@ -790,9 +803,23 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     }
     let erreurs = constats.iter().filter(|c| c.erreur).count();
     let max = d.max(40);
-    let mut l: Vec<String> = constats.iter().take(max).map(|c| format!("{:13} {} : {}", c.niveau(), c.ou, c.message)).collect();
-    if constats.len() > max {
-        l.push(format!("({} autres : ajoute --max)", constats.len() - max));
+    // Une même cause sur beaucoup de notes tient en une ligne.
+    let mut lieux: BTreeMap<(bool, &str), Vec<&str>> = BTreeMap::new();
+    for c in &constats {
+        lieux.entry((c.erreur, &c.message)).or_default().push(&c.ou);
+    }
+    let mut l: Vec<String> = vec![];
+    for c in &constats {
+        match &lieux[&(c.erreur, c.message.as_str())][..] {
+            ici if ici.len() < 4 => l.push(format!("{:13} {} : {}", c.niveau(), c.ou, c.message)),
+            ici if ici[0] == c.ou => l.push(format!("{:13} {} fois : {} ({}, …)", c.niveau(), ici.len(), c.message, ici[..3].join(", "))),
+            _ => {}
+        }
+    }
+    if l.len() > max {
+        let reste = l.len() - max;
+        l.truncate(max);
+        l.push(format!("({reste} autres : ajoute --max)"));
     }
     l.extend(fins);
     l.push(format!("{}, {erreurs} erreur(s), {} avertissement(s)", mem.compte(), constats.len() - erreurs));
@@ -810,6 +837,9 @@ struct Avant<'a> {
 
 impl Avant<'_> {
     fn lire(&self, chemin: &str) -> Option<(Note, Vec<Note>)> {
+        if self.base.is_empty() {
+            return None; // rien avant le premier commit, ou pas de Git
+        }
         let texte = git(&self.mem.racine, &["show", &format!("{}:{}{chemin}", self.base, self.prefixe)]).ok()?;
         let texte = texte.strip_prefix('\u{feff}').unwrap_or(&texte).replace("\r\n", "\n");
         let mut n = Note::depuis(texte, chemin.into(), &self.mem.config.mots);
@@ -934,7 +964,7 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
     }
     let ailleurs = ["preuve", "s'appuie sur", "remplacée par"];
     let mut erreurs: Vec<String> = mem.verifier(Some(date_du_jour()), Some(&a_controler))?.iter()
-        .filter(|c| c.erreur && (notes.contains(&c.ou) || c.ou.rsplit_once(':').is_some_and(|x| notes.contains(x.0)) || ailleurs.iter().any(|a| c.message.starts_with(a))))
+        .filter(|c| (c.erreur || c.message.starts_with("chiffre")) && (notes.contains(&c.ou) || c.ou.rsplit_once(':').is_some_and(|x| notes.contains(x.0)) || ailleurs.iter().any(|a| c.message.starts_with(a))))
         .map(|c| format!("- {} : {}", c.ou, c.message)).collect();
     if noms.contains("ETAT.md") {
         erreurs.extend(mem.verifier_etat().iter().filter(|c| c.erreur).map(|c| format!("- {} : {}", c.ou, c.message)));
@@ -970,6 +1000,9 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
     raisons.extend(dire_erreurs(&erreurs, " dans les notes que tu as modifiées, ou à cause d'un fichier que tu as modifié"));
     raisons.extend(dire_doutes(&mem, &mut suivi, &session, |amont| notes.contains(amont.fichier())));
     raisons.extend(dire_validees(&validees));
+    if noms.contains("memoire.toml") {
+        raisons.extend(dire_reglages(&avant, &mut suivi));
+    }
     let descendues = ecritures_plus_bas(&mem)?;
     if !descendues.is_empty() && suivi.premiere_fois(&format!("{session}:bas")) {
         raisons.push(format!("Tu travailles dans une couche privée et ces projets ont des changements non enregistrés : {}. \
@@ -1026,6 +1059,42 @@ fn dire_validees(validees: &[String]) -> Option<String> {
     (!validees.is_empty()).then(|| format!("Ceci vient d'être validé, ou modifié après validation. Dis-le à l'humain en une phrase, pour qu'il puisse corriger si ce n'était pas sa demande :\n{}", quelques(validees)))
 }
 
+/// Un mot rattaché au mauvais sens, ou une validation retirée, fausserait tout sans bruit : un humain doit le voir.
+fn dire_reglages(avant: &Avant, suivi: &mut Suivi) -> Option<String> {
+    let lire = |t: String| -> BTreeMap<String, String> {
+        let table: toml::Table = t.parse().unwrap_or_default();
+        let mut l = BTreeMap::new();
+        let mut noter = |ou: String, v: Option<&toml::Value>| match v {
+            Some(toml::Value::Table(t)) => l.extend(t.iter().map(|(k, v)| (format!("{ou}{k}"), v.to_string()))),
+            Some(v) => { l.insert(ou.trim_end_matches(" : ").into(), v.to_string()); }
+            None => {}
+        };
+        for cle in ["statuts", "relations", "champs"] {
+            noter(format!("{cle} : "), table.get(cle));
+        }
+        for (nom, t) in table.get("types").and_then(|t| t.as_table()).into_iter().flatten() {
+            for cle in ["sens", "statuts", "champs", "validation"] {
+                noter(format!("type {nom}, {cle} : "), t.get(cle));
+            }
+        }
+        noter("validateurs".into(), table.get("verification").and_then(|v| v.get("validateurs")));
+        l
+    };
+    if avant.base.is_empty() {
+        return None;
+    }
+    // Un projet qui vient d'adopter l'outil n'a rien d'ancien à comparer.
+    let ancien = lire(git(&avant.mem.racine, &["show", &format!("{}:{}memoire.toml", avant.base, avant.prefixe)]).ok()?);
+    let nouveau = lire(note::lire_texte(&avant.mem.racine.join("memoire.toml")).ok()?);
+    let cles: BTreeSet<&String> = ancien.keys().chain(nouveau.keys()).collect();
+    let valeur = |t: &BTreeMap<String, String>, c: &String| t.get(c).cloned().unwrap_or("rien".into());
+    let l: Vec<String> = cles.into_iter().filter(|c| ancien.get(*c) != nouveau.get(*c))
+        .map(|c| format!("- {c} = {}, avant : {}", valeur(&nouveau, c), valeur(&ancien, c))).collect();
+    (!l.is_empty() && suivi.premiere_fois(&format!("reglages:{}", empreinte(&l.join("\n"))))).then(|| {
+        format!("Le sens des mots ou la validation a changé dans memoire.toml, ce qui change tous les contrôles. Montre-le à l'humain :\n{}", quelques(&l))
+    })
+}
+
 /// Les notes à relire, une seule fois par conversation pour un même changement.
 fn dire_doutes(mem: &Memoire, suivi: &mut Suivi, session: &str, concerne: impl Fn(&Note) -> bool) -> Option<String> {
     let mut douteuses = vec![];
@@ -1080,26 +1149,43 @@ fn depuis_la_derniere_fois(mem: &Memoire) -> Resultat<(BTreeSet<String>, String,
     let r = &mem.racine;
     let mut noms: BTreeSet<String> = noms_changes(r, &["HEAD"])?.into_iter().collect();
     noms.extend(noms_nouveaux(r)?);
-    noms.extend(noms_changes(r, &["@{upstream}", "HEAD"]).unwrap_or_default()); // branche sans suivi distant
     let tete = git(r, &["rev-parse", "HEAD"])?.trim().to_string();
     let mut suivi = Suivi::lire(Path::new(git(r, &["rev-parse", "--absolute-git-dir"])?.trim()).join("memoire-rappels.json"));
-    let mut base = git(r, &["merge-base", "@{upstream}", "HEAD"]).map_or(tete.clone(), |b| b.trim().to_string());
-    if let Some(vue) = suivi.derniere_tete(&tete)
-        && git(r, &["merge-base", "--is-ancestor", &vue, "HEAD"]).is_ok()
-    {
-        // Seulement ses propres commits : ceux reçus des autres ont été contrôlés chez eux.
-        let auteur = format!("--committer={}", git(r, &["config", "user.email"]).unwrap_or_default().trim());
-        let siens = git(r, &["log", "--name-only", "--relative", "--format=", "-F", &auteur, &format!("{vue}..HEAD")])?;
-        noms.extend(siens.lines().filter(|l| !l.is_empty()).map(str::to_string));
-        base = vue;
+    let vue = suivi.derniere_tete(&tete).and_then(|vue| git(r, &["merge-base", &vue, "HEAD"]).ok()).map(|b| b.trim().to_string());
+    // Les commits faits ici depuis le dernier contrôle, ou depuis un jour la première fois, et ceux qui ne sont pas encore envoyés.
+    let recents = match &vue {
+        Some(b) => git(r, &["rev-list", &format!("{b}..HEAD")]),
+        None => git(r, &["rev-list", "--since=1.day", "HEAD"]),
+    }?;
+    let en_attente = git(r, &["rev-list", "@{upstream}..HEAD"]).unwrap_or_default(); // vide pour une branche sans suivi distant
+    let ici = faits_ici(r);
+    let siens: Vec<&str> = recents.lines().chain(en_attente.lines()).filter(|c| ici.contains(*c)).collect();
+    if !siens.is_empty() {
+        let lus = git(r, &[&["show", "--name-only", "--no-renames", "--relative", "--format="], &siens[..]].concat())?;
+        noms.extend(lus.lines().filter(|l| !l.is_empty()).map(str::to_string));
     }
+    let base = vue.or_else(|| {
+        let premier = siens.last()?; // rev-list va du plus récent au plus ancien
+        Some(git(r, &["rev-parse", "--verify", "-q", &format!("{premier}^")]).map_or(String::new(), |b| b.trim().into()))
+    }).unwrap_or(tete);
     Ok((noms, base, git(r, &["rev-parse", "--show-prefix"])?.trim().to_string(), suivi))
+}
+
+/// Les commits faits dans cette copie, d'après le journal que Git y tient. Ceux reçus d'ailleurs ont été contrôlés chez leur auteur,
+/// et un nom ne suffit pas à les reconnaître : une même personne travaille avec plusieurs IA ou plusieurs machines.
+/// Le tout premier commit d'un dépôt sert de point de départ : il ne change rien.
+fn faits_ici(racine: &Path) -> HashSet<String> {
+    let actions = ["commit", "cherry-pick", "revert", "am", "rebase (pick)", "rebase (reword)", "rebase (squash)", "rebase (fixup)", "rebase (edit)", "rebase (continue)"];
+    let journal = git(racine, &["log", "-g", "--format=%H %gs", "HEAD"]).unwrap_or_default();
+    journal.lines().filter_map(|l| l.split_once(' ')).filter(|(_, quoi)| !quoi.starts_with("commit (initial)") && actions.iter().any(|a| quoi.starts_with(a)))
+        .map(|(c, _)| c.to_string()).collect()
 }
 
 /// Note dans `relu_avec` la version de chaque note dont une autre dépend, quand personne ne l'a encore fait.
 /// Si seule la note en amont a changé, on retient sa version d'avant : le changement reste ainsi visible.
 fn retenir_versions(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
     let mem = avant.mem;
+    let dernier_commit = Avant { mem, base: "HEAD".into(), prefixe: avant.prefixe.clone() }; // pour une note créée entre-temps
     let mut ecrit = false;
     for n in mem.actives().into_iter().filter(|n| !n.finie()) {
         let deja = n.relu_avec();
@@ -1110,7 +1196,7 @@ fn retenir_versions(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
                 connues.push(x.clone());
             } else if let Some(amont) = mem.amont(n, nom).filter(|a| a_change(n, nom, a).is_none()) {
                 let ancienne = if !externe(nom) && noms.contains(amont.fichier()) && !noms.contains(&n.chemin) {
-                    avant.amont(amont)
+                    avant.amont(amont).or_else(|| dernier_commit.amont(amont))
                 } else {
                     None
                 };

@@ -352,9 +352,67 @@ fn mots(plat: &str) -> impl Iterator<Item = &str> {
     plat.split(|c: char| !(c.is_ascii_alphanumeric() || (!c.is_ascii() && c.is_alphabetic()))).filter(|m| !m.is_empty())
 }
 
+/// Un nombre se cherche en entier, qu'il soit écrit `4,13`, `4.13`, `1 500` ou `1500`.
+/// Rend la suite de chiffres qui commence ici, sous une seule forme, et sa longueur dans le texte.
+fn nombre(texte: &str) -> (String, usize) {
+    let chiffres = |t: &str| t.bytes().take_while(u8::is_ascii_digit).count();
+    let mut fin = chiffres(texte);
+    let mut sortie = texte[..fin].to_string();
+    let mut milliers = fin <= 3;
+    while let Some(c) = texte[fin..].chars().next() {
+        let apres = fin + c.len_utf8();
+        let k = chiffres(&texte[apres..]);
+        if milliers && k == 3 && matches!(c, ' ' | '\u{a0}' | '\u{202f}') {
+            sortie += &texte[apres..apres + k];
+        } else if k > 0 && matches!(c, ',' | '.') {
+            milliers = false;
+            sortie += ".";
+            sortie += &texte[apres..apres + k];
+        } else {
+            break;
+        }
+        fin = apres + k;
+    }
+    (sortie, fin)
+}
+
+/// Les mots à comparer : comme `mots`, avec les nombres entiers.
+fn mots_et_nombres(plat: &str, mut f: impl FnMut(&str)) {
+    let lettre = |c: char| c.is_ascii_alphanumeric() || (!c.is_ascii() && c.is_alphabetic());
+    let mut reste = plat;
+    while let Some(debut) = reste.find(lettre) {
+        reste = &reste[debut..];
+        let fin = reste.find(|c| !lettre(c)).unwrap_or(reste.len());
+        if reste.as_bytes()[..fin].iter().all(u8::is_ascii_digit) {
+            let (n, long) = nombre(reste);
+            // « 1.2b » n'est pas un nombre.
+            if !reste[long..].starts_with(lettre) {
+                f(&n);
+                reste = &reste[long..];
+                continue;
+            }
+        }
+        f(&reste[..fin]);
+        reste = &reste[fin..];
+    }
+}
+
+/// Les nombres d'un texte, sous une seule forme.
+pub fn nombres(texte: &str) -> Vec<String> {
+    let mut sortie = vec![];
+    mots_et_nombres(&sans_accents(texte), |m| {
+        if m.bytes().all(|c| c.is_ascii_digit() || c == b'.') {
+            sortie.push(m.to_string());
+        }
+    });
+    sortie
+}
+
 /// Mots normalisés, dans l'ordre du texte.
 pub fn termes(texte: &str) -> Vec<String> {
-    mots(&sans_accents(texte)).filter_map(racine_mot).collect()
+    let mut sortie = vec![];
+    mots_et_nombres(&sans_accents(texte), |m| sortie.extend(racine_mot(m)));
+    sortie
 }
 
 /// Le mot tel qu'il a été demandé, plutôt que sa racine : « salle » et non « sall ».
@@ -405,14 +463,14 @@ pub fn compter(plat: &str, voulus: &[String]) -> Vec<usize> {
     let mut nombres = vec![0; voulus.len()];
     // La racine garde toujours les deux premières lettres : un filtre rapide avant le calcul complet.
     let debuts: Vec<&[u8]> = voulus.iter().map(|v| &v.as_bytes()[..v.len().min(2)]).collect();
-    for mot in mots(plat) {
+    mots_et_nombres(plat, |mot| {
         if debuts.iter().any(|d| mot.as_bytes().starts_with(d))
             && let Some(r) = racine_mot(mot)
             && let Some(i) = voulus.iter().position(|v| *v == r)
         {
             nombres[i] += 1;
         }
-    }
+    });
     for (i, v) in voulus.iter().enumerate().filter(|x| x.1.contains('-')) {
         nombres[i] = citations(plat, v);
     }
@@ -430,6 +488,32 @@ pub fn court(texte: &str, n: usize) -> String {
     }
     let debut: String = texte.chars().take(n - 1).collect();
     format!("{}…", debut.rsplit_once(' ').map_or(debut.as_str(), |x| x.0))
+}
+
+/// Comme `court`, mais autour des mots cherchés quand ils sont plus loin dans la ligne.
+pub fn court_autour(texte: &str, n: usize, valeur: impl Fn(&str) -> f64) -> String {
+    let texte = espaces_simples(texte);
+    if texte.chars().count() <= n {
+        return texte;
+    }
+    let mots: Vec<&str> = texte.split(' ').collect();
+    let longueurs: Vec<usize> = mots.iter().map(|m| m.chars().count() + 1).collect();
+    let (mut meilleur, mut depart) = (f64::MIN, 0);
+    for i in 0..mots.len() {
+        let mut taille = 0;
+        let fin = (i..mots.len()).find(|j| { taille += longueurs[*j]; taille > n - 1 }).unwrap_or(mots.len());
+        let score = valeur(&mots[i..fin].join(" "));
+        if score > meilleur + 1e-9 {
+            (meilleur, depart) = (score, i);
+        }
+        if fin == mots.len() {
+            break;
+        }
+    }
+    if depart == 0 {
+        return court(&texte, n);
+    }
+    format!("… {}", court(&mots[depart..].join(" "), n - 2))
 }
 
 pub fn slug(texte: &str) -> String {

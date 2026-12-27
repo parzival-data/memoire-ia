@@ -37,6 +37,9 @@ fn lire(v: Option<&toml::Value>, genre: &str, ou: &str, noyau: &[&str], defaut: 
         }).collect()),
         Some(toml::Value::Table(t)) => t.iter().map(|(m, s)| {
             let sens = s.as_str().unwrap_or("");
+            if !defaut.is_empty() && sens != m && noyau.contains(&m.as_str()) {
+                return Err(format!("{ou} : « {m} » est un mot commun, son sens ne change pas. Prends un autre mot"));
+            }
             if noyau.contains(&sens) { Ok(mot(m, sens)) } else { Err(format!("{ou} : « {m} » a pour sens {s}, attendu {}", noyau.join(", "))) }
         }).collect(),
         Some(_) => Err(format!("{ou} : écris mot = \"sens\"")),
