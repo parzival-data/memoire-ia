@@ -63,4 +63,27 @@ jobs:
       - name: Publier
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" sortie/* --repo "$GITHUB_REPOSITORY" --generate-notes
+        # La version peut avoir été créée à la main sur GitHub : on y ajoute alors les programmes.
+        run: |
+          export GH_REPO="$GITHUB_REPOSITORY"
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" sortie/* --clobber
+
+  # Installe la version publiée comme le ferait un utilisateur.
+  installer:
+    needs: publier
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - if: runner.os != 'Windows'
+        run: |
+          curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/installer.sh" | sh
+          "$HOME/.local/bin/memoire" --version
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          irm "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_REF_NAME/installer.ps1" | iex
+          & "$env:LOCALAPPDATA\Programs\memoire\memoire.exe" --version
