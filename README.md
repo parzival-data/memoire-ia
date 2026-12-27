@@ -23,7 +23,7 @@ Tu peux commencer par un seul projet et ne relier que plus tard : rien ne sera �
 
 L'outil est un petit programme pour Windows, Mac et Linux, sans base de données ni service en ligne. Version 0.5, à l'essai.
 
-**Sommaire :** [un projet](#un-projet) · [registres](#les-registres-en-tableau) · [ses mots](#garder-les-mots-du-projet) · [installer](#installer) · [relier des projets](#relier-des-projets) · [l'exemple](#lexemple--la-documentation-de-ce-projet) · [limites](#limites-connues)
+**Sommaire :** [un projet](#un-projet) · [registres](#les-registres-en-tableau) · [ses mots](#garder-les-mots-du-projet) · [installer](#installer) · [relier des projets](#relier-des-projets) · [l'exemple](#lexemple--une-fête-de-quartier) · [limites](#limites-connues)
 
 ## Un projet
 
@@ -307,22 +307,17 @@ Le programme ne reconnaît pas une information privée reformulée : relis avant
 
 De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle reprend les cinq notes les plus risquées, au lieu d'un audit complet.
 
-## L'exemple : la documentation de ce projet
+## L'exemple : une fête de quartier
 
-[`exemple/`](exemple/index/accueil.md) est une vraie mémoire, et son sujet est celui de ce dépôt : la mémoire des IA. Elle contient :
-
-- 167 études et 474 projets publics, résumés un par un ;
-- 15 sources lues à l'origine, comme des articles de laboratoires ;
-- les [décisions](exemple/index/themes/decisions.md) prises pour cet outil, reliées aux sources qui les justifient.
-
-Elle a trois usages : voir à quoi ressemble une mémoire remplie, essayer les commandes sans rien préparer, et **améliorer ce projet**. Si tu veux changer un choix, pars de sa décision et remonte aux études. Tu peux aussi reprendre cette documentation pour construire ta propre version.
+[`exemple/`](exemple/index/accueil.md) est une petite mémoire fictive, déjà remplie : une décision qui en remplace une autre, un budget qui dépend d'un inventaire, une preuve dans un fichier de prix, une contradiction ouverte et un tableau de questions. Essaie les commandes sans rien préparer :
 
 ```sh
-memoire --racine exemple chercher oubli sommeil
-memoire --racine exemple liste --type decision
+memoire --racine exemple chercher tentes euros
+memoire --racine exemple fiche budget
+memoire --racine exemple liste --type question --statut ouvert
 ```
 
-Les fiches ont été rédigées par une IA, et les chiffres sont ceux des auteurs, sans avoir été reproduits. Ouvre la source avant d'en citer un.
+Change ensuite le prix d'une tente dans `exemple/tarifs.csv` et lance `memoire --racine exemple verifier` : la preuve de l'inventaire n'est plus vraie, et l'outil le dit.
 
 ## Limites connues
 

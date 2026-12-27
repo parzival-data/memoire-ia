@@ -2,6 +2,7 @@
 
 use crate::couche::*;
 use crate::fonction;
+use crate::installation;
 use crate::note::*;
 use crate::objet;
 use crate::texte::*;
@@ -739,7 +740,12 @@ impl Memoire {
         let (mut ou_ecartes, mut dehors) = (BTreeSet::new(), vec![]);
         if freq.contains(&0) {
             let demarrage: Vec<(&str, Vec<usize>)> = HORS_NOTES.iter()
-                .filter_map(|f| lire_texte(&self.racine.join(f)).ok().map(|t| (*f, compter(&sans_accents(&t), &voulus)))).collect();
+                .filter_map(|f| {
+                    // Les exemples donnés par le modèle ne disent rien du projet.
+                    let modele = compter(&sans_accents(installation::modele(f)), &voulus);
+                    let siens = compter(&sans_accents(&lire_texte(&self.racine.join(f)).ok()?), &voulus);
+                    Some((*f, siens.iter().zip(modele).map(|(a, b)| a.saturating_sub(b)).collect()))
+                }).collect();
             let demandees: HashSet<&str> = notes.iter().map(|n| n.chemin.as_str()).collect();
             let autres: Vec<&Note> = self.notes.iter().filter(|n| !demandees.contains(n.chemin.as_str())).collect();
             let vus = en_parallele(&autres, |n| compter(&sans_accents(&n.texte), &voulus));

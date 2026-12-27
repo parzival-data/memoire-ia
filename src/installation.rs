@@ -15,6 +15,11 @@ const REGLES_COUCHE: &str = include_str!("../arbre-mere/AGENTS.md");
 const CONFIG_COUCHE: &str = include_str!("../arbre-mere/memoire.toml");
 const TITRE_COUCHE: &str = "## Projets reliés";
 
+/// Le texte de départ d'un fichier, vide s'il n'est pas dans le modèle.
+pub fn modele(nom: &str) -> &'static str {
+    MODELE.iter().find(|m| m.0 == nom).map_or("", |m| m.1)
+}
+
 pub fn installer(cible: &Path, couche: bool) -> Result<String, String> {
     let mut sortie = String::new();
     for (nom, texte) in MODELE {

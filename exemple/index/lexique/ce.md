@@ -1,2 +1,0 @@
-<!-- Page calculée par memoire : ne pas modifier à la main. -->
-- cerveaux artificiels et architectures agi → [atomspace](../../projets/cerveaux-artificiels-et-architectures-agi/atomspace.md), [bindsnet](../../projets/cerveaux-artificiels-et-architectures-agi/bindsnet.md), [blue-brain-project](../../projets/cerveaux-artificiels-et-architectures-agi/blue-brain-project.md), [brain-score-vision](../../projets/cerveaux-artificiels-et-architectures-agi/brain-score-vision.md), [brainpy](../../projets/cerveaux-artificiels-et-architectures-agi/brainpy.md) et 25 autres

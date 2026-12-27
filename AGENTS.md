@@ -2,7 +2,7 @@
 
 - `src/` : le programme. `texte` (mots, dates), `note` (lire une note), `objet` (lignes de tableau), `fonction` (une fonction dans un fichier de code), `vocabulaire` (mots du projet, sens commun), `memoire` (recherche et contrôles), `couche` (projets reliés, thèmes), `index` (pages calculées), `examiner` (projet existant), `installation`, `main` (commandes).
 - `modele/` et `arbre-mere/` : ce que `memoire installer` dépose. Ils sont intégrés au programme : recompile après un changement.
-- `exemple/` : les études qui fondent ces choix, et les décisions. Avant de changer un comportement : `cargo run -q -- --racine exemple chercher <mots-clés> --type decision`.
+- `exemple/` : une petite mémoire fictive, pour essayer les commandes. Rien d'un vrai projet n'y entre.
 
 Changer de version : `Cargo.toml`, `installer.sh`, `installer.ps1` et `modele/.github/workflows/memoire.yml` ; un test vérifie qu'ils concordent.
 

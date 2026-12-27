@@ -1,12 +1,13 @@
 # État
 
-- 27/12/2026 : 167 études et 474 projets publics importés de fiches rédigées par une autre IA. Seules les notes de `recherche/` ont été lues à la source.
-- Les décisions de `decisions/` reposent sur ces sources.
+## But
 
-## À savoir avant de citer
+Organiser la fête du quartier le 12 juin.
 
-Les chiffres d'une étude sont ceux de ses auteurs, non reproduits. Avant d'en publier un, ouvre l'article. Le statut d'un projet date du 27/12/2026.
+## En cours
+
+- Réserver le matériel : voir [[inventaire]].
 
 ## Prochaine étape
 
-Relire à la source les études qui changent une décision.
+- Trouver qui tient la buvette (Q2).

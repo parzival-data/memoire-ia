@@ -1,11 +1,11 @@
 <!-- Page calculée par memoire : ne pas modifier à la main. -->
-# memoire-des-ia
+# fete-du-quartier
 
-Études et projets publics sur la mémoire et les architectures des IA, avec les décisions qu'on en tire.
+Organiser la fête du quartier : date, lieu, budget, matériel.
 
-669 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).
+8 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md). Pour écrire sans le programme : [marche à suivre](sans-terminal.md).
 
-- **[decisions/](themes/decisions.md)** (13) : dont Confidentialité, Vérification réglable, Alerte d'âge sur demande
-- **[etudes/](themes/etudes.md)** (167) : dont MemGPT, A-MEM, Multi-Agent Debate (MAD)
-- **[projets/](themes/projets.md)** (474) : dont HippoRAG et HippoRAG 2, A-MEM (logiciel), ADAS
-- **[recherche/](themes/recherche.md)** (15) : dont GBrain, de Garry Tan, Confier la fraîcheur au code, GitHub Copilot : des souvenirs avec…
+- **[decisions/](themes/decisions.md)** (1) : dont Fête au parc
+- **[methodes/](themes/methodes.md)** (1) : dont Réserver le matériel
+- **[notes/](themes/notes.md)** (5) : dont Affluence attendue, Matériel à louer, Lieux possibles
+- **[questions/](themes/questions.md)** (1) : dont Questions à régler
