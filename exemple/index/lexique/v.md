@@ -1,4 +1,5 @@
 <!-- Page calculée par memoire : ne pas modifier à la main. -->
+- Validation enregistrée avec le texte → [2026-12-27-validation-enregistree-avec-le-texte](../../decisions/2026-12-27-validation-enregistree-avec-le-texte.md)
 - Vérification réglable → [2026-12-27-verification-reglable](../../decisions/2026-12-27-verification-reglable.md)
 - verl → [verl](../../projets/apprentissage-continu/verl.md)
 - Vestige → [vestige](../../projets/environnements-de-travail-partages/vestige.md)

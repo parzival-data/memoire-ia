@@ -1,6 +1,6 @@
 # Règles pour toute IA qui travaille sur cet outil
 
-- `src/` : le programme. `texte` (mots, dates), `note` (lire une note), `memoire` (recherche et contrôles), `couche` (projets reliés, thèmes), `index` (pages calculées), `installation`, `main` (commandes).
+- `src/` : le programme. `texte` (mots, dates), `note` (lire une note), `objet` (lignes de tableau), `memoire` (recherche et contrôles), `couche` (projets reliés, thèmes), `index` (pages calculées), `installation`, `main` (commandes).
 - `modele/` et `arbre-mere/` : ce que `memoire installer` dépose. Ils sont intégrés au programme : recompile après un changement.
 - `exemple/` : les études qui fondent ces choix, et les décisions. Avant de changer un comportement : `cargo run -q -- --racine exemple chercher <mots-clés> --type decision`.
 

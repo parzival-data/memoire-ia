@@ -21,9 +21,9 @@ Chaque case est un dépôt Git, avec ses propres lecteurs. Les flèches vont tou
 
 Tu peux commencer par un seul projet et ne relier que plus tard : rien ne sera à refaire.
 
-L'outil est un petit programme pour Windows, Mac et Linux, sans base de données ni service en ligne. Version 0.4, à l'essai.
+L'outil est un petit programme pour Windows, Mac et Linux, sans base de données ni service en ligne. Version 0.5, à l'essai.
 
-**Sommaire :** [un projet](#un-projet) · [installer](#installer) · [relier des projets](#relier-des-projets) · [l'exemple](#lexemple--la-documentation-de-ce-projet) · [limites](#limites-connues)
+**Sommaire :** [un projet](#un-projet) · [registres](#les-registres-en-tableau) · [installer](#installer) · [relier des projets](#relier-des-projets) · [l'exemple](#lexemple--la-documentation-de-ce-projet) · [limites](#limites-connues)
 
 ## Un projet
 
@@ -66,7 +66,7 @@ Texte, avec des liens [[autre-note]].
 
 Seul `resume` est vraiment utile partout. Des notes Obsidian marchent sans conversion.
 
-**Un changement se propage.** Ici, l'étude des prix vient d'être corrigée. L'outil signale ce qui en dépend, et l'IA ne revérifie que cela :
+**Un changement se propage.** Ici, l'étude des prix vient d'être corrigée. L'outil signale ce qui en dépend, et l'IA ne revérifie que cela. Il compare le texte, pas les dates : un changement du même jour, ou une date oubliée, se voit aussi.
 
 ```mermaid
 flowchart RL
@@ -74,6 +74,8 @@ flowchart RL
     B["Budget de l'année<br/>⚠ à revérifier"] -- depend_de --> F
     L["Logo<br/>rien à faire"]
 ```
+
+Une fois la note relue, `memoire revu <note>` retient la version vérifiée. Dans l'autre sens, `memoire impact src/prix.py` donne les notes à relire avant de toucher à un fichier de code cité dans des `preuves`.
 
 **L'IA lit par étapes**, du moins cher au plus cher :
 
@@ -84,9 +86,33 @@ flowchart RL
 | Choisir | `memoire fiche <note>` | le résumé affiché dans l'index |
 | Lire | `memoire lire <note>#<section>` | la note |
 
-**Elle écrit pendant le travail.** À la fin de chaque réponse, `memoire fin` contrôle les notes modifiées. Il ne dit rien si tout va bien, donc il ne coûte aucun token.
+**Elle écrit pendant le travail.** À la fin de chaque réponse, `memoire fin` contrôle les notes modifiées et celles qui en dépendent. Il ne dit rien si tout va bien, donc il ne coûte aucun token.
 
-**L'humain tranche.** L'IA propose les décisions et les règles, une personne les valide : `memoire valider <note> --par <nom>`. Le fichier `memoire.toml` dit, type par type, ce qui demande une validation, et le niveau de vérification : `sur`, `equilibre` ou `econome`.
+**L'humain tranche.** L'IA propose les décisions et les règles, une personne les valide : `memoire valider <note> --par <nom>`. Le fichier `memoire.toml` dit, type par type, ce qui demande une validation, et le niveau de vérification : `econome`, `equilibre` ou `sur`.
+
+Une décision modifiée après sa validation devient une erreur, comme un `statut: valide` écrit à la main. Si une IA lance `valider`, Claude Code et Codex te demandent d'abord ton accord, et l'IA doit te le dire en fin de réponse.
+
+### Les registres en tableau
+
+Certains projets tiennent leurs décisions, questions ou exigences dans un tableau. Déclare la forme des identifiants, et chaque ligne devient un **objet**, avec son propre statut :
+
+```markdown
+| N° | Décision | Par |
+| --- | --- | --- |
+| D-012 ✅ | Un prêt dure trois semaines. | Équipe |
+| D-045 🟡 | Ouvrir le dimanche. | Luc |
+```
+
+```toml
+[[objets]]
+type = "decision"
+motif = "D-[0-9]{3}"
+fichiers = ["registre.md"]
+titre = "Décision"
+statuts = { "✅" = "valide", "🟡" = "propose" }
+```
+
+`chercher`, `fiche`, `lire`, `impact` et `liste` acceptent alors `D-012` comme une note. Une note peut dépendre d'une seule ligne, avec `depend_de: ["[[registre|D-012]]"]`. `memoire liste --type question --champ qui=luc` filtre sur une colonne. Le tableau reste tel quel, et un projet qui ne déclare rien n'est pas concerné.
 
 **Rien d'autre n'est stocké.** `index/` se recalcule entièrement à partir des notes.
 
@@ -108,7 +134,7 @@ memoire construire
 memoire verifier
 ```
 
-Aucun fichier existant n'est remplacé. Si tu as déjà un `AGENTS.md`, recopie dedans la partie « Mémoire » du [modèle](modele/AGENTS.md). Dans Codex, accepte une fois le contrôle automatique avec `/hooks`.
+Aucun fichier existant n'est remplacé. Pour passer de la version 0.4 à la 0.5, recopie donc à la main les nouveautés du [modèle](modele/), puis fais valider de nouveau tes décisions : `verifier` les liste. Si tu as déjà un `AGENTS.md`, recopie dedans la partie « Mémoire » du [modèle](modele/AGENTS.md). Dans Codex, accepte une fois le contrôle automatique avec `/hooks`.
 
 Sous Windows, si une IA reçoit des accents illisibles par PowerShell, elle doit lancer d'abord `[Console]::OutputEncoding = [Text.Encoding]::UTF8`. La règle est dans le modèle.
 
@@ -259,7 +285,8 @@ Les fiches ont été rédigées par une IA, et les chiffres sont ceux des auteur
 ## Limites connues
 
 - La recherche porte sur les mots, pas sur le sens. Il faut parfois reformuler.
-- Une phrase fausse sans preuve, sans dépendance et récemment datée n'est pas détectée.
+- Une phrase fausse sans preuve ni dépendance n'est pas détectée.
+- Si une IA écrit une dépendance et change la note visée dans la même réponse, ce changement-là passe inaperçu.
 - `valide_par` dit qui a validé, il ne le prouve pas. Pour un vrai verrou, protège la branche `main` et exige ta relecture.
 - Les pages `index/communs/` se recalculent sur une machine qui a tous les projets. S'il en manque un, les anciennes pages sont gardées.
 - Les tokens affichés sont estimés à 3,5 caractères par token.

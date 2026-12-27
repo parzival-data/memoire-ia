@@ -24,9 +24,12 @@ acces = []  # qui lit cette couche ; chacun doit aussi avoir accès à tout ce q
 # [themes.finances]
 # remplace_par = "argent"  # un thème retiré garde son entrée : les anciens mots mènent encore au bon endroit
 
+[budgets]
+agents = 1500  # les règles d'une couche s'ajoutent à celles d'un projet
+
 [vocabulaire]
 exclus = []  # mots qui ne sont pas des thèmes, par exemple "divers"
 
 [verification]
-niveau = "sur"  # ou "equilibre", "econome"
+niveau = "econome"  # ou "equilibre", "sur"
 validateurs = []

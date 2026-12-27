@@ -4,9 +4,10 @@ resume = ""  # une phrase, affichée en tête de l'index
 acces = []  # qui lit ce dépôt, par exemple ["ana", "luc"] ; sert à contrôler les couches
 
 [verification]
-# sur : une note non recontrôlée depuis 30 jours est signalée à l'IA. equilibre : 90 jours.
-# econome : seules les anomalies prouvées sont signalées.
-niveau = "sur"
+# econome : seules les anomalies prouvées sont signalées (texte changé, preuve disparue, date dépassée).
+# equilibre, sur : signale en plus toute note non recontrôlée depuis 90 ou 30 jours.
+# Pour un seul sujet qui périme, garde econome et mets « revoir_le » dans la note ou « fraicheur » sur son type.
+niveau = "econome"
 validateurs = []  # par exemple ["ana"] ; vide = n'importe quel humain
 
 [dossiers]
@@ -49,6 +50,15 @@ validation = "ia"
 dossier = "methodes"
 validation = "humain"
 fraicheur = 0
+
+# Un registre en tableau : chaque ligne qui commence par un identifiant devient un objet, avec son propre statut.
+# [[objets]]
+# type = "decision"
+# motif = "D-[0-9]+"
+# fichiers = ["registre.md"]  # où les lignes sont définies ; ailleurs, D-012 est une citation
+# titre = "Décision"  # nom de colonne ; sans lui, la cellule la plus longue
+# statut = "État"  # nom de colonne ; sans lui, la première cellule
+# statuts = { "✅" = "valide", "🟡" = "propose", "⏳" = "ouvert", "↩️" = "remplace" }
 
 # Pour des cours, ajoute un type qui ne périme pas :
 # [types.cours]

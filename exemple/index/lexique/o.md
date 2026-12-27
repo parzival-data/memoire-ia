@@ -1,6 +1,7 @@
 <!-- Page calculée par memoire : ne pas modifier à la main. -->
 - OASIS → [oasis](../../etudes/societe/oasis.md)
 - OASIS (logiciel) → [oasis-logiciel](../../projets/societes-artificielles-et-simulations/oasis-logiciel.md)
+- Objets dans les tableaux → [2026-12-27-objets-dans-les-tableaux](../../decisions/2026-12-27-objets-dans-les-tableaux.md)
 - obsidian-second-brain → [obsidian-second-brain](../../recherche/obsidian-second-brain.md)
 - OGX (anciennement Llama Stack) → [ogx-anciennement-llama-stack](../../projets/infrastructures-et-protocoles/ogx-anciennement-llama-stack.md)
 - Ollama → [ollama](../../projets/infrastructures-et-protocoles/ollama.md)

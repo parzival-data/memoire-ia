@@ -21,7 +21,9 @@ Un `⚠` signale une note douteuse. Vérifie-la à la source avant d'affirmer qu
 - **Avant de fusionner deux notes proches**, vérifie que l'une ne corrige pas l'autre. Si c'est le cas, garde la plus récente et dis-le.
 - **Une source ne compte qu'une fois.** Plusieurs textes qui citent la même étude forment une seule preuve : cite l'étude.
 - **Créer** : `memoire nouveau <type> <titre> --resume "…"`. Types : `decision`, `regle`, `question`, `methode`, `note`. Ajoute `sujets: [un, deux]` avec des mots déjà employés dans le projet.
-- **Modifier** : change aussi `maj`, puis lance `memoire impact <note>` et relis les notes qui en dépendent.
+- **Modifier** : change aussi `maj`, puis lance `memoire impact <note>`. Relis chaque note listée, corrige-la si besoin, puis `memoire revu <note>`. Même chose avant de toucher à un fichier de code : `memoire impact <fichier>`.
+- `relu_avec` et `texte_valide` appartiennent au programme.
+- **Registre en tableau** (`[[objets]]` dans `memoire.toml`) : `D-012` s'emploie comme une note, avec son propre statut. Exemple : `depend_de: ["[[registre|D-012]]"]`.
 - `ETAT.md` se réécrit, il ne s'allonge pas.
 - Jamais de mot de passe, de clé ni de donnée personnelle inutile.
 
@@ -31,7 +33,7 @@ Une méthode applique des connaissances à un besoin précis. Avant une tâche c
 
 ### Décisions, règles et méthodes
 
-Tu les écris avec `statut: propose`. Seul un humain les valide. Une décision ne se modifie pas : on en crée une nouvelle avec `remplace: ["[[ancienne]]"]`.
+Tu les écris avec `statut: propose`. Seul un humain les valide : ne lance `memoire valider` que s'il vient de te le demander pour cette note. Une décision ne se modifie pas : on en crée une nouvelle avec `remplace: ["[[ancienne]]"]`.
 
 ### Contradiction
 
