@@ -3,12 +3,14 @@
 //! Les notes sont la seule source : rien n'est stocké ailleurs, tout se recalcule.
 
 mod couche;
+mod examiner;
 mod index;
 mod installation;
 mod memoire;
 mod note;
 mod objet;
 mod texte;
+mod vocabulaire;
 
 use couche::*;
 use memoire::*;
@@ -19,6 +21,7 @@ use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 use texte::*;
+use vocabulaire::STATUTS;
 
 type Resultat<T> = Result<T, String>;
 
@@ -39,6 +42,7 @@ memoire [--racine DOSSIER] <commande>
   valider <note> --par X   réservé à l'humain : valider une décision ou une règle
   verifier                 chercher les incohérences (--depuis, --max, --json)
   construire               recalculer index/
+  examiner                 pour un projet existant : ses mots, et de quoi compléter memoire.toml
   installer <dossier>      poser les règles et la configuration, sans rien remplacer (--couche)
 
 Depuis une couche ou l'arbre mère :
@@ -49,7 +53,7 @@ Depuis une couche ou l'arbre mère :
   chercher <mots>          ajoute --projets, ou --theme <thème>";
 
 /// Commande, options à valeur, options simples, mots attendus au moins.
-const COMMANDES: [(&str, &[&str], &[&str], usize); 16] = [
+const COMMANDES: [(&str, &[&str], &[&str], usize); 17] = [
     ("chercher", &["max", "type", "theme"], &["tout", "projets", "json"], 1),
     ("ou", &[], &["json"], 1),
     ("themes", &["max"], &["json"], 0),
@@ -65,6 +69,7 @@ const COMMANDES: [(&str, &[&str], &[&str], usize); 16] = [
     ("valider", &["par"], &[], 1),
     ("verifier", &["depuis", "max"], &["json"], 0),
     ("construire", &[], &[], 0),
+    ("examiner", &[], &[], 0),
     ("installer", &[], &["couche"], 1),
 ];
 
@@ -176,6 +181,7 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
                 "a-revoir" => a_revoir(&mem, d, s)?,
                 "revu" => revu(&mem, d, s)?,
                 "valider" => valider(&mem, d, s)?,
+                "examiner" => *s = examiner::examiner(&mem),
                 "verifier" => return verifier(&mem, d, s),
                 _ => {
                     let (total, changees) = index::construire(&mem)?;
@@ -199,12 +205,12 @@ fn ou_rien(date: Option<chrono::NaiveDate>, sinon: &str) -> String {
 fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let demande = d.mots.join(" ");
     let limite = d.max(mem.config.budget("resultats"));
-    type_connu(mem, d)?;
     let ici = mem.chercher(&demande, limite, d.a("tout"), d.option("type"))?;
     let theme = d.option("theme");
     let relies = if d.a("projets") || !theme.is_empty() { projets_du_theme(mem, theme)? } else { vec![] };
     let mut paquets = serde_json::Map::new();
     if relies.is_empty() {
+        type_connu(mem, d)?;
         let mut lignes = vec![];
         let paquet = montrer_reponse(mem, None, &demande, ici, &mut lignes)?;
         montrer(s, d, json!({ mem.config.nom.as_str(): paquet }), lignes.join("\n"));
@@ -287,7 +293,8 @@ fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Repons
     }
     for x in &r.resultats {
         let n = &mem.notes[x.note];
-        let etiquette = n.etiquette();
+        // Hors de son projet, un mot ne suffit pas : on ajoute son sens commun.
+        let etiquette = if projet.is_some() { mem.config.etiquette_commune(n) } else { n.etiquette() };
         let alertes = mem.alertes(n, date_du_jour())?;
         let e = if etiquette.is_empty() { String::new() } else { format!(" [{etiquette}]") };
         let section = if x.section.is_empty() { String::new() } else { format!(" § {}", x.section) };
@@ -324,7 +331,7 @@ fn presentation(n: &Note, taille: usize) -> String {
 
 fn type_connu(mem: &Memoire, d: &Demande) -> Resultat<()> {
     let genre = d.option("type");
-    if genre.is_empty() || mem.config.genre(genre).is_some() || mem.notes.iter().any(|n| n.genre() == genre) {
+    if genre.is_empty() || mem.config.genre(genre).is_some() || mem.notes.iter().any(|n| mem.config.est_du_type(n, genre)) {
         return Ok(());
     }
     Err(format!("Type inconnu. Types possibles : {}", mem.config.types.iter().map(|t| t.nom.as_str()).collect::<Vec<_>>().join(", ")))
@@ -436,7 +443,11 @@ fn plan_entre(n: &Note, debut: usize, fin: usize) -> Vec<String> {
 fn fiche(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let n = mem.une(&d.mots[0])?;
     let (entrants, alertes) = (mem.entrants(n), mem.alertes(n, date_du_jour())?);
-    let statut = n.statut();
+    let statut = match n.mot_statut() {
+        mot if mot.is_empty() || mot == n.statut() => mot,
+        mot => format!("{mot} ({})", n.statut()),
+    };
+    let montres = mem.config.montres(n);
     let mut l = vec![
         format!("{} ({})", n.titre, n.id),
         format!("{} · {} · maj {} · {} · ~{} tk", n.genre(), if statut.is_empty() { "sans statut" } else { &statut },
@@ -444,9 +455,10 @@ fn fiche(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         court(&n.resume, 300),
     ];
     l.extend(alertes.iter().map(|m| format!("⚠ {m}")));
-    l.extend(n.relations.iter().map(|(r, noms)| format!("{r} → {}", noms.join(", "))));
+    l.extend(montres.iter().map(|(c, v)| format!("{c} : {v}")));
+    l.extend(n.relations.iter().map(|r| format!("{} → {}", r.nom, r.cibles.join(", "))));
     let mut groupes: Vec<(&str, Vec<String>)> = vec![];
-    for (r, i, ligne) in entrants {
+    for (_, i, ligne, r) in entrants {
         let x = &mem.notes[*i];
         let e = x.etiquette();
         let texte = format!("{}{} ({}:{ligne})", x.id, if e.is_empty() { e } else { format!(" [{e}]") }, x.chemin);
@@ -464,12 +476,13 @@ fn fiche(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         l.push("plan :".into());
         l.extend(plan(n));
     }
-    let relations: serde_json::Map<String, Value> = n.relations.iter().map(|(k, v)| (k.clone(), json!(v))).collect();
-    let recus: Vec<Value> = entrants.iter().map(|(r, i, ligne)| {
+    let relations: serde_json::Map<String, Value> = n.relations.iter().map(|r| (r.nom.clone(), json!(r.cibles))).collect();
+    let recus: Vec<Value> = entrants.iter().map(|(_, i, ligne, r)| {
         json!({"relation": r, "id": mem.notes[*i].id, "chemin": mem.notes[*i].chemin, "ligne": ligne})
     }).collect();
     let sections: Vec<Value> = n.sections.iter().map(|x| json!({"titre": x.titre, "ligne": x.ligne})).collect();
-    let donnees = json!({"id": n.id, "titre": n.titre, "type": n.genre(), "statut": statut, "chemin": n.chemin,
+    let donnees = json!({"id": n.id, "titre": n.titre, "type": n.genre(), "statut": n.mot_statut(), "sens": n.statut(), "chemin": n.chemin,
+        "champs": montres.into_iter().collect::<BTreeMap<_, _>>(),
         "maj": ou_rien(n.maj(), ""), "resume": n.resume, "relations": relations, "alertes": alertes,
         "entrants": recus, "plan": sections});
     montrer(s, d, donnees, l.join("\n"));
@@ -548,7 +561,7 @@ fn impact(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     }
     while let Some((n, niveau)) = file.pop_front() {
         // Citer un objet, c'est viser une seule ligne : on le signale aussi.
-        for (r, i, _) in mem.entrants(n).iter().filter(|e| e.0 == "depend_de" || (niveau == 0 && n.est_objet())) {
+        for (r, i, ..) in mem.entrants(n).iter().filter(|e| e.0 == "depend_de" || (niveau == 0 && n.est_objet())) {
             let x = &mem.notes[*i];
             if vues.insert(&x.chemin) {
                 if r == "depend_de" {
@@ -580,8 +593,8 @@ fn impact(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 fn liste(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let (genre, statut) = (d.option("type"), d.option("statut"));
     type_connu(mem, d)?;
-    if !statut.is_empty() && !STATUTS.contains(&statut) && !mem.notes.iter().any(|n| n.statut() == statut) {
-        return Err(format!("Statut inconnu. Statuts possibles : {}", STATUTS.join(", ")));
+    if !statut.is_empty() && !STATUTS.contains(&statut) && !mem.notes.iter().any(|n| n.mot_statut() == statut) && mem.config.mots.statut(genre, statut).is_none() {
+        return Err(format!("Statut inconnu. Statuts possibles : {}", mem.config.mots.statuts_possibles(genre)));
     }
     let champ = d.option("champ");
     let voulu = champ.split_once('=').map(|(c, v)| (sans_accents(c.trim()), sans_accents(v.trim())));
@@ -591,14 +604,15 @@ fn liste(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let mut notes: Vec<&Note> = mem.notes.iter().filter(|n| {
         voulu.as_ref().is_none_or(|(c, v)| {
             n.champs.0.iter().any(|(nom, x)| sans_accents(nom) == *c && x.liste().iter().any(|x| citations(&sans_accents(x), v) > 0))
-        }) && (genre.is_empty() || n.genre() == genre) && if statut.is_empty() { n.statut() != "remplace" } else { n.statut() == statut }
+        }) && mem.config.est_du_type(n, genre) && if statut.is_empty() { n.statut() != "remplace" } else { n.statut() == statut || n.mot_statut() == statut }
     }).collect();
     notes.sort_by(|a, b| (b.maj(), &b.chemin).cmp(&(a.maj(), &a.chemin)));
     let total = notes.len();
     notes.truncate(d.max(20));
     let mut lignes: Vec<String> = notes.iter().map(|n| {
         let e = n.etiquette();
-        format!("{} [{}] {} : {}", n.id, if e.is_empty() { n.genre() } else { e }, ou_rien(n.maj(), ""),
+        let montres: String = mem.config.montres(n).iter().map(|(c, v)| format!(" · {c} : {}", court(v, 40))).collect();
+        format!("{} [{}] {} : {}{montres}", n.id, if e.is_empty() { n.genre() } else { e }, ou_rien(n.maj(), ""),
                 presentation(n, 110))
     }).collect();
     if total > notes.len() {
@@ -610,7 +624,8 @@ fn liste(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         lignes.push(format!("{total} au total"));
     }
     let donnees: Vec<Value> = notes.iter().map(|n| {
-        json!({"id": n.id, "type": n.genre(), "statut": n.statut(), "chemin": n.chemin, "resume": n.resume})
+        json!({"id": n.id, "type": n.genre(), "statut": n.mot_statut(), "sens": n.statut(), "chemin": n.chemin, "resume": n.resume,
+            "champs": mem.config.montres(n).into_iter().collect::<BTreeMap<_, _>>()})
     }).collect();
     montrer(s, d, json!(donnees), lignes.join("\n"));
     Ok(())
@@ -662,11 +677,12 @@ fn nouveau(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let proches: Vec<&str> =
         trouvees.iter().map(|x| &mem.notes[x.note]).filter(|n| commun(n) >= 2).map(|n| n.chemin.as_str()).collect();
     let jour = date_du_jour();
-    let nom = if genre.nom == "decision" { format!("{jour}-{}", slug(&titre)) } else { slug(&titre) };
+    let nom = if genre.sens == "decision" { format!("{jour}-{}", slug(&titre)) } else { slug(&titre) };
     if let Some(i) = mem.resoudre(&nom, None).first() {
         return Err(format!("Une note « {nom} » existe déjà : {}", mem.notes[*i].chemin));
     }
-    let statut = if genre.nom == "question" { "statut: ouvert\n" } else if genre.humain { "statut: propose\n" } else { "" };
+    let depart = if genre.sens == "question" { "ouvert" } else if genre.humain { "propose" } else { "" };
+    let statut = if depart.is_empty() { String::new() } else { format!("statut: {}\n", mem.config.mots.mot_statut(&genre.nom, depart)) };
     let resume = if d.option("resume").is_empty() { "À COMPLÉTER en une phrase".into() } else { note::citer(d.option("resume")) };
     let dossier = if d.option("dossier").is_empty() { &genre.dossier } else { d.option("dossier") };
     let dossier = dossier.replace('\\', "/");
@@ -695,16 +711,16 @@ fn valider(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     if !mem.config.validateurs.is_empty() && !mem.config.validateurs.iter().any(|v| v == par) {
         return Err(format!("« {par} » ne figure pas dans les validateurs de memoire.toml : {}", mem.config.validateurs.join(", ")));
     }
-    if let Some((_, i, _)) = mem.entrants(n).iter().find(|e| e.0 == "remplace" && mem.notes[e.1].statut() == "valide") {
+    if let Some((_, i, ..)) = mem.entrants(n).iter().find(|e| e.0 == "remplace" && mem.notes[e.1].statut() == "valide") {
         return Err(format!("{} est remplacée par {} : crée une nouvelle note plutôt que de la valider", n.id, mem.notes[*i].id));
     }
     // Valider ne change pas le texte : `maj` reste, pour ne pas faire douter les notes qui en dépendent.
-    let remplacees = n.relation("remplace").iter().filter(|x| !externe(x)).map(|x| mem.une(x)).collect::<Resultat<Vec<_>>>()?;
+    let remplacees = n.relation("remplace").filter(|x| !externe(x)).map(|x| mem.une(x)).collect::<Resultat<Vec<_>>>()?;
     let jour = date_du_jour().to_string();
-    modifier_entete(&mem.racine.join(&n.chemin), &[("statut", "valide"), ("valide_par", &note::citer(par)), ("verifie", &jour), ("texte_valide", &n.empreinte_validee())])?;
+    modifier_entete(&mem.racine.join(&n.chemin), &mem.config.mots, &[("statut", mem.config.mots.mot_statut(&n.genre(), "valide")), ("valide_par", &note::citer(par)), ("verifie", &jour), ("texte_valide", &n.empreinte_validee())])?;
     *s += &format!("{} : valide, par {par}\n", n.id);
     for r in remplacees {
-        modifier_entete(&mem.racine.join(&r.chemin), &[("statut", "remplace"), ("verifie", &jour)])?;
+        modifier_entete(&mem.racine.join(&r.chemin), &mem.config.mots, &[("statut", mem.config.mots.mot_statut(&r.genre(), "remplace")), ("verifie", &jour)])?;
         *s += &format!("{} : remplacée\n", r.id);
     }
     Ok(())
@@ -715,13 +731,13 @@ fn revu(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     refuser_objet(n)?;
     let jour = date_du_jour().to_string();
     let connues: Vec<(String, String)> =
-        n.relation("depend_de").iter().filter_map(|nom| mem.amont(n, nom).map(|a| (cle_relue(nom), version(nom, a)))).collect();
+        n.relation("depend_de").filter_map(|nom| mem.amont(n, nom).map(|a| (cle_relue(nom), version(nom, a)))).collect();
     let mut champs = vec![("verifie", jour)];
     if !connues.is_empty() {
         champs.push(("relu_avec", liste_relu(&connues)));
     }
     let champs: Vec<(&str, &str)> = champs.iter().map(|(c, v)| (*c, v.as_str())).collect();
-    modifier_entete(&mem.racine.join(&n.chemin), &champs)?;
+    modifier_entete(&mem.racine.join(&n.chemin), &mem.config.mots, &champs)?;
     *s += &format!("{} : relue, toujours vraie\n", n.id);
     Ok(())
 }
@@ -796,7 +812,7 @@ impl Avant<'_> {
     fn lire(&self, chemin: &str) -> Option<(Note, Vec<Note>)> {
         let texte = git(&self.mem.racine, &["show", &format!("{}:{}{chemin}", self.base, self.prefixe)]).ok()?;
         let texte = texte.strip_prefix('\u{feff}').unwrap_or(&texte).replace("\r\n", "\n");
-        let mut n = Note::depuis(texte, chemin.into(), &self.mem.config.relations);
+        let mut n = Note::depuis(texte, chemin.into(), &self.mem.config.mots);
         let objets = objet::extraire(&mut n, &self.mem.config.objets);
         Some((n, objets))
     }
@@ -850,10 +866,10 @@ fn comparer(mem: &Memoire, reference: &str) -> Resultat<(Vec<Constat>, Vec<Strin
         if mem.config.genre(&n.genre()).is_some_and(|g| g.humain) {
             a_valider.push(n.chemin.clone());
         }
-        pilotage |= ["decision", "question"].contains(&n.genre().as_str());
+        pilotage |= ["decision", "question"].contains(&mem.config.sens_genre(n).as_str());
         // Une date ou un statut modifié ne rend pas faux ce qui en dépend.
         let meme_texte = ancien.as_ref().is_some_and(|a| a.empreinte() == n.empreinte());
-        for (_, i, _) in mem.entrants(n).iter().filter(|e| e.0 == "depend_de" && !meme_texte) {
+        for (_, i, ..) in mem.entrants(n).iter().filter(|e| e.0 == "depend_de" && !meme_texte) {
             let autre = &mem.notes[*i].chemin;
             if !touchees.iter().any(|t| t.chemin == *autre) && !a_relire.iter().any(|(c, _)| c == autre) {
                 a_relire.push((autre.clone(), n.id.clone()));
@@ -914,7 +930,7 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
     a_controler.extend(mem.temoins(&noms).iter().map(|n| n.chemin.clone()));
     for n in &modifiees {
         a_controler.extend(mem.entrants(n).iter().filter(|e| e.0 == "depend_de").map(|e| mem.notes[e.1].chemin.clone()));
-        a_controler.extend(n.relation("remplace").iter().filter_map(|x| mem.amont(n, x)).map(|x| x.chemin.clone()));
+        a_controler.extend(n.relation("remplace").filter_map(|x| mem.amont(n, x)).map(|x| x.chemin.clone()));
     }
     let ailleurs = ["preuve", "s'appuie sur", "remplacée par"];
     let mut erreurs: Vec<String> = mem.verifier(Some(date_du_jour()), Some(&a_controler))?.iter()
@@ -951,7 +967,7 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
             }
         }
     }
-    raisons.extend(dire_erreurs(&erreurs));
+    raisons.extend(dire_erreurs(&erreurs, " dans les notes que tu as modifiées, ou à cause d'un fichier que tu as modifié"));
     raisons.extend(dire_doutes(&mem, &mut suivi, &session, |amont| notes.contains(amont.fichier())));
     raisons.extend(dire_validees(&validees));
     let descendues = ecritures_plus_bas(&mem)?;
@@ -988,7 +1004,7 @@ fn fin_sans_git(d: &Demande, mut mem: Memoire, session: &str, s: &mut String) ->
         }
     }
     let mut raisons = vec![];
-    raisons.extend(dire_erreurs(&erreurs));
+    raisons.extend(dire_erreurs(&erreurs, ""));
     raisons.extend(dire_doutes(&mem, &mut suivi, session, |_| true));
     raisons.extend(dire_validees(&validees));
     conclure(&suivi, &raisons, s)
@@ -1002,8 +1018,8 @@ fn conclure(suivi: &Suivi, raisons: &[String], s: &mut String) -> Resultat<()> {
     Ok(())
 }
 
-fn dire_erreurs(erreurs: &[String]) -> Option<String> {
-    (!erreurs.is_empty()).then(|| format!("La mémoire a des erreurs dans les notes que tu as modifiées, ou à cause d'un fichier que tu as modifié. Corrige-les :\n{}", quelques(erreurs)))
+fn dire_erreurs(erreurs: &[String], ou: &str) -> Option<String> {
+    (!erreurs.is_empty()).then(|| format!("La mémoire a des erreurs{ou}. Corrige-les :\n{}", quelques(erreurs)))
 }
 
 fn dire_validees(validees: &[String]) -> Option<String> {
@@ -1013,7 +1029,7 @@ fn dire_validees(validees: &[String]) -> Option<String> {
 /// Les notes à relire, une seule fois par conversation pour un même changement.
 fn dire_doutes(mem: &Memoire, suivi: &mut Suivi, session: &str, concerne: impl Fn(&Note) -> bool) -> Option<String> {
     let mut douteuses = vec![];
-    for n in mem.actives().into_iter().filter(|n| n.statut() != "clos") {
+    for n in mem.actives().into_iter().filter(|n| !n.finie()) {
         for (nom, amont) in mem.changes(n) {
             if (externe(nom) || concerne(amont)) && suivi.premiere_fois(&format!("doute:{session}:{}:{nom}:{}", n.chemin, version(nom, amont))) {
                 douteuses.push(format!("- {} dépend de {nom}", n.id));
@@ -1032,7 +1048,7 @@ fn orphelins(mem: &Memoire, disparues: &[Note]) -> Vec<String> {
         return sortie;
     }
     for n in mem.actives() {
-        let cites = n.relations.iter().flat_map(|r| r.1.iter()).chain(n.liens.iter().map(|l| &l.0));
+        let cites = n.relations.iter().flat_map(|r| r.cibles.iter()).chain(n.liens.iter().map(|l| &l.0));
         let perdus: BTreeSet<&String> = cites.filter(|x| !externe(x) && noms.contains(&court(x)) && mem.resoudre(x, Some(n)).is_empty()).collect();
         sortie.extend(perdus.iter().map(|x| format!("- {} cite « {x} », supprimée ou renommée", n.chemin)));
     }
@@ -1047,7 +1063,7 @@ fn tenir_les_dates(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
         if let Some(ancien) = avant.note(&n.chemin)
             && ancien.champs.lire("maj") == n.champs.lire("maj") && ancien.empreinte_validee() != n.empreinte_validee()
         {
-            modifier_entete(&mem.racine.join(&n.chemin), &[("maj", &jour.to_string())])?;
+            modifier_entete(&mem.racine.join(&n.chemin), &mem.config.mots, &[("maj", &jour.to_string())])?;
             ecrit = true;
         }
     }
@@ -1085,7 +1101,7 @@ fn depuis_la_derniere_fois(mem: &Memoire) -> Resultat<(BTreeSet<String>, String,
 fn retenir_versions(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
     let mem = avant.mem;
     let mut ecrit = false;
-    for n in mem.actives().into_iter().filter(|n| n.statut() != "clos") {
+    for n in mem.actives().into_iter().filter(|n| !n.finie()) {
         let deja = n.relu_avec();
         let mut connues = vec![];
         let mut nouvelle = false;
@@ -1103,7 +1119,7 @@ fn retenir_versions(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
             }
         }
         if nouvelle {
-            modifier_entete(&mem.racine.join(&n.chemin), &[("relu_avec", &liste_relu(&connues))])?;
+            modifier_entete(&mem.racine.join(&n.chemin), &mem.config.mots, &[("relu_avec", &liste_relu(&connues))])?;
             ecrit = true;
         }
     }

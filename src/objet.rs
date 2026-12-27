@@ -2,7 +2,7 @@
 //!
 //! Il se cherche, se lit et se cite comme une note, mais reste dans son tableau : rien n'est recopié.
 
-use crate::memoire::STATUTS;
+use crate::vocabulaire::STATUTS;
 use crate::note::{Champs, Note, Valeur};
 use crate::texte::*;
 use regex::Regex;
@@ -111,7 +111,8 @@ fn cellules(ligne: &str) -> Vec<String> {
     sortie
 }
 
-fn separateur(ligne: &str) -> bool {
+/// La ligne de tirets sous les noms de colonnes d'un tableau.
+pub fn separateur(ligne: &str) -> bool {
     let l = ligne.trim();
     l.starts_with('|') && l.contains('-') && l.chars().all(|c| "|-: ".contains(c))
 }
