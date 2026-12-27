@@ -4,6 +4,7 @@ use crate::texte::*;
 use chrono::NaiveDate;
 use regex::Regex;
 use std::fs;
+use std::io::Write;
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -23,7 +24,9 @@ regle!(TITRE, r"^(#{1,6})\s+(.+?)\s*#*$");
 regle!(LIEN, r"!?\[\[([^\]\n]+)\]\]");
 regle!(LIEN_MD, r"\]\(<?([^)\s>#]+\.md)(?:#[^)>]*)?>?\)");
 regle!(CODE, r"`[^`]*`");
-regle!(MISE_EN_FORME, r"[*_`]|\[\[|\]\]|\]\([^)]*\)|\[");
+// Le code et les formules : `$[[1,m]]$` n'est pas un lien. « 5 $ » n'ouvre pas une formule.
+regle!(HORS_TEXTE, r"`[^`]*`|\$\$.*?\$\$|\$[^\s$](?:[^$]*[^\s$])?\$");
+regle!(MISE_EN_FORME, r"[*`]|\b_+\B|\B_+\b|\[\[|\]\]|\]\([^)]*\)|\[");
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Valeur {
@@ -80,24 +83,43 @@ impl Champs {
 
 fn scalaire(brut: &str) -> String {
     let brut = brut.trim();
-    let mut c = brut.chars();
-    if let (Some(a), Some(b)) = (c.next(), c.next_back())
-        && a == b
-        && (a == '"' || a == '\'')
-    {
-        return brut[1..brut.len() - 1].into();
+    if let Some(g) = brut.chars().next().filter(|c| ['"', '\''].contains(c)) {
+        let (mut texte, mut c) = (String::new(), brut[1..].char_indices().peekable());
+        while let Some((i, x)) = c.next() {
+            let suivant = c.peek().map(|s| s.1);
+            if x == g && !(g == '\'' && suivant == Some('\'')) {
+                // Après le guillemet fermant, seul un commentaire est permis.
+                let suite = &brut[i + 2..];
+                if suite.is_empty() || suite.starts_with([' ', '\t']) && suite.trim_start().starts_with('#') {
+                    return texte;
+                }
+                break;
+            }
+            // `\"` et `\\` entre guillemets, `''` entre apostrophes. Le reste, comme `\lambda`, est gardé tel quel.
+            let double = if g == '"' { x == '\\' && [Some('"'), Some('\\')].contains(&suivant) } else { x == g };
+            texte.push(if double { c.next().unwrap().1 } else { x });
+        }
     }
     COMMENTAIRE.replace(brut, "").into_owned()
+}
+
+/// Une valeur d'en-tête qui sera relue à l'identique : sur une ligne, entre guillemets seulement s'il le faut.
+pub fn citer(texte: &str) -> String {
+    let t = texte.split_whitespace().collect::<Vec<_>>().join(" ");
+    let simple = t.starts_with(char::is_alphanumeric) && !t.contains(": ") && !t.contains(" #") && !t.ends_with(':');
+    if simple { t } else { format!("\"{}\"", t.replace('\\', "\\\\").replace('"', "\\\"")) }
 }
 
 fn liste(brut: &str) -> Vec<String> {
     let brut = brut.trim();
     let (mut morceaux, mut courant, mut guillemet, mut niveau) = (vec![], String::new(), None, 0);
+    let mut echappe = false;
     for c in brut[1..brut.len() - 1].chars() {
         if let Some(g) = guillemet {
-            if c == g {
+            if c == g && !echappe {
                 guillemet = None;
             }
+            echappe = g == '"' && c == '\\' && !echappe;
         } else if (c == '"' || c == '\'') && courant.trim().is_empty() {
             guillemet = Some(c);
         } else if c == '[' {
@@ -152,6 +174,39 @@ pub fn lire_entete(lignes: &[&str]) -> (Champs, usize) {
     (champs, fin + 1)
 }
 
+/// Retire le gras, les liens et le code, sans toucher aux formules.
+fn sans_mise_en_forme(texte: &str) -> String {
+    let (mut sortie, mut fin) = (String::new(), 0);
+    for m in HORS_TEXTE.find_iter(texte).filter(|m| m.as_str().starts_with('$')) {
+        sortie += &MISE_EN_FORME.replace_all(&texte[fin..m.start()], "");
+        sortie += m.as_str();
+        fin = m.end();
+    }
+    sortie + &MISE_EN_FORME.replace_all(&texte[fin..], "")
+}
+
+/// Première ligne d'en-tête que cet outil ne sait pas lire, comme une liste de champs imbriqués.
+fn ligne_incomprise(lignes: &[&str], corps: usize) -> Option<usize> {
+    let (mut avant, mut en_liste) = ("", false);
+    for (i, l) in lignes.iter().enumerate().take(corps.saturating_sub(1)).skip(1).filter(|x| !x.1.trim().is_empty() && !x.1.trim().starts_with('#')) {
+        if let Some(t) = CLE.captures(l) {
+            avant = t.get(2).map_or("vide", |m| m.as_str().trim());
+            if avant.starts_with('{') || (avant.starts_with('[') && !avant.ends_with(']') && !avant.contains("] #")) {
+                return Some(i + 1);
+            }
+            en_liste = false;
+        } else if let Some(p) = PUCE.find(l) {
+            if avant.is_empty() || CLE.is_match(&l[p.end()..]) {
+                return Some(i + 1);
+            }
+            en_liste = true;
+        } else if en_liste || avant.is_empty() || !l.starts_with([' ', '\t']) || (avant == "vide" && CLE.is_match(l.trim())) {
+            return Some(i + 1);
+        }
+    }
+    None
+}
+
 /// Noms de notes cités dans un champ de relation, avec ou sans [[ ]].
 pub fn cibles(valeurs: &[String]) -> Vec<String> {
     let coins: &[char] = &['[', ']', '"', '\'', ' '];
@@ -159,6 +214,7 @@ pub fn cibles(valeurs: &[String]) -> Vec<String> {
 }
 
 pub fn modifier_entete(chemin: &Path, nouveaux: &[(&str, &str)]) -> Resultat<()> {
+    let _verrou = verrouiller(chemin);
     let brut = fs::read_to_string(chemin).map_err(|e| format!("{} : {e}", chemin.display()))?;
     let texte = brut.trim_start_matches('\u{feff}').replace("\r\n", "\n");
     let mut lignes: Vec<&str> = texte.split('\n').collect();
@@ -183,15 +239,63 @@ pub fn modifier_entete(chemin: &Path, nouveaux: &[(&str, &str)]) -> Resultat<()>
         }
     }
     let sortie = format!("---\n{}\n---\n{}", entete.join("\n"), lignes[debut..].join("\n"));
-    ecrire(chemin, &sortie)
+    remplacer(chemin, &sortie)
+}
+
+/// Un seul programme à la fois modifie ce fichier. Le verrou, hors du projet, tombe tout seul à la fin du programme.
+fn verrouiller(chemin: &Path) -> Option<fs::File> {
+    let nom = format!("memoire-{}.verrou", empreinte(&fs::canonicalize(chemin).unwrap_or(chemin.into()).to_string_lossy()));
+    let f = fs::File::options().create(true).append(true).open(std::env::temp_dir().join(nom)).ok()?;
+    f.lock().ok()?;
+    Some(f)
+}
+
+/// Remplace un fichier d'un seul coup : un lecteur voit l'ancien texte ou le nouveau, jamais un fichier vide.
+fn remplacer(chemin: &Path, texte: &str) -> Resultat<()> {
+    let faire = || {
+        let but = fs::canonicalize(chemin).unwrap_or(chemin.into()); // un lien symbolique reste un lien
+        let dossier = but.parent().unwrap();
+        fs::create_dir_all(dossier)?;
+        let provisoire = dossier.join(format!(".memoire-{}.tmp", std::process::id()));
+        let ecrit = fs::write(&provisoire, texte).and_then(|_| {
+            if let Ok(m) = fs::metadata(&but) {
+                fs::set_permissions(&provisoire, m.permissions())?;
+            }
+            // Sous Windows, un antivirus ou un éditeur peut tenir le fichier un court instant.
+            let mut essais = 0;
+            loop {
+                match fs::rename(&provisoire, &but) {
+                    Err(e) if essais < 20 && cfg!(windows) && e.kind() == std::io::ErrorKind::PermissionDenied => {
+                        essais += 1;
+                        std::thread::sleep(std::time::Duration::from_millis(25));
+                    }
+                    r => return r,
+                }
+            }
+        });
+        if ecrit.is_err() {
+            let _ = fs::remove_file(&provisoire);
+        }
+        ecrit
+    };
+    faire().map_err(|e: std::io::Error| format!("{} : {e}", chemin.display()))
 }
 
 pub fn ecrire(chemin: &Path, texte: &str) -> Resultat<()> {
+    let _verrou = verrouiller(chemin);
+    remplacer(chemin, texte)
+}
+
+/// Crée un fichier, sans jamais en écraser un.
+pub fn creer(chemin: &Path, texte: &str) -> Resultat<()> {
     let faire = || {
         fs::create_dir_all(chemin.parent().unwrap())?;
-        fs::write(chemin, texte)
+        fs::File::create_new(chemin)?.write_all(texte.as_bytes())
     };
-    faire().map_err(|e: std::io::Error| format!("{} : {e}", chemin.display()))
+    faire().map_err(|e: std::io::Error| match e.kind() {
+        std::io::ErrorKind::AlreadyExists => format!("{} existe déjà", chemin.display()),
+        _ => format!("{} : {e}", chemin.display()),
+    })
 }
 
 pub fn lire_texte(chemin: &Path) -> Resultat<String> {
@@ -213,6 +317,10 @@ pub struct Note {
     pub champs: Champs,
     pub titre: String,
     pub resume: String,
+    /// Faux si le résumé vient du premier paragraphe, faute de mieux.
+    pub resume_ecrit: bool,
+    /// Ligne de l'en-tête qui n'a pas pu être lue, 0 s'il n'y en a pas.
+    pub incomprise: usize,
     pub corps: usize,
     pub theme: String,
     pub sections: Vec<Section>,
@@ -258,12 +366,14 @@ impl Note {
     }
     /// Une ligne de tableau. Son chemin finit par son numéro de ligne, donc il reste unique.
     pub fn objet(id: &str, fichier: &str, ligne: usize, texte: &str, titre: String, champs: Champs) -> Note {
-        let titre = court(MISE_EN_FORME.replace_all(&titre, "").trim(), 200);
+        let titre = court(sans_mise_en_forme(&titre).trim(), 200);
         Note {
             id: id.into(),
             chemin: format!("{fichier}:{ligne}"),
             champs,
             resume: titre.clone(),
+            resume_ecrit: true,
+            incomprise: 0,
             titre,
             corps: 0,
             theme: String::new(),
@@ -320,6 +430,32 @@ impl Note {
         self.texte.split('\n').skip(debut - 1).take(fin + 1 - debut).collect::<Vec<_>>().join("\n")
     }
 
+    /// Le paragraphe autour d'une ligne. Dans un tableau, l'en-tête et cette seule ligne.
+    pub fn autour(&self, ligne: usize, budget: usize) -> Option<String> {
+        let lignes: Vec<&str> = self.texte.split('\n').collect();
+        let i = ligne.checked_sub(1).filter(|i| *i < lignes.len())?;
+        let mut debut = i;
+        let mut fin = i;
+        let tableau = lignes[i].trim_start().starts_with('|');
+        let suit = |l: &str| !l.trim().is_empty() && l.trim_start().starts_with('|') == tableau;
+        if lignes[i].trim().is_empty() {
+            return Some(String::new());
+        }
+        while debut > self.corps && suit(lignes[debut - 1]) {
+            debut -= 1;
+        }
+        if tableau {
+            let mut choisies = lignes[debut..(debut + 2).min(i)].to_vec();
+            choisies.push(lignes[i]);
+            return Some(choisies.join("\n"));
+        }
+        while fin + 1 < lignes.len() && suit(lignes[fin + 1]) {
+            fin += 1;
+        }
+        let texte = lignes[debut..=fin].join("\n");
+        Some(if tokens(&texte) > budget { lignes[i].into() } else { texte })
+    }
+
     /// Une section, ou à défaut un théorème, une définition ou un encadré, d'après un bout de son titre.
     pub fn passage(&self, nom: &str) -> Option<Section> {
         let cherche = espaces_simples(&sans_accents(nom));
@@ -333,8 +469,9 @@ impl Note {
         if cherche.is_empty() {
             return None;
         }
+        let exact = |titre: &str| espaces_simples(&sans_accents(titre)) == cherche;
         let copie = |s: &Section| Section { titre: s.titre.clone(), ligne: s.ligne, fin: s.fin, niveau: s.niveau };
-        if let Some(s) = self.sections.iter().find(|s| convient(&s.titre)) {
+        if let Some(s) = self.sections.iter().find(|s| exact(&s.titre)).or_else(|| self.sections.iter().find(|s| convient(&s.titre))) {
             return Some(copie(s));
         }
         let lignes: Vec<&str> = self.texte.split('\n').collect();
@@ -366,7 +503,7 @@ impl Note {
         let lignes: Vec<&str> = texte.split('\n').collect();
         let (champs, corps) = lire_entete(&lignes);
         let (mut sections, mut liens): (Vec<Section>, Vec<(String, usize)>) = (vec![], vec![]);
-        let (mut h1, mut premier, mut dans_code) = (String::new(), "", "");
+        let (mut h1, mut ligne_h1, mut premier, mut dans_code) = (String::new(), 0, "", "");
         for (i, ligne) in lignes.iter().enumerate().skip(corps) {
             let nue = ligne.trim_start();
             if nue.starts_with("```") || nue.starts_with("~~~") {
@@ -384,7 +521,7 @@ impl Note {
             if ligne.starts_with('#') {
                 if let Some(t) = TITRE.captures(ligne) {
                     if t[1].len() == 1 && h1.is_empty() {
-                        h1 = t[2].to_string();
+                        (h1, ligne_h1) = (t[2].to_string(), i + 1);
                     } else {
                         sections.push(Section { titre: t[2].into(), ligne: i + 1, fin: lignes.len(), niveau: t[1].len() });
                     }
@@ -394,7 +531,7 @@ impl Note {
                 premier = nue;
             }
             if ligne.contains("[[") {
-                for m in LIEN.captures_iter(&CODE.replace_all(ligne, "")) {
+                for m in LIEN.captures_iter(&HORS_TEXTE.replace_all(ligne, "")) {
                     let avant = m[1].split('|').next().unwrap().split('#').next().unwrap();
                     let cible = avant.trim_end_matches('\\').trim();
                     if !cible.is_empty() {
@@ -409,6 +546,12 @@ impl Note {
                     }
                 }
             }
+        }
+        // Plusieurs titres de premier niveau : aucun n'est celui de la note, ce sont des sections.
+        let plusieurs = sections.iter().any(|s| s.niveau == 1);
+        if plusieurs {
+            sections.push(Section { titre: h1.clone(), ligne: ligne_h1, fin: lignes.len(), niveau: 1 });
+            sections.sort_by_key(|s| s.ligne);
         }
         for k in 0..sections.len() {
             if let Some(x) = sections[k + 1..].iter().find(|x| x.niveau <= sections[k].niveau) {
@@ -427,15 +570,20 @@ impl Note {
             if t.is_empty() { champs.texte(b) } else { t }
         };
         let mut titre = ou("titre", "title");
+        if titre.is_empty() && (plusieurs || h1.is_empty()) {
+            titre = champs.texte("name");
+        }
         if titre.is_empty() {
             titre = if h1.is_empty() { id.clone() } else { h1 };
         }
         let mut resume = ou("resume", "description");
+        let resume_ecrit = !resume.is_empty();
         if resume.is_empty() && !premier.is_empty() {
-            resume = court(&MISE_EN_FORME.replace_all(premier, ""), 160);
+            resume = court(&sans_mise_en_forme(premier), 160);
         }
         let relations = relations.iter().filter(|r| champs.lire(r).is_some()).map(|r| (r.clone(), cibles(&champs.liste(r)))).collect();
         let taille = tokens(&texte);
-        Note { id, chemin: rel, champs, titre, resume, corps, theme, sections, liens, relations, taille, texte, ligne: 0, sans_objets: None }
+        let incomprise = ligne_incomprise(&lignes, corps).unwrap_or(0);
+        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, relations, taille, texte, ligne: 0, sans_objets: None }
     }
 }

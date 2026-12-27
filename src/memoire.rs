@@ -14,6 +14,8 @@ type Resultat<T> = Result<T, String>;
 
 pub const STATUTS: [&str; 5] = ["propose", "valide", "remplace", "ouvert", "clos"];
 const NIVEAUX: [(&str, i64); 3] = [("sur", 30), ("equilibre", 90), ("econome", 0)];
+/// Jamais des notes, à tout niveau du projet.
+const TOUJOURS_IGNORES: [&str; 1] = ["node_modules"];
 const HORS_NOTES: [&str; 5] = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "ETAT.md", "README.md"];
 const DEFAUTS: &str = r#"
 relations = ["depend_de", "remplace", "contredit"]
@@ -192,7 +194,7 @@ fn fichiers(dossier: &Path, prefixe: &str, ignores: &[String], sortie: &mut Vec<
     }
     for (nom, e) in &entrees {
         let rel = format!("{prefixe}{nom}");
-        if !nom.starts_with('.') && !ignores.contains(&rel) && e.file_type().is_ok_and(|t| t.is_dir()) {
+        if !nom.starts_with('.') && !ignores.contains(&rel) && !TOUJOURS_IGNORES.contains(&nom.as_str()) && e.file_type().is_ok_and(|t| t.is_dir()) {
             fichiers(&e.path(), &format!("{rel}/"), ignores, sortie)?;
         }
     }
@@ -224,6 +226,8 @@ pub struct Memoire {
     entrants: OnceLock<Vec<Vec<Entrant>>>,
     projets: OnceLock<Resultat<Vec<Projet>>>,
     doutes: OnceLock<Vec<Option<String>>>,
+    /// Noms des Markdown présents dans le projet, mais hors de la mémoire.
+    hors_memoire: OnceLock<HashSet<String>>,
 }
 
 pub struct Trouvaille {
@@ -231,6 +235,8 @@ pub struct Trouvaille {
     pub ligne: usize,
     pub section: String,
     pub extrait: String,
+    /// Lignes d'autres sections qui répondent aussi bien.
+    pub aussi: Vec<usize>,
 }
 
 pub struct Reponse {
@@ -238,6 +244,8 @@ pub struct Reponse {
     pub absents: Vec<(String, Vec<String>)>,
     /// Mots présents seulement dans des notes écartées par défaut : journal, notes remplacées.
     pub ecartes: Vec<String>,
+    /// Mots présents seulement dans des notes d'un autre type que celui demandé.
+    pub autre_type: Vec<String>,
     pub resultats: Vec<Trouvaille>,
 }
 
@@ -300,6 +308,11 @@ pub fn parent(chemin: &str) -> &str {
     chemin.rsplit_once('/').map_or("", |x| x.0)
 }
 
+fn quelques_noms(noms: &[&str]) -> String {
+    let reste = if noms.len() > 5 { format!(" et {} autres", noms.len() - 5) } else { String::new() };
+    noms[..noms.len().min(5)].join(", ") + &reste
+}
+
 impl Memoire {
     pub fn ouvrir(racine: &Path) -> Resultat<Memoire> {
         let racine = absolu(racine);
@@ -338,13 +351,14 @@ impl Memoire {
             let mut siens = vec![n.id.clone()];
             siens.extend(n.chemin.rsplit('/').next().unwrap().strip_suffix(".md").map(str::to_string));
             siens.extend(n.aliases());
+            siens.extend(Some(n.champs.texte("id")).filter(|x| !x.is_empty() && !n.est_objet()));
             let siens: BTreeSet<String> = siens.iter().map(|x| sans_accents(x)).collect();
             for nom in siens {
                 par_nom.entry(nom.clone()).or_insert_with(|| { noms.push(nom); vec![] }).push(i);
             }
         }
         let par_chemin = notes.iter().enumerate().map(|(i, n)| (n.chemin.clone(), i)).collect();
-        Ok(Memoire { racine, config, notes, premier_objet, par_chemin, par_nom, noms, entrants: OnceLock::new(), projets: OnceLock::new(), doutes: OnceLock::new() })
+        Ok(Memoire { racine, config, notes, premier_objet, par_chemin, par_nom, noms, entrants: OnceLock::new(), projets: OnceLock::new(), doutes: OnceLock::new(), hors_memoire: OnceLock::new() })
     }
 
     pub fn projets(&self) -> Resultat<&[Projet]> {
@@ -366,6 +380,10 @@ impl Memoire {
             }
             if let Some(i) = self.numero(nom) {
                 return vec![i];
+            }
+            // Un chemin exact vers un fichier hors de la mémoire ne désigne pas une autre note du même nom.
+            if nom.contains('/') && depuis.is_some_and(|n| self.racine.join(parent(&n.chemin)).join(nom).is_file()) {
+                return vec![];
             }
             nom = court;
         }
@@ -475,6 +493,11 @@ impl Memoire {
         tous[note].as_deref()
     }
 
+    /// Vrai si une note est à revérifier ou contredite, sans tenir compte de la date du jour.
+    pub fn en_doute(&self, n: &Note) -> bool {
+        self.doute(self.par_chemin[&n.chemin]).is_some() || !n.relation("contredit").is_empty() || self.entrants(n).iter().any(|e| e.0 == "contredit")
+    }
+
     /// Les notes actives dont une preuve se trouve dans l'un de ces fichiers.
     pub fn temoins(&self, fichiers: &BTreeSet<String>) -> Vec<&Note> {
         let cite = |p: &String| fichiers.contains(&normaliser(p.split_once("::").map_or(p.as_str(), |x| x.0).trim()));
@@ -505,8 +528,43 @@ impl Memoire {
         sortie
     }
 
+    /// Vrai si un lien désigne un fichier du projet qui n'est pas une note : dossier ignoré, AGENTS.md, code.
+    fn hors_memoire(&self, nom: &str, depuis: &str) -> bool {
+        if self.racine.join(nom).is_file() || self.racine.join(parent(depuis)).join(nom).is_file() {
+            return true;
+        }
+        let noms = self.hors_memoire.get_or_init(|| {
+            let mut tous = vec![];
+            for d in self.config.ignores.iter().filter(|d| *d != "index" && self.racine.join(d).is_dir()) {
+                let _ = fichiers(&self.racine.join(d), &format!("{d}/"), &[], &mut tous);
+            }
+            tous.extend(HORS_NOTES.iter().filter(|f| self.racine.join(f).is_file()).map(|f| f.to_string()));
+            tous.iter().map(|c| sans_accents(c.rsplit('/').next().unwrap().trim_end_matches(".md"))).collect()
+        });
+        noms.contains(&sans_accents(nom.rsplit('/').next().unwrap().trim_end_matches(".md")))
+    }
+
+    /// Vrai si une date absente laisse croire à tort que tout va bien : l'âge ou une dépendance se contrôle par la date.
+    fn date_utile(&self, n: &Note) -> bool {
+        let limite = self.config.genre(&n.genre()).and_then(|g| g.fraicheur).unwrap_or(self.config.jours);
+        !["remplace", "clos"].contains(&n.statut().as_str())
+            && (limite != 0 || n.relation("depend_de").iter().any(|d| !n.relu_avec().iter().any(|x| x.0 == cle_relue(d))))
+    }
+
+    /// Les liens du fichier lu en premier.
+    pub fn verifier_etat(&self) -> Vec<Constat> {
+        let Ok(etat) = Note::analyser(&self.racine, "ETAT.md".into(), &[]) else { return vec![] };
+        etat.liens.iter().filter(|(nom, _)| !externe(nom) && self.casse(nom, &etat))
+            .map(|(nom, ligne)| Constat { erreur: self.config.liens_casses == "erreur", ou: format!("ETAT.md:{ligne}"), message: format!("lien cassé [[{nom}]]") })
+            .collect()
+    }
+
+    fn casse(&self, nom: &str, n: &Note) -> bool {
+        self.resoudre(nom, Some(n)).is_empty() && (!nom.contains('.') || nom.ends_with(".md")) && !self.hors_memoire(nom, &n.chemin)
+    }
+
     pub fn est_journal(&self, n: &Note) -> bool {
-        self.config.journal.iter().any(|j| n.chemin.split('/').next() == Some(j))
+        self.config.journal.iter().any(|j| n.chemin.strip_prefix(j.trim_matches('/')).is_some_and(|r| r.starts_with('/')))
     }
 
     pub fn actives(&self) -> Vec<&Note> {
@@ -566,6 +624,7 @@ impl Memoire {
         let total: usize = comptes.iter().map(|c| c.1).sum();
         let nombre = notes.len() as f64;
         let moyenne = if total == 0 { 1.0 } else { total as f64 / nombre };
+        let raretes: Vec<f64> = freq.iter().map(|f| (1.0 + (nombre - *f as f64 + 0.5) / (*f as f64 + 0.5)).ln()).collect();
         let mut scores: Vec<(f64, &Note, bool)> = vec![];
         for (n, (poids, longueur, taille_titre, dans_titre, definition)) in notes.iter().zip(&comptes) {
             let presents = poids.iter().filter(|p| **p > 0).count();
@@ -573,9 +632,8 @@ impl Memoire {
                 continue;
             }
             let mut s = 0.0;
-            for (p, f) in poids.iter().zip(&freq).filter(|x| *x.0 > 0) {
-                let (p, f) = (*p as f64, *f as f64);
-                let idf = (1.0 + (nombre - f + 0.5) / (f + 0.5)).ln();
+            for (p, idf) in poids.iter().zip(&raretes).filter(|x| *x.0 > 0) {
+                let p = *p as f64;
                 s += idf * p * 2.2 / (p + 1.2 * (0.4 + 0.6 * *longueur as f64 / moyenne));
             }
             s *= (presents as f64 / voulus.len() as f64).powi(2);
@@ -587,48 +645,59 @@ impl Memoire {
         let meilleur = scores.iter().map(|x| x.0).fold(0.0, f64::max);
         let resultats = scores.iter().take(limite)
             .filter(|x| x.2 || x.0 >= 0.25 * meilleur) // la queue faible coûte sans servir
-            .map(|x| self.meilleur_passage(x.1, &voulus, &identifiants)).collect();
-        let (mut absents, mut ecartes) = (vec![], vec![]);
+            .map(|x| self.meilleur_passage(x.1, &voulus, &raretes, &identifiants)).collect();
+        let (mut absents, mut ecartes, mut autre_type) = (vec![], vec![], vec![]);
         if freq.contains(&0) {
-            let ecartees: Vec<&Note> = self.notes.iter()
-                .filter(|n| !tout && (self.est_journal(n) || n.statut() == "remplace") && (genre.is_empty() || n.genre() == genre)).collect();
-            let vus = en_parallele(&ecartees, |n| compter(&sans_accents(&n.texte), &voulus));
+            let demandees: HashSet<&str> = notes.iter().map(|n| n.chemin.as_str()).collect();
+            let autres: Vec<&Note> = self.notes.iter().filter(|n| !demandees.contains(n.chemin.as_str())).collect();
+            let vus = en_parallele(&autres, |n| compter(&sans_accents(&n.texte), &voulus));
             let vocabulaire: BTreeSet<String> = en_parallele(&notes, |n| [n.tete(), n.milieu()].concat()).into_iter().flatten().collect();
             let vocabulaire: Vec<String> = vocabulaire.into_iter().collect();
             for (i, t) in voulus.iter().enumerate().filter(|x| freq[x.0] == 0) {
-                if vus.iter().any(|v| v[i] > 0) {
-                    ecartes.push(t.clone());
-                    continue;
+                let mot = mot_demande(demande, t);
+                let mut ou = autres.iter().zip(&vus).filter(|(_, v)| v[i] > 0).map(|x| x.0).peekable();
+                if ou.peek().is_none() {
+                    absents.push((mot, proches(t, &vocabulaire, 3, 0.75)));
+                } else if ou.any(|n| genre.is_empty() || n.genre() == genre) {
+                    ecartes.push(mot);
+                } else {
+                    autre_type.push(mot);
                 }
-                absents.push((t.clone(), proches(t, &vocabulaire, 3, 0.75)));
             }
         }
-        Ok(Reponse { total: scores.len(), absents, ecartes, resultats })
+        Ok(Reponse { total: scores.len(), absents, ecartes, autre_type, resultats })
     }
 
-    fn meilleur_passage(&self, n: &Note, voulus: &[String], identifiants: &[String]) -> Trouvaille {
+    /// La ligne qui réunit les mots les plus rares de la demande.
+    fn meilleur_passage(&self, n: &Note, voulus: &[String], raretes: &[f64], identifiants: &[String]) -> Trouvaille {
         if n.est_objet() {
-            return Trouvaille { note: self.par_chemin[&n.chemin], ligne: n.ligne, section: String::new(), extrait: String::new() };
+            return Trouvaille { note: self.par_chemin[&n.chemin], ligne: n.ligne, section: String::new(), extrait: String::new(), aussi: vec![] };
         }
         let lignes: Vec<&str> = n.cherchable().split('\n').collect();
-        let (mut meilleur, mut ligne) = (0, n.corps + 1);
+        let section = |ligne: usize| n.sections.iter().rev().find(|s| s.ligne <= ligne);
+        let (mut meilleur, mut ligne, mut aussi) = (0.0, n.corps + 1, vec![]);
         for (i, l) in lignes.iter().enumerate().skip(n.corps) {
             let plat = sans_accents(l);
             if identifiants.iter().any(|x| definit(&plat, x)) {
-                (meilleur, ligne) = (voulus.len(), i + 1);
+                (meilleur, ligne, aussi) = (1.0, i + 1, vec![]);
                 break;
             }
-            let presents = compter(&plat, voulus).iter().filter(|c| **c > 0).count();
-            if presents > meilleur {
-                (meilleur, ligne) = (presents, i + 1);
-                if presents == voulus.len() {
-                    break;
-                }
+            let score: f64 = compter(&plat, voulus).iter().zip(raretes).filter(|x| *x.0 > 0).map(|x| x.1).sum();
+            if score > meilleur {
+                (meilleur, ligne, aussi) = (score, i + 1, vec![]);
+            } else if score > 0.0 && score == meilleur {
+                aussi.push(i + 1);
             }
         }
-        let section = n.sections.iter().rev().find(|s| s.ligne <= ligne).map(|s| s.titre.clone()).unwrap_or_default();
-        let extrait = if meilleur > 0 { court(lignes[ligne - 1], 120) } else { String::new() };
-        Trouvaille { note: self.par_chemin[&n.chemin], ligne, section, extrait }
+        // Une ligne par section, et rien si le mot est partout.
+        let mut vues = vec![section(ligne).map(|s| s.ligne)];
+        aussi.retain(|l| { let s = section(*l).map(|s| s.ligne); let neuve = !vues.contains(&s); vues.push(s); neuve });
+        if aussi.len() > 3 {
+            aussi.clear();
+        }
+        let section = section(ligne).map(|s| s.titre.clone()).unwrap_or_default();
+        let extrait = if meilleur > 0.0 { court(lignes[ligne - 1], 120) } else { String::new() };
+        Trouvaille { note: self.par_chemin[&n.chemin], ligne, section, extrait, aussi }
     }
 
     // ---------------------------------------------------------------- contrôles
@@ -654,6 +723,24 @@ impl Memoire {
                 formes.insert(termes(&s), espaces_simples(&sans_accents(&s)));
             }
             self.verifier_objets(&mut dire);
+            for c in self.verifier_etat() {
+                dire(c.erreur, &c.ou, c.message);
+            }
+            let incomprises: Vec<String> = self.notes.iter().filter(|n| n.incomprise > 0).map(|n| format!("{}:{}", n.chemin, n.incomprise)).collect();
+            if !incomprises.is_empty() {
+                let noms: Vec<&str> = incomprises.iter().map(String::as_str).collect();
+                dire(false, "en-tête", format!("lignes non comprises, donc ignorées. Une liste s'écrit « depend_de: [\"[[a]]\", \"[[b]]\"] » : {}", quelques_noms(&noms)));
+            }
+            let sans_date: Vec<&str> = self.actives().into_iter().filter(|n| n.maj().is_none() && self.date_utile(n)).map(|n| n.id.as_str()).collect();
+            if !sans_date.is_empty() {
+                dire(false, "maj", format!("{} note(s) sans date, donc jamais signalée(s) comme ancienne(s) : {}", sans_date.len(), quelques_noms(&sans_date)));
+            }
+            let doubles: BTreeSet<&str> = self.actives().into_iter()
+                .filter(|n| self.par_nom[&sans_accents(&n.id)].iter().filter(|i| sans_accents(&self.notes[**i].id) == sans_accents(&n.id)).count() > 1)
+                .map(|n| n.id.as_str()).collect();
+            if !doubles.is_empty() {
+                dire(false, "noms", format!("portés par plusieurs notes, donc à préciser avec leur dossier : {}", quelques_noms(&doubles.into_iter().collect::<Vec<_>>())));
+            }
             for (a, b) in presque_pareils(&formes.into_values().collect::<Vec<_>>()) {
                 dire(false, "sujets", format!("« {a} » et « {b} » : même sujet ? Garde un seul mot"));
             }
@@ -733,12 +820,18 @@ impl Memoire {
             if n.champs.lire(cle).is_some() && n.champs.date(cle).is_none() {
                 dire(true, ici, format!("date {cle} illisible, attendu AAAA-MM-JJ"));
             }
+            if let (Some(jour), Some(d)) = (jour, n.champs.date(cle))
+                && cle != "revoir_le" && d > jour + chrono::Days::new(1)
+            {
+                dire(false, ici, format!("date {cle} dans le futur ({d}) : la note ne vieillira pas"));
+            }
         }
         for (cle, valeur) in &n.champs.0 {
             if !self.config.relations.contains(cle) && valeur.liste().iter().any(|v| v.contains("[[")) {
                 dire(false, ici, format!("« {cle} » n'est pas une relation connue ({})", self.config.relations.join(", ")));
             }
         }
+        let mut changees: Vec<String> = vec![]; // une seule ligne par note, même si plusieurs dépendances ont changé
         for (relation, noms) in &n.relations {
             for nom in noms {
                 if externe(nom) {
@@ -767,7 +860,7 @@ impl Memoire {
                     if cible.statut() == "remplace" {
                         dire(true, ici, format!("s'appuie sur {}, qui est remplacée", cible.id));
                     } else if let Some(quand) = a_change(n, nom, cible) {
-                        dire(false, ici, format!("à revérifier : {} a changé {quand}", cible.id));
+                        changees.push(format!("{} a changé {quand}", cible.id));
                     } else if let Some(amont) = self.doute(i) {
                         dire(false, ici, format!("à revérifier après {}, elle-même en doute depuis que {amont} a changé", cible.id));
                     }
@@ -776,6 +869,9 @@ impl Memoire {
                     dire(false, ici, format!("contradiction ouverte avec {}", cible.id));
                 }
             }
+        }
+        if !changees.is_empty() {
+            dire(false, ici, format!("à revérifier : {}", changees.join(", ")));
         }
         for (nom, ligne) in &n.liens {
             if externe(nom) {
@@ -786,11 +882,8 @@ impl Memoire {
             let ou = format!("{ici}:{ligne}");
             if trouves > 1 {
                 dire(false, &ou, format!("lien ambigu [[{nom}]] : précise le dossier"));
-            } else if trouves == 0 {
-                let present = self.racine.join(nom).is_file() || self.racine.join(parent(ici)).join(nom).is_file();
-                if !present && (!nom.contains('.') || nom.ends_with(".md")) {
-                    dire(self.config.liens_casses == "erreur", &ou, format!("lien cassé [[{nom}]]"));
-                }
+            } else if self.casse(nom, n) {
+                dire(self.config.liens_casses == "erreur", &ou, format!("lien cassé [[{nom}]]"));
             }
         }
         if n.texte.contains("\n<<<<<<< ") && n.texte.contains("\n>>>>>>> ") {
@@ -802,11 +895,19 @@ impl Memoire {
         for preuve in n.champs.liste("preuves") {
             let (fichier, passage) = preuve.split_once("::").unwrap_or((&preuve, ""));
             let (fichier, passage) = (fichier.trim(), passage.trim());
+            if preuve.starts_with("http://") || preuve.starts_with("https://") {
+                continue; // une source en ligne se cite, mais ne se contrôle pas d'ici
+            }
             let f = self.racine.join(fichier);
             if !f.is_file() {
                 dire(true, ici, format!("preuve introuvable : {fichier}"));
             } else if !passage.is_empty() && !espaces_simples(&lire_texte(&f)?).contains(&espaces_simples(passage)) {
-                dire(true, ici, format!("preuve périmée : « {} » n'est plus dans {fichier}", court(passage, 60)));
+                let octets = fs::read(&f).unwrap_or_default();
+                if octets.starts_with(b"%PDF") || octets.contains(&0) {
+                    dire(false, ici, format!("passage non contrôlable : {fichier} n'est pas du texte"));
+                } else {
+                    dire(true, ici, format!("preuve périmée : « {} » n'est plus dans {fichier}", court(passage, 60)));
+                }
             }
         }
         if let (Some(jour), Some(d)) = (jour, n.champs.date("revoir_le"))
@@ -866,6 +967,14 @@ impl Memoire {
         let debuts = ["à revérifier", "date de péremption", "preuve", "contradiction", "s'appuie", "modifiée après"];
         let mut sortie: Vec<String> = self.verifier(Some(jour), Some(&BTreeSet::from([n.chemin.clone()])))?
             .into_iter().map(|c| c.message).filter(|m| debuts.iter().any(|d| m.starts_with(d))).collect();
+        // On ne sait pas laquelle des deux est fausse : l'alerte vaut des deux côtés.
+        for (_, i, _) in self.entrants(n).iter().filter(|e| e.0 == "contredit") {
+            let autre = &self.notes[*i];
+            let texte = format!("contradiction ouverte avec {}", autre.id);
+            if !["remplace", "clos"].contains(&autre.statut().as_str()) && !sortie.contains(&texte) {
+                sortie.push(texte);
+            }
+        }
         if n.statut() == "propose" {
             sortie.push("proposition, pas une décision".into());
         }

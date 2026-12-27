@@ -120,7 +120,7 @@ statuts = { "✅" = "valide", "🟡" = "propose" }
 
 ## Installer
 
-Le programme, une fois par machine, avec [Rust](https://rustup.rs) 1.88 ou plus :
+Le programme, une fois par machine, avec [Rust](https://rustup.rs) 1.89 ou plus :
 
 ```sh
 cargo install --locked --git https://github.com/parzival-data/memoire-ia

@@ -357,6 +357,11 @@ pub fn termes(texte: &str) -> Vec<String> {
     mots(&sans_accents(texte)).filter_map(racine_mot).collect()
 }
 
+/// Le mot tel qu'il a été demandé, plutôt que sa racine : « salle » et non « sall ».
+pub fn mot_demande(demande: &str, terme: &str) -> String {
+    demande.split_whitespace().find(|m| termes(m).iter().any(|t| t == terme)).map_or(terme, |m| m.trim_matches(|c: char| !c.is_alphanumeric())).into()
+}
+
 /// Un numéro de décision, d'exigence ou de ticket : `d-012`, `pret-stock-006`, `q41`.
 fn est_identifiant(mot: &str) -> bool {
     let lettres = mot.trim_end_matches(|c: char| c.is_ascii_digit());

@@ -50,7 +50,7 @@ impl Essai {
             t += &format!("[[projets]]\nnom = \"{p}\"\nchemin = \"../{p}\"\n");
         }
         self.ecrire(&format!("{nom}/memoire.toml"), &t);
-        self.ecrire(&format!("{nom}/AGENTS.md"), "# Règles\n");
+        self.ecrire(&format!("{nom}/AGENTS.md"), "# Règles\n\nPour trouver : `memoire chercher`.\n");
         self.ecrire(&format!("{nom}/ETAT.md"), "# État\n");
     }
 

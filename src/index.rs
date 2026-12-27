@@ -2,7 +2,7 @@
 
 use crate::couche::*;
 use crate::memoire::*;
-use crate::note::{Note, ecrire};
+use crate::note::{Note, ecrire, lire_texte};
 use crate::texte::*;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
@@ -91,7 +91,8 @@ pub fn pages_index(mem: &Memoire) -> Result<Pages, String> {
             let etiquette = n.etiquette();
             let suite = if etiquette.is_empty() { etiquette } else { format!(" · *{etiquette}*") };
             let resume = if n.resume == n.titre { String::new() } else { format!(" : {}", court(&n.resume, 160)) };
-            entrees.push(format!("- [{}]({}){suite}{resume}", n.titre, lien(&page, &n.chemin)));
+            let doute = if mem.en_doute(n) { " · ⚠ à vérifier" } else { "" };
+            entrees.push(format!("- [{}]({}){suite}{doute}{resume}", n.titre, lien(&page, &n.chemin)));
         }
         let lots = paginer(entrees, utile);
         let base = page.strip_suffix(".md").unwrap();
@@ -340,6 +341,19 @@ fn pages_presentes(dossier: &Path, prefixe: &str, sortie: &mut Vec<String>) {
             sortie.push(nom);
         }
     }
+}
+
+/// Nombre de pages qui ne suivent plus les notes. Rien si l'index n'a jamais été construit.
+pub fn en_retard(mem: &Memoire) -> Result<usize, String> {
+    let dossier = mem.racine.join("index");
+    if !dossier.join("accueil.md").is_file() {
+        return Ok(0);
+    }
+    let pages = pages_index(mem)?;
+    let mut presentes = vec![];
+    pages_presentes(&dossier, "index", &mut presentes);
+    let perimees = presentes.iter().filter(|p| !p.starts_with("index/communs") && !pages.contains_key(*p)).count();
+    Ok(perimees + pages.iter().filter(|(nom, texte)| lire_texte(&mem.racine.join(nom)).ok().as_ref() != Some(texte)).count())
 }
 
 pub fn construire(mem: &Memoire) -> Result<(usize, usize), String> {
