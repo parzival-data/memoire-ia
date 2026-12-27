@@ -236,6 +236,7 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         });
     }
     let mut lignes: Vec<String> = absents.unwrap_or_default().iter().map(|m| format!("« {m} » n'existe nulle part.")).collect();
+    let faible = reponses.iter().filter_map(|x| x.2.as_ref()).all(|x| x.1.faible);
     let (mut vides, mut loin) = (vec![], vec![]);
     for (nom, projet, r) in reponses {
         let paquet = match r {
@@ -256,12 +257,15 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
                     if projet.is_some() && !autre.config.acces.is_empty() {
                         lignes.push(format!("[{nom}] réservé à {}", autre.config.acces.join(", ")));
                     }
-                    lignes.extend(siennes.into_iter().filter(|l| !l.starts_with('«')));
+                    lignes.extend(siennes.into_iter().filter(|l| !["« ", FAIBLE, SUJETS].iter().any(|d| l.starts_with(d))));
                 }
                 paquet
             }
         };
         paquets.insert(nom.into(), paquet);
+    }
+    if faible {
+        lignes.push(format!("{FAIBLE}{REFORMULER}"));
     }
     if !vides.is_empty() {
         lignes.push(format!("Rien dans : {}", vides.join(", ")));
@@ -279,6 +283,9 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 const AVEC_TOUT: &str = "Ajoute --tout pour ";
 const AUTRE_TYPE: &str = "Retire --type pour ";
 const DEHORS: &str = "Lis ";
+const FAIBLE: &str = "Résultat faible : aucune note ne réunit l'essentiel de la demande. ";
+const SUJETS: &str = "Sujets de ce projet : ";
+const REFORMULER: &str = "Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais.";
 
 fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Reponse, lignes: &mut Vec<String>) -> Resultat<Value> {
     let (tete, base) = projet.map_or((String::new(), String::new()), |p| (format!("{p}:"), format!("{}/", affiche(&mem.racine))));
@@ -320,10 +327,15 @@ fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Repons
         lignes.push(format!("({} autres : précise la demande ou ajoute --max)", r.total - r.resultats.len()));
     }
     if r.total == 0 {
-        lignes.push("Rien trouvé. Reformule avec 2 à 4 mots-clés avant de conclure.".into());
+        lignes.push(format!("Rien trouvé. {REFORMULER}"));
+    } else if r.faible {
+        lignes.push(format!("{FAIBLE}{REFORMULER}"));
+    }
+    if !r.sujets.is_empty() {
+        lignes.push(format!("{SUJETS}{}", r.sujets.join(", ")));
     }
     let absents: serde_json::Map<String, Value> = r.absents.into_iter().map(|(k, v)| (k, json!(v))).collect();
-    Ok(json!({"demande": demande, "total": r.total, "absents": absents, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "resultats": donnees}))
+    Ok(json!({"demande": demande, "total": r.total, "absents": absents, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "resultats": donnees, "faible": r.faible, "sujets": r.sujets}))
 }
 
 /// Le résumé, précédé du titre s'il n'a pas été écrit : une première phrase ne suffit pas à reconnaître la note.

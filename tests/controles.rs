@@ -130,6 +130,16 @@ fn des_espaces_ne_perdent_pas_une_preuve() {
 }
 
 #[test]
+fn une_recherche_faible_se_dit() {
+    let e = projet("faible");
+    e.note("p/notes/taxes", "sujets: [fiscalité]\n", "Taxes à 20 %.");
+    let faible = |mots: &[&str]| { let r = e.lancer("p", &[&["chercher"], mots].concat()).1; (r.contains("Reformule"), r.contains("fiscalité")) };
+    assert_eq!(faible(&["taxes"]), (false, false));
+    assert_eq!(faible(&["TVA"]), (true, true), "rien de trouvé");
+    assert_eq!(faible(&["prix", "TVA", "réduite"]), (true, true), "un mot sur trois");
+}
+
+#[test]
 fn une_cle_d_acces_se_voit() {
     let e = projet("cle");
     let cle = format!("{}-fictif-0123456789abcdef", "sk");

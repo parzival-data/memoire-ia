@@ -23,6 +23,8 @@ static CLE_ACCES: LazyLock<Regex> = LazyLock::new(|| Regex::new(
     r"\bsk-[A-Za-z0-9_-]{20,}|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_\w{30,}|\bAKIA[0-9A-Z]{16}\b|\bAIza[\w-]{30,}|\bxox[abprs]-[\w-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----").unwrap());
 /// Une date ou une année n'est pas un résultat à prouver.
 static DATES: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b\d{4}-\d{2}(-\d{2})?\b|\b\d{1,2}/\d{1,2}/\d{2,4}\b|\b(19|20)\d{2}\b").unwrap());
+/// Assez pour reformuler, sans alourdir une réponse.
+const SUJETS_PROPOSES: usize = 15;
 const HORS_NOTES: [&str; 5] = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "ETAT.md", "README.md"];
 const DEFAUTS: &str = r#"
 [projet]
@@ -301,6 +303,10 @@ pub struct Reponse {
     /// Mots présents seulement dans des notes d'un autre type que celui demandé.
     pub autre_type: Vec<String>,
     pub resultats: Vec<Trouvaille>,
+    /// Vrai si aucune note montrée ne réunit l'essentiel de la demande.
+    pub faible: bool,
+    /// Dans ce cas, les sujets du projet, pour reformuler avec ses mots.
+    pub sujets: Vec<String>,
 }
 
 pub struct Constat {
@@ -705,7 +711,7 @@ impl Memoire {
         let nombre = notes.len() as f64;
         let moyenne = if total == 0 { 1.0 } else { total as f64 / nombre };
         let raretes: Vec<f64> = freq.iter().map(|f| (1.0 + (nombre - *f as f64 + 0.5) / (*f as f64 + 0.5)).ln()).collect();
-        let mut scores: Vec<(f64, &Note, bool)> = vec![];
+        let mut scores: Vec<(f64, &Note, bool, usize)> = vec![];
         for (n, (poids, longueur, taille_titre, dans_titre, definition)) in notes.iter().zip(&comptes) {
             let presents = poids.iter().filter(|p| **p > 0).count();
             if presents == 0 {
@@ -718,10 +724,13 @@ impl Memoire {
             }
             s *= (presents as f64 / voulus.len() as f64).powi(2);
             s *= 1.0 + 0.6 * *dans_titre as f64 / (*taille_titre).max(voulus.len()) as f64;
-            scores.push((s, n, *definition));
+            scores.push((s, n, *definition, presents));
         }
         // La note qui définit un identifiant passe avant celles qui le citent.
         scores.sort_by(|a, b| b.2.cmp(&a.2).then(b.0.total_cmp(&a.0)).then_with(|| a.1.chemin.cmp(&b.1.chemin)));
+        let reunis = scores.iter().take(limite).map(|x| x.3).max().unwrap_or(0);
+        let faible = 3 * reunis < 2 * voulus.len();
+        let sujets = if faible { self.sujets_voisins(&notes, &scores) } else { vec![] };
         let meilleur = scores.iter().map(|x| x.0).fold(0.0, f64::max);
         let resultats = scores.iter().take(limite)
             .filter(|x| x.2 || x.0 >= 0.25 * meilleur) // la queue faible coûte sans servir
@@ -751,7 +760,23 @@ impl Memoire {
                 }
             }
         }
-        Ok(Reponse { total: scores.len(), absents, ecartes, ou_ecartes, dehors, autre_type, resultats })
+        Ok(Reponse { total: scores.len(), absents, ecartes, ou_ecartes, dehors, autre_type, resultats, faible, sujets })
+    }
+
+    /// Les sujets et les thèmes du projet, ceux des notes les plus proches de la demande d'abord.
+    fn sujets_voisins(&self, notes: &[&Note], scores: &[(f64, &Note, bool, usize)]) -> Vec<String> {
+        let mut poids: BTreeMap<String, (f64, String)> = BTreeMap::new();
+        let mut ajouter = |n: &Note, p: f64| {
+            let theme = n.theme.rsplit('/').next().unwrap_or("").replace(['-', '_'], " ");
+            for s in n.sujets().into_iter().chain([theme]).filter(|s| !s.is_empty()) {
+                poids.entry(termes(&s).join(" ")).or_insert((0.0, s)).0 += p;
+            }
+        };
+        notes.iter().for_each(|n| ajouter(n, 1.0 / notes.len() as f64));
+        scores.iter().take(15).for_each(|x| ajouter(x.1, 1.0));
+        let mut tri: Vec<(f64, String)> = poids.into_values().collect();
+        tri.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+        tri.into_iter().take(SUJETS_PROPOSES).map(|x| x.1).collect()
     }
 
     /// La ligne qui réunit les mots les plus rares de la demande.
