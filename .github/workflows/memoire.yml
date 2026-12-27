@@ -14,20 +14,33 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        include:
+          # Sous Linux, un programme sans bibliothèque externe marche sur toutes les distributions.
+          - { os: ubuntu-latest, cible: x86_64-unknown-linux-musl, nom: linux-x86_64 }
+          - { os: windows-latest, cible: x86_64-pc-windows-msvc, nom: windows-x86_64 }
+          - { os: macos-latest, cible: aarch64-apple-darwin, nom: mac-arm64 }
     runs-on: ${{ matrix.os }}
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - run: cargo test --locked
-      - run: cargo build --release --locked
-      - run: ./target/release/memoire --racine exemple verifier
+      - run: rustup target add ${{ matrix.cible }}
+      - run: cargo build --release --locked --target ${{ matrix.cible }}
+      - run: ./target/${{ matrix.cible }}/release/memoire --racine exemple verifier
       - uses: actions/upload-artifact@v4
         with:
-          name: memoire-${{ matrix.os }}
+          name: memoire-${{ matrix.nom }}
           path: |
-            target/release/memoire
-            target/release/memoire.exe
+            target/${{ matrix.cible }}/release/memoire
+            target/${{ matrix.cible }}/release/memoire.exe
+      # Les Mac d'avant 2020 : même code, compilé depuis le même système.
+      - if: matrix.os == 'macos-latest'
+        run: rustup target add x86_64-apple-darwin && cargo build --release --locked --target x86_64-apple-darwin
+      - if: matrix.os == 'macos-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: memoire-mac-x86_64
+          path: target/x86_64-apple-darwin/release/memoire
 
   # Un tag v1.2.3 publie un programme prêt à l'emploi pour chaque système.
   publier:
@@ -41,10 +54,11 @@ jobs:
       - name: Préparer les fichiers
         run: |
           mkdir sortie
-          chmod +x memoire-ubuntu-latest/memoire memoire-macos-latest/memoire
-          tar czf sortie/memoire-linux.tar.gz -C memoire-ubuntu-latest memoire
-          tar czf sortie/memoire-mac.tar.gz -C memoire-macos-latest memoire
-          (cd memoire-windows-latest && zip ../sortie/memoire-windows.zip memoire.exe)
+          for nom in linux-x86_64 mac-arm64 mac-x86_64; do
+            chmod +x "memoire-$nom/memoire"
+            tar czf "sortie/memoire-$nom.tar.gz" -C "memoire-$nom" memoire
+          done
+          (cd memoire-windows-x86_64 && zip ../sortie/memoire-windows-x86_64.zip memoire.exe)
           (cd sortie && sha256sum * > sommes.txt)
       - name: Publier
         env:

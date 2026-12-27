@@ -8,6 +8,18 @@
     ]
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v memoire >/dev/null || echo \"Le programme memoire n'est pas installé : aucun contrôle automatique. Passe par index/accueil.md, et dis à l'humain de lancer l'installation décrite sur https://github.com/parzival-data/memoire-ia\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
