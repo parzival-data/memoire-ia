@@ -1,0 +1,32 @@
+# À placer dans un dépôt PRIVÉ : ce catalogue nomme les projets qu'il relie, eux ignorent qu'il existe.
+
+[projet]
+nom = ""
+resume = ""
+acces = []  # qui lit cette couche ; chacun doit aussi avoir accès à tout ce qui est relié ci-dessous
+
+# Un bloc par projet, à recopier. « nom » : celui que le projet se donne dans son propre memoire.toml.
+# [[projets]]
+# nom = "potager"
+# resume = "Plan du potager et calendrier des semis."
+# themes = ["maison"]  # ce sur quoi porte tout le projet
+# mots = ["tomates", "semis"]  # mots que tu emploies pour en parler
+# chemin = "../potager"  # copie locale, relative à ce dossier
+# depot = "https://github.com/exemple/potager"
+
+# Les thèmes communs sont calculés à partir des mots de chaque projet : cette partie est facultative.
+# Elle sert à réunir deux mots, à ranger un thème dans un autre ou à en retirer un.
+# [themes.budget]
+# definition = "Ce qui est prévu ou dépensé."
+# synonymes = ["dépenses", "coûts"]
+# dans = "argent"
+# [themes.argent]
+# [themes.finances]
+# remplace_par = "argent"  # un thème retiré garde son entrée : les anciens mots mènent encore au bon endroit
+
+[vocabulaire]
+exclus = []  # mots qui ne sont pas des thèmes, par exemple "divers"
+
+[verification]
+niveau = "sur"  # ou "equilibre", "econome"
+validateurs = []

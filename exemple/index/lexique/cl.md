@@ -1,0 +1,12 @@
+<!-- Page calculée par memoire : ne pas modifier à la main. -->
+- CLARION → [clarion](../../projets/architectures-cognitives/clarion.md)
+- Claude Code → [claude-code](../../projets/agents-de-programmation/claude-code.md)
+- claude-mem → [claude-mem](../../projets/memoire-persistante/claude-mem.md)
+- Claude Quickstarts → [claude-quickstarts](../../projets/catalogues-et-ressources-complementaires/claude-quickstarts.md)
+- Claude Squad → [claude-squad](../../projets/environnements-de-travail-partages/claude-squad.md)
+- CleanRL → [cleanrl](../../projets/apprentissage-continu/cleanrl.md)
+- CLEAR → [clear](../../etudes/poids/clear.md)
+- Cline → [cline](../../projets/agents-de-programmation/cline.md)
+- clingo → [clingo](../../projets/frameworks-et-bibliotheques/clingo.md)
+- CLIPS → [clips](../../projets/architectures-cognitives/clips.md)
+- Cloud Agents (Grok) → [cloud-agents-grok](../../projets/solutions-commerciales/cloud-agents-grok.md)

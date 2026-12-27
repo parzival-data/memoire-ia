@@ -1,0 +1,10 @@
+<!-- Page calculée par memoire : ne pas modifier à la main. -->
+- AutoAgent → [autoagent](../../projets/agents-autonomes/autoagent.md)
+- AutoAgents → [autoagents](../../etudes/equipe/autoagents.md)
+- AutoCodeRover → [autocoderover](../../projets/agents-de-programmation/autocoderover.md)
+- AutoGen → [autogen](../../etudes/equipe/autogen.md)
+- AutoGen (Microsoft) → [autogen-microsoft](../../projets/systemes-multi-agents/autogen-microsoft.md)
+- AutoGPT → [autogpt](../../projets/agents-autonomes/autogpt.md)
+- Automated Design of Agentic Systems → [automated-design-of-agentic-systems](../../etudes/evolution/automated-design-of-agentic-systems.md)
+- Automatic Prompt Engineer → [automatic-prompt-engineer](../../projets/agents-auto-ameliorants/automatic-prompt-engineer.md)
+- Automerge → [automerge](../../projets/environnements-de-travail-partages/automerge.md)

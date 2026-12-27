@@ -1,0 +1,52 @@
+name: memoire
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  tester:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: ./target/release/memoire --racine exemple verifier
+      - uses: actions/upload-artifact@v4
+        with:
+          name: memoire-${{ matrix.os }}
+          path: |
+            target/release/memoire
+            target/release/memoire.exe
+
+  # Un tag v1.2.3 publie un programme prêt à l'emploi pour chaque système.
+  publier:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: tester
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+      - name: Préparer les fichiers
+        run: |
+          mkdir sortie
+          chmod +x memoire-ubuntu-latest/memoire memoire-macos-latest/memoire
+          tar czf sortie/memoire-linux.tar.gz -C memoire-ubuntu-latest memoire
+          tar czf sortie/memoire-mac.tar.gz -C memoire-macos-latest memoire
+          (cd memoire-windows-latest && zip ../sortie/memoire-windows.zip memoire.exe)
+          (cd sortie && sha256sum * > sommes.txt)
+      - name: Publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" sortie/* --repo "$GITHUB_REPOSITORY" --generate-notes

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v memoire >/dev/null || exit 0; memoire fin",
+            "commandWindows": "memoire fin",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+<!-- Page calculée par memoire : ne pas modifier à la main. -->
+- AI2-THOR → [ai2-thor](../../projets/societes-artificielles-et-simulations/ai2-thor.md)
+- AI Agents for Beginners → [ai-agents-for-beginners](../../projets/catalogues-et-ressources-complementaires/ai-agents-for-beginners.md)
+- Aider → [aider](../../projets/agents-de-programmation/aider.md)
+- Aider SWE-bench Harness → [aider-swe-bench-harness](../../projets/projets-experimentaux/aider-swe-bench-harness.md)
+- AIM → [aim](../../etudes/collectif/aim.md)
+- AIMA Python → [aima-python](../../projets/frameworks-et-bibliotheques/aima-python.md)
+- AIOS → [aios](../../projets/projets-experimentaux/aios.md)
+- AI-Researcher (HKUDS) → [ai-researcher-hkuds](../../projets/agents-autonomes/ai-researcher-hkuds.md)
+- AI Town → [ai-town](../../projets/societes-artificielles-et-simulations/ai-town.md)
+- AIWaves Agents → [aiwaves-agents](../../projets/projets-experimentaux/aiwaves-agents.md)

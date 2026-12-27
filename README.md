@@ -1,0 +1,265 @@
+# memoire
+
+Une mémoire en Markdown que toutes les IA peuvent lire et tenir à jour. Elle sert à deux choses :
+
+1. **Dans un projet, ne plus tout relire.** L'IA trouve le bon passage pour quelques centaines de tokens, note ce qu'elle apprend et voit ce qui n'est peut-être plus vrai.
+2. **Entre les projets, relier sans mélanger.** Chaque projet garde sa mémoire dans son dépôt. On pose d'autres dépôts au-dessus pour les relier, étage par étage, jusqu'à un arbre mère qui donne accès à tout.
+
+```mermaid
+flowchart TD
+    M["Arbre mère<br/>toi seul"]
+    D["Direction<br/>les responsables"]
+    E["Entreprise<br/>toute l'équipe"]
+    G["Graphisme<br/>tes connaissances"]
+    C["Cours<br/>ton groupe"]
+    M --> D --> E
+    M --> G
+    M --> C
+```
+
+Chaque case est un dépôt Git, avec ses propres lecteurs. Les flèches vont toujours vers le bas : **un dépôt lit ceux d'en dessous, et ceux d'en dessous ignorent qu'il existe.**
+
+Tu peux commencer par un seul projet et ne relier que plus tard : rien ne sera à refaire.
+
+L'outil est un petit programme pour Windows, Mac et Linux, sans base de données ni service en ligne. Version 0.4, à l'essai.
+
+**Sommaire :** [un projet](#un-projet) · [installer](#installer) · [relier des projets](#relier-des-projets) · [l'exemple](#lexemple--la-documentation-de-ce-projet) · [limites](#limites-connues)
+
+## Un projet
+
+```mermaid
+flowchart LR
+    Q["Question"] --> R["chercher<br/>2 à 4 mots-clés"]
+    R --> F["fiche<br/>statut, liens, plan"]
+    F --> L["lire<br/>la section utile"]
+    L --> T["Travail"]
+    T --> N["Note écrite<br/>ou corrigée"]
+    N --> V["fin<br/>contrôle automatique"]
+    V -. "mémoire à jour" .-> R
+```
+
+**Une note par sujet.** Elle commence par une phrase de résumé, et peut déclarer trois sortes de liens :
+
+```markdown
+---
+type: decision
+statut: valide
+resume: On facture au mois, sans engagement.
+maj: 2026-12-27
+sujets: [budget]
+depend_de: ["[[etude-des-prix]]"]
+preuves: ["src/prix.py :: ENGAGEMENT = 0"]
+---
+# Facturation mensuelle
+
+Texte, avec des liens [[autre-note]].
+```
+
+| Champ | Ce que fait le programme |
+| --- | --- |
+| `depend_de` | Si l'autre note change, celle-ci est signalée « à revérifier », ainsi que celles qui en dépendent |
+| `remplace` | L'ancienne note sort de la recherche, mais reste dans le dépôt |
+| `contredit` | La contradiction reste visible jusqu'à ce qu'elle soit tranchée |
+| `preuves` | Si le passage n'est plus dans le fichier, c'est une erreur |
+| `revoir_le` | La note est signalée une fois la date passée |
+| `sujets` | La note rejoint un thème, y compris entre projets |
+
+Seul `resume` est vraiment utile partout. Des notes Obsidian marchent sans conversion.
+
+**Un changement se propage.** Ici, l'étude des prix vient d'être corrigée. L'outil signale ce qui en dépend, et l'IA ne revérifie que cela :
+
+```mermaid
+flowchart RL
+    F["Facturation mensuelle<br/>⚠ à revérifier"] -- depend_de --> P["Étude des prix<br/>modifiée"]
+    B["Budget de l'année<br/>⚠ à revérifier"] -- depend_de --> F
+    L["Logo<br/>rien à faire"]
+```
+
+**L'IA lit par étapes**, du moins cher au plus cher :
+
+| Étape | Commande | Sans terminal |
+| --- | --- | --- |
+| Savoir où on en est | | `ETAT.md` |
+| Trouver | `memoire chercher <2 à 4 mots-clés>` | `index/accueil.md` ou `index/lexique.md` |
+| Choisir | `memoire fiche <note>` | le résumé affiché dans l'index |
+| Lire | `memoire lire <note>#<section>` | la note |
+
+**Elle écrit pendant le travail.** À la fin de chaque réponse, `memoire fin` contrôle les notes modifiées. Il ne dit rien si tout va bien, donc il ne coûte aucun token.
+
+**L'humain tranche.** L'IA propose les décisions et les règles, une personne les valide : `memoire valider <note> --par <nom>`. Le fichier `memoire.toml` dit, type par type, ce qui demande une validation, et le niveau de vérification : `sur`, `equilibre` ou `econome`.
+
+**Rien d'autre n'est stocké.** `index/` se recalcule entièrement à partir des notes.
+
+## Installer
+
+Le programme, une fois par machine, avec [Rust](https://rustup.rs) 1.88 ou plus :
+
+```sh
+cargo install --locked --git https://github.com/parzival-data/memoire-ia
+```
+
+Puis dans chaque projet :
+
+```sh
+memoire installer mon-projet
+cd mon-projet
+# remplis memoire.toml et ETAT.md
+memoire construire
+memoire verifier
+```
+
+Aucun fichier existant n'est remplacé. Si tu as déjà un `AGENTS.md`, recopie dedans la partie « Mémoire » du [modèle](modele/AGENTS.md). Dans Codex, accepte une fois le contrôle automatique avec `/hooks`.
+
+Sous Windows, si une IA reçoit des accents illisibles par PowerShell, elle doit lancer d'abord `[Console]::OutputEncoding = [Text.Encoding]::UTF8`. La règle est dans le modèle.
+
+## Relier des projets
+
+### Pourquoi
+
+Un projet isolé ne répond pas à « où en sont tous mes budgets ? », et ne profite pas de ce que tu as appris ailleurs. Une mémoire unique le ferait, mais elle mélangerait tout : trop de sujets pour l'IA, et des informations visibles par les mauvaises personnes.
+
+Ici, chaque projet reste complet et utilisable seul. Ce qui les relie se trouve au-dessus, dans un dépôt appelé **couche**. La couche la plus haute est l'**arbre mère**. Elle permet de :
+
+- savoir de quel projet on parle, puis y aller directement ;
+- chercher dans plusieurs projets à la fois, ou les comparer ;
+- suivre un thème présent dans plusieurs projets ;
+- garder à part ce que les autres lecteurs n'ont pas à voir ;
+- réutiliser dans un projet ce qu'on a appris dans un autre.
+
+### Construire un dépôt au-dessus d'autres
+
+Une couche est une mémoire comme les autres, avec ses notes et ses règles. Elle a en plus une liste de projets.
+
+1. Place les dépôts côte à côte sur ta machine, puis crée la couche :
+
+   ```sh
+   memoire installer arbre-mere --couche
+   ```
+
+2. Déclare chaque projet dans `arbre-mere/memoire.toml` :
+
+   ```toml
+   [[projets]]
+   nom = "entreprise"       # le nom qu'il se donne dans son propre memoire.toml
+   resume = "Un logiciel de réservation."
+   themes = ["travail"]
+   chemin = "../entreprise"
+   ```
+
+3. Vérifie, puis sers-t'en :
+
+   ```sh
+   memoire verifier
+   memoire ou regarde les réservations     # de quel projet parle-t-on ?
+   memoire projets --etat                  # tous les projets et leur état
+   memoire chercher tarifs --projets       # chercher partout
+   memoire themes budget                   # les notes de budget, projet par projet
+   ```
+
+Rien n'est recopié : la couche lit les projets là où ils sont. Elle peut elle-même être reliée par une autre, autant de fois qu'il le faut. L'arbre mère voit alors aussi les projets des étages du dessous.
+
+**Quand ajouter une couche ?** Quand les lecteurs changent. Pour un simple sujet, un dossier suffit.
+
+### Insérer une brique entre deux autres
+
+```mermaid
+flowchart LR
+    subgraph Avant
+        direction TB
+        M1["Arbre mère"] --> E1["Entreprise"]
+    end
+    subgraph Après
+        direction TB
+        M2["Arbre mère"] --> P2["Pôle"] --> E2["Entreprise"]
+    end
+    Avant ~~~ Après
+```
+
+1. Crée `pole` avec `--couche` et relie-lui `entreprise`.
+2. Dans l'arbre mère, relie `pole`. Tu peux retirer `entreprise` ou le garder : il ne sera compté qu'une fois.
+3. Lance `memoire verifier` dans l'arbre mère.
+
+Aucune note ne change, car un lien `[[entreprise:note]]` suit le nom du projet, pas sa place. Un projet doit donc porter le même nom partout.
+
+### Les thèmes communs
+
+Chaque projet est un arbre de dossiers et de notes. Un thème est un nœud posé au-dessus, qui relie les notes de plusieurs arbres :
+
+```mermaid
+flowchart TD
+    T(["thème : budget"])
+    subgraph Entreprise
+        A["Dépenses de l'année"]
+    end
+    subgraph Association
+        B["Coûts du festival"]
+    end
+    subgraph Maison
+        C["Budget des travaux"]
+    end
+    T --- A
+    T --- B
+    T --- C
+```
+
+Il est calculé à partir des sujets, des dossiers et des titres : un mot présent dans deux projets suffit. Les projets gardent leurs mots. C'est l'arbre mère qui sait que « dépenses » et « coûts » mènent à `budget`, dans son [`memoire.toml`](arbre-mere/memoire.toml). C'est aussi là qu'un thème se renomme, se range dans un autre ou se retire.
+
+### Réutiliser ses connaissances : domaines et méthodes
+
+```mermaid
+flowchart LR
+    subgraph prive["Privé"]
+        D["Domaine<br/>le graphisme"]
+        M["Méthode<br/>faire la charte"]
+    end
+    subgraph partage["Projet partagé"]
+        R["Résultat<br/>la charte graphique"]
+    end
+    M -- depend_de --> D
+    M -- "produit, après accord" --> R
+```
+
+- Un **domaine** est une base de connaissances dans son propre dépôt.
+- Une **méthode** l'applique à un besoin précis. C'est une note de la couche privée.
+- Le **résultat** seul entre dans le projet partagé, et se comprend sans le reste.
+
+Si le domaine évolue, la méthode est signalée « à revérifier ». Le projet ne bouge pas tant que personne ne l'a demandé.
+
+### Ce qui est privé le reste
+
+1. Pour travailler sur un projet partagé, ouvre la conversation dans ce projet : l'IA n'y voit rien de privé.
+2. Depuis une couche privée, l'IA demande un accord avant d'écrire plus bas, et dit ce qui est privé à l'origine. `memoire fin` le rappelle.
+3. Un lien vers une couche située au-dessus est une erreur, et `verifier` signale un lecteur qui n'a pas accès à tout ce que sa couche relie.
+
+Le programme ne reconnaît pas une information privée reformulée : relis avant d'envoyer.
+
+## Toutes les commandes
+
+`memoire aide` les liste. `--json` donne une réponse pour un programme avec `chercher`, `fiche`, `impact`, `liste`, `a-revoir`, `verifier`, `ou`, `projets` et `themes`.
+
+De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle reprend les cinq notes les plus risquées, au lieu d'un audit complet.
+
+## L'exemple : la documentation de ce projet
+
+[`exemple/`](exemple/index/accueil.md) est une vraie mémoire, et son sujet est celui de ce dépôt : la mémoire des IA. Elle contient :
+
+- 167 études et 474 projets publics, résumés un par un ;
+- 15 sources lues à l'origine, comme des articles de laboratoires ;
+- les [décisions](exemple/index/themes/decisions.md) prises pour cet outil, reliées aux sources qui les justifient.
+
+Elle a trois usages : voir à quoi ressemble une mémoire remplie, essayer les commandes sans rien préparer, et **améliorer ce projet**. Si tu veux changer un choix, pars de sa décision et remonte aux études. Tu peux aussi reprendre cette documentation pour construire ta propre version.
+
+```sh
+memoire --racine exemple chercher oubli sommeil
+memoire --racine exemple liste --type decision
+```
+
+Les fiches ont été rédigées par une IA, et les chiffres sont ceux des auteurs, sans avoir été reproduits. Ouvre la source avant d'en citer un.
+
+## Limites connues
+
+- La recherche porte sur les mots, pas sur le sens. Il faut parfois reformuler.
+- Une phrase fausse sans preuve, sans dépendance et récemment datée n'est pas détectée.
+- `valide_par` dit qui a validé, il ne le prouve pas. Pour un vrai verrou, protège la branche `main` et exige ta relecture.
+- Les pages `index/communs/` se recalculent sur une machine qui a tous les projets. S'il en manque un, les anciennes pages sont gardées.
+- Les tokens affichés sont estimés à 3,5 caractères par token.

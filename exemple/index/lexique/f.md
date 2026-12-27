@@ -1,0 +1,13 @@
+<!-- Page calculée par memoire : ne pas modifier à la main. -->
+- FAISS → [faiss](../../projets/rag-et-graphrag/faiss.md)
+- FalkorDB → [falkordb](../../projets/graphes-de-connaissances/falkordb.md)
+- FalkorDB GraphRAG SDK → [falkordb-graphrag-sdk](../../projets/rag-et-graphrag/falkordb-graphrag-sdk.md)
+- Fast Downward → [fast-downward](../../projets/frameworks-et-bibliotheques/fast-downward.md)
+- Fast GraphRAG → [fast-graphrag](../../projets/rag-et-graphrag/fast-graphrag.md)
+- FLARE → [flare](../../projets/rag-et-graphrag/flare.md)
+- FlashRAG → [flashrag](../../projets/rag-et-graphrag/flashrag.md)
+- Flowise → [flowise](../../projets/orchestration-et-collaboration/flowise.md)
+- frameworks et bibliothèques → [agno](../../projets/frameworks-et-bibliotheques/agno.md), [aima-python](../../projets/frameworks-et-bibliotheques/aima-python.md), [baselines-openai](../../projets/frameworks-et-bibliotheques/baselines-openai.md), [behaviortree-cpp](../../projets/frameworks-et-bibliotheques/behaviortree-cpp.md), [clingo](../../projets/frameworks-et-bibliotheques/clingo.md) et 19 autres
+- FrugalGPT → [frugalgpt](../../etudes/equipe/frugalgpt.md)
+- Funes → [funes](../../projets/memoire-persistante/funes.md)
+- Fusion-in-Decoder → [fusion-in-decoder](../../projets/rag-et-graphrag/fusion-in-decoder.md)

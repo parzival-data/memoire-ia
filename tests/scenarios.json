@@ -1,0 +1,1395 @@
+{
+  "projet": {
+    "fichiers": {
+      "essai/memoire.toml": "[projet]\nnom = \"essai\"\nresume = \"Un projet pour les tests.\"\n\n[budgets]\npage = 400\n\n[verification]\nvalidateurs = [\"ana\"]\n\n[types.cours]\ndossier = \"cours\"\nfraicheur = 0\n",
+      "essai/AGENTS.md": "# Règles\n",
+      "essai/ETAT.md": "# État\n",
+      "essai/preuve.txt": "Le moteur   tient 40 N.m\nsans chauffer.\n",
+      "essai/notes/moteur.md": "---\nresume: Le couple du moteur dépend du courant.\nmaj: 2026-06-10\nsujets: [moteurs, énergie]\naliases: [\"machine à courant continu\", MCC]\npreuves:\n  - \"preuve.txt :: tient 40 N.m sans\"\n---\n# Moteur à courant continu\n\nVoir [[pompe]] et [[inconnue]].\n\n## Équations\n\n$C = K I$, le couple.\n\n```\n# pas un titre [[pas un lien]]\n```\n\n### Détail\n\nLes tableaux et les travaux.\n\n## Limites\n\nChauffe.\n",
+      "essai/notes/pompe.md": "---\nmaj: 2026-06-01\ndepend_de: [\"[[moteur]]\"]\nsujets:\n  - moteur\n  - fluides\n---\n# Pompe\n\nLe **débit** suit la vitesse du [moteur](moteur.md#limites).\n",
+      "essai/notes/reseau.md": "---\ndepend_de: pompe\nmaj: 2026-06-20\n---\n# Réseau d'eau\n\nPertes de charge dans un tableau.\n",
+      "essai/notes/vanne.md": "---\ndepend_de: \"[[reseau|le réseau]]\"\nmaj: 2026-06-21\ncontredit: [pompe]\nrevoir_le: 2026-06-14\n---\n# Vanne\n\nFerme.\n",
+      "essai/notes/vieille.md": "---\nresume: Ancienne.\nmaj: 2026-01-01\n---\n# Vieille note\n\nTexte ancien sur la chaudière.\n",
+      "essai/notes/perimee.md": "---\nresume: Preuve fausse.\nmaj: 2026-06-14\npreuves: [\"preuve.txt :: 80 N.m\", absent.txt]\n---\n# Périmée\n\nx\n",
+      "essai/notes/longue.md": "---\nresume: Très longue.\nmaj: 2026-06-14\n---\n# Longue\n\n## Partie 1\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 2\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 3\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 4\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 5\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 6\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 7\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 8\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n",
+      "essai/notes/sans-entete.md": "# Sans en-tête\n\n> citation\n\n- puce\n\nPremière phrase avec un [[moteur|lien]] et du `code`.\n",
+      "essai/notes/accents.md": "﻿---\r\nresume: \"Œuvre à l'été : ÉCOLE\" \r\nmaj: 2026-06-14\r\n---\r\n# Œuvre d'été\r\n\r\nÀ l'école, naïf.\r\n",
+      "essai/cours/index.md": "---\ntype: cours\nresume: Les cours.\nmaj: 2025-01-01\n---\n# Cours\n\n[Suites](maths/suites%20num.md)\n",
+      "essai/cours/maths/suites num.md": "---\ntype: cours\nresume: Limites (et bornes) des suites.\nmaj: 2025-01-01\nsujets: [analyse]\n---\n# Suites (réelles)\n\nUne suite bornée.\n",
+      "essai/cours/physique/pompe.md": "---\ntype: cours\nmaj: 2025-01-01\n---\n# Pompe\n\nDoublon de titre. [[physique/pompe]]\n",
+      "essai/decisions/choix-a.md": "---\ntype: decision\nstatut: valide\nvalide_par: ana\nresume: Choisir A.\nmaj: 2026-06-02\n---\n# Choix A\n\nA.\n",
+      "essai/decisions/choix-b.md": "---\ntype: decision\nstatut: propose\nresume: Choisir B.\nmaj: 2026-06-12\nremplace: [\"[[choix-a]]\"]\n---\n# Choix B\n\nB, voir [[choix-a]].\n",
+      "essai/decisions/choix-c.md": "---\ntype: decision\nresume: Sans statut.\nmaj: 12 juin\nvalide_par: bob\ninspire: \"[[choix-a]]\"\n---\n# Choix C\n\n[[autre:note]]\n",
+      "essai/questions/q.md": "---\ntype: question\nstatut: ouvert\nresume: Quel débit ?\nmaj: 2026-06-12\n---\n# Quel débit\n\n?\n",
+      "essai/notes/bizarre.md": "---\ntype: truc\nstatut: fini\nresume: x\n---\n# Bizarre\n\nx [[image.png]]\n",
+      "essai/journal/j1.md": "# Journal\n\nLe couple du moteur, au jour le jour.\n",
+      "essai/catalogue/c00.md": "---\nresume: Élément numéro 0 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 00\n\n[[moteur]]\n",
+      "essai/catalogue/c01.md": "---\nresume: Élément numéro 1 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 01\n\n[[moteur]]\n",
+      "essai/catalogue/c02.md": "---\nresume: Élément numéro 2 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 02\n\n[[moteur]]\n",
+      "essai/catalogue/c03.md": "---\nresume: Élément numéro 3 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 03\n\n[[moteur]]\n",
+      "essai/catalogue/c04.md": "---\nresume: Élément numéro 4 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 04\n\n[[moteur]]\n",
+      "essai/catalogue/c05.md": "---\nresume: Élément numéro 5 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 05\n\n[[moteur]]\n",
+      "essai/catalogue/c06.md": "---\nresume: Élément numéro 6 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 06\n\n[[moteur]]\n",
+      "essai/catalogue/c07.md": "---\nresume: Élément numéro 7 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 07\n\n[[moteur]]\n",
+      "essai/catalogue/c08.md": "---\nresume: Élément numéro 8 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 08\n\n[[moteur]]\n",
+      "essai/catalogue/c09.md": "---\nresume: Élément numéro 9 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 09\n\n[[moteur]]\n",
+      "essai/catalogue/c10.md": "---\nresume: Élément numéro 10 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 10\n\n[[moteur]]\n",
+      "essai/catalogue/c11.md": "---\nresume: Élément numéro 11 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 11\n\n[[moteur]]\n",
+      "essai/catalogue/c12.md": "---\nresume: Élément numéro 12 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 12\n\n[[moteur]]\n",
+      "essai/catalogue/c13.md": "---\nresume: Élément numéro 13 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 13\n\n[[moteur]]\n",
+      "essai/catalogue/c14.md": "---\nresume: Élément numéro 14 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 14\n\n[[moteur]]\n",
+      "essai/catalogue/c15.md": "---\nresume: Élément numéro 15 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 15\n\n[[moteur]]\n",
+      "essai/catalogue/c16.md": "---\nresume: Élément numéro 16 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 16\n\n[[moteur]]\n",
+      "essai/catalogue/c17.md": "---\nresume: Élément numéro 17 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 17\n\n[[moteur]]\n",
+      "essai/catalogue/c18.md": "---\nresume: Élément numéro 18 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 18\n\n[[moteur]]\n",
+      "essai/catalogue/c19.md": "---\nresume: Élément numéro 19 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 19\n\n[[moteur]]\n",
+      "essai/catalogue/c20.md": "---\nresume: Élément numéro 20 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 20\n\n[[moteur]]\n",
+      "essai/catalogue/c21.md": "---\nresume: Élément numéro 21 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 21\n\n[[moteur]]\n",
+      "essai/catalogue/c22.md": "---\nresume: Élément numéro 22 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 22\n\n[[moteur]]\n",
+      "essai/catalogue/c23.md": "---\nresume: Élément numéro 23 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 23\n\n[[moteur]]\n",
+      "essai/catalogue/c24.md": "---\nresume: Élément numéro 24 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 24\n\n[[moteur]]\n",
+      "essai/catalogue/c25.md": "---\nresume: Élément numéro 25 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 25\n\n[[moteur]]\n",
+      "essai/catalogue/c26.md": "---\nresume: Élément numéro 26 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 26\n\n[[moteur]]\n",
+      "essai/catalogue/c27.md": "---\nresume: Élément numéro 27 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 27\n\n[[moteur]]\n",
+      "essai/catalogue/c28.md": "---\nresume: Élément numéro 28 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 28\n\n[[moteur]]\n",
+      "essai/catalogue/c29.md": "---\nresume: Élément numéro 29 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 29\n\n[[moteur]]\n",
+      "essai/catalogue/c30.md": "---\nresume: Élément numéro 30 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 30\n\n[[moteur]]\n",
+      "essai/catalogue/c31.md": "---\nresume: Élément numéro 31 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 31\n\n[[moteur]]\n",
+      "essai/catalogue/c32.md": "---\nresume: Élément numéro 32 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 32\n\n[[moteur]]\n",
+      "essai/catalogue/c33.md": "---\nresume: Élément numéro 33 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 33\n\n[[moteur]]\n",
+      "essai/catalogue/c34.md": "---\nresume: Élément numéro 34 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 34\n\n[[moteur]]\n",
+      "essai/catalogue/c35.md": "---\nresume: Élément numéro 35 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 35\n\n[[moteur]]\n",
+      "essai/catalogue/c36.md": "---\nresume: Élément numéro 36 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 36\n\n[[moteur]]\n",
+      "essai/catalogue/c37.md": "---\nresume: Élément numéro 37 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 37\n\n[[moteur]]\n",
+      "essai/catalogue/c38.md": "---\nresume: Élément numéro 38 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 38\n\n[[moteur]]\n",
+      "essai/catalogue/c39.md": "---\nresume: Élément numéro 39 du catalogue.\nmaj: 2026-06-14\n---\n# Élément 39\n\n[[moteur]]\n"
+    },
+    "etapes": [
+      [
+        "essai",
+        "chercher couple moteur",
+        {
+          "code": 0,
+          "sortie": "moteur notes/moteur.md:9 (~111 tk)\n  Le couple du moteur dépend du courant.\n  > # Moteur à courant continu\n(42 autres : précise la demande ou ajoute --max)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "chercher couple --tout",
+        {
+          "code": 0,
+          "sortie": "j1 journal/j1.md:3 (~14 tk)\n  Le couple du moteur, au jour le jour.\nmoteur notes/moteur.md:15 § Équations (~111 tk)\n  Le couple du moteur dépend du courant.\n  > $C = K I$, le couple.\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "chercher tableaux",
+        {
+          "code": 0,
+          "sortie": "reseau notes/reseau.md:7 (~26 tk)\n  Pertes de charge dans un tableau.\nmoteur notes/moteur.md:23 § Détail (~111 tk)\n  Le couple du moteur dépend du courant.\n  > Les tableaux et les travaux.\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "chercher choix --type decision",
+        {
+          "code": 0,
+          "sortie": "choix-a [decision · valide] decisions/choix-a.md:8 (~29 tk)\n  Choisir A.\n  > # Choix A\nchoix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > # Choix C\nchoix-b [decision · propose] decisions/choix-b.md:8 (~38 tk)\n  Choisir B.\n  ⚠ proposition, pas une décision\n  > # Choix B\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "chercher zzzz pomppe",
+        {
+          "code": 0,
+          "sortie": "« zzzz » n'existe nulle part.\n« pompp » n'existe nulle part. Proche : pomp\nRien trouvé. Reformule avec 2 à 4 mots-clés avant de conclure.\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "chercher débit vitesse --max 1",
+        {
+          "code": 0,
+          "sortie": "pompe notes/pompe.md:10 (~43 tk)\n  Le débit suit la vitesse du moteur.\n  ⚠ à revérifier : moteur a changé le 2026-06-10\n  > Le **débit** suit la vitesse du [moteur](moteur.md#limites).\n(1 autres : précise la demande ou ajoute --max)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "chercher moteur --json",
+        {
+          "code": 0,
+          "sortie": "{\"essai\":{\"demande\":\"moteur\",\"total\":43,\"absents\":{},\"resultats\":[{\"id\":\"moteur\",\"titre\":\"Moteur à courant continu\",\"etiquette\":\"\",\"chemin\":\"notes/moteur.md\",\"ligne\":9,\"section\":\"\",\"resume\":\"Le couple du moteur dépend du courant.\",\"extrait\":\"# Moteur à courant continu\",\"tokens\":111,\"alertes\":[]},{\"id\":\"pompe\",\"titre\":\"Pompe\",\"etiquette\":\"\",\"chemin\":\"notes/pompe.md\",\"ligne\":10,\"section\":\"\",\"resume\":\"Le débit suit la vitesse du moteur.\",\"extrait\":\"Le **débit** suit la vitesse du [moteur](moteur.md#limites).\",\"tokens\":43,\"alertes\":[\"à revérifier : moteur a changé le 2026-06-10\"]},{\"id\":\"sans-entete\",\"titre\":\"Sans en-tête\",\"etiquette\":\"\",\"chemin\":\"notes/sans-entete.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Première phrase avec un moteur|lien et du code.\",\"extrait\":\"Première phrase avec un [[moteur|lien]] et du `code`.\",\"tokens\":26,\"alertes\":[]},{\"id\":\"c00\",\"titre\":\"Élément 00\",\"etiquette\":\"\",\"chemin\":\"catalogue/c00.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Élément numéro 0 du catalogue.\",\"extrait\":\"[[moteur]]\",\"tokens\":25,\"alertes\":[]},{\"id\":\"c01\",\"titre\":\"Élément 01\",\"etiquette\":\"\",\"chemin\":\"catalogue/c01.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Élément numéro 1 du catalogue.\",\"extrait\":\"[[moteur]]\",\"tokens\":25,\"alertes\":[]},{\"id\":\"c02\",\"titre\":\"Élément 02\",\"etiquette\":\"\",\"chemin\":\"catalogue/c02.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Élément numéro 2 du catalogue.\",\"extrait\":\"[[moteur]]\",\"tokens\":25,\"alertes\":[]}]}}\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "chercher école été",
+        {
+          "code": 0,
+          "sortie": "accents notes/accents.md:5 (~25 tk)\n  Œuvre à l'été : ÉCOLE\n  > # Œuvre d'été\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "chercher catalogue élément",
+        {
+          "code": 0,
+          "sortie": "c00 catalogue/c00.md:5 (~25 tk)\n  Élément numéro 0 du catalogue.\n  > # Élément 00\nc01 catalogue/c01.md:5 (~25 tk)\n  Élément numéro 1 du catalogue.\n  > # Élément 01\nc02 catalogue/c02.md:5 (~25 tk)\n  Élément numéro 2 du catalogue.\n  > # Élément 02\nc03 catalogue/c03.md:5 (~25 tk)\n  Élément numéro 3 du catalogue.\n  > # Élément 03\nc04 catalogue/c04.md:5 (~25 tk)\n  Élément numéro 4 du catalogue.\n  > # Élément 04\nc05 catalogue/c05.md:5 (~25 tk)\n  Élément numéro 5 du catalogue.\n  > # Élément 05\n(34 autres : précise la demande ou ajoute --max)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "chercher le la",
+        {
+          "code": 2,
+          "sortie": "",
+          "erreur": "Donne au moins un mot significatif.\n"
+        }
+      ],
+      [
+        "essai",
+        "fiche moteur",
+        {
+          "code": 0,
+          "sortie": "Moteur à courant continu (moteur)\nnote · sans statut · maj 2026-06-10 · notes/moteur.md · ~111 tk\nLe couple du moteur dépend du courant.\ncité par : c00 (catalogue/c00.md:7), c01 (catalogue/c01.md:7), c02 (catalogue/c02.md:7), c03 (catalogue/c03.md:7), c04 (catalogue/c04.md:7), c05 (catalogue/c05.md:7), c06 (catalogue/c06.md:7), c07 (catalogue/c07.md:7), c08 (catalogue/c08.md:7), c09 (catalogue/c09.md:7) et 31 autres\n← depend_de : pompe (notes/pompe.md:1)\nplan :\n  13: Équations (~34 tk)\n  21:   Détail (~12 tk)\n  25: Limites (~6 tk)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "fiche moteur --json",
+        {
+          "code": 0,
+          "sortie": "{\"id\":\"moteur\",\"titre\":\"Moteur à courant continu\",\"type\":\"note\",\"statut\":\"\",\"chemin\":\"notes/moteur.md\",\"maj\":\"2026-06-10\",\"resume\":\"Le couple du moteur dépend du courant.\",\"relations\":{},\"alertes\":[],\"entrants\":[{\"relation\":\"cite\",\"id\":\"c00\",\"chemin\":\"catalogue/c00.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c01\",\"chemin\":\"catalogue/c01.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c02\",\"chemin\":\"catalogue/c02.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c03\",\"chemin\":\"catalogue/c03.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c04\",\"chemin\":\"catalogue/c04.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c05\",\"chemin\":\"catalogue/c05.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c06\",\"chemin\":\"catalogue/c06.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c07\",\"chemin\":\"catalogue/c07.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c08\",\"chemin\":\"catalogue/c08.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c09\",\"chemin\":\"catalogue/c09.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c10\",\"chemin\":\"catalogue/c10.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c11\",\"chemin\":\"catalogue/c11.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c12\",\"chemin\":\"catalogue/c12.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c13\",\"chemin\":\"catalogue/c13.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c14\",\"chemin\":\"catalogue/c14.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c15\",\"chemin\":\"catalogue/c15.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c16\",\"chemin\":\"catalogue/c16.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c17\",\"chemin\":\"catalogue/c17.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c18\",\"chemin\":\"catalogue/c18.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c19\",\"chemin\":\"catalogue/c19.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c20\",\"chemin\":\"catalogue/c20.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c21\",\"chemin\":\"catalogue/c21.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c22\",\"chemin\":\"catalogue/c22.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c23\",\"chemin\":\"catalogue/c23.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c24\",\"chemin\":\"catalogue/c24.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c25\",\"chemin\":\"catalogue/c25.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c26\",\"chemin\":\"catalogue/c26.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c27\",\"chemin\":\"catalogue/c27.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c28\",\"chemin\":\"catalogue/c28.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c29\",\"chemin\":\"catalogue/c29.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c30\",\"chemin\":\"catalogue/c30.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c31\",\"chemin\":\"catalogue/c31.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c32\",\"chemin\":\"catalogue/c32.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c33\",\"chemin\":\"catalogue/c33.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c34\",\"chemin\":\"catalogue/c34.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c35\",\"chemin\":\"catalogue/c35.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c36\",\"chemin\":\"catalogue/c36.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c37\",\"chemin\":\"catalogue/c37.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c38\",\"chemin\":\"catalogue/c38.md\",\"ligne\":7},{\"relation\":\"cite\",\"id\":\"c39\",\"chemin\":\"catalogue/c39.md\",\"ligne\":7},{\"relation\":\"depend_de\",\"id\":\"pompe\",\"chemin\":\"notes/pompe.md\",\"ligne\":1},{\"relation\":\"cite\",\"id\":\"sans-entete\",\"chemin\":\"notes/sans-entete.md\",\"ligne\":7}],\"plan\":[{\"titre\":\"Équations\",\"ligne\":13},{\"titre\":\"Détail\",\"ligne\":21},{\"titre\":\"Limites\",\"ligne\":25}]}\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "fiche MCC",
+        {
+          "code": 0,
+          "sortie": "Moteur à courant continu (moteur)\nnote · sans statut · maj 2026-06-10 · notes/moteur.md · ~111 tk\nLe couple du moteur dépend du courant.\ncité par : c00 (catalogue/c00.md:7), c01 (catalogue/c01.md:7), c02 (catalogue/c02.md:7), c03 (catalogue/c03.md:7), c04 (catalogue/c04.md:7), c05 (catalogue/c05.md:7), c06 (catalogue/c06.md:7), c07 (catalogue/c07.md:7), c08 (catalogue/c08.md:7), c09 (catalogue/c09.md:7) et 31 autres\n← depend_de : pompe (notes/pompe.md:1)\nplan :\n  13: Équations (~34 tk)\n  21:   Détail (~12 tk)\n  25: Limites (~6 tk)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "fiche pompe",
+        {
+          "code": 2,
+          "sortie": "",
+          "erreur": "« pompe » est ambigu : cours/physique/pompe.md, notes/pompe.md\n"
+        }
+      ],
+      [
+        "essai",
+        "fiche notes/pompe",
+        {
+          "code": 0,
+          "sortie": "Pompe (pompe)\nnote · sans statut · maj 2026-06-01 · notes/pompe.md · ~43 tk\nLe débit suit la vitesse du moteur.\n⚠ à revérifier : moteur a changé le 2026-06-10\ndepend_de → moteur\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "fiche moteurr",
+        {
+          "code": 2,
+          "sortie": "",
+          "erreur": "Aucune note « moteurr ». Noms proches : moteur. Essaie : chercher moteurr\n"
+        }
+      ],
+      [
+        "essai",
+        "fiche vanne",
+        {
+          "code": 0,
+          "sortie": "Vanne (vanne)\nnote · sans statut · maj 2026-06-21 · notes/vanne.md · ~33 tk\nFerme.\n⚠ date de péremption passée (2026-06-14)\ndepend_de → reseau\ncontredit → pompe\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "fiche longue",
+        {
+          "code": 0,
+          "sortie": "Longue (longue)\nnote · sans statut · maj 2026-06-14 · notes/longue.md · ~4987 tk\nTrès longue.\nplan :\n  7: Partie 1 (~621 tk)\n  11: Partie 2 (~621 tk)\n  15: Partie 3 (~621 tk)\n  19: Partie 4 (~621 tk)\n  23: Partie 5 (~621 tk)\n  27: Partie 6 (~621 tk)\n  31: Partie 7 (~621 tk)\n  35: Partie 8 (~621 tk)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "lire moteur",
+        {
+          "code": 0,
+          "sortie": "notes/moteur.md\n---\nresume: Le couple du moteur dépend du courant.\nmaj: 2026-06-10\nsujets: [moteurs, énergie]\naliases: [\"machine à courant continu\", MCC]\npreuves:\n  - \"preuve.txt :: tient 40 N.m sans\"\n---\n# Moteur à courant continu\n\nVoir [[pompe]] et [[inconnue]].\n\n## Équations\n\n$C = K I$, le couple.\n\n```\n# pas un titre [[pas un lien]]\n```\n\n### Détail\n\nLes tableaux et les travaux.\n\n## Limites\n\nChauffe.\n\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "lire moteur#equations",
+        {
+          "code": 0,
+          "sortie": "notes/moteur.md:13\n## Équations\n\n$C = K I$, le couple.\n\n```\n# pas un titre [[pas un lien]]\n```\n\n### Détail\n\nLes tableaux et les travaux.\n\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "lire moteur#rien",
+        {
+          "code": 2,
+          "sortie": "",
+          "erreur": "Pas de section « rien » dans moteur. Plan :\n  13: Équations (~34 tk)\n  21:   Détail (~12 tk)\n  25: Limites (~6 tk)\n"
+        }
+      ],
+      [
+        "essai",
+        "lire longue",
+        {
+          "code": 0,
+          "sortie": "longue pèse ~4987 tokens. Lis une section avec « lire longue#titre », ou tout avec --tout.\n  7: Partie 1 (~621 tk)\n  11: Partie 2 (~621 tk)\n  15: Partie 3 (~621 tk)\n  19: Partie 4 (~621 tk)\n  23: Partie 5 (~621 tk)\n  27: Partie 6 (~621 tk)\n  31: Partie 7 (~621 tk)\n  35: Partie 8 (~621 tk)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "lire longue --tout",
+        {
+          "code": 0,
+          "sortie": "notes/longue.md\n---\nresume: Très longue.\nmaj: 2026-06-14\n---\n# Longue\n\n## Partie 1\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 2\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 3\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 4\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 5\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 6\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 7\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 8\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "lire vieille",
+        {
+          "code": 0,
+          "sortie": "⚠ vérifiée il y a 165 jours : recontrôle avant d'affirmer, puis « revu vieille »\nnotes/vieille.md\n---\nresume: Ancienne.\nmaj: 2026-01-01\n---\n# Vieille note\n\nTexte ancien sur la chaudière.\n\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "lire accents",
+        {
+          "code": 0,
+          "sortie": "notes/accents.md\n---\nresume: \"Œuvre à l'été : ÉCOLE\" \nmaj: 2026-06-14\n---\n# Œuvre d'été\n\nÀ l'école, naïf.\n\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "lire perimee",
+        {
+          "code": 0,
+          "sortie": "⚠ preuve introuvable : absent.txt\n⚠ preuve périmée : « 80 N.m » n'est plus dans preuve.txt\nnotes/perimee.md\n---\nresume: Preuve fausse.\nmaj: 2026-06-14\npreuves: [\"preuve.txt :: 80 N.m\", absent.txt]\n---\n# Périmée\n\nx\n\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "impact moteur",
+        {
+          "code": 0,
+          "sortie": "pompe (notes/pompe.md) via moteur\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "impact moteur --json",
+        {
+          "code": 0,
+          "sortie": "[{\"id\":\"pompe\",\"chemin\":\"notes/pompe.md\",\"niveau\":1,\"via\":\"moteur\"}]\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "impact vieille",
+        {
+          "code": 0,
+          "sortie": "Aucune note ne dépend de vieille.\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "liste",
+        {
+          "code": 0,
+          "sortie": "vanne [note] 2026-06-21 : Ferme.\nreseau [note] 2026-06-20 : Pertes de charge dans un tableau.\nperimee [note] 2026-06-14 : Preuve fausse.\nlongue [note] 2026-06-14 : Très longue.\naccents [note] 2026-06-14 : Œuvre à l'été : ÉCOLE\nc39 [note] 2026-06-14 : Élément numéro 39 du catalogue.\nc38 [note] 2026-06-14 : Élément numéro 38 du catalogue.\nc37 [note] 2026-06-14 : Élément numéro 37 du catalogue.\nc36 [note] 2026-06-14 : Élément numéro 36 du catalogue.\nc35 [note] 2026-06-14 : Élément numéro 35 du catalogue.\nc34 [note] 2026-06-14 : Élément numéro 34 du catalogue.\nc33 [note] 2026-06-14 : Élément numéro 33 du catalogue.\nc32 [note] 2026-06-14 : Élément numéro 32 du catalogue.\nc31 [note] 2026-06-14 : Élément numéro 31 du catalogue.\nc30 [note] 2026-06-14 : Élément numéro 30 du catalogue.\nc29 [note] 2026-06-14 : Élément numéro 29 du catalogue.\nc28 [note] 2026-06-14 : Élément numéro 28 du catalogue.\nc27 [note] 2026-06-14 : Élément numéro 27 du catalogue.\nc26 [note] 2026-06-14 : Élément numéro 26 du catalogue.\nc25 [note] 2026-06-14 : Élément numéro 25 du catalogue.\n(38 autres : ajoute --max)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "liste --type decision",
+        {
+          "code": 0,
+          "sortie": "choix-b [decision · propose] 2026-06-12 : Choisir B.\nchoix-a [decision · valide] 2026-06-02 : Choisir A.\nchoix-c [decision]  : Sans statut.\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "liste --statut propose --json",
+        {
+          "code": 0,
+          "sortie": "[{\"id\":\"choix-b\",\"type\":\"decision\",\"statut\":\"propose\",\"chemin\":\"decisions/choix-b.md\",\"resume\":\"Choisir B.\"}]\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "liste --max 3",
+        {
+          "code": 0,
+          "sortie": "vanne [note] 2026-06-21 : Ferme.\nreseau [note] 2026-06-20 : Pertes de charge dans un tableau.\nperimee [note] 2026-06-14 : Preuve fausse.\n(55 autres : ajoute --max)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "a-revoir",
+        {
+          "code": 0,
+          "sortie": "perimee (notes/perimee.md) : preuve périmée : « 80 N.m » n'est plus dans preuve.txt\npompe (notes/pompe.md) : à revérifier : moteur a changé le 2026-06-10\nvanne (notes/vanne.md) : date de péremption passée (2026-06-14)\nvieille (notes/vieille.md) : vérifiée il y a 165 jours\nPour chacune : relis, corrige si besoin, sinon « revu <note> ».\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "a-revoir --max 2 --json",
+        {
+          "code": 0,
+          "sortie": "[{\"id\":\"perimee\",\"chemin\":\"notes/perimee.md\",\"raison\":\"preuve périmée : « 80 N.m » n'est plus dans preuve.txt\"},{\"id\":\"pompe\",\"chemin\":\"notes/pompe.md\",\"raison\":\"à revérifier : moteur a changé le 2026-06-10\"}]\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "verifier",
+        {
+          "code": 1,
+          "sortie": "erreur        decisions/choix-c.md : [[autre:note]] : projet « autre » non déclaré ici. Ce lien a sa place dans l'arbre mère\nerreur        decisions/choix-c.md : date maj illisible, attendu AAAA-MM-JJ\nerreur        decisions/choix-c.md : statut obligatoire pour ce type\nerreur        decisions/choix-c.md : validée par « bob », absent des validateurs de memoire.toml\nerreur        notes/bizarre.md : statut « fini » inconnu (propose, valide, remplace, ouvert, clos)\nerreur        notes/bizarre.md : type « truc » absent de memoire.toml\nerreur        notes/moteur.md:11 : lien cassé [[inconnue]]\nerreur        notes/perimee.md : preuve introuvable : absent.txt\nerreur        notes/perimee.md : preuve périmée : « 80 N.m » n'est plus dans preuve.txt\nerreur        notes/reseau.md : depend_de : « pompe » ambigu\nerreur        notes/vanne.md : contredit : « pompe » ambigu\navertissement cours/physique/pompe.md : même titre que notes/pompe.md : doublon possible\navertissement decisions/choix-a.md : même titre que decisions/choix-c.md : doublon possible\navertissement decisions/choix-c.md : « inspire » n'est pas une relation connue (depend_de, remplace, contredit)\navertissement notes/longue.md : environ 4987 tokens, à découper (budget 4000)\navertissement notes/moteur.md:11 : lien ambigu [[pompe]] : précise le dossier\navertissement notes/pompe.md : à revérifier : moteur a changé le 2026-06-10\navertissement notes/vanne.md : date de péremption passée (2026-06-14)\n58 notes, 11 erreur(s), 7 avertissement(s)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "verifier --json",
+        {
+          "code": 1,
+          "sortie": "{\"constats\":[{\"niveau\":\"erreur\",\"ou\":\"decisions/choix-c.md\",\"message\":\"[[autre:note]] : projet « autre » non déclaré ici. Ce lien a sa place dans l'arbre mère\"},{\"niveau\":\"erreur\",\"ou\":\"decisions/choix-c.md\",\"message\":\"date maj illisible, attendu AAAA-MM-JJ\"},{\"niveau\":\"erreur\",\"ou\":\"decisions/choix-c.md\",\"message\":\"statut obligatoire pour ce type\"},{\"niveau\":\"erreur\",\"ou\":\"decisions/choix-c.md\",\"message\":\"validée par « bob », absent des validateurs de memoire.toml\"},{\"niveau\":\"erreur\",\"ou\":\"notes/bizarre.md\",\"message\":\"statut « fini » inconnu (propose, valide, remplace, ouvert, clos)\"},{\"niveau\":\"erreur\",\"ou\":\"notes/bizarre.md\",\"message\":\"type « truc » absent de memoire.toml\"},{\"niveau\":\"erreur\",\"ou\":\"notes/moteur.md:11\",\"message\":\"lien cassé [[inconnue]]\"},{\"niveau\":\"erreur\",\"ou\":\"notes/perimee.md\",\"message\":\"preuve introuvable : absent.txt\"},{\"niveau\":\"erreur\",\"ou\":\"notes/perimee.md\",\"message\":\"preuve périmée : « 80 N.m » n'est plus dans preuve.txt\"},{\"niveau\":\"erreur\",\"ou\":\"notes/reseau.md\",\"message\":\"depend_de : « pompe » ambigu\"},{\"niveau\":\"erreur\",\"ou\":\"notes/vanne.md\",\"message\":\"contredit : « pompe » ambigu\"},{\"niveau\":\"avertissement\",\"ou\":\"cours/physique/pompe.md\",\"message\":\"même titre que notes/pompe.md : doublon possible\"},{\"niveau\":\"avertissement\",\"ou\":\"decisions/choix-a.md\",\"message\":\"même titre que decisions/choix-c.md : doublon possible\"},{\"niveau\":\"avertissement\",\"ou\":\"decisions/choix-c.md\",\"message\":\"« inspire » n'est pas une relation connue (depend_de, remplace, contredit)\"},{\"niveau\":\"avertissement\",\"ou\":\"notes/longue.md\",\"message\":\"environ 4987 tokens, à découper (budget 4000)\"},{\"niveau\":\"avertissement\",\"ou\":\"notes/moteur.md:11\",\"message\":\"lien ambigu [[pompe]] : précise le dossier\"},{\"niveau\":\"avertissement\",\"ou\":\"notes/pompe.md\",\"message\":\"à revérifier : moteur a changé le 2026-06-10\"},{\"niveau\":\"avertissement\",\"ou\":\"notes/vanne.md\",\"message\":\"date de péremption passée (2026-06-14)\"}],\"changement\":null}\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "verifier --max 3",
+        {
+          "code": 1,
+          "sortie": "erreur        decisions/choix-c.md : [[autre:note]] : projet « autre » non déclaré ici. Ce lien a sa place dans l'arbre mère\nerreur        decisions/choix-c.md : date maj illisible, attendu AAAA-MM-JJ\nerreur        decisions/choix-c.md : statut obligatoire pour ce type\n(15 autres : ajoute --max)\n58 notes, 11 erreur(s), 7 avertissement(s)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "construire",
+        {
+          "code": 0,
+          "sortie": "Index : 30 pages, 30 mises à jour\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "construire",
+        {
+          "code": 0,
+          "sortie": "Index : 30 pages, 0 mises à jour\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "INDEX",
+        {
+          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# essai\n\nUn projet pour les tests.\n\n57 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).\n\n- **[catalogue/](themes/catalogue.md)** (40) : dont Élément 00, Élément 01, Élément 02\n- **[cours/](themes/cours.md)** (3) : Les cours.\n- **[decisions/](themes/decisions.md)** (3) : dont Choix A, Choix B, Choix C\n- **[notes/](themes/notes.md)** (10) : dont Moteur à courant continu, Réseau d'eau, Bizarre\n- **[questions/](themes/questions.md)** (1) : dont Quel débit\n",
+          "index/controles.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Contrôles\n\n57 notes actives, environ 6 542 tokens au total. cours : 3, decision : 3, note : 49, question : 1, truc : 1.\n\n## Propositions à valider (1)\n\n- [Choix B](../decisions/choix-b.md) : Choisir B.\n\n## Questions ouvertes (1)\n\n- [Quel débit](../questions/q.md) : Quel débit ?\n\n## Anomalies (17)\n\n- erreur · decisions/choix-c.md : [[autre:note]] : projet « autre » non déclaré ici. Ce lien a sa place dans l'arbre mère\n- erreur · decisions/choix-c.md : date maj illisible, attendu AAAA-MM-JJ\n- erreur · decisions/choix-c.md : statut obligatoire pour ce type\n- erreur · decisions/choix-c.md : validée par « bob », absent des validateurs de memoire.toml\n- erreur · notes/bizarre.md : statut « fini » inconnu (propose, valide, remplace, ouvert, clos)\n- erreur · notes/bizarre.md : type « truc » absent de memoire.toml\n- erreur · notes/moteur.md:11 : lien cassé [[inconnue]]\n- erreur · notes/perimee.md : preuve introuvable : absent.txt\n- erreur · notes/perimee.md : preuve périmée : « 80 N.m » n'est plus dans preuve.txt\n- erreur · notes/reseau.md : depend_de : « pompe » ambigu\n- erreur · notes/vanne.md : contredit : « pompe » ambigu\n- avertissement · cours/physique/pompe.md : même titre que notes/pompe.md : doublon possible\n- avertissement · decisions/choix-a.md : même titre que decisions/choix-c.md : doublon possible\n- avertissement · decisions/choix-c.md : « inspire » n'est pas une relation connue (depend_de, remplace, contredit)\n- avertissement · notes/longue.md : environ 4987 tokens, à découper (budget 4000)\n- avertissement · notes/moteur.md:11 : lien ambigu [[pompe]] : précise le dossier\n- avertissement · notes/pompe.md : à revérifier : moteur a changé le 2026-06-10\n\n## Dates de péremption\n\n- 2026-06-14 : [Vanne](../notes/vanne.md)\n",
+          "index/lexique/a.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- analyse → [suites num](../../cours/maths/suites%20num.md)\n",
+          "index/lexique/b.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Bizarre → [bizarre](../../notes/bizarre.md)\n",
+          "index/lexique/c.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Choix A → [choix-a](../../decisions/choix-a.md)\n- Choix B → [choix-b](../../decisions/choix-b.md)\n- Choix C → [choix-c](../../decisions/choix-c.md)\n- Cours → [cours](../../cours/index.md)\n",
+          "index/lexique/element0.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Élément 00 → [c00](../../catalogue/c00.md)\n- Élément 01 → [c01](../../catalogue/c01.md)\n- Élément 02 → [c02](../../catalogue/c02.md)\n- Élément 03 → [c03](../../catalogue/c03.md)\n- Élément 04 → [c04](../../catalogue/c04.md)\n- Élément 05 → [c05](../../catalogue/c05.md)\n- Élément 06 → [c06](../../catalogue/c06.md)\n- Élément 07 → [c07](../../catalogue/c07.md)\n- Élément 08 → [c08](../../catalogue/c08.md)\n- Élément 09 → [c09](../../catalogue/c09.md)\n",
+          "index/lexique/element1.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Élément 10 → [c10](../../catalogue/c10.md)\n- Élément 11 → [c11](../../catalogue/c11.md)\n- Élément 12 → [c12](../../catalogue/c12.md)\n- Élément 13 → [c13](../../catalogue/c13.md)\n- Élément 14 → [c14](../../catalogue/c14.md)\n- Élément 15 → [c15](../../catalogue/c15.md)\n- Élément 16 → [c16](../../catalogue/c16.md)\n- Élément 17 → [c17](../../catalogue/c17.md)\n- Élément 18 → [c18](../../catalogue/c18.md)\n- Élément 19 → [c19](../../catalogue/c19.md)\n",
+          "index/lexique/element2.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Élément 20 → [c20](../../catalogue/c20.md)\n- Élément 21 → [c21](../../catalogue/c21.md)\n- Élément 22 → [c22](../../catalogue/c22.md)\n- Élément 23 → [c23](../../catalogue/c23.md)\n- Élément 24 → [c24](../../catalogue/c24.md)\n- Élément 25 → [c25](../../catalogue/c25.md)\n- Élément 26 → [c26](../../catalogue/c26.md)\n- Élément 27 → [c27](../../catalogue/c27.md)\n- Élément 28 → [c28](../../catalogue/c28.md)\n- Élément 29 → [c29](../../catalogue/c29.md)\n",
+          "index/lexique/element3.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Élément 30 → [c30](../../catalogue/c30.md)\n- Élément 31 → [c31](../../catalogue/c31.md)\n- Élément 32 → [c32](../../catalogue/c32.md)\n- Élément 33 → [c33](../../catalogue/c33.md)\n- Élément 34 → [c34](../../catalogue/c34.md)\n- Élément 35 → [c35](../../catalogue/c35.md)\n- Élément 36 → [c36](../../catalogue/c36.md)\n- Élément 37 → [c37](../../catalogue/c37.md)\n- Élément 38 → [c38](../../catalogue/c38.md)\n- Élément 39 → [c39](../../catalogue/c39.md)\n",
+          "index/lexique/en.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- énergie → [moteur](../../notes/moteur.md)\n",
+          "index/lexique/f.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- fluides → [pompe](../../notes/pompe.md)\n",
+          "index/lexique/l.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Longue → [longue](../../notes/longue.md)\n",
+          "index/lexique/m.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- machine à courant continu → [moteur](../../notes/moteur.md)\n- MCC → [moteur](../../notes/moteur.md)\n- moteur → [pompe](../../notes/pompe.md)\n- Moteur à courant continu → [moteur](../../notes/moteur.md)\n- moteurs → [moteur](../../notes/moteur.md)\n",
+          "index/lexique/o.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Œuvre d'été → [accents](../../notes/accents.md)\n",
+          "index/lexique/p.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Périmée → [perimee](../../notes/perimee.md)\n- Pompe → [pompe](../../cours/physique/pompe.md), [pompe](../../notes/pompe.md)\n",
+          "index/lexique/q.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Quel débit → [q](../../questions/q.md)\n",
+          "index/lexique/r.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Réseau d'eau → [reseau](../../notes/reseau.md)\n",
+          "index/lexique/s.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Sans en-tête → [sans-entete](../../notes/sans-entete.md)\n- Suites (réelles) → [suites num](../../cours/maths/suites%20num.md)\n",
+          "index/lexique/v.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Vanne → [vanne](../../notes/vanne.md)\n- Vieille note → [vieille](../../notes/vieille.md)\n",
+          "index/lexique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n[a](lexique/a.md) [b](lexique/b.md) [c](lexique/c.md) [element0](lexique/element0.md) [element1](lexique/element1.md) [element2](lexique/element2.md) [element3](lexique/element3.md) [en](lexique/en.md) [f](lexique/f.md) [l](lexique/l.md) [m](lexique/m.md) [o](lexique/o.md) [p](lexique/p.md) [q](lexique/q.md) [r](lexique/r.md) [s](lexique/s.md) [v](lexique/v.md)\n",
+          "index/themes/catalogue.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# catalogue (1/4)\n\n[Remonter](../accueil.md)\n\n[Suite, à partir de « Élément 11 »](catalogue.p2.md)\n\n- [Élément 00](../../catalogue/c00.md) : Élément numéro 0 du catalogue.\n- [Élément 01](../../catalogue/c01.md) : Élément numéro 1 du catalogue.\n- [Élément 02](../../catalogue/c02.md) : Élément numéro 2 du catalogue.\n- [Élément 03](../../catalogue/c03.md) : Élément numéro 3 du catalogue.\n- [Élément 04](../../catalogue/c04.md) : Élément numéro 4 du catalogue.\n- [Élément 05](../../catalogue/c05.md) : Élément numéro 5 du catalogue.\n- [Élément 06](../../catalogue/c06.md) : Élément numéro 6 du catalogue.\n- [Élément 07](../../catalogue/c07.md) : Élément numéro 7 du catalogue.\n- [Élément 08](../../catalogue/c08.md) : Élément numéro 8 du catalogue.\n- [Élément 09](../../catalogue/c09.md) : Élément numéro 9 du catalogue.\n- [Élément 10](../../catalogue/c10.md) : Élément numéro 10 du catalogue.\n",
+          "index/themes/catalogue.p2.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# catalogue (2/4)\n\n[Remonter](../accueil.md)\n\n[Suite, à partir de « Élément 22 »](catalogue.p3.md)\n\n- [Élément 11](../../catalogue/c11.md) : Élément numéro 11 du catalogue.\n- [Élément 12](../../catalogue/c12.md) : Élément numéro 12 du catalogue.\n- [Élément 13](../../catalogue/c13.md) : Élément numéro 13 du catalogue.\n- [Élément 14](../../catalogue/c14.md) : Élément numéro 14 du catalogue.\n- [Élément 15](../../catalogue/c15.md) : Élément numéro 15 du catalogue.\n- [Élément 16](../../catalogue/c16.md) : Élément numéro 16 du catalogue.\n- [Élément 17](../../catalogue/c17.md) : Élément numéro 17 du catalogue.\n- [Élément 18](../../catalogue/c18.md) : Élément numéro 18 du catalogue.\n- [Élément 19](../../catalogue/c19.md) : Élément numéro 19 du catalogue.\n- [Élément 20](../../catalogue/c20.md) : Élément numéro 20 du catalogue.\n- [Élément 21](../../catalogue/c21.md) : Élément numéro 21 du catalogue.\n",
+          "index/themes/catalogue.p3.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# catalogue (3/4)\n\n[Remonter](../accueil.md)\n\n[Suite, à partir de « Élément 33 »](catalogue.p4.md)\n\n- [Élément 22](../../catalogue/c22.md) : Élément numéro 22 du catalogue.\n- [Élément 23](../../catalogue/c23.md) : Élément numéro 23 du catalogue.\n- [Élément 24](../../catalogue/c24.md) : Élément numéro 24 du catalogue.\n- [Élément 25](../../catalogue/c25.md) : Élément numéro 25 du catalogue.\n- [Élément 26](../../catalogue/c26.md) : Élément numéro 26 du catalogue.\n- [Élément 27](../../catalogue/c27.md) : Élément numéro 27 du catalogue.\n- [Élément 28](../../catalogue/c28.md) : Élément numéro 28 du catalogue.\n- [Élément 29](../../catalogue/c29.md) : Élément numéro 29 du catalogue.\n- [Élément 30](../../catalogue/c30.md) : Élément numéro 30 du catalogue.\n- [Élément 31](../../catalogue/c31.md) : Élément numéro 31 du catalogue.\n- [Élément 32](../../catalogue/c32.md) : Élément numéro 32 du catalogue.\n",
+          "index/themes/catalogue.p4.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# catalogue (4/4)\n\n[Remonter](../accueil.md)\n\n- [Élément 33](../../catalogue/c33.md) : Élément numéro 33 du catalogue.\n- [Élément 34](../../catalogue/c34.md) : Élément numéro 34 du catalogue.\n- [Élément 35](../../catalogue/c35.md) : Élément numéro 35 du catalogue.\n- [Élément 36](../../catalogue/c36.md) : Élément numéro 36 du catalogue.\n- [Élément 37](../../catalogue/c37.md) : Élément numéro 37 du catalogue.\n- [Élément 38](../../catalogue/c38.md) : Élément numéro 38 du catalogue.\n- [Élément 39](../../catalogue/c39.md) : Élément numéro 39 du catalogue.\n",
+          "index/themes/cours/maths.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# cours/maths\n\n[Remonter](../cours.md)\n\n- [Suites (réelles)](../../../cours/maths/suites%20num.md) · *cours* : Limites (et bornes) des suites.\n",
+          "index/themes/cours/physique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# cours/physique\n\n[Remonter](../cours.md)\n\n- [Pompe](../../../cours/physique/pompe.md) · *cours* : Doublon de titre. physique/pompe\n",
+          "index/themes/cours.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# cours\n\n[Remonter](../accueil.md)\n\n- **[maths/](cours/maths.md)** (1) : dont Suites (réelles)\n- **[physique/](cours/physique.md)** (1) : dont Pompe\n- [Cours](../../cours/index.md) · *cours* : Les cours.\n",
+          "index/themes/decisions.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# decisions\n\n[Remonter](../accueil.md)\n\n- [Choix A](../../decisions/choix-a.md) · *decision · valide* : Choisir A.\n- [Choix B](../../decisions/choix-b.md) · *decision · propose* : Choisir B.\n- [Choix C](../../decisions/choix-c.md) · *decision* : Sans statut.\n",
+          "index/themes/notes.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# notes\n\n[Remonter](../accueil.md)\n\n- [Bizarre](../../notes/bizarre.md) · *truc · fini* : x\n- [Longue](../../notes/longue.md) : Très longue.\n- [Moteur à courant continu](../../notes/moteur.md) : Le couple du moteur dépend du courant.\n- [Œuvre d'été](../../notes/accents.md) : Œuvre à l'été : ÉCOLE\n- [Périmée](../../notes/perimee.md) : Preuve fausse.\n- [Pompe](../../notes/pompe.md) : Le débit suit la vitesse du moteur.\n- [Réseau d'eau](../../notes/reseau.md) : Pertes de charge dans un tableau.\n- [Sans en-tête](../../notes/sans-entete.md) : Première phrase avec un moteur|lien et du code.\n- [Vanne](../../notes/vanne.md) : Ferme.\n- [Vieille note](../../notes/vieille.md) : Ancienne.\n",
+          "index/themes/questions.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# questions\n\n[Remonter](../accueil.md)\n\n- [Quel débit](../../questions/q.md) · *question · ouvert* : Quel débit ?\n"
+        }
+      ],
+      [
+        "essai",
+        "nouveau decision Moteur à courant alternatif",
+        {
+          "code": 0,
+          "sortie": "decisions/2026-06-15-moteur-a-courant-alternatif.md\nDéjà proche, à compléter plutôt que dupliquer ? notes/moteur.md\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "nouveau question Pourquoi ? --resume Bref.",
+        {
+          "code": 0,
+          "sortie": "questions/pourquoi.md\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "nouveau note Pompe --dossier notes",
+        {
+          "code": 2,
+          "sortie": "",
+          "erreur": "Une note « pompe » existe déjà : cours/physique/pompe.md\n"
+        }
+      ],
+      [
+        "essai",
+        "nouveau note Hors --dossier ../x",
+        {
+          "code": 2,
+          "sortie": "",
+          "erreur": "Le dossier doit être dans le projet.\n"
+        }
+      ],
+      [
+        "essai",
+        "nouveau rien Titre",
+        {
+          "code": 2,
+          "sortie": "",
+          "erreur": "Type inconnu. Types possibles : regle, decision, question, methode, note, cours\n"
+        }
+      ],
+      [
+        "essai",
+        "FICHIERS",
+        {
+          "AGENTS.md": "# Règles\n",
+          "ETAT.md": "# État\n",
+          "cours/index.md": "---\ntype: cours\nresume: Les cours.\nmaj: 2025-01-01\n---\n# Cours\n\n[Suites](maths/suites%20num.md)\n",
+          "cours/maths/suites num.md": "---\ntype: cours\nresume: Limites (et bornes) des suites.\nmaj: 2025-01-01\nsujets: [analyse]\n---\n# Suites (réelles)\n\nUne suite bornée.\n",
+          "cours/physique/pompe.md": "---\ntype: cours\nmaj: 2025-01-01\n---\n# Pompe\n\nDoublon de titre. [[physique/pompe]]\n",
+          "decisions/2026-06-15-moteur-a-courant-alternatif.md": "---\ntype: decision\nstatut: propose\nresume: À COMPLÉTER en une phrase\nmaj: 2026-06-15\n---\n# Moteur à courant alternatif\n\n",
+          "decisions/choix-a.md": "---\ntype: decision\nstatut: valide\nvalide_par: ana\nresume: Choisir A.\nmaj: 2026-06-02\n---\n# Choix A\n\nA.\n",
+          "decisions/choix-b.md": "---\ntype: decision\nstatut: propose\nresume: Choisir B.\nmaj: 2026-06-12\nremplace: [\"[[choix-a]]\"]\n---\n# Choix B\n\nB, voir [[choix-a]].\n",
+          "decisions/choix-c.md": "---\ntype: decision\nresume: Sans statut.\nmaj: 12 juin\nvalide_par: bob\ninspire: \"[[choix-a]]\"\n---\n# Choix C\n\n[[autre:note]]\n",
+          "journal/j1.md": "# Journal\n\nLe couple du moteur, au jour le jour.\n",
+          "notes/accents.md": "﻿---\r\nresume: \"Œuvre à l'été : ÉCOLE\" \r\nmaj: 2026-06-14\r\n---\r\n# Œuvre d'été\r\n\r\nÀ l'école, naïf.\r\n",
+          "notes/bizarre.md": "---\ntype: truc\nstatut: fini\nresume: x\n---\n# Bizarre\n\nx [[image.png]]\n",
+          "notes/longue.md": "---\nresume: Très longue.\nmaj: 2026-06-14\n---\n# Longue\n\n## Partie 1\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 2\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 3\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 4\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 5\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 6\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 7\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 8\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n",
+          "notes/moteur.md": "---\nresume: Le couple du moteur dépend du courant.\nmaj: 2026-06-10\nsujets: [moteurs, énergie]\naliases: [\"machine à courant continu\", MCC]\npreuves:\n  - \"preuve.txt :: tient 40 N.m sans\"\n---\n# Moteur à courant continu\n\nVoir [[pompe]] et [[inconnue]].\n\n## Équations\n\n$C = K I$, le couple.\n\n```\n# pas un titre [[pas un lien]]\n```\n\n### Détail\n\nLes tableaux et les travaux.\n\n## Limites\n\nChauffe.\n",
+          "notes/perimee.md": "---\nresume: Preuve fausse.\nmaj: 2026-06-14\npreuves: [\"preuve.txt :: 80 N.m\", absent.txt]\n---\n# Périmée\n\nx\n",
+          "notes/pompe.md": "---\nmaj: 2026-06-01\ndepend_de: [\"[[moteur]]\"]\nsujets:\n  - moteur\n  - fluides\n---\n# Pompe\n\nLe **débit** suit la vitesse du [moteur](moteur.md#limites).\n",
+          "notes/reseau.md": "---\ndepend_de: pompe\nmaj: 2026-06-20\n---\n# Réseau d'eau\n\nPertes de charge dans un tableau.\n",
+          "notes/sans-entete.md": "# Sans en-tête\n\n> citation\n\n- puce\n\nPremière phrase avec un [[moteur|lien]] et du `code`.\n",
+          "notes/vanne.md": "---\ndepend_de: \"[[reseau|le réseau]]\"\nmaj: 2026-06-21\ncontredit: [pompe]\nrevoir_le: 2026-06-14\n---\n# Vanne\n\nFerme.\n",
+          "notes/vieille.md": "---\nresume: Ancienne.\nmaj: 2026-01-01\n---\n# Vieille note\n\nTexte ancien sur la chaudière.\n",
+          "questions/pourquoi.md": "---\ntype: question\nstatut: ouvert\nresume: Bref.\nmaj: 2026-06-15\n---\n# Pourquoi ?\n\n",
+          "questions/q.md": "---\ntype: question\nstatut: ouvert\nresume: Quel débit ?\nmaj: 2026-06-12\n---\n# Quel débit\n\n?\n"
+        }
+      ],
+      [
+        "essai",
+        "revu vieille",
+        {
+          "code": 0,
+          "sortie": "vieille : relue, toujours vraie\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "revu sans-entete",
+        {
+          "code": 0,
+          "sortie": "sans-entete : relue, toujours vraie\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "valider choix-b --par ana",
+        {
+          "code": 0,
+          "sortie": "choix-b : valide, par ana\nchoix-a : remplacée\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "valider choix-b",
+        {
+          "code": 2,
+          "sortie": "",
+          "erreur": "Indique qui valide : --par <nom>\n"
+        }
+      ],
+      [
+        "essai",
+        "fiche choix-a",
+        {
+          "code": 0,
+          "sortie": "Choix A (choix-a)\ndecision · remplace · maj 2026-06-15 · decisions/choix-a.md · ~30 tk\nChoisir A.\n⚠ remplacée par choix-b\n← remplace : choix-b [decision · valide] (decisions/choix-b.md:1)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "chercher choix",
+        {
+          "code": 0,
+          "sortie": "choix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > # Choix C\nchoix-b [decision · valide] decisions/choix-b.md:9 (~42 tk)\n  Choisir B.\n  > # Choix B\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "FICHIERS",
+        {
+          "AGENTS.md": "# Règles\n",
+          "ETAT.md": "# État\n",
+          "cours/index.md": "---\ntype: cours\nresume: Les cours.\nmaj: 2025-01-01\n---\n# Cours\n\n[Suites](maths/suites%20num.md)\n",
+          "cours/maths/suites num.md": "---\ntype: cours\nresume: Limites (et bornes) des suites.\nmaj: 2025-01-01\nsujets: [analyse]\n---\n# Suites (réelles)\n\nUne suite bornée.\n",
+          "cours/physique/pompe.md": "---\ntype: cours\nmaj: 2025-01-01\n---\n# Pompe\n\nDoublon de titre. [[physique/pompe]]\n",
+          "decisions/2026-06-15-moteur-a-courant-alternatif.md": "---\ntype: decision\nstatut: propose\nresume: À COMPLÉTER en une phrase\nmaj: 2026-06-15\n---\n# Moteur à courant alternatif\n\n",
+          "decisions/choix-a.md": "---\ntype: decision\nstatut: remplace\nvalide_par: ana\nresume: Choisir A.\nmaj: 2026-06-15\n---\n# Choix A\n\nA.\n",
+          "decisions/choix-b.md": "---\ntype: decision\nstatut: valide\nresume: Choisir B.\nmaj: 2026-06-15\nremplace: [\"[[choix-a]]\"]\nvalide_par: ana\n---\n# Choix B\n\nB, voir [[choix-a]].\n",
+          "decisions/choix-c.md": "---\ntype: decision\nresume: Sans statut.\nmaj: 12 juin\nvalide_par: bob\ninspire: \"[[choix-a]]\"\n---\n# Choix C\n\n[[autre:note]]\n",
+          "journal/j1.md": "# Journal\n\nLe couple du moteur, au jour le jour.\n",
+          "notes/accents.md": "﻿---\r\nresume: \"Œuvre à l'été : ÉCOLE\" \r\nmaj: 2026-06-14\r\n---\r\n# Œuvre d'été\r\n\r\nÀ l'école, naïf.\r\n",
+          "notes/bizarre.md": "---\ntype: truc\nstatut: fini\nresume: x\n---\n# Bizarre\n\nx [[image.png]]\n",
+          "notes/longue.md": "---\nresume: Très longue.\nmaj: 2026-06-14\n---\n# Longue\n\n## Partie 1\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 2\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 3\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 4\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 5\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 6\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 7\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n\n## Partie 8\n\nUne phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. Une phrase assez longue pour peser. \n",
+          "notes/moteur.md": "---\nresume: Le couple du moteur dépend du courant.\nmaj: 2026-06-10\nsujets: [moteurs, énergie]\naliases: [\"machine à courant continu\", MCC]\npreuves:\n  - \"preuve.txt :: tient 40 N.m sans\"\n---\n# Moteur à courant continu\n\nVoir [[pompe]] et [[inconnue]].\n\n## Équations\n\n$C = K I$, le couple.\n\n```\n# pas un titre [[pas un lien]]\n```\n\n### Détail\n\nLes tableaux et les travaux.\n\n## Limites\n\nChauffe.\n",
+          "notes/perimee.md": "---\nresume: Preuve fausse.\nmaj: 2026-06-14\npreuves: [\"preuve.txt :: 80 N.m\", absent.txt]\n---\n# Périmée\n\nx\n",
+          "notes/pompe.md": "---\nmaj: 2026-06-01\ndepend_de: [\"[[moteur]]\"]\nsujets:\n  - moteur\n  - fluides\n---\n# Pompe\n\nLe **débit** suit la vitesse du [moteur](moteur.md#limites).\n",
+          "notes/reseau.md": "---\ndepend_de: pompe\nmaj: 2026-06-20\n---\n# Réseau d'eau\n\nPertes de charge dans un tableau.\n",
+          "notes/sans-entete.md": "---\nverifie: 2026-06-15\n---\n# Sans en-tête\n\n> citation\n\n- puce\n\nPremière phrase avec un [[moteur|lien]] et du `code`.\n",
+          "notes/vanne.md": "---\ndepend_de: \"[[reseau|le réseau]]\"\nmaj: 2026-06-21\ncontredit: [pompe]\nrevoir_le: 2026-06-14\n---\n# Vanne\n\nFerme.\n",
+          "notes/vieille.md": "---\nresume: Ancienne.\nmaj: 2026-01-01\nverifie: 2026-06-15\n---\n# Vieille note\n\nTexte ancien sur la chaudière.\n",
+          "questions/pourquoi.md": "---\ntype: question\nstatut: ouvert\nresume: Bref.\nmaj: 2026-06-15\n---\n# Pourquoi ?\n\n",
+          "questions/q.md": "---\ntype: question\nstatut: ouvert\nresume: Quel débit ?\nmaj: 2026-06-12\n---\n# Quel débit\n\n?\n"
+        }
+      ],
+      [
+        "essai",
+        "construire",
+        {
+          "code": 0,
+          "sortie": "Index : 30 pages, 7 mises à jour\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "INDEX",
+        {
+          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# essai\n\nUn projet pour les tests.\n\n58 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).\n\n- **[catalogue/](themes/catalogue.md)** (40) : dont Élément 00, Élément 01, Élément 02\n- **[cours/](themes/cours.md)** (3) : Les cours.\n- **[decisions/](themes/decisions.md)** (3) : dont Choix B, Choix C, Moteur à courant alternatif\n- **[notes/](themes/notes.md)** (10) : dont Moteur à courant continu, Réseau d'eau, Bizarre\n- **[questions/](themes/questions.md)** (2) : dont Pourquoi ?, Quel débit\n",
+          "index/controles.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Contrôles\n\n58 notes actives, environ 6 588 tokens au total. cours : 3, decision : 3, note : 49, question : 2, truc : 1.\n\n## Propositions à valider (1)\n\n- [Moteur à courant alternatif](../decisions/2026-06-15-moteur-a-courant-alternatif.md) : À COMPLÉTER en une phrase\n\n## Questions ouvertes (2)\n\n- [Pourquoi ?](../questions/pourquoi.md) : Bref.\n- [Quel débit](../questions/q.md) : Quel débit ?\n\n## Anomalies (16)\n\n- erreur · decisions/choix-c.md : [[autre:note]] : projet « autre » non déclaré ici. Ce lien a sa place dans l'arbre mère\n- erreur · decisions/choix-c.md : date maj illisible, attendu AAAA-MM-JJ\n- erreur · decisions/choix-c.md : statut obligatoire pour ce type\n- erreur · decisions/choix-c.md : validée par « bob », absent des validateurs de memoire.toml\n- erreur · notes/bizarre.md : statut « fini » inconnu (propose, valide, remplace, ouvert, clos)\n- erreur · notes/bizarre.md : type « truc » absent de memoire.toml\n- erreur · notes/moteur.md:11 : lien cassé [[inconnue]]\n- erreur · notes/perimee.md : preuve introuvable : absent.txt\n- erreur · notes/perimee.md : preuve périmée : « 80 N.m » n'est plus dans preuve.txt\n- erreur · notes/reseau.md : depend_de : « pompe » ambigu\n- erreur · notes/vanne.md : contredit : « pompe » ambigu\n- avertissement · cours/physique/pompe.md : même titre que notes/pompe.md : doublon possible\n- avertissement · decisions/choix-c.md : « inspire » n'est pas une relation connue (depend_de, remplace, contredit)\n- avertissement · notes/longue.md : environ 4987 tokens, à découper (budget 4000)\n- avertissement · notes/moteur.md:11 : lien ambigu [[pompe]] : précise le dossier\n- avertissement · notes/pompe.md : à revérifier : moteur a changé le 2026-06-10\n\n## Dates de péremption\n\n- 2026-06-14 : [Vanne](../notes/vanne.md)\n",
+          "index/lexique/a.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- analyse → [suites num](../../cours/maths/suites%20num.md)\n",
+          "index/lexique/b.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Bizarre → [bizarre](../../notes/bizarre.md)\n",
+          "index/lexique/c.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Choix B → [choix-b](../../decisions/choix-b.md)\n- Choix C → [choix-c](../../decisions/choix-c.md)\n- Cours → [cours](../../cours/index.md)\n",
+          "index/lexique/element0.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Élément 00 → [c00](../../catalogue/c00.md)\n- Élément 01 → [c01](../../catalogue/c01.md)\n- Élément 02 → [c02](../../catalogue/c02.md)\n- Élément 03 → [c03](../../catalogue/c03.md)\n- Élément 04 → [c04](../../catalogue/c04.md)\n- Élément 05 → [c05](../../catalogue/c05.md)\n- Élément 06 → [c06](../../catalogue/c06.md)\n- Élément 07 → [c07](../../catalogue/c07.md)\n- Élément 08 → [c08](../../catalogue/c08.md)\n- Élément 09 → [c09](../../catalogue/c09.md)\n",
+          "index/lexique/element1.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Élément 10 → [c10](../../catalogue/c10.md)\n- Élément 11 → [c11](../../catalogue/c11.md)\n- Élément 12 → [c12](../../catalogue/c12.md)\n- Élément 13 → [c13](../../catalogue/c13.md)\n- Élément 14 → [c14](../../catalogue/c14.md)\n- Élément 15 → [c15](../../catalogue/c15.md)\n- Élément 16 → [c16](../../catalogue/c16.md)\n- Élément 17 → [c17](../../catalogue/c17.md)\n- Élément 18 → [c18](../../catalogue/c18.md)\n- Élément 19 → [c19](../../catalogue/c19.md)\n",
+          "index/lexique/element2.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Élément 20 → [c20](../../catalogue/c20.md)\n- Élément 21 → [c21](../../catalogue/c21.md)\n- Élément 22 → [c22](../../catalogue/c22.md)\n- Élément 23 → [c23](../../catalogue/c23.md)\n- Élément 24 → [c24](../../catalogue/c24.md)\n- Élément 25 → [c25](../../catalogue/c25.md)\n- Élément 26 → [c26](../../catalogue/c26.md)\n- Élément 27 → [c27](../../catalogue/c27.md)\n- Élément 28 → [c28](../../catalogue/c28.md)\n- Élément 29 → [c29](../../catalogue/c29.md)\n",
+          "index/lexique/element3.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Élément 30 → [c30](../../catalogue/c30.md)\n- Élément 31 → [c31](../../catalogue/c31.md)\n- Élément 32 → [c32](../../catalogue/c32.md)\n- Élément 33 → [c33](../../catalogue/c33.md)\n- Élément 34 → [c34](../../catalogue/c34.md)\n- Élément 35 → [c35](../../catalogue/c35.md)\n- Élément 36 → [c36](../../catalogue/c36.md)\n- Élément 37 → [c37](../../catalogue/c37.md)\n- Élément 38 → [c38](../../catalogue/c38.md)\n- Élément 39 → [c39](../../catalogue/c39.md)\n",
+          "index/lexique/en.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- énergie → [moteur](../../notes/moteur.md)\n",
+          "index/lexique/f.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- fluides → [pompe](../../notes/pompe.md)\n",
+          "index/lexique/l.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Longue → [longue](../../notes/longue.md)\n",
+          "index/lexique/m.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- machine à courant continu → [moteur](../../notes/moteur.md)\n- MCC → [moteur](../../notes/moteur.md)\n- moteur → [pompe](../../notes/pompe.md)\n- Moteur à courant alternatif → [2026-06-15-moteur-a-courant-alternatif](../../decisions/2026-06-15-moteur-a-courant-alternatif.md)\n- Moteur à courant continu → [moteur](../../notes/moteur.md)\n- moteurs → [moteur](../../notes/moteur.md)\n",
+          "index/lexique/o.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Œuvre d'été → [accents](../../notes/accents.md)\n",
+          "index/lexique/p.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Périmée → [perimee](../../notes/perimee.md)\n- Pompe → [pompe](../../cours/physique/pompe.md), [pompe](../../notes/pompe.md)\n- Pourquoi ? → [pourquoi](../../questions/pourquoi.md)\n",
+          "index/lexique/q.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Quel débit → [q](../../questions/q.md)\n",
+          "index/lexique/r.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Réseau d'eau → [reseau](../../notes/reseau.md)\n",
+          "index/lexique/s.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Sans en-tête → [sans-entete](../../notes/sans-entete.md)\n- Suites (réelles) → [suites num](../../cours/maths/suites%20num.md)\n",
+          "index/lexique/v.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Vanne → [vanne](../../notes/vanne.md)\n- Vieille note → [vieille](../../notes/vieille.md)\n",
+          "index/lexique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n[a](lexique/a.md) [b](lexique/b.md) [c](lexique/c.md) [element0](lexique/element0.md) [element1](lexique/element1.md) [element2](lexique/element2.md) [element3](lexique/element3.md) [en](lexique/en.md) [f](lexique/f.md) [l](lexique/l.md) [m](lexique/m.md) [o](lexique/o.md) [p](lexique/p.md) [q](lexique/q.md) [r](lexique/r.md) [s](lexique/s.md) [v](lexique/v.md)\n",
+          "index/themes/catalogue.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# catalogue (1/4)\n\n[Remonter](../accueil.md)\n\n[Suite, à partir de « Élément 11 »](catalogue.p2.md)\n\n- [Élément 00](../../catalogue/c00.md) : Élément numéro 0 du catalogue.\n- [Élément 01](../../catalogue/c01.md) : Élément numéro 1 du catalogue.\n- [Élément 02](../../catalogue/c02.md) : Élément numéro 2 du catalogue.\n- [Élément 03](../../catalogue/c03.md) : Élément numéro 3 du catalogue.\n- [Élément 04](../../catalogue/c04.md) : Élément numéro 4 du catalogue.\n- [Élément 05](../../catalogue/c05.md) : Élément numéro 5 du catalogue.\n- [Élément 06](../../catalogue/c06.md) : Élément numéro 6 du catalogue.\n- [Élément 07](../../catalogue/c07.md) : Élément numéro 7 du catalogue.\n- [Élément 08](../../catalogue/c08.md) : Élément numéro 8 du catalogue.\n- [Élément 09](../../catalogue/c09.md) : Élément numéro 9 du catalogue.\n- [Élément 10](../../catalogue/c10.md) : Élément numéro 10 du catalogue.\n",
+          "index/themes/catalogue.p2.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# catalogue (2/4)\n\n[Remonter](../accueil.md)\n\n[Suite, à partir de « Élément 22 »](catalogue.p3.md)\n\n- [Élément 11](../../catalogue/c11.md) : Élément numéro 11 du catalogue.\n- [Élément 12](../../catalogue/c12.md) : Élément numéro 12 du catalogue.\n- [Élément 13](../../catalogue/c13.md) : Élément numéro 13 du catalogue.\n- [Élément 14](../../catalogue/c14.md) : Élément numéro 14 du catalogue.\n- [Élément 15](../../catalogue/c15.md) : Élément numéro 15 du catalogue.\n- [Élément 16](../../catalogue/c16.md) : Élément numéro 16 du catalogue.\n- [Élément 17](../../catalogue/c17.md) : Élément numéro 17 du catalogue.\n- [Élément 18](../../catalogue/c18.md) : Élément numéro 18 du catalogue.\n- [Élément 19](../../catalogue/c19.md) : Élément numéro 19 du catalogue.\n- [Élément 20](../../catalogue/c20.md) : Élément numéro 20 du catalogue.\n- [Élément 21](../../catalogue/c21.md) : Élément numéro 21 du catalogue.\n",
+          "index/themes/catalogue.p3.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# catalogue (3/4)\n\n[Remonter](../accueil.md)\n\n[Suite, à partir de « Élément 33 »](catalogue.p4.md)\n\n- [Élément 22](../../catalogue/c22.md) : Élément numéro 22 du catalogue.\n- [Élément 23](../../catalogue/c23.md) : Élément numéro 23 du catalogue.\n- [Élément 24](../../catalogue/c24.md) : Élément numéro 24 du catalogue.\n- [Élément 25](../../catalogue/c25.md) : Élément numéro 25 du catalogue.\n- [Élément 26](../../catalogue/c26.md) : Élément numéro 26 du catalogue.\n- [Élément 27](../../catalogue/c27.md) : Élément numéro 27 du catalogue.\n- [Élément 28](../../catalogue/c28.md) : Élément numéro 28 du catalogue.\n- [Élément 29](../../catalogue/c29.md) : Élément numéro 29 du catalogue.\n- [Élément 30](../../catalogue/c30.md) : Élément numéro 30 du catalogue.\n- [Élément 31](../../catalogue/c31.md) : Élément numéro 31 du catalogue.\n- [Élément 32](../../catalogue/c32.md) : Élément numéro 32 du catalogue.\n",
+          "index/themes/catalogue.p4.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# catalogue (4/4)\n\n[Remonter](../accueil.md)\n\n- [Élément 33](../../catalogue/c33.md) : Élément numéro 33 du catalogue.\n- [Élément 34](../../catalogue/c34.md) : Élément numéro 34 du catalogue.\n- [Élément 35](../../catalogue/c35.md) : Élément numéro 35 du catalogue.\n- [Élément 36](../../catalogue/c36.md) : Élément numéro 36 du catalogue.\n- [Élément 37](../../catalogue/c37.md) : Élément numéro 37 du catalogue.\n- [Élément 38](../../catalogue/c38.md) : Élément numéro 38 du catalogue.\n- [Élément 39](../../catalogue/c39.md) : Élément numéro 39 du catalogue.\n",
+          "index/themes/cours/maths.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# cours/maths\n\n[Remonter](../cours.md)\n\n- [Suites (réelles)](../../../cours/maths/suites%20num.md) · *cours* : Limites (et bornes) des suites.\n",
+          "index/themes/cours/physique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# cours/physique\n\n[Remonter](../cours.md)\n\n- [Pompe](../../../cours/physique/pompe.md) · *cours* : Doublon de titre. physique/pompe\n",
+          "index/themes/cours.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# cours\n\n[Remonter](../accueil.md)\n\n- **[maths/](cours/maths.md)** (1) : dont Suites (réelles)\n- **[physique/](cours/physique.md)** (1) : dont Pompe\n- [Cours](../../cours/index.md) · *cours* : Les cours.\n",
+          "index/themes/decisions.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# decisions\n\n[Remonter](../accueil.md)\n\n- [Choix B](../../decisions/choix-b.md) · *decision · valide* : Choisir B.\n- [Choix C](../../decisions/choix-c.md) · *decision* : Sans statut.\n- [Moteur à courant alternatif](../../decisions/2026-06-15-moteur-a-courant-alternatif.md) · *decision · propose* : À COMPLÉTER en une phrase\n",
+          "index/themes/notes.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# notes\n\n[Remonter](../accueil.md)\n\n- [Bizarre](../../notes/bizarre.md) · *truc · fini* : x\n- [Longue](../../notes/longue.md) : Très longue.\n- [Moteur à courant continu](../../notes/moteur.md) : Le couple du moteur dépend du courant.\n- [Œuvre d'été](../../notes/accents.md) : Œuvre à l'été : ÉCOLE\n- [Périmée](../../notes/perimee.md) : Preuve fausse.\n- [Pompe](../../notes/pompe.md) : Le débit suit la vitesse du moteur.\n- [Réseau d'eau](../../notes/reseau.md) : Pertes de charge dans un tableau.\n- [Sans en-tête](../../notes/sans-entete.md) : Première phrase avec un moteur|lien et du code.\n- [Vanne](../../notes/vanne.md) : Ferme.\n- [Vieille note](../../notes/vieille.md) : Ancienne.\n",
+          "index/themes/questions.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# questions\n\n[Remonter](../accueil.md)\n\n- [Pourquoi ?](../../questions/pourquoi.md) · *question · ouvert* : Bref.\n- [Quel débit](../../questions/q.md) · *question · ouvert* : Quel débit ?\n"
+        }
+      ],
+      [
+        "essai",
+        "GIT init",
+        null
+      ],
+      [
+        "essai",
+        "FIN {}",
+        {
+          "code": 0,
+          "sortie": "",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "ECRIRE notes/pompe.md",
+        null
+      ],
+      [
+        "essai",
+        "ECRIRE code.py",
+        null
+      ],
+      [
+        "essai",
+        "verifier --depuis main",
+        {
+          "code": 1,
+          "sortie": "erreur        notes/pompe.md : modifiée sans changer le champ maj\nerreur        decisions/choix-c.md : [[autre:note]] : projet « autre » non déclaré ici. Ce lien a sa place dans l'arbre mère\nerreur        decisions/choix-c.md : date maj illisible, attendu AAAA-MM-JJ\nerreur        decisions/choix-c.md : statut obligatoire pour ce type\nerreur        decisions/choix-c.md : validée par « bob », absent des validateurs de memoire.toml\nerreur        notes/bizarre.md : statut « fini » inconnu (propose, valide, remplace, ouvert, clos)\nerreur        notes/bizarre.md : type « truc » absent de memoire.toml\nerreur        notes/moteur.md:11 : lien cassé [[inconnue]]\nerreur        notes/perimee.md : preuve introuvable : absent.txt\nerreur        notes/perimee.md : preuve périmée : « 80 N.m » n'est plus dans preuve.txt\nerreur        notes/pompe.md:11 : lien cassé [[nulle-part]]\nerreur        notes/reseau.md : depend_de : « pompe » ambigu\nerreur        notes/vanne.md : contredit : « pompe » ambigu\navertissement cours/physique/pompe.md : même titre que notes/pompe.md : doublon possible\navertissement decisions/choix-c.md : « inspire » n'est pas une relation connue (depend_de, remplace, contredit)\navertissement notes/longue.md : environ 4987 tokens, à découper (budget 4000)\navertissement notes/moteur.md:11 : lien ambigu [[pompe]] : précise le dossier\navertissement notes/pompe.md : à revérifier : moteur a changé le 2026-06-10\navertissement notes/vanne.md : date de péremption passée (2026-06-14)\n60 notes, 13 erreur(s), 6 avertissement(s)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "verifier --depuis main --json",
+        {
+          "code": 1,
+          "sortie": "{\"constats\":[{\"niveau\":\"erreur\",\"ou\":\"notes/pompe.md\",\"message\":\"modifiée sans changer le champ maj\"},{\"niveau\":\"erreur\",\"ou\":\"decisions/choix-c.md\",\"message\":\"[[autre:note]] : projet « autre » non déclaré ici. Ce lien a sa place dans l'arbre mère\"},{\"niveau\":\"erreur\",\"ou\":\"decisions/choix-c.md\",\"message\":\"date maj illisible, attendu AAAA-MM-JJ\"},{\"niveau\":\"erreur\",\"ou\":\"decisions/choix-c.md\",\"message\":\"statut obligatoire pour ce type\"},{\"niveau\":\"erreur\",\"ou\":\"decisions/choix-c.md\",\"message\":\"validée par « bob », absent des validateurs de memoire.toml\"},{\"niveau\":\"erreur\",\"ou\":\"notes/bizarre.md\",\"message\":\"statut « fini » inconnu (propose, valide, remplace, ouvert, clos)\"},{\"niveau\":\"erreur\",\"ou\":\"notes/bizarre.md\",\"message\":\"type « truc » absent de memoire.toml\"},{\"niveau\":\"erreur\",\"ou\":\"notes/moteur.md:11\",\"message\":\"lien cassé [[inconnue]]\"},{\"niveau\":\"erreur\",\"ou\":\"notes/perimee.md\",\"message\":\"preuve introuvable : absent.txt\"},{\"niveau\":\"erreur\",\"ou\":\"notes/perimee.md\",\"message\":\"preuve périmée : « 80 N.m » n'est plus dans preuve.txt\"},{\"niveau\":\"erreur\",\"ou\":\"notes/pompe.md:11\",\"message\":\"lien cassé [[nulle-part]]\"},{\"niveau\":\"erreur\",\"ou\":\"notes/reseau.md\",\"message\":\"depend_de : « pompe » ambigu\"},{\"niveau\":\"erreur\",\"ou\":\"notes/vanne.md\",\"message\":\"contredit : « pompe » ambigu\"},{\"niveau\":\"avertissement\",\"ou\":\"cours/physique/pompe.md\",\"message\":\"même titre que notes/pompe.md : doublon possible\"},{\"niveau\":\"avertissement\",\"ou\":\"decisions/choix-c.md\",\"message\":\"« inspire » n'est pas une relation connue (depend_de, remplace, contredit)\"},{\"niveau\":\"avertissement\",\"ou\":\"notes/longue.md\",\"message\":\"environ 4987 tokens, à découper (budget 4000)\"},{\"niveau\":\"avertissement\",\"ou\":\"notes/moteur.md:11\",\"message\":\"lien ambigu [[pompe]] : précise le dossier\"},{\"niveau\":\"avertissement\",\"ou\":\"notes/pompe.md\",\"message\":\"à revérifier : moteur a changé le 2026-06-10\"},{\"niveau\":\"avertissement\",\"ou\":\"notes/vanne.md\",\"message\":\"date de péremption passée (2026-06-14)\"}],\"changement\":{\"etat_oublie\":false,\"notes_modifiees\":1,\"sans_date\":[\"notes/pompe.md\"],\"a_valider\":[],\"a_relire\":{}}}\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "FIN {\"session_id\": \"s1\"}",
+        {
+          "code": 0,
+          "sortie": "{\"decision\":\"block\",\"reason\":\"La mémoire a des erreurs dans les notes que tu as modifiées. Corrige-les :\\n- notes/pompe.md:11 : lien cassé [[nulle-part]]\"}\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "GIT commit",
+        null
+      ],
+      [
+        "essai",
+        "ECRIRE code.py",
+        null
+      ],
+      [
+        "essai",
+        "FIN {\"session_id\": \"s1\"}",
+        {
+          "code": 0,
+          "sortie": "{\"decision\":\"block\",\"reason\":\"Des fichiers ont changé, pas la mémoire. Une décision, un fait durable ou un piège est-il apparu ? Si oui, note-le maintenant. Sinon, termine sans rien ajouter.\"}\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "FIN {\"session_id\": \"s1\"}",
+        {
+          "code": 0,
+          "sortie": "",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "FIN {\"session_id\": \"s2\", \"stop_hook_active\": true}",
+        {
+          "code": 0,
+          "sortie": "",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "ECRIRE notes/cassee.md",
+        null
+      ],
+      [
+        "essai",
+        "FIN {\"session_id\": \"s3\"}",
+        {
+          "code": 0,
+          "sortie": "{\"decision\":\"block\",\"reason\":\"La mémoire a des erreurs dans les notes que tu as modifiées. Corrige-les :\\n- notes/cassee.md:1 : lien cassé [[nulle-part]]\"}\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "essai",
+        "inconnue x",
+        {
+          "code": 2,
+          "sortie": "",
+          "erreur": "Commande « inconnue » inconnue. Essaie : memoire aide\n"
+        }
+      ]
+    ]
+  },
+  "foret": {
+    "fichiers": {
+      "mere/memoire.toml": "[projet]\nnom = \"mere\"\nacces = [\"ana\"]\n[[projets]]\nnom = \"direction\"\nresume = \"Le projet direction.\"\nthemes = [\"entreprise\"]\nmots = []\nchemin = \"../direction\"\n[[projets]]\nnom = \"graphisme\"\nresume = \"Le projet graphisme.\"\nthemes = [\"création\"]\nmots = [\"affiche\"]\nchemin = \"../graphisme\"\n[[projets]]\nnom = \"bourse\"\nresume = \"Le projet bourse.\"\nthemes = [\"finances\"]\nmots = [\"PEA\"]\nchemin = \"../bourse\"\ndepot = \"https://exemple.org/bourse.git\"\n[[projets]]\nnom = \"immo\"\nresume = \"Le projet immo.\"\nthemes = [\"finances\"]\nmots = [\"appartement\"]\nchemin = \"../immo\"\n[[projets]]\nnom = \"cours\"\nresume = \"Cours de l'école.\"\nthemes = [\"études\"]\nmots = []\nchemin = \"../cours\"\n[themes.argent]\ndefinition = \"Tout ce qui se compte.\"\n[themes.budget]\nsynonymes = [\"dépenses\", \"coûts\"]\ndans = \"argent\"\n[themes.sous]\nremplace_par = \"argent\"\n[vocabulaire]\nexclus = [\"divers\"]\n",
+      "mere/AGENTS.md": "# Règles\n",
+      "mere/ETAT.md": "---\nmaj: 2026-06-01\n---\n# État de mere\n\nTout va bien.\n",
+      "direction/memoire.toml": "[projet]\nnom = \"direction\"\nacces = [\"ana\", \"luc\"]\n[[projets]]\nnom = \"entreprise\"\nresume = \"Le projet entreprise.\"\nthemes = [\"entreprise\"]\nmots = []\nchemin = \"../entreprise\"\n",
+      "direction/AGENTS.md": "# Règles\n",
+      "direction/ETAT.md": "---\nmaj: 2026-06-01\n---\n# État de direction\n\nTout va bien.\n",
+      "entreprise/memoire.toml": "[projet]\nnom = \"entreprise\"\nacces = [\"ana\", \"luc\", \"zoe\"]\n",
+      "entreprise/AGENTS.md": "# Règles\n",
+      "entreprise/ETAT.md": "---\nmaj: 2026-06-01\n---\n# État de entreprise\n\nTout va bien.\n",
+      "graphisme/memoire.toml": "[projet]\nnom = \"graphisme\"\nacces = [\"ana\"]\n",
+      "graphisme/AGENTS.md": "# Règles\n",
+      "graphisme/ETAT.md": "---\nmaj: 2026-06-01\n---\n# État de graphisme\n\nTout va bien.\n",
+      "bourse/memoire.toml": "[projet]\nnom = \"bourse\"\nacces = [\"ana\"]\n",
+      "bourse/AGENTS.md": "# Règles\n",
+      "bourse/ETAT.md": "---\nmaj: 2026-06-01\n---\n# État de bourse\n\nTout va bien.\n",
+      "immo/memoire.toml": "[projet]\nnom = \"immo\"\nacces = []\n",
+      "immo/AGENTS.md": "# Règles\n",
+      "immo/ETAT.md": "---\nmaj: 2026-06-01\n---\n# État de immo\n\nTout va bien.\n",
+      "cours/memoire.toml": "[projet]\nnom = \"cours\"\nacces = [\"ana\"]\n",
+      "cours/AGENTS.md": "# Règles\n",
+      "cours/ETAT.md": "---\nmaj: 2026-06-01\n---\n# État de cours\n\nTout va bien.\n",
+      "trouee/memoire.toml": "[projet]\nnom = \"trouee\"\nacces = [\"ana\", \"max\"]\n[[projets]]\nnom = \"graphisme\"\nresume = \"Le projet graphisme.\"\nthemes = [\"création\"]\nmots = []\nchemin = \"../graphisme\"\n[[projets]]\nnom = \"loin\"\nresume = \"Le projet loin.\"\nthemes = [\"création\"]\nmots = []\nchemin = \"../loin\"\ndepot = \"https://exemple.org/loin\"\n[[projets]]\nnom = \"nulle\"\nresume = \"Le projet nulle.\"\nthemes = []\nmots = []\nchemin = \"../nulle-part\"\n",
+      "trouee/AGENTS.md": "# Règles\n",
+      "trouee/ETAT.md": "---\nmaj: 2026-06-01\n---\n# État de trouee\n\nTout va bien.\n",
+      "folle/memoire.toml": "[projet]\nnom = \"folle\"\nacces = []\n[[projets]]\nnom = \"cours\"\nresume = \"Le projet cours.\"\nthemes = []\nmots = []\nchemin = \"../cours\"\n[themes.x]\nsynonymes = [\"z\"]\ndans = \"y\"\n[themes.y]\nsynonymes = [\"z\"]\ndans = \"x\"\n[themes.w]\nremplace_par = \"rien\"\n",
+      "folle/AGENTS.md": "# Règles\n",
+      "folle/ETAT.md": "---\nmaj: 2026-06-01\n---\n# État de folle\n\nTout va bien.\n",
+      "direction/notes/salaires.md": "---\nresume: Résumé de Salaires\nmaj: 2026-06-01\nsujets: [dépenses]\n---\n# Salaires\n\nMontants confidentiels, voir [[entreprise:equipe]].\n",
+      "entreprise/notes/equipe.md": "---\nresume: Résumé de Equipe\nmaj: 2026-06-05\n---\n# Equipe\n\nAna, Luc et Zoé.\n",
+      "entreprise/notes/charte.md": "---\nresume: Résumé de Charte graphique\nmaj: 2026-06-01\nsujets: [identité, coûts]\n---\n# Charte graphique\n\nBleu nuit et beaucoup d'espace.\n",
+      "graphisme/notes/couleurs.md": "---\nresume: Résumé de Couleurs\nmaj: 2026-06-10\nsujets: [couleur, identité]\n---\n# Couleurs\n\nPréférer peu de couleurs.\n",
+      "graphisme/notes/typographie.md": "---\nresume: Résumé de Typographie\nmaj: 2026-06-01\n---\n# Typographie\n\nDeux polices au plus. [[couleurs]]\n",
+      "mere/notes/methode-charte.md": "---\nresume: Résumé de Charte de l'entreprise\nmaj: 2026-06-01\ntype: methode\nstatut: propose\ndepend_de: [\"[[graphisme:couleurs]]\"]\n---\n# Charte de l'entreprise\n\nRésultat : [[entreprise:charte]].\n",
+      "mere/notes/synthese.md": "---\nresume: Résumé de Synthèse\nmaj: 2026-06-01\n---\n# Synthèse\n\n[[bourse:fantome]] et [[inconnu:x]] et [[bourse:rendement]]\n",
+      "bourse/notes/rendement.md": "---\nresume: Résumé de Rendement\nmaj: 2026-06-01\nsujets: [Impôts, divers]\n---\n# Rendement\n\nLe rendement net du portefeuille.\n",
+      "bourse/notes/Budget 2027.md": "---\nresume: Résumé de Budget 2027\nmaj: 2026-06-01\n---\n# Budget 2027\n\nTexte.\n",
+      "immo/notes/loyers.md": "---\nresume: Résumé de Loyers\nmaj: 2026-06-01\nsujets: [impôt, divers, couleurs]\n---\n# Loyers\n\nLe rendement locatif. [[bourse:rendement]]\n",
+      "cours/notes/series.md": "---\nresume: Résumé de Séries entières\nmaj: 2026-06-01\nstatut: remplace\n---\n# Séries entières\n\nRayon de convergence.\n",
+      "cours/notes/integrales.md": "---\nresume: Résumé de Intégrales\nmaj: 2026-06-01\nsujets: [impôts]\n---\n# Intégrales\n\nRayon et aire.\n"
+    },
+    "etapes": [
+      [
+        "mere",
+        "ou regarde mon PEA",
+        {
+          "code": 0,
+          "sortie": "bourse → <RACINE>/bourse\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "ou mes finances",
+        {
+          "code": 0,
+          "sortie": "bourse → <RACINE>/bourse\nimmo → <RACINE>/immo\nPlusieurs projets possibles : prends-les tous si la demande est globale, sinon demande lequel.\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "ou mes finances --json",
+        {
+          "code": 0,
+          "sortie": "[{\"nom\":\"bourse\",\"score\":5,\"depot\":\"https://exemple.org/bourse.git\",\"chemin\":\"<RACINE>/bourse\"},{\"nom\":\"immo\",\"score\":5,\"depot\":\"\",\"chemin\":\"<RACINE>/immo\"}]\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "ou combien de dépenses",
+        {
+          "code": 0,
+          "sortie": "bourse → <RACINE>/bourse\ndirection → <RACINE>/direction\nentreprise → <RACINE>/entreprise\nPlusieurs projets possibles : prends-les tous si la demande est globale, sinon demande lequel.\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "ou rayon convergence",
+        {
+          "code": 0,
+          "sortie": "Trouvé dans le contenu, pas dans le catalogue :\ncours → <RACINE>/cours\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "ou xyz",
+        {
+          "code": 0,
+          "sortie": "Aucun projet reconnu. Liste : projets\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "ou graphisme affiche",
+        {
+          "code": 0,
+          "sortie": "graphisme → <RACINE>/graphisme\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "themes",
+        {
+          "code": 0,
+          "sortie": "argent : bourse, direction, entreprise\nbudget : bourse, direction, entreprise\nimpots : bourse, cours, immo\ncouleur : graphisme, immo\nentreprise : direction, entreprise\nfinances : bourse, immo\nidentite : entreprise, graphisme\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "themes --json",
+        {
+          "code": 0,
+          "sortie": "{\"communs\":{\"argent\":[\"bourse\",\"direction\",\"entreprise\"],\"budget\":[\"bourse\",\"direction\",\"entreprise\"],\"impots\":[\"bourse\",\"cours\",\"immo\"],\"couleur\":[\"graphisme\",\"immo\"],\"entreprise\":[\"direction\",\"entreprise\"],\"finances\":[\"bourse\",\"immo\"],\"identite\":[\"entreprise\",\"graphisme\"]},\"doublons\":[]}\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "themes budget",
+        {
+          "code": 0,
+          "sortie": "budget\nbourse (1)\n  bourse:Budget 2027 <RACINE>/bourse/notes/Budget 2027.md : Résumé de Budget 2027\ndirection (1)\n  direction:salaires <RACINE>/direction/notes/salaires.md : Résumé de Salaires\nentreprise (1)\n  entreprise:charte <RACINE>/entreprise/notes/charte.md : Résumé de Charte graphique\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "themes sous",
+        {
+          "code": 0,
+          "sortie": "argent : Tout ce qui se compte.\nbourse (1)\n  bourse:Budget 2027 <RACINE>/bourse/notes/Budget 2027.md : Résumé de Budget 2027\ndirection (1)\n  direction:salaires <RACINE>/direction/notes/salaires.md : Résumé de Salaires\nentreprise (1)\n  entreprise:charte <RACINE>/entreprise/notes/charte.md : Résumé de Charte graphique\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "themes budgt",
+        {
+          "code": 2,
+          "sortie": "",
+          "erreur": "Thème « budgt » inconnu. Proches : budget. Liste : themes\n"
+        }
+      ],
+      [
+        "mere",
+        "themes argent --json",
+        {
+          "code": 0,
+          "sortie": "{\"theme\":\"argent\",\"projets\":{\"bourse\":[{\"id\":\"Budget 2027\",\"chemin\":\"notes/Budget 2027.md\",\"resume\":\"Résumé de Budget 2027\"}],\"direction\":[{\"id\":\"salaires\",\"chemin\":\"notes/salaires.md\",\"resume\":\"Résumé de Salaires\"}],\"entreprise\":[{\"id\":\"charte\",\"chemin\":\"notes/charte.md\",\"resume\":\"Résumé de Charte graphique\"}]}}\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "themes études",
+        {
+          "code": 0,
+          "sortie": "etudes\ncours : tout le projet\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "projets",
+        {
+          "code": 0,
+          "sortie": "6 projet(s)\ndirection [entreprise] Le projet direction.\n  <RACINE>/direction\ngraphisme [création] Le projet graphisme.\n  <RACINE>/graphisme\nbourse [finances] Le projet bourse.\n  <RACINE>/bourse · https://exemple.org/bourse.git\nimmo [finances] Le projet immo.\n  <RACINE>/immo\ncours [études] Cours de l'école.\n  <RACINE>/cours\nentreprise [entreprise] Le projet entreprise.\n  <RACINE>/entreprise\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "projets --etat",
+        {
+          "code": 0,
+          "sortie": "6 projet(s)\ndirection [entreprise] Le projet direction.\n  <RACINE>/direction\n  | # État de direction\n  | \n  | Tout va bien.\ngraphisme [création] Le projet graphisme.\n  <RACINE>/graphisme\n  | # État de graphisme\n  | \n  | Tout va bien.\nbourse [finances] Le projet bourse.\n  <RACINE>/bourse · https://exemple.org/bourse.git\n  | # État de bourse\n  | \n  | Tout va bien.\nimmo [finances] Le projet immo.\n  <RACINE>/immo\n  | # État de immo\n  | \n  | Tout va bien.\ncours [études] Cours de l'école.\n  <RACINE>/cours\n  | # État de cours\n  | \n  | Tout va bien.\nentreprise [entreprise] Le projet entreprise.\n  <RACINE>/entreprise\n  | # État de entreprise\n  | \n  | Tout va bien.\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "projets --etat --json",
+        {
+          "code": 0,
+          "sortie": "[{\"nom\":\"direction\",\"resume\":\"Le projet direction.\",\"depot\":\"\",\"themes\":[\"entreprise\"],\"chemin\":\"<RACINE>/direction\",\"etat\":\"# État de direction\\n\\nTout va bien.\"},{\"nom\":\"graphisme\",\"resume\":\"Le projet graphisme.\",\"depot\":\"\",\"themes\":[\"création\"],\"chemin\":\"<RACINE>/graphisme\",\"etat\":\"# État de graphisme\\n\\nTout va bien.\"},{\"nom\":\"bourse\",\"resume\":\"Le projet bourse.\",\"depot\":\"https://exemple.org/bourse.git\",\"themes\":[\"finances\"],\"chemin\":\"<RACINE>/bourse\",\"etat\":\"# État de bourse\\n\\nTout va bien.\"},{\"nom\":\"immo\",\"resume\":\"Le projet immo.\",\"depot\":\"\",\"themes\":[\"finances\"],\"chemin\":\"<RACINE>/immo\",\"etat\":\"# État de immo\\n\\nTout va bien.\"},{\"nom\":\"cours\",\"resume\":\"Cours de l'école.\",\"depot\":\"\",\"themes\":[\"études\"],\"chemin\":\"<RACINE>/cours\",\"etat\":\"# État de cours\\n\\nTout va bien.\"},{\"nom\":\"entreprise\",\"resume\":\"Le projet entreprise.\",\"depot\":\"\",\"themes\":[\"entreprise\"],\"chemin\":\"<RACINE>/entreprise\",\"etat\":\"# État de entreprise\\n\\nTout va bien.\"}]\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "projets --theme finances",
+        {
+          "code": 0,
+          "sortie": "2 projet(s)\nbourse [finances] Le projet bourse.\n  <RACINE>/bourse · https://exemple.org/bourse.git\nimmo [finances] Le projet immo.\n  <RACINE>/immo\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "chercher rendement --theme finances",
+        {
+          "code": 0,
+          "sortie": "synthese notes/synthese.md:7 (~35 tk)\n  Résumé de Synthèse\n  > [[bourse:fantome]] et [[inconnu:x]] et [[bourse:rendement]]\n[bourse] réservé à ana\nbourse:rendement <RACINE>/bourse/notes/rendement.md:6 (~35 tk)\n  Résumé de Rendement\n  > # Rendement\nimmo:loyers <RACINE>/immo/notes/loyers.md:8 (~39 tk)\n  Résumé de Loyers\n  > Le rendement locatif. [[bourse:rendement]]\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "chercher rendement --projets --json",
+        {
+          "code": 0,
+          "sortie": "{\"mere\":{\"demande\":\"rendement\",\"total\":1,\"absents\":{},\"resultats\":[{\"id\":\"synthese\",\"titre\":\"Synthèse\",\"etiquette\":\"\",\"chemin\":\"notes/synthese.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Résumé de Synthèse\",\"extrait\":\"[[bourse:fantome]] et [[inconnu:x]] et [[bourse:rendement]]\",\"tokens\":35,\"alertes\":[]}]},\"direction\":{\"demande\":\"rendement\",\"total\":0,\"absents\":{\"rendement\":[]},\"resultats\":[]},\"graphisme\":{\"demande\":\"rendement\",\"total\":0,\"absents\":{\"rendement\":[]},\"resultats\":[]},\"bourse\":{\"demande\":\"rendement\",\"total\":1,\"absents\":{},\"resultats\":[{\"id\":\"rendement\",\"titre\":\"Rendement\",\"etiquette\":\"\",\"chemin\":\"notes/rendement.md\",\"ligne\":6,\"section\":\"\",\"resume\":\"Résumé de Rendement\",\"extrait\":\"# Rendement\",\"tokens\":35,\"alertes\":[]}]},\"immo\":{\"demande\":\"rendement\",\"total\":1,\"absents\":{},\"resultats\":[{\"id\":\"loyers\",\"titre\":\"Loyers\",\"etiquette\":\"\",\"chemin\":\"notes/loyers.md\",\"ligne\":8,\"section\":\"\",\"resume\":\"Résumé de Loyers\",\"extrait\":\"Le rendement locatif. [[bourse:rendement]]\",\"tokens\":39,\"alertes\":[]}]},\"cours\":{\"demande\":\"rendement\",\"total\":0,\"absents\":{\"rendement\":[]},\"resultats\":[]},\"entreprise\":{\"demande\":\"rendement\",\"total\":0,\"absents\":{\"rendement\":[]},\"resultats\":[]}}\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "chercher charte --projets",
+        {
+          "code": 0,
+          "sortie": "methode-charte [methode · propose] notes/methode-charte.md:8 (~55 tk)\n  Résumé de Charte de l'entreprise\n  ⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n  ⚠ proposition, pas une décision\n  > # Charte de l'entreprise\n[entreprise] réservé à ana, luc, zoe\nentreprise:charte <RACINE>/entreprise/notes/charte.md:6 (~39 tk)\n  Résumé de Charte graphique\n  > # Charte graphique\nRien dans : direction, graphisme, bourse, immo, cours\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "chercher confidentiels --projets",
+        {
+          "code": 0,
+          "sortie": "[direction] réservé à ana, luc\ndirection:salaires <RACINE>/direction/notes/salaires.md:8 (~38 tk)\n  Résumé de Salaires\n  > Montants confidentiels, voir [[entreprise:equipe]].\nRien dans : mere, graphisme, bourse, immo, cours, entreprise\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "chercher charte",
+        {
+          "code": 0,
+          "sortie": "methode-charte [methode · propose] notes/methode-charte.md:8 (~55 tk)\n  Résumé de Charte de l'entreprise\n  ⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n  ⚠ proposition, pas une décision\n  > # Charte de l'entreprise\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "chercher xyzz --projets",
+        {
+          "code": 0,
+          "sortie": "« xyzz » n'existe nulle part.\nRien dans : mere, direction, graphisme, bourse, immo, cours, entreprise\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "fiche methode-charte",
+        {
+          "code": 0,
+          "sortie": "Charte de l'entreprise (methode-charte)\nmethode · propose · maj 2026-06-01 · notes/methode-charte.md · ~55 tk\nRésumé de Charte de l'entreprise\n⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n⚠ proposition, pas une décision\ndepend_de → graphisme:couleurs\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "impact methode-charte",
+        {
+          "code": 0,
+          "sortie": "Aucune note ne dépend de methode-charte.\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "verifier",
+        {
+          "code": 1,
+          "sortie": "erreur        notes/synthese.md : [[inconnu:x]] : projet « inconnu » non déclaré ici. Ce lien a sa place dans l'arbre mère\nerreur        notes/synthese.md : « fantome » introuvable dans le projet bourse\navertissement notes/methode-charte.md : à revérifier : graphisme:couleurs a changé le 2026-06-10\n2 notes, 2 erreur(s), 1 avertissement(s)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "verifier --json",
+        {
+          "code": 1,
+          "sortie": "{\"constats\":[{\"niveau\":\"erreur\",\"ou\":\"notes/synthese.md\",\"message\":\"[[inconnu:x]] : projet « inconnu » non déclaré ici. Ce lien a sa place dans l'arbre mère\"},{\"niveau\":\"erreur\",\"ou\":\"notes/synthese.md\",\"message\":\"« fantome » introuvable dans le projet bourse\"},{\"niveau\":\"avertissement\",\"ou\":\"notes/methode-charte.md\",\"message\":\"à revérifier : graphisme:couleurs a changé le 2026-06-10\"}],\"changement\":null}\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "a-revoir",
+        {
+          "code": 0,
+          "sortie": "methode-charte (notes/methode-charte.md) : à revérifier : graphisme:couleurs a changé le 2026-06-10\nPour chacune : relis, corrige si besoin, sinon « revu <note> ».\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "construire",
+        {
+          "code": 0,
+          "sortie": "Index : 15 pages, 15 mises à jour\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "construire",
+        {
+          "code": 0,
+          "sortie": "Index : 15 pages, 0 mises à jour\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "mere",
+        "INDEX",
+        {
+          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# mere\n\n2 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).\n\nAutres projets : [catalogue](projets.md), [thèmes communs](communs.md).\n\n- **[notes/](themes/notes.md)** (2) : dont Charte de l'entreprise, Synthèse\n",
+          "index/communs/argent.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# argent\n\nTout ce qui se compte.\n\n## bourse\n\n- [bourse:Budget 2027](https://exemple.org/bourse/blob/HEAD/notes/Budget%202027.md) : Résumé de Budget 2027\n\n## direction\n\n- direction:salaires : Résumé de Salaires\n\n## entreprise\n\n- entreprise:charte : Résumé de Charte graphique\n",
+          "index/communs/budget.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# budget\n\n## bourse\n\n- [bourse:Budget 2027](https://exemple.org/bourse/blob/HEAD/notes/Budget%202027.md) : Résumé de Budget 2027\n\n## direction\n\n- direction:salaires : Résumé de Salaires\n\n## entreprise\n\n- entreprise:charte : Résumé de Charte graphique\n",
+          "index/communs/couleur.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# couleur\n\n## graphisme\n\n- graphisme:couleurs : Résumé de Couleurs\n\n## immo\n\n- immo:loyers : Résumé de Loyers\n",
+          "index/communs/entreprise.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# entreprise\n\n## direction\n\nTout le projet porte sur ce thème.\n\n## entreprise\n\nTout le projet porte sur ce thème.\n",
+          "index/communs/finances.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# finances\n\n## bourse\n\nTout le projet porte sur ce thème.\n\n## immo\n\nTout le projet porte sur ce thème.\n",
+          "index/communs/identite.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# identite\n\n## entreprise\n\n- entreprise:charte : Résumé de Charte graphique\n\n## graphisme\n\n- graphisme:couleurs : Résumé de Couleurs\n",
+          "index/communs/impots.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# impots\n\n## bourse\n\n- [bourse:rendement](https://exemple.org/bourse/blob/HEAD/notes/rendement.md) : Résumé de Rendement\n\n## cours\n\n- cours:integrales : Résumé de Intégrales\n\n## immo\n\n- immo:loyers : Résumé de Loyers\n",
+          "index/communs.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Thèmes communs à plusieurs projets\n\n- [argent](communs/argent.md) : bourse, direction, entreprise\n- [budget](communs/budget.md) : bourse, direction, entreprise\n- [couleur](communs/couleur.md) : graphisme, immo\n- [entreprise](communs/entreprise.md) : direction, entreprise\n- [finances](communs/finances.md) : bourse, immo\n- [identite](communs/identite.md) : entreprise, graphisme\n- [impots](communs/impots.md) : bourse, cours, immo\n",
+          "index/controles.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Contrôles\n\n2 notes actives, environ 90 tokens au total. methode : 1, note : 1.\n\n## Propositions à valider (1)\n\n- [Charte de l'entreprise](../notes/methode-charte.md) : Résumé de Charte de l'entreprise\n\n## Anomalies (3)\n\n- erreur · notes/synthese.md : [[inconnu:x]] : projet « inconnu » non déclaré ici. Ce lien a sa place dans l'arbre mère\n- erreur · notes/synthese.md : « fantome » introuvable dans le projet bourse\n- avertissement · notes/methode-charte.md : à revérifier : graphisme:couleurs a changé le 2026-06-10\n",
+          "index/lexique/c.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Charte de l'entreprise → [methode-charte](../../notes/methode-charte.md)\n",
+          "index/lexique/s.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Synthèse → [synthese](../../notes/synthese.md)\n",
+          "index/lexique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n[c](lexique/c.md) [s](lexique/s.md)\n",
+          "index/projets.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Projets reliés\n\nPour citer une note d'un autre projet : `projet:nom-de-la-note`.\n\n- **direction** (entreprise) : Le projet direction.\n- **graphisme** (création) : Le projet graphisme.\n- **bourse** (finances) : Le projet bourse. · https://exemple.org/bourse.git\n- **immo** (finances) : Le projet immo.\n- **cours** (études) : Cours de l'école.\n",
+          "index/themes/notes.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# notes\n\n[Remonter](../accueil.md)\n\n- [Charte de l'entreprise](../../notes/methode-charte.md) · *methode · propose* : Résumé de Charte de l'entreprise\n- [Synthèse](../../notes/synthese.md) : Résumé de Synthèse\n"
+        }
+      ],
+      [
+        "direction",
+        "verifier",
+        {
+          "code": 0,
+          "sortie": "1 notes, 0 erreur(s), 0 avertissement(s)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "direction",
+        "themes",
+        {
+          "code": 0,
+          "sortie": "Aucun thème commun pour l'instant.\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "direction",
+        "projets",
+        {
+          "code": 0,
+          "sortie": "1 projet(s)\nentreprise [entreprise] Le projet entreprise.\n  <RACINE>/entreprise\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "direction",
+        "chercher couleurs --projets",
+        {
+          "code": 0,
+          "sortie": "« couleur » n'existe nulle part.\nRien dans : direction, entreprise\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "direction",
+        "ou loin d'ici",
+        {
+          "code": 0,
+          "sortie": "Aucun projet reconnu. Liste : projets\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "direction",
+        "construire",
+        {
+          "code": 0,
+          "sortie": "Index : 8 pages, 8 mises à jour\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "direction",
+        "INDEX",
+        {
+          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# direction\n\n1 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).\n\nAutres projets : [catalogue](projets.md), [thèmes communs](communs.md).\n\n- **[notes/](themes/notes.md)** (1) : dont Salaires\n",
+          "index/communs.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Thèmes communs à plusieurs projets\n\n\n",
+          "index/controles.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Contrôles\n\n1 notes actives, environ 38 tokens au total. note : 1.\n",
+          "index/lexique/d.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- dépenses → [salaires](../../notes/salaires.md)\n",
+          "index/lexique/s.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Salaires → [salaires](../../notes/salaires.md)\n",
+          "index/lexique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n[d](lexique/d.md) [s](lexique/s.md)\n",
+          "index/projets.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Projets reliés\n\nPour citer une note d'un autre projet : `projet:nom-de-la-note`.\n\n- **entreprise** (entreprise) : Le projet entreprise.\n",
+          "index/themes/notes.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# notes\n\n[Remonter](../accueil.md)\n\n- [Salaires](../../notes/salaires.md) : Résumé de Salaires\n"
+        }
+      ],
+      [
+        "entreprise",
+        "verifier",
+        {
+          "code": 0,
+          "sortie": "2 notes, 0 erreur(s), 0 avertissement(s)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "entreprise",
+        "themes",
+        {
+          "code": 2,
+          "sortie": "",
+          "erreur": "Aucun projet relié : cette commande s'utilise depuis l'arbre mère.\n"
+        }
+      ],
+      [
+        "entreprise",
+        "projets",
+        {
+          "code": 2,
+          "sortie": "",
+          "erreur": "Aucun projet relié : cette commande s'utilise depuis l'arbre mère.\n"
+        }
+      ],
+      [
+        "entreprise",
+        "chercher couleurs --projets",
+        {
+          "code": 2,
+          "sortie": "",
+          "erreur": "Aucun projet relié : cette commande s'utilise depuis l'arbre mère.\n"
+        }
+      ],
+      [
+        "entreprise",
+        "ou loin d'ici",
+        {
+          "code": 2,
+          "sortie": "",
+          "erreur": "Aucun projet relié : cette commande s'utilise depuis l'arbre mère.\n"
+        }
+      ],
+      [
+        "entreprise",
+        "construire",
+        {
+          "code": 0,
+          "sortie": "Index : 7 pages, 7 mises à jour\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "entreprise",
+        "INDEX",
+        {
+          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# entreprise\n\n2 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).\n\n- **[notes/](themes/notes.md)** (2) : dont Charte graphique, Equipe\n",
+          "index/controles.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Contrôles\n\n2 notes actives, environ 61 tokens au total. note : 2.\n",
+          "index/lexique/c.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Charte graphique → [charte](../../notes/charte.md)\n- coûts → [charte](../../notes/charte.md)\n",
+          "index/lexique/e.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- Equipe → [equipe](../../notes/equipe.md)\n",
+          "index/lexique/i.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n- identité → [charte](../../notes/charte.md)\n",
+          "index/lexique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n[c](lexique/c.md) [e](lexique/e.md) [i](lexique/i.md)\n",
+          "index/themes/notes.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# notes\n\n[Remonter](../accueil.md)\n\n- [Charte graphique](../../notes/charte.md) : Résumé de Charte graphique\n- [Equipe](../../notes/equipe.md) : Résumé de Equipe\n"
+        }
+      ],
+      [
+        "trouee",
+        "verifier",
+        {
+          "code": 1,
+          "sortie": "erreur        memoire.toml : max lit cette couche sans avoir accès à graphisme\n0 notes, 1 erreur(s), 0 avertissement(s)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "trouee",
+        "themes",
+        {
+          "code": 0,
+          "sortie": "Sans copie locale, donc non comptés : loin, nulle\ncreation : graphisme, loin\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "trouee",
+        "projets",
+        {
+          "code": 0,
+          "sortie": "3 projet(s)\ngraphisme [création] Le projet graphisme.\n  <RACINE>/graphisme\nloin [création] Le projet loin.\n  pas de copie locale · https://exemple.org/loin\nnulle [] Le projet nulle.\n  pas de copie locale\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "trouee",
+        "chercher couleurs --projets",
+        {
+          "code": 0,
+          "sortie": "[graphisme] réservé à ana\ngraphisme:couleurs <RACINE>/graphisme/notes/couleurs.md:6 (~33 tk)\n  Résumé de Couleurs\n  > # Couleurs\ngraphisme:typographie <RACINE>/graphisme/notes/typographie.md:7 (~30 tk)\n  Résumé de Typographie\n  > Deux polices au plus. [[couleurs]]\nRien dans : trouee\nNon consultés, sans copie locale : loin, nulle\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "trouee",
+        "ou loin d'ici",
+        {
+          "code": 0,
+          "sortie": "loin → <RACINE>/loin\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "trouee",
+        "construire",
+        {
+          "code": 0,
+          "sortie": "Index : 4 pages, 4 mises à jour\n",
+          "erreur": "Thèmes communs non recalculés : il manque la copie locale d'un projet.\n"
+        }
+      ],
+      [
+        "trouee",
+        "INDEX",
+        {
+          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# trouee\n\n0 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).\n\nAutres projets : [catalogue](projets.md), [thèmes communs](communs.md).\n\n\n",
+          "index/controles.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Contrôles\n\n0 notes actives, environ 0 tokens au total. .\n\n## Anomalies (1)\n\n- erreur · memoire.toml : max lit cette couche sans avoir accès à graphisme\n",
+          "index/lexique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n\n",
+          "index/projets.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Projets reliés\n\nPour citer une note d'un autre projet : `projet:nom-de-la-note`.\n\n- **graphisme** (création) : Le projet graphisme.\n- **loin** (création) : Le projet loin. · https://exemple.org/loin\n- **nulle** : Le projet nulle.\n"
+        }
+      ],
+      [
+        "folle",
+        "verifier",
+        {
+          "code": 1,
+          "sortie": "erreur        memoire.toml : thème w : remplace_par = « rien », qui n'existe pas\nerreur        memoire.toml : thème x : boucle dans « dans »\nerreur        memoire.toml : thème y : boucle dans « dans »\nerreur        memoire.toml : « z » désigne deux thèmes : x et y\n0 notes, 4 erreur(s), 0 avertissement(s)\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "folle",
+        "themes",
+        {
+          "code": 0,
+          "sortie": "Aucun thème commun pour l'instant.\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "folle",
+        "projets",
+        {
+          "code": 0,
+          "sortie": "1 projet(s)\ncours [] Le projet cours.\n  <RACINE>/cours\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "folle",
+        "chercher couleurs --projets",
+        {
+          "code": 0,
+          "sortie": "« couleur » n'existe nulle part.\nRien dans : folle, cours\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "folle",
+        "ou loin d'ici",
+        {
+          "code": 0,
+          "sortie": "Aucun projet reconnu. Liste : projets\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "folle",
+        "construire",
+        {
+          "code": 0,
+          "sortie": "Index : 5 pages, 5 mises à jour\n",
+          "erreur": ""
+        }
+      ],
+      [
+        "folle",
+        "INDEX",
+        {
+          "index/accueil.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# folle\n\n0 notes. Tu connais le nom d'une notion : [lexique](lexique.md). À trancher ou à vérifier : [contrôles](controles.md).\n\nAutres projets : [catalogue](projets.md), [thèmes communs](communs.md).\n\n\n",
+          "index/communs.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Thèmes communs à plusieurs projets\n\n\n",
+          "index/controles.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Contrôles\n\n0 notes actives, environ 0 tokens au total. .\n\n## Anomalies (4)\n\n- erreur · memoire.toml : thème w : remplace_par = « rien », qui n'existe pas\n- erreur · memoire.toml : thème x : boucle dans « dans »\n- erreur · memoire.toml : thème y : boucle dans « dans »\n- erreur · memoire.toml : « z » désigne deux thèmes : x et y\n",
+          "index/lexique.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n\n",
+          "index/projets.md": "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n# Projets reliés\n\nPour citer une note d'un autre projet : `projet:nom-de-la-note`.\n\n- **cours** : Le projet cours.\n"
+        }
+      ],
+      [
+        "immo",
+        "verifier",
+        {
+          "code": 1,
+          "sortie": "erreur        notes/loyers.md : [[bourse:rendement]] : projet « bourse » non déclaré ici. Ce lien a sa place dans l'arbre mère\n1 notes, 1 erreur(s), 0 avertissement(s)\n",
+          "erreur": ""
+        }
+      ]
+    ]
+  }
+}

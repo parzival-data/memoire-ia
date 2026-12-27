@@ -1,0 +1,766 @@
+//! memoire : une mémoire de projet en Markdown, lisible par toute IA à faible coût.
+//!
+//! Les notes sont la seule source : rien n'est stocké ailleurs, tout se recalcule.
+
+mod couche;
+mod index;
+mod installation;
+mod memoire;
+mod note;
+mod texte;
+
+use couche::*;
+use memoire::*;
+use note::{Note, lire_entete, modifier_entete};
+use serde_json::{Value, json};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::io::{IsTerminal, Read, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitCode};
+use texte::*;
+
+type Resultat<T> = Result<T, String>;
+
+const AIDE: &str = "\
+Mémoire de projet en Markdown pour les IA et les humains.
+
+memoire [--racine DOSSIER] <commande>
+
+  chercher <mots>          trouver où lire (--max, --type, --tout, --json)
+  fiche <note>             statut, liens et plan d'une note, sans son texte (--json)
+  lire <note>[#section]    lire une note, ou une section (--tout)
+  impact <note>            ce qui est à relire si cette note change (--json)
+  liste                    notes par type ou statut (--type, --statut, --max, --json)
+  nouveau <type> <titre>   créer une note (--resume, --dossier)
+  a-revoir                 les quelques notes les plus risquées à recontrôler (--max, --json)
+  fin                      contrôle automatique de fin de réponse (appelé par les hooks)
+  revu <note>              noter qu'une note relue est toujours vraie
+  valider <note> --par X   réservé à l'humain : valider une décision ou une règle
+  verifier                 chercher les incohérences (--depuis, --max, --json)
+  construire               recalculer index/
+  installer <dossier>      poser les règles et la configuration, sans rien remplacer (--couche)
+
+Depuis une couche ou l'arbre mère :
+
+  ou <phrase>              de quel projet parle-t-on ? (--json)
+  projets                  le catalogue (--theme, --etat, --json)
+  themes [nom]             les thèmes communs, ou les notes d'un thème (--max, --json)
+  chercher <mots>          ajoute --projets, ou --theme <thème>";
+
+/// Commande, options à valeur, options simples, mots attendus au moins.
+const COMMANDES: [(&str, &[&str], &[&str], usize); 16] = [
+    ("chercher", &["max", "type", "theme"], &["tout", "projets", "json"], 1),
+    ("ou", &[], &["json"], 1),
+    ("themes", &["max"], &["json"], 0),
+    ("projets", &["theme"], &["etat", "json"], 0),
+    ("fiche", &[], &["json"], 1),
+    ("lire", &[], &["tout"], 1),
+    ("impact", &[], &["json"], 1),
+    ("liste", &["type", "statut", "max"], &["json"], 0),
+    ("nouveau", &["resume", "dossier"], &[], 2),
+    ("a-revoir", &["max"], &["json"], 0),
+    ("fin", &[], &[], 0),
+    ("revu", &[], &[], 1),
+    ("valider", &["par"], &[], 1),
+    ("verifier", &["depuis", "max"], &["json"], 0),
+    ("construire", &[], &[], 0),
+    ("installer", &[], &["couche"], 1),
+];
+
+#[derive(Default)]
+struct Demande {
+    racine: PathBuf,
+    mots: Vec<String>,
+    options: BTreeMap<String, String>,
+}
+
+impl Demande {
+    fn option(&self, nom: &str) -> &str {
+        self.options.get(nom).map_or("", String::as_str)
+    }
+    fn a(&self, nom: &str) -> bool {
+        self.options.contains_key(nom)
+    }
+    fn max(&self, defaut: usize) -> usize {
+        self.option("max").parse().ok().filter(|n| *n > 0).unwrap_or(defaut)
+    }
+}
+
+fn main() -> ExitCode {
+    let mut sortie = String::new();
+    let resultat = lire_demande().and_then(|(commande, d)| executer(&commande, &d, &mut sortie));
+    // Un lecteur qui ferme le tube tôt (head) n'est pas une erreur.
+    let _ = std::io::stdout().write_all(sortie.as_bytes());
+    match resultat {
+        Ok(code) => ExitCode::from(code),
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn lire_demande() -> Resultat<(String, Demande)> {
+    let mut d = Demande::default();
+    let mut commande: Option<(&str, &[&str], &[&str], usize)> = None;
+    let mut racine = None;
+    let mut arguments = std::env::args().skip(1);
+    let mut libre = false; // après « -- », tout est du texte
+    while let Some(a) = arguments.next() {
+        if libre || !a.starts_with("--") {
+            match commande {
+                Some(_) => d.mots.push(a),
+                None if a == "aide" || a == "version" => return Ok((a, d)),
+                None => {
+                    let trouvee = COMMANDES.iter().find(|c| c.0 == a);
+                    commande = Some(*trouvee.ok_or(format!("Commande « {a} » inconnue. Essaie : memoire aide"))?);
+                }
+            }
+            continue;
+        }
+        let (nom, valeur) = a[2..].split_once('=').map_or((&a[2..], None), |(n, v)| (n, Some(v.to_string())));
+        let mut valeur_de = || valeur.clone().or_else(|| arguments.next()).ok_or(format!("--{nom} attend une valeur"));
+        match commande {
+            _ if nom.is_empty() => libre = true,
+            None if nom == "racine" => racine = Some(PathBuf::from(valeur_de()?)),
+            None if nom == "version" || nom == "help" => return Ok((nom.into(), d)),
+            Some(c) if c.1.contains(&nom) => {
+                d.options.insert(nom.into(), valeur_de()?);
+            }
+            Some(c) if c.2.contains(&nom) => {
+                d.options.insert(nom.into(), String::new());
+            }
+            _ => return Err(format!("Option --{nom} inconnue ici. Essaie : memoire aide")),
+        }
+    }
+    let Some(c) = commande else {
+        return Ok(("aide".into(), d));
+    };
+    if d.mots.len() < c.3 {
+        return Err(format!("« {} » attend plus de mots. Essaie : memoire aide", c.0));
+    }
+    if c.0 == "installer" {
+        return Ok((c.0.into(), d));
+    }
+    d.racine = match racine {
+        Some(r) => r,
+        None => trouver_racine(&std::env::current_dir().map_err(|e| e.to_string())?)?,
+    };
+    Ok((c.0.into(), d))
+}
+
+fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
+    match commande {
+        "aide" | "help" => *s = format!("{AIDE}\n"),
+        "version" => *s = format!("{}\n", env!("CARGO_PKG_VERSION")),
+        "fin" => fin(d, s)?,
+        "installer" => *s = installation::installer(Path::new(&d.mots[0]), d.a("couche"))?,
+        _ => {
+            let mem = Memoire::ouvrir(&d.racine)?;
+            match commande {
+                "chercher" => chercher(&mem, d, s)?,
+                "ou" => ou(&mem, d, s)?,
+                "themes" => themes(&mem, d, s)?,
+                "projets" => projets(&mem, d, s)?,
+                "fiche" => fiche(&mem, d, s)?,
+                "lire" => lire(&mem, d, s)?,
+                "impact" => impact(&mem, d, s)?,
+                "liste" => liste(&mem, d, s),
+                "nouveau" => nouveau(&mem, d, s)?,
+                "a-revoir" => a_revoir(&mem, d, s)?,
+                "revu" => revu(&mem, d, s)?,
+                "valider" => valider(&mem, d, s)?,
+                "verifier" => return verifier(&mem, d, s),
+                _ => {
+                    let (total, changees) = index::construire(&mem)?;
+                    *s = format!("Index : {total} pages, {changees} mises à jour\n");
+                }
+            }
+        }
+    }
+    Ok(0)
+}
+
+fn montrer(s: &mut String, d: &Demande, donnees: Value, texte: String) {
+    *s += &if d.a("json") { donnees.to_string() } else { texte };
+    s.push('\n');
+}
+
+fn ou_rien(date: Option<chrono::NaiveDate>, sinon: &str) -> String {
+    date.map_or(sinon.into(), |x| x.to_string())
+}
+
+fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
+    let demande = d.mots.join(" ");
+    let limite = d.max(mem.config.budget("resultats"));
+    let ici = mem.chercher(&demande, limite, d.a("tout"), d.option("type"))?;
+    let theme = d.option("theme");
+    let relies = if d.a("projets") || !theme.is_empty() { projets_du_theme(mem, theme)? } else { vec![] };
+    let mut paquets = serde_json::Map::new();
+    if relies.is_empty() {
+        let mut lignes = vec![];
+        let paquet = montrer_reponse(mem, None, &demande, ici, &mut lignes)?;
+        montrer(s, d, json!({ mem.config.nom.as_str(): paquet }), lignes.join("\n"));
+        return Ok(());
+    }
+    // Plusieurs mémoires : ce qui n'a rien donné tient en une ligne.
+    let mut reponses = vec![(mem.config.nom.as_str(), None, Some((mem, ici)))];
+    for p in relies {
+        let r = match p.local()? {
+            Some(autre) => Some((autre, autre.chercher(&demande, (limite / 2).max(3), d.a("tout"), d.option("type"))?)),
+            None => None,
+        };
+        reponses.push((&p.nom, Some(p.nom.as_str()), r));
+    }
+    let mut absents: Option<Vec<String>> = None;
+    for (_, r) in reponses.iter().filter_map(|x| x.2.as_ref()) {
+        let siens = r.absents.iter().map(|x| x.0.clone());
+        absents = Some(match absents {
+            None => siens.collect(),
+            Some(deja) => siens.filter(|m| deja.contains(m)).collect(),
+        });
+    }
+    let mut lignes: Vec<String> = absents.unwrap_or_default().iter().map(|m| format!("« {m} » n'existe nulle part.")).collect();
+    let (mut vides, mut loin) = (vec![], vec![]);
+    for (nom, projet, r) in reponses {
+        let paquet = match r {
+            None => {
+                loin.push(nom);
+                Value::Null
+            }
+            Some((autre, r)) => {
+                let mut siennes = vec![];
+                let vide = r.total == 0;
+                let paquet = montrer_reponse(autre, projet, &demande, r, &mut siennes)?;
+                if vide {
+                    vides.push(nom);
+                } else {
+                    if projet.is_some() && !autre.config.acces.is_empty() {
+                        lignes.push(format!("[{nom}] réservé à {}", autre.config.acces.join(", ")));
+                    }
+                    lignes.extend(siennes.into_iter().filter(|l| !l.starts_with('«')));
+                }
+                paquet
+            }
+        };
+        paquets.insert(nom.into(), paquet);
+    }
+    if !vides.is_empty() {
+        lignes.push(format!("Rien dans : {}", vides.join(", ")));
+    }
+    if !loin.is_empty() {
+        lignes.push(format!("Non consultés, sans copie locale : {}", loin.join(", ")));
+    }
+    montrer(s, d, Value::Object(paquets), lignes.join("\n"));
+    Ok(())
+}
+
+fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Reponse, lignes: &mut Vec<String>) -> Resultat<Value> {
+    let (tete, base) = projet.map_or((String::new(), String::new()), |p| (format!("{p}:"), format!("{}/", affiche(&mem.racine))));
+    let mut donnees = vec![];
+    for (mot, proches) in &r.absents {
+        let suite = if proches.is_empty() { String::new() } else { format!(" Proche : {}", proches.join(", ")) };
+        lignes.push(format!("« {mot} » n'existe nulle part.{suite}"));
+    }
+    for x in &r.resultats {
+        let n = &mem.notes[x.note];
+        let etiquette = n.etiquette();
+        let alertes = mem.alertes(n, date_du_jour())?;
+        let e = if etiquette.is_empty() { String::new() } else { format!(" [{etiquette}]") };
+        let section = if x.section.is_empty() { String::new() } else { format!(" § {}", x.section) };
+        lignes.push(format!("{tete}{}{e} {base}{}:{}{section} (~{} tk)\n  {}", n.id, n.chemin, x.ligne, n.taille, court(&n.resume, 120)));
+        lignes.extend(alertes.iter().map(|m| format!("  ⚠ {m}")));
+        if !x.extrait.is_empty() && !n.resume.contains(&x.extrait.chars().take(60).collect::<String>()) {
+            lignes.push(format!("  > {}", x.extrait));
+        }
+        donnees.push(json!({"id": n.id, "titre": n.titre, "etiquette": etiquette, "chemin": n.chemin, "ligne": x.ligne,
+            "section": x.section, "resume": n.resume, "extrait": x.extrait, "tokens": n.taille, "alertes": alertes}));
+    }
+    if r.total > r.resultats.len() {
+        lignes.push(format!("({} autres : précise la demande ou ajoute --max)", r.total - r.resultats.len()));
+    }
+    if r.total == 0 {
+        lignes.push("Rien trouvé. Reformule avec 2 à 4 mots-clés avant de conclure.".into());
+    }
+    let absents: serde_json::Map<String, Value> = r.absents.into_iter().map(|(k, v)| (k, json!(v))).collect();
+    Ok(json!({"demande": demande, "total": r.total, "absents": absents, "resultats": donnees}))
+}
+
+/// Le sas : de quel projet parle cette phrase ?
+fn ou(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
+    let (trouves, par_contenu) = aiguiller(mem, &d.mots.join(" "))?;
+    let mut l: Vec<String> = trouves.iter().map(|(_, p)| {
+        format!("{} → {}", p.nom, if p.chemin.is_some() { p.ou() } else { p.depot.clone() })
+    }).collect();
+    if l.is_empty() {
+        l.push("Aucun projet reconnu. Liste : projets".into());
+    } else if par_contenu {
+        l.insert(0, "Trouvé dans le contenu, pas dans le catalogue :".into());
+    }
+    if trouves.len() > 1 {
+        l.push("Plusieurs projets possibles : prends-les tous si la demande est globale, sinon demande lequel.".into());
+    }
+    let donnees: Vec<Value> =
+        trouves.iter().map(|(score, p)| json!({"nom": p.nom, "score": score, "depot": p.depot, "chemin": p.ou()})).collect();
+    montrer(s, d, json!(donnees), l.join("\n"));
+    Ok(())
+}
+
+/// Les nœuds partagés par plusieurs projets, calculés à partir des notes.
+fn themes(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
+    let projets = projets_du_theme(mem, "")?;
+    let (noeuds, absents) = themes_communs(mem)?;
+    let mut l = vec![];
+    if !absents.is_empty() {
+        l.push(format!("Sans copie locale, donc non comptés : {}", absents.join(", ")));
+    }
+    if !d.mots.is_empty() {
+        let theme = trouver_theme(mem, &noeuds, &d.mots.join(" "))?;
+        let definition = mem.config.section("themes").find(|t| *t.0 == theme).and_then(|t| t.1.get("definition")).and_then(|x| x.as_str());
+        l.push(definition.filter(|x| !x.is_empty()).map_or(theme.clone(), |x| format!("{theme} : {x}")));
+        let mut donnees = serde_json::Map::new();
+        for (projet, notes) in &noeuds[&theme] {
+            let base = projets.iter().find(|p| p.nom == *projet).map(|p| p.ou()).unwrap_or_default();
+            l.push(if notes.is_empty() { format!("{projet} : tout le projet") } else { format!("{projet} ({})", notes.len()) });
+            l.extend(notes.iter().take(d.max(5)).map(|n| format!("  {projet}:{} {base}/{} : {}", n.id, n.chemin, court(&n.resume, 100))));
+            let siennes: Vec<Value> = notes.iter().map(|n| json!({"id": n.id, "chemin": n.chemin, "resume": n.resume})).collect();
+            donnees.insert(projet.clone(), json!(siennes));
+        }
+        montrer(s, d, json!({"theme": theme, "projets": donnees}), l.join("\n"));
+        return Ok(());
+    }
+    let mut communs: Vec<(&String, Vec<&String>)> =
+        noeuds.iter().filter(|x| x.1.len() > 1).map(|(t, ps)| (t, ps.keys().collect())).collect();
+    communs.sort_by(|a, b| (b.1.len(), a.0).cmp(&(a.1.len(), b.0)));
+    let total = communs.len();
+    communs.truncate(d.max(40));
+    l.extend(communs.iter().map(|(t, ps)| format!("{t} : {}", ps.iter().map(|p| p.as_str()).collect::<Vec<_>>().join(", "))));
+    if total > communs.len() {
+        l.push(format!("({} autres : ajoute --max)", total - communs.len()));
+    }
+    let doublons = presque_pareils(&noeuds.keys().cloned().collect::<Vec<_>>());
+    if !doublons.is_empty() {
+        let paires: Vec<String> = doublons.iter().take(8).map(|(a, b)| format!("{a} / {b}")).collect();
+        l.push(format!("Peut-être le même thème, à fusionner avec « synonymes » : {}", paires.join("; ")));
+    }
+    if l.is_empty() {
+        l.push("Aucun thème commun pour l'instant.".into());
+    }
+    let montres: serde_json::Map<String, Value> = communs.into_iter().map(|(t, ps)| (t.clone(), json!(ps))).collect();
+    montrer(s, d, json!({"communs": montres, "doublons": doublons}), l.join("\n"));
+    Ok(())
+}
+
+/// Le catalogue, avec l'état de chaque projet présent sur la machine.
+fn projets(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
+    let projets = projets_du_theme(mem, d.option("theme"))?;
+    let mut l = vec![format!("{} projet(s)", projets.len())];
+    let mut donnees = vec![];
+    for p in projets {
+        let racine = p.chemin.as_deref().filter(|c| c.is_dir());
+        let chemin = racine.map(affiche).unwrap_or_default();
+        let depot = if p.depot.is_empty() { String::new() } else { format!(" · {}", p.depot) };
+        l.push(format!("{} [{}] {}\n  {}{depot}", p.nom, p.themes.join(", "), court(&p.resume, 140),
+                       if chemin.is_empty() { "pas de copie locale" } else { &chemin }));
+        let mut x = json!({"nom": p.nom, "resume": p.resume, "depot": p.depot, "themes": p.themes, "chemin": chemin});
+        if d.a("etat") && let Some(texte) = racine.and_then(|r| note::lire_texte(&r.join("ETAT.md")).ok()) {
+            let lignes: Vec<&str> = texte.split('\n').collect();
+            let etat: String = lignes[lire_entete(&lignes).1..].join("\n").trim().chars().take(1200).collect();
+            if !etat.is_empty() {
+                l.push(format!("  | {}", etat.replace('\n', "\n  | ")));
+            }
+            x["etat"] = json!(etat);
+        }
+        donnees.push(x);
+    }
+    montrer(s, d, json!(donnees), l.join("\n"));
+    Ok(())
+}
+
+fn plan(n: &Note) -> Vec<String> {
+    let lignes: Vec<&str> = n.texte.split('\n').collect();
+    n.sections.iter().take(40).map(|x| {
+        let t = tokens(&lignes[x.ligne - 1..x.fin].join("\n"));
+        format!("  {}: {}{} (~{t} tk)", x.ligne, "  ".repeat(x.niveau.saturating_sub(2)), x.titre)
+    }).collect()
+}
+
+fn fiche(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
+    let n = mem.une(&d.mots[0])?;
+    let (entrants, alertes) = (mem.entrants(n), mem.alertes(n, date_du_jour())?);
+    let statut = n.statut();
+    let mut l = vec![
+        format!("{} ({})", n.titre, n.id),
+        format!("{} · {} · maj {} · {} · ~{} tk", n.genre(), if statut.is_empty() { "sans statut" } else { &statut },
+                ou_rien(n.maj(), "?"), n.chemin, n.taille),
+        court(&n.resume, 300),
+    ];
+    l.extend(alertes.iter().map(|m| format!("⚠ {m}")));
+    l.extend(n.relations.iter().map(|(r, noms)| format!("{r} → {}", noms.join(", "))));
+    let mut groupes: Vec<(&str, Vec<String>)> = vec![];
+    for (r, i, ligne) in entrants {
+        let x = &mem.notes[*i];
+        let e = x.etiquette();
+        let texte = format!("{}{} ({}:{ligne})", x.id, if e.is_empty() { e } else { format!(" [{e}]") }, x.chemin);
+        match groupes.iter_mut().find(|g| g.0 == r) {
+            Some(g) => g.1.push(texte),
+            None => groupes.push((r, vec![texte])),
+        }
+    }
+    for (r, xs) in &groupes {
+        let nom = if *r == "cite" { "cité par".into() } else { format!("← {r}") };
+        let reste = if xs.len() > 10 { format!(" et {} autres", xs.len() - 10) } else { String::new() };
+        l.push(format!("{nom} : {}{reste}", xs[..xs.len().min(10)].join(", ")));
+    }
+    if !n.sections.is_empty() {
+        l.push("plan :".into());
+        l.extend(plan(n));
+    }
+    let relations: serde_json::Map<String, Value> = n.relations.iter().map(|(k, v)| (k.clone(), json!(v))).collect();
+    let recus: Vec<Value> = entrants.iter().map(|(r, i, ligne)| {
+        json!({"relation": r, "id": mem.notes[*i].id, "chemin": mem.notes[*i].chemin, "ligne": ligne})
+    }).collect();
+    let sections: Vec<Value> = n.sections.iter().map(|x| json!({"titre": x.titre, "ligne": x.ligne})).collect();
+    let donnees = json!({"id": n.id, "titre": n.titre, "type": n.genre(), "statut": statut, "chemin": n.chemin,
+        "maj": ou_rien(n.maj(), ""), "resume": n.resume, "relations": relations, "alertes": alertes,
+        "entrants": recus, "plan": sections});
+    montrer(s, d, donnees, l.join("\n"));
+    Ok(())
+}
+
+fn lire(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
+    let (nom, voulue) = d.mots[0].split_once('#').unwrap_or((&d.mots[0], ""));
+    let n = mem.une(nom)?;
+    for m in mem.alertes(n, date_du_jour())? {
+        *s += &format!("⚠ {m}\n");
+    }
+    if !voulue.is_empty() {
+        let cherchee = sans_accents(voulue);
+        let Some(x) = n.sections.iter().find(|x| sans_accents(&x.titre).contains(&cherchee)) else {
+            return Err(format!("Pas de section « {voulue} » dans {}. Plan :\n{}", n.id, plan(n).join("\n")));
+        };
+        let lignes: Vec<&str> = n.texte.split('\n').collect();
+        *s += &format!("{}:{}\n{}\n", n.chemin, x.ligne, lignes[x.ligne - 1..x.fin].join("\n"));
+    } else if n.taille > mem.config.budget("note") && !n.sections.is_empty() && !d.a("tout") {
+        *s += &format!("{0} pèse ~{1} tokens. Lis une section avec « lire {0}#titre », ou tout avec --tout.\n{2}\n",
+                       n.id, n.taille, plan(n).join("\n"));
+    } else {
+        *s += &format!("{}\n{}\n", n.chemin, n.texte);
+    }
+    Ok(())
+}
+
+/// Qui faut-il relire si cette note change ? Suit depend_de à l'envers.
+fn impact(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
+    let depart = mem.une(&d.mots[0])?;
+    let mut vues = BTreeSet::from([depart.chemin.as_str()]);
+    let mut file = VecDeque::from([(depart, 0)]);
+    let (mut lignes, mut donnees) = (vec![], vec![]);
+    while let Some((n, niveau)) = file.pop_front() {
+        for (_, i, _) in mem.entrants(n).iter().filter(|e| e.0 == "depend_de") {
+            let x = &mem.notes[*i];
+            if vues.insert(&x.chemin) {
+                file.push_back((x, niveau + 1));
+                lignes.push(format!("{}{} ({}) via {}", "  ".repeat(niveau), x.id, x.chemin, n.id));
+                donnees.push(json!({"id": x.id, "chemin": x.chemin, "niveau": niveau + 1, "via": n.id}));
+            }
+        }
+    }
+    let total = lignes.len();
+    lignes.truncate(30);
+    if total > 30 {
+        lignes.push(format!("({} autres, voir --json)", total - 30));
+    }
+    if total == 0 {
+        lignes.push(format!("Aucune note ne dépend de {}.", depart.id));
+    }
+    montrer(s, d, json!(donnees), lignes.join("\n"));
+    Ok(())
+}
+
+fn liste(mem: &Memoire, d: &Demande, s: &mut String) {
+    let (genre, statut) = (d.option("type"), d.option("statut"));
+    let mut notes: Vec<&Note> = mem.notes.iter().filter(|n| {
+        (genre.is_empty() || n.genre() == genre) && if statut.is_empty() { n.statut() != "remplace" } else { n.statut() == statut }
+    }).collect();
+    notes.sort_by(|a, b| (b.maj(), &b.chemin).cmp(&(a.maj(), &a.chemin)));
+    let total = notes.len();
+    notes.truncate(d.max(20));
+    let mut lignes: Vec<String> = notes.iter().map(|n| {
+        let e = n.etiquette();
+        format!("{} [{}] {} : {}", n.id, if e.is_empty() { n.genre() } else { e }, ou_rien(n.maj(), ""),
+                court(if n.resume.is_empty() { &n.titre } else { &n.resume }, 110))
+    }).collect();
+    if total > notes.len() {
+        lignes.push(format!("({} autres : ajoute --max)", total - notes.len()));
+    }
+    if total == 0 {
+        lignes.push("Aucune note.".into());
+    }
+    let donnees: Vec<Value> = notes.iter().map(|n| {
+        json!({"id": n.id, "type": n.genre(), "statut": n.statut(), "chemin": n.chemin, "resume": n.resume})
+    }).collect();
+    montrer(s, d, json!(donnees), lignes.join("\n"));
+}
+
+/// Un petit audit ciblé : les notes les plus risquées d'abord.
+fn a_revoir(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
+    let jour = date_du_jour();
+    let mut risques: BTreeMap<&str, (f64, String)> = BTreeMap::new();
+    for c in mem.verifier(Some(jour), None)? {
+        let chemin = if mem.numero(&c.ou).is_some() { c.ou.as_str() } else { c.ou.rsplit_once(':').map_or(c.ou.as_str(), |x| x.0) };
+        let prouve = ["à revérifier", "date de péremption", "preuve", "s'appuie"].iter().any(|p| c.message.starts_with(p));
+        if let Some(i) = mem.numero(chemin).filter(|_| prouve) {
+            let n = &mem.notes[i];
+            risques.insert(&n.chemin, (1e6 + mem.entrants(n).len() as f64, c.message));
+        }
+    }
+    for n in mem.actives() {
+        let age = mem.trop_vieille(n, jour);
+        if age > 0 && !risques.contains_key(n.chemin.as_str()) {
+            let poids = age as f64 * (1 + mem.entrants(n).len()) as f64;
+            risques.insert(&n.chemin, (poids, format!("vérifiée il y a {age} jours")));
+        }
+    }
+    let mut tri: Vec<(&str, (f64, String))> = risques.into_iter().collect();
+    tri.sort_by(|a, b| b.1.0.total_cmp(&a.1.0).then(a.0.cmp(b.0)));
+    let total = tri.len();
+    tri.truncate(d.max(5));
+    let id = |c: &str| mem.notes[mem.numero(c).unwrap()].id.clone();
+    let mut lignes: Vec<String> = tri.iter().map(|(c, x)| format!("{} ({c}) : {}", id(c), x.1)).collect();
+    if total > tri.len() {
+        lignes.push(format!("({} autres)", total - tri.len()));
+    }
+    lignes.push(if total == 0 { "Rien à revoir." } else { "Pour chacune : relis, corrige si besoin, sinon « revu <note> »." }.into());
+    let donnees: Vec<Value> = tri.iter().map(|(c, x)| json!({"id": id(c), "chemin": c, "raison": x.1})).collect();
+    montrer(s, d, json!(donnees), lignes.join("\n"));
+    Ok(())
+}
+
+fn nouveau(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
+    let Some(genre) = mem.config.genre(&d.mots[0]) else {
+        let types: Vec<&str> = mem.config.types.iter().map(|t| t.nom.as_str()).collect();
+        return Err(format!("Type inconnu. Types possibles : {}", types.join(", ")));
+    };
+    let titre = d.mots[1..].join(" ");
+    let mots: BTreeSet<String> = termes(&titre).into_iter().collect();
+    let commun = |n: &Note| termes(&n.titre).into_iter().collect::<BTreeSet<_>>().intersection(&mots).count();
+    let trouvees = mem.chercher(&titre, 3, false, "")?.resultats;
+    let proches: Vec<&str> =
+        trouvees.iter().map(|x| &mem.notes[x.note]).filter(|n| commun(n) >= 2).map(|n| n.chemin.as_str()).collect();
+    let jour = date_du_jour();
+    let nom = if genre.nom == "decision" { format!("{jour}-{}", slug(&titre)) } else { slug(&titre) };
+    if let Some(i) = mem.resoudre(&nom, None).first() {
+        return Err(format!("Une note « {nom} » existe déjà : {}", mem.notes[*i].chemin));
+    }
+    let statut = if genre.nom == "question" { "statut: ouvert\n" } else if genre.humain { "statut: propose\n" } else { "" };
+    let resume = if d.option("resume").is_empty() { "À COMPLÉTER en une phrase" } else { d.option("resume") };
+    let dossier = if d.option("dossier").is_empty() { &genre.dossier } else { d.option("dossier") };
+    let dossier = dossier.replace('\\', "/");
+    let dossier = dossier.trim_matches('/');
+    if Path::new(dossier).is_absolute() || dossier.contains(':') || dossier.split('/').any(|p| p == "..") {
+        return Err("Le dossier doit être dans le projet.".into());
+    }
+    let chemin = format!("{dossier}/{nom}.md");
+    note::ecrire(&mem.racine.join(&chemin),
+                 &format!("---\ntype: {}\n{statut}resume: {resume}\nmaj: {jour}\n---\n# {titre}\n\n", genre.nom))?;
+    *s += &format!("{chemin}\n");
+    if !proches.is_empty() {
+        *s += &format!("Déjà proche, à compléter plutôt que dupliquer ? {}\n", proches.join(", "));
+    }
+    Ok(())
+}
+
+/// Réservé à l'humain : passe une note en « valide » et marque celles qu'elle remplace.
+fn valider(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
+    let par = d.option("par");
+    if par.is_empty() {
+        return Err("Indique qui valide : --par <nom>".into());
+    }
+    let n = mem.une(&d.mots[0])?;
+    let remplacees = n.relation("remplace").iter().filter(|x| !x.contains(':')).map(|x| mem.une(x)).collect::<Resultat<Vec<_>>>()?;
+    let jour = date_du_jour().to_string();
+    modifier_entete(&mem.racine.join(&n.chemin), &[("statut", "valide"), ("valide_par", par), ("maj", &jour)])?;
+    *s += &format!("{} : valide, par {par}\n", n.id);
+    for r in remplacees {
+        modifier_entete(&mem.racine.join(&r.chemin), &[("statut", "remplace"), ("maj", &jour)])?;
+        *s += &format!("{} : remplacée\n", r.id);
+    }
+    Ok(())
+}
+
+fn revu(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
+    let n = mem.une(&d.mots[0])?;
+    modifier_entete(&mem.racine.join(&n.chemin), &[("verifie", &date_du_jour().to_string())])?;
+    *s += &format!("{} : relue, toujours vraie\n", n.id);
+    Ok(())
+}
+
+// -------------------------------------------------------------------- Git
+
+fn git(racine: &Path, arguments: &[&str]) -> Resultat<String> {
+    let r = Command::new("git").args(["-c", "core.quotepath=off"]).args(arguments).current_dir(racine).output()
+        .map_err(|e| format!("git : {e}"))?;
+    if !r.status.success() {
+        return Err(format!("git {} : {}", arguments.join(" "), String::from_utf8_lossy(&r.stderr).trim()));
+    }
+    Ok(String::from_utf8_lossy(&r.stdout).into_owned())
+}
+
+fn noms_changes(racine: &Path, reference: &[&str]) -> Resultat<Vec<String>> {
+    let sortie = git(racine, &[&["diff", "--name-only", "--relative"], reference].concat())?;
+    Ok(sortie.lines().map(str::to_string).collect())
+}
+
+fn noms_nouveaux(racine: &Path) -> Resultat<Vec<String>> {
+    Ok(git(racine, &["ls-files", "--others", "--exclude-standard"])?.lines().map(str::to_string).collect())
+}
+
+fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
+    let mut constats = mem.verifier(Some(date_du_jour()), None)?;
+    let (mut fins, mut changement) = (vec![], Value::Null);
+    if d.a("depuis") && !d.option("depuis").is_empty() {
+        let (sans_date, suite, donnees) = comparer(mem, d.option("depuis"))?;
+        let message = "modifiée sans changer le champ maj";
+        constats.splice(0..0, sans_date.into_iter().map(|ou| Constat { erreur: true, ou, message: message.into() }));
+        (fins, changement) = (suite, donnees);
+    }
+    let erreurs = constats.iter().filter(|c| c.erreur).count();
+    let max = d.max(40);
+    let mut l: Vec<String> = constats.iter().take(max).map(|c| format!("{:13} {} : {}", c.niveau(), c.ou, c.message)).collect();
+    if constats.len() > max {
+        l.push(format!("({} autres : ajoute --max)", constats.len() - max));
+    }
+    l.extend(fins);
+    l.push(format!("{} notes, {erreurs} erreur(s), {} avertissement(s)", mem.notes.len(), constats.len() - erreurs));
+    let liste: Vec<Value> = constats.iter().map(|c| json!({"niveau": c.niveau(), "ou": c.ou, "message": c.message})).collect();
+    montrer(s, d, json!({"constats": liste, "changement": changement}), l.join("\n"));
+    Ok((erreurs > 0) as u8)
+}
+
+/// Ce qu'un changement demande : dates à tenir, validation humaine, notes à relire.
+fn comparer(mem: &Memoire, reference: &str) -> Resultat<(Vec<String>, Vec<String>, Value)> {
+    let base = git(&mem.racine, &["merge-base", reference, "HEAD"])?.trim().to_string();
+    let prefixe = git(&mem.racine, &["rev-parse", "--show-prefix"])?.trim().to_string();
+    let mut noms: Vec<String> = vec![];
+    for n in [noms_changes(&mem.racine, &[&base])?, noms_nouveaux(&mem.racine)?].concat() {
+        if !noms.contains(&n) {
+            noms.push(n);
+        }
+    }
+    let touchees: Vec<&Note> = noms.iter().filter_map(|n| mem.numero(n)).map(|i| &mem.notes[i]).collect();
+    let (mut sans_date, mut a_valider, mut a_relire) = (vec![], vec![], vec![]);
+    let mut pilotage = false;
+    for n in &touchees {
+        if let Ok(ancien) = git(&mem.racine, &["show", &format!("{base}:{prefixe}{}", n.chemin)]) {
+            let ancien = ancien.replace("\r\n", "\n");
+            let avant = lire_entete(&ancien.split('\n').collect::<Vec<_>>()).0;
+            if !mem.est_journal(n) && n.champs.lire("maj") == avant.lire("maj") && n.maj() != Some(date_du_jour())
+                && ancien.trim() != n.texte.trim()
+            {
+                sans_date.push(n.chemin.clone());
+            }
+        }
+        if mem.config.genre(&n.genre()).is_some_and(|g| g.humain) {
+            a_valider.push(n.chemin.clone());
+        }
+        pilotage |= ["decision", "question"].contains(&n.genre().as_str());
+        for (_, i, _) in mem.entrants(n).iter().filter(|e| e.0 == "depend_de") {
+            let autre = &mem.notes[*i].chemin;
+            if !touchees.iter().any(|t| t.chemin == *autre) && !a_relire.iter().any(|(c, _)| c == autre) {
+                a_relire.push((autre.clone(), n.id.clone()));
+            }
+        }
+    }
+    a_valider.extend(["AGENTS.md", "memoire.toml"].iter().map(|x| x.to_string()).filter(|x| noms.contains(x)));
+    let oublie = pilotage && !noms.iter().any(|n| n == "ETAT.md");
+    let mut l = vec![];
+    if !a_valider.is_empty() {
+        l.push(format!("À VALIDER PAR UN HUMAIN : {}", a_valider.join(", ")));
+    }
+    if oublie {
+        l.push("ETAT.md n'a pas bougé alors qu'une décision ou une question a changé : est-il encore juste ?".into());
+    }
+    if !a_relire.is_empty() {
+        let v: Vec<String> = a_relire.iter().take(20).map(|(c, v)| format!("{c} (à cause de {v})")).collect();
+        let reste = if a_relire.len() > 20 { format!(" et {} autres", a_relire.len() - 20) } else { String::new() };
+        l.push(format!("À RELIRE, car elles dépendent d'une note modifiée : {}{reste}", v.join(", ")));
+    }
+    let relire: serde_json::Map<String, Value> = a_relire.into_iter().map(|(c, v)| (c, json!(v))).collect();
+    let donnees = json!({"etat_oublie": oublie, "notes_modifiees": touchees.len(), "sans_date": sans_date,
+        "a_valider": a_valider, "a_relire": relire});
+    Ok((sans_date, l, donnees))
+}
+
+/// Appelée par l'outil quand l'IA finit de répondre. Muette, donc gratuite, si tout va bien.
+fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
+    let mut entree = String::new();
+    if !std::io::stdin().is_terminal() {
+        let _ = std::io::stdin().read_to_string(&mut entree);
+    }
+    let entree: Value = serde_json::from_str(&entree).unwrap_or(Value::Null);
+    if entree["stop_hook_active"].as_bool() == Some(true) {
+        return Ok(()); // déjà relancée une fois : on ne boucle pas
+    }
+    let preparer = || -> Resultat<(Memoire, BTreeSet<String>, PathBuf)> {
+        let mem = Memoire::ouvrir(&d.racine)?;
+        let mut noms = noms_changes(&mem.racine, &["HEAD"])?;
+        noms.extend(noms_nouveaux(&mem.racine)?);
+        noms.extend(noms_changes(&mem.racine, &["@{upstream}", "HEAD"]).unwrap_or_default()); // branche sans suivi distant
+        let suivi = Path::new(git(&mem.racine, &["rev-parse", "--absolute-git-dir"])?.trim()).join("memoire-rappels.json");
+        Ok((mem, noms.into_iter().collect(), suivi))
+    };
+    let Ok((mem, noms, suivi)) = preparer() else {
+        return Ok(()); // pas encore de dépôt ou de commit : ne jamais gêner le travail
+    };
+    let notes: BTreeSet<String> = noms.iter().filter(|n| mem.numero(n).is_some()).cloned().collect();
+    let erreurs: Vec<String> = mem.verifier(Some(date_du_jour()), Some(&notes))?.iter().filter(|c| c.erreur).take(8)
+        .map(|c| format!("- {} : {}", c.ou, c.message)).collect();
+    let mut raison = String::new();
+    let session = entree["session_id"].as_str().unwrap_or("").to_string();
+    let descendues = ecritures_plus_bas(&mem)?;
+    if !erreurs.is_empty() {
+        raison = format!("La mémoire a des erreurs dans les notes que tu as modifiées. Corrige-les :\n{}", erreurs.join("\n"));
+    } else if !descendues.is_empty() && premiere_fois(&suivi, &format!("{session}:bas"))? {
+        raison = format!("Tu travailles dans une couche privée et ces projets ont des changements non enregistrés : {}. \
+                          Dis à l'humain ce que tu y as écrit, ce qui vient d'une source privée, et demande son accord avant tout envoi.",
+                         descendues.join(", "));
+    } else if notes.is_empty() && !noms.contains("ETAT.md") && noms.iter().any(|n| !n.starts_with("index/")) {
+        if !session.is_empty() && premiere_fois(&suivi, &session)? {
+            raison = "Des fichiers ont changé, pas la mémoire. Une décision, un fait durable ou un piège est-il apparu ? \
+                      Si oui, note-le maintenant. Sinon, termine sans rien ajouter.".into();
+        }
+    }
+    if !raison.is_empty() {
+        *s += &format!("{}\n", json!({"decision": "block", "reason": raison}));
+    }
+    Ok(())
+}
+
+/// Un rappel ne se répète pas : vrai la première fois qu'on voit cette clé.
+fn premiere_fois(suivi: &Path, cle: &str) -> Resultat<bool> {
+    let mut deja: Vec<String> =
+        std::fs::read_to_string(suivi).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+    if deja.iter().any(|x| x == cle) {
+        return Ok(false);
+    }
+    deja.push(cle.into());
+    let garde = &deja[deja.len().saturating_sub(50)..];
+    std::fs::write(suivi, json!(garde).to_string()).map_err(|e| format!("{} : {e}", suivi.display()))?;
+    Ok(true)
+}
+
+/// Les projets reliés, plus largement lus que cette couche, où quelque chose a été écrit sans être enregistré dans Git.
+fn ecritures_plus_bas(mem: &Memoire) -> Resultat<Vec<String>> {
+    let ouvert_a_d_autres = |c: &Config| c.acces.is_empty() || c.acces.iter().any(|x| !mem.config.acces.contains(x));
+    let mut sortie = vec![];
+    for p in mem.projets()? {
+        if let Some(c) = p.chemin.as_deref().filter(|c| c.join("memoire.toml").exists())
+            && ouvert_a_d_autres(&Config::charger(c)?)
+            && git(c, &["status", "--porcelain", "--", "."]).is_ok_and(|x| !x.trim().is_empty())
+        {
+            sortie.push(p.nom.clone());
+        }
+    }
+    Ok(sortie)
+}
