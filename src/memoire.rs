@@ -236,6 +236,8 @@ pub struct Trouvaille {
 pub struct Reponse {
     pub total: usize,
     pub absents: Vec<(String, Vec<String>)>,
+    /// Mots présents seulement dans des notes écartées par défaut : journal, notes remplacées.
+    pub ecartes: Vec<String>,
     pub resultats: Vec<Trouvaille>,
 }
 
@@ -251,14 +253,28 @@ impl Constat {
     }
 }
 
-fn externe(nom: &str) -> bool {
-    nom.contains(':') && !nom.starts_with("http")
+pub fn externe(nom: &str) -> bool {
+    nom.split('#').next().unwrap().contains(':') && !nom.starts_with("http")
+}
+
+/// L'empreinte de ce dont dépend un lien : un seul passage pour `[[suites#Théorème 2.4]]`, sinon toute la note.
+pub fn version(nom: &str, amont: &Note) -> String {
+    match nom.split_once('#').and_then(|x| amont.passage(x.1)) {
+        Some(p) => empreinte(&amont.lignes(p.ligne, p.fin)),
+        None => amont.empreinte(),
+    }
+}
+
+/// Le nom d'un lien, écrit de façon à tenir entre guillemets dans `relu_avec`.
+pub fn cle_relue(nom: &str) -> String {
+    nom.replace('"', "'")
 }
 
 /// Dit quand `amont` a changé depuis que `n` a été relue. L'empreinte fait foi ; sans elle, on compare les dates.
 pub fn a_change(n: &Note, nom: &str, amont: &Note) -> Option<String> {
-    if let Some((_, connue)) = n.relu_avec().into_iter().find(|x| x.0 == nom) {
-        return (connue != amont.empreinte()).then(|| "depuis sa dernière relecture".into());
+    let cle = cle_relue(nom);
+    if let Some((_, connue)) = n.relu_avec().into_iter().find(|x| x.0 == cle) {
+        return (connue != version(nom, amont)).then(|| "depuis sa dernière relecture".into());
     }
     match (amont.maj(), n.vue()) {
         (Some(maj), Some(vue)) if maj > vue => Some(format!("le {maj}")),
@@ -341,7 +357,7 @@ impl Memoire {
 
     /// Comme Obsidian : nom de fichier, alias, ou fin de chemin si le nom est ambigu.
     pub fn resoudre(&self, nom: &str, depuis: Option<&Note>) -> Vec<usize> {
-        let mut nom = nom.trim();
+        let mut nom = nom.split('#').next().unwrap().trim();
         if let Some(court) = nom.strip_suffix(".md") {
             if let Some(n) = depuis
                 && let Some(i) = self.numero(&normaliser(&format!("{}/{nom}", parent(&n.chemin))))
@@ -572,15 +588,22 @@ impl Memoire {
         let resultats = scores.iter().take(limite)
             .filter(|x| x.2 || x.0 >= 0.25 * meilleur) // la queue faible coûte sans servir
             .map(|x| self.meilleur_passage(x.1, &voulus, &identifiants)).collect();
-        let mut absents = vec![];
+        let (mut absents, mut ecartes) = (vec![], vec![]);
         if freq.contains(&0) {
+            let ecartees: Vec<&Note> = self.notes.iter()
+                .filter(|n| !tout && (self.est_journal(n) || n.statut() == "remplace") && (genre.is_empty() || n.genre() == genre)).collect();
+            let vus = en_parallele(&ecartees, |n| compter(&sans_accents(&n.texte), &voulus));
             let vocabulaire: BTreeSet<String> = en_parallele(&notes, |n| [n.tete(), n.milieu()].concat()).into_iter().flatten().collect();
             let vocabulaire: Vec<String> = vocabulaire.into_iter().collect();
-            for (t, _) in voulus.iter().zip(&freq).filter(|x| *x.1 == 0) {
+            for (i, t) in voulus.iter().enumerate().filter(|x| freq[x.0] == 0) {
+                if vus.iter().any(|v| v[i] > 0) {
+                    ecartes.push(t.clone());
+                    continue;
+                }
                 absents.push((t.clone(), proches(t, &vocabulaire, 3, 0.75)));
             }
         }
-        Ok(Reponse { total: scores.len(), absents, resultats })
+        Ok(Reponse { total: scores.len(), absents, ecartes, resultats })
     }
 
     fn meilleur_passage(&self, n: &Note, voulus: &[String], identifiants: &[String]) -> Trouvaille {
@@ -623,7 +646,7 @@ impl Memoire {
                     _ => {}
                 }
             }
-            for (erreur, message) in verifier_couche(self)? {
+            for (erreur, message) in verifier_couche(self, jour.is_some())? {
                 dire(erreur, "memoire.toml", message);
             }
             let mut formes: BTreeMap<Vec<String>, String> = BTreeMap::new();
@@ -729,6 +752,11 @@ impl Memoire {
                     continue;
                 };
                 let cible = &self.notes[i];
+                if let Some((_, passage)) = nom.split_once('#')
+                    && cible.passage(passage).is_none()
+                {
+                    dire(false, ici, format!("{relation} : pas de passage « {passage} » dans {}", cible.id));
+                }
                 if relation == "remplace" && (statut == "valide" || statut.is_empty()) && cible.statut() != "remplace" {
                     dire(true, &cible.chemin, format!("remplacée par {}, mais son statut n'est pas « remplace »", n.id));
                 }
@@ -764,6 +792,9 @@ impl Memoire {
                     dire(self.config.liens_casses == "erreur", &ou, format!("lien cassé [[{nom}]]"));
                 }
             }
+        }
+        if n.texte.contains("\n<<<<<<< ") && n.texte.contains("\n>>>>>>> ") {
+            dire(true, ici, "fusion Git inachevée : choisis entre les deux versions, puis retire les marques".into());
         }
         if statut == "remplace" {
             return Ok(());
@@ -804,7 +835,7 @@ impl Memoire {
             dire(true, &n.chemin, format!("[[{nom}]] : projet « {projet} » non déclaré ici. Ce lien a sa place dans l'arbre mère"));
             return Ok(());
         };
-        let Some(autre) = p.local()? else {
+        let Ok(Some(autre)) = p.local() else {
             return Ok(());
         };
         let Some(cible) = autre.resoudre(note, None).first().map(|i| &autre.notes[*i]) else {

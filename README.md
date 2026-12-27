@@ -75,6 +75,8 @@ flowchart RL
     L["Logo<br/>rien à faire"]
 ```
 
+Une note peut dépendre d'un seul passage : `depend_de: ["[[suites#Théorème 2.4]]"]` ne réagit qu'à ce théorème. Un passage est un titre, un paragraphe qui commence en gras, ou un encadré Obsidian. `memoire lire suites#Cesàro` le lit seul.
+
 Une fois la note relue, `memoire revu <note>` retient la version vérifiée. Dans l'autre sens, `memoire impact src/prix.py` donne les notes à relire avant de toucher à un fichier de code cité dans des `preuves`.
 
 **L'IA lit par étapes**, du moins cher au plus cher :
@@ -134,7 +136,9 @@ memoire construire
 memoire verifier
 ```
 
-Aucun fichier existant n'est remplacé. Pour passer de la version 0.4 à la 0.5, recopie donc à la main les nouveautés du [modèle](modele/), puis fais valider de nouveau tes décisions : `verifier` les liste. Si tu as déjà un `AGENTS.md`, recopie dedans la partie « Mémoire » du [modèle](modele/AGENTS.md). Dans Codex, accepte une fois le contrôle automatique avec `/hooks`.
+Aucun fichier existant n'est remplacé. Pour passer de la version 0.4 à la 0.5, recopie donc à la main les nouveautés du [modèle](modele/), puis fais valider de nouveau tes décisions : `verifier` les liste. Si tu as déjà un `AGENTS.md`, recopie dedans la partie « Mémoire » du [modèle](modele/AGENTS.md). À plusieurs, chacun peut recalculer `index/` sur sa branche : le fichier `.gitattributes` évite les conflits, et `memoire construire` remet l'index en ordre après la fusion.
+
+Dans Codex, accepte une fois le contrôle automatique avec `/hooks`.
 
 Sous Windows, si une IA reçoit des accents illisibles par PowerShell, elle doit lancer d'abord `[Console]::OutputEncoding = [Text.Encoding]::UTF8`. La règle est dans le modèle.
 
@@ -285,6 +289,7 @@ Les fiches ont été rédigées par une IA, et les chiffres sont ceux des auteur
 ## Limites connues
 
 - La recherche porte sur les mots, pas sur le sens. Il faut parfois reformuler.
+- Deux notes qui donnent des chiffres contraires ne sont pas repérées sans `depend_de` ni `contredit`.
 - Une phrase fausse sans preuve ni dépendance n'est pas détectée.
 - Si une IA écrit une dépendance et change la note visée dans la même réponse, ce changement-là passe inaperçu.
 - `valide_par` dit qui a validé, il ne le prouve pas. Pour un vrai verrou, protège la branche `main` et exige ta relecture.

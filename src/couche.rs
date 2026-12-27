@@ -73,18 +73,28 @@ pub fn vue_partielle(projets: &[Projet]) -> bool {
 }
 
 /// Ce qui rendrait un lien `projet:note` trompeur ou montrerait une couche à quelqu'un qui n'a pas accès au dessous.
-pub fn verifier_couche(mem: &Memoire) -> Resultat<Vec<(bool, String)>> {
+/// `ici` : signaler aussi ce qui ne tient qu'à cette machine.
+pub fn verifier_couche(mem: &Memoire, ici: bool) -> Resultat<Vec<(bool, String)>> {
     let mut sortie: Vec<(bool, String)> = Vocabulaire::lire(&mem.config).erreurs.into_iter().map(|e| (true, e)).collect();
     let mut chemins: HashMap<String, PathBuf> = HashMap::new();
     let (mut file, mut vus) = (VecDeque::from(mem.config.projets(&mem.racine)), HashSet::from([mem.racine.clone()]));
     while let Some(p) = file.pop_front() {
         let Some(c) = p.chemin.clone().filter(|c| c.join("memoire.toml").exists()) else {
+            if ici && p.chemin.is_some() {
+                sortie.push((false, format!("« {} » introuvable dans {} : déplacé, ou absent de cette machine ?", p.nom, p.ou())));
+            }
             continue;
         };
         if let Some(autre) = chemins.insert(p.nom.clone(), c.clone()).filter(|a| *a != c) {
             sortie.push((true, format!("« {} » désigne deux dossiers : {} et {}", p.nom, affiche(&autre), affiche(&c))));
         }
-        let config = Config::charger(&c)?;
+        let config = match Config::charger(&c) {
+            Ok(config) => config,
+            Err(e) => {
+                sortie.push((true, format!("« {} » est ignoré : {}", p.nom, e.lines().next().unwrap_or(""))));
+                continue;
+            }
+        };
         if config.nom != p.nom {
             sortie.push((false, format!("« {} » s'appelle « {} » chez lui : emploie le même nom partout", p.nom, config.nom)));
         }
@@ -113,7 +123,8 @@ pub fn relies(racine: &Path, config: &Config) -> Resultat<Vec<Projet>> {
         if let Some(c) = &p.chemin {
             vus.insert(c.clone());
             if c.join("memoire.toml").exists() {
-                file.extend(Config::charger(c)?.projets(c));
+                // Un projet illisible ne doit pas bloquer les autres : verifier_couche le signale.
+                file.extend(Config::charger(c).map(|x| x.projets(c)).unwrap_or_default());
             }
         }
         sortie.push(p);
@@ -251,7 +262,7 @@ pub fn themes_communs(mem: &Memoire) -> Resultat<(Noeuds<'_>, Vec<String>)> {
         for nom in themes_de(p.themes.clone()) {
             noeuds.entry(nom).or_default().entry(p.nom.clone()).or_default(); // le projet entier porte ce thème
         }
-        let Some(autre) = p.local()? else {
+        let Ok(Some(autre)) = p.local() else {
             absents.push(p.nom.clone());
             continue;
         };
@@ -323,7 +334,7 @@ pub fn aiguiller<'a>(mem: &'a Memoire, demande: &str) -> Resultat<(Vec<(usize, &
     let par_contenu = trouves.is_empty();
     if par_contenu {
         for p in &projets {
-            if let Some(autre) = p.local()?
+            if let Ok(Some(autre)) = p.local()
                 && let Some(x) = autre.chercher(demande, 1, false, "")?.resultats.first()
             {
                 let n = &autre.notes[x.note];

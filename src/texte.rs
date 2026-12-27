@@ -270,6 +270,31 @@ fn base(c: char) -> Option<&'static str> {
         'ȱ' => "o",
         'Ȳ' => "Y",
         'ȳ' => "y",
+        // Une formule écrit « λ » ou « \lambda » : les deux se cherchent de la même façon.
+        'α' | 'Α' => "alpha",
+        'β' | 'Β' => "beta",
+        'γ' | 'Γ' => "gamma",
+        'δ' | 'Δ' => "delta",
+        'ε' | 'ϵ' | 'Ε' => "epsilon",
+        'ζ' | 'Ζ' => "zeta",
+        'η' | 'Η' => "eta",
+        'θ' | 'Θ' => "theta",
+        'ι' | 'Ι' => "iota",
+        'κ' | 'Κ' => "kappa",
+        'λ' | 'Λ' => "lambda",
+        'μ' | 'µ' | 'Μ' => "mu",
+        'ν' | 'Ν' => "nu",
+        'ξ' | 'Ξ' => "xi",
+        'ο' | 'Ο' => "omicron",
+        'π' | 'Π' => "pi",
+        'ρ' | 'Ρ' => "rho",
+        'σ' | 'ς' | 'Σ' => "sigma",
+        'τ' | 'Τ' => "tau",
+        'υ' | 'Υ' => "upsilon",
+        'φ' | 'ϕ' | 'Φ' => "phi",
+        'χ' | 'Χ' => "chi",
+        'ψ' | 'Ψ' => "psi",
+        'ω' | 'Ω' => "omega",
         '\u{300}'..='\u{36f}' => "",
         _ => return None,
     })
@@ -322,9 +347,9 @@ fn racine_mot(mot: &str) -> Option<String> {
     Some(r)
 }
 
-/// Suites de lettres et de chiffres d'un texte déjà passé par `sans_accents`.
+/// Suites de lettres et de chiffres d'un texte déjà passé par `sans_accents`, dans tous les alphabets.
 fn mots(plat: &str) -> impl Iterator<Item = &str> {
-    plat.split(|c: char| !(c.is_ascii_lowercase() || c.is_ascii_digit())).filter(|m| !m.is_empty())
+    plat.split(|c: char| !(c.is_ascii_alphanumeric() || (!c.is_ascii() && c.is_alphabetic()))).filter(|m| !m.is_empty())
 }
 
 /// Mots normalisés, dans l'ordre du texte.
@@ -403,7 +428,8 @@ pub fn court(texte: &str, n: usize) -> String {
 }
 
 pub fn slug(texte: &str) -> String {
-    let morceaux: Vec<String> = mots(&sans_accents(texte)).map(str::to_string).collect();
+    let morceaux: Vec<String> = mots(&sans_accents(texte)).map(|m| m.chars().filter(char::is_ascii).collect())
+        .filter(|m: &String| !m.is_empty()).collect();
     let mut s = morceaux.join("-");
     s.truncate(70);
     let s = s.trim_end_matches('-');

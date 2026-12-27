@@ -23,7 +23,7 @@ Un `⚠` signale une note douteuse. Vérifie-la à la source avant d'affirmer qu
 - **Créer** : `memoire nouveau <type> <titre> --resume "…"`. Types : `decision`, `regle`, `question`, `methode`, `note`. Ajoute `sujets: [un, deux]` avec des mots déjà employés dans le projet.
 - **Modifier** : change aussi `maj`, puis lance `memoire impact <note>`. Relis chaque note listée, corrige-la si besoin, puis `memoire revu <note>`. Même chose avant de toucher à un fichier de code : `memoire impact <fichier>`.
 - `relu_avec` et `texte_valide` appartiennent au programme.
-- **Registre en tableau** (`[[objets]]` dans `memoire.toml`) : `D-012` s'emploie comme une note, avec son propre statut. Exemple : `depend_de: ["[[registre|D-012]]"]`.
+- **Registre en tableau** (`[[objets]]` dans `memoire.toml`) : `D-012` s'emploie comme une note, avec son propre statut. Exemple : `depend_de: ["[[registre|D-012]]"]`. De même, `[[suites#Théorème 2.4]]` vise un seul passage.
 - `ETAT.md` se réécrit, il ne s'allonge pas.
 - Jamais de mot de passe, de clé ni de donnée personnelle inutile.
 

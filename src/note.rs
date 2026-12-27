@@ -15,6 +15,8 @@ macro_rules! regle {
     };
 }
 regle!(CLE, r"^([\w-]+)\s*:(?:\s+(.*)|\s*)$");
+// Un théorème ou une définition au début d'un paragraphe : `**Théorème 2.4 (Cesàro).**` ou `> [!theorem] Cesàro`.
+regle!(ENCADRE, r"^(?:\*\*([^*]+)\*\*|>\s*\[![\w-]+\][+-]?\s+(.+))");
 regle!(PUCE, r"^\s*-\s+");
 regle!(COMMENTAIRE, r"\s+#.*$");
 regle!(TITRE, r"^(#{1,6})\s+(.+?)\s*#*$");
@@ -153,11 +155,7 @@ pub fn lire_entete(lignes: &[&str]) -> (Champs, usize) {
 /// Noms de notes cités dans un champ de relation, avec ou sans [[ ]].
 pub fn cibles(valeurs: &[String]) -> Vec<String> {
     let coins: &[char] = &['[', ']', '"', '\'', ' '];
-    valeurs.iter().map(|v| nom_du_lien(v.trim().trim_matches(coins))).filter(|v| !v.is_empty()).collect()
-}
-
-fn nom_du_lien(brut: &str) -> String {
-    brut.split('|').next().unwrap().split('#').next().unwrap().trim().to_string()
+    valeurs.iter().map(|v| v.trim().trim_matches(coins).split('|').next().unwrap().trim().trim_end_matches('#').to_string()).filter(|v| !v.is_empty()).collect()
 }
 
 pub fn modifier_entete(chemin: &Path, nouveaux: &[(&str, &str)]) -> Resultat<()> {
@@ -316,6 +314,38 @@ impl Note {
     pub fn empreinte_validee(&self) -> String {
         let liens = [self.relation("depend_de"), self.relation("remplace")].map(|x| x.join(", ")).join(" ; ");
         empreinte(&format!("{} {} {liens} {} {}", self.genre(), self.titre, self.resume, self.contenu(self.cherchable())))
+    }
+
+    pub fn lignes(&self, debut: usize, fin: usize) -> String {
+        self.texte.split('\n').skip(debut - 1).take(fin + 1 - debut).collect::<Vec<_>>().join("\n")
+    }
+
+    /// Une section, ou à défaut un théorème, une définition ou un encadré, d'après un bout de son titre.
+    pub fn passage(&self, nom: &str) -> Option<Section> {
+        let cherche = espaces_simples(&sans_accents(nom));
+        // « 2.1 » ne désigne pas « 2.10 ».
+        let convient = |titre: &str| {
+            let titre = espaces_simples(&sans_accents(titre));
+            titre.match_indices(&cherche).any(|(i, m)| {
+                !(m.ends_with(|c: char| c.is_ascii_digit()) && titre[i + m.len()..].starts_with(|c: char| c.is_ascii_digit()))
+            })
+        };
+        if cherche.is_empty() {
+            return None;
+        }
+        let copie = |s: &Section| Section { titre: s.titre.clone(), ligne: s.ligne, fin: s.fin, niveau: s.niveau };
+        if let Some(s) = self.sections.iter().find(|s| convient(&s.titre)) {
+            return Some(copie(s));
+        }
+        let lignes: Vec<&str> = self.texte.split('\n').collect();
+        let titre = |l: &str| ENCADRE.captures(l).map(|c| c.get(1).or(c.get(2)).unwrap().as_str().to_string());
+        let debut = (self.corps..lignes.len()).find(|i| titre(lignes[*i]).is_some_and(|t| convient(&t)))?;
+        let encadre = lignes[debut].starts_with('>');
+        let fin = (debut + 1..lignes.len()).find(|i| {
+            let l = lignes[*i];
+            if encadre { !l.starts_with('>') } else { TITRE.is_match(l) || ENCADRE.is_match(l) }
+        }).unwrap_or(lignes.len());
+        Some(Section { titre: titre(lignes[debut])?, ligne: debut + 1, fin, niveau: 7 })
     }
 
     fn contenu(&self, texte: &str) -> String {
