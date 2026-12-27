@@ -247,7 +247,7 @@ pub fn cibles(valeurs: &[String]) -> Vec<String> {
 /// Écrit ces champs, sous le nom que le projet leur donne si l'en-tête l'emploie déjà.
 pub fn modifier_entete(chemin: &Path, mots: &Mots, nouveaux: &[(&str, &str)]) -> Resultat<()> {
     let _verrou = verrouiller(chemin);
-    let brut = fs::read_to_string(chemin).map_err(|e| format!("{} : {e}", chemin.display()))?;
+    let brut = patienter(|| fs::read_to_string(chemin)).map_err(|e| format!("{} : {e}", chemin.display()))?;
     let texte = brut.trim_start_matches('\u{feff}').replace("\r\n", "\n");
     let mut lignes: Vec<&str> = texte.split('\n').collect();
     let mut debut = lire_entete(&lignes).1;
@@ -276,10 +276,24 @@ pub fn modifier_entete(chemin: &Path, mots: &Mots, nouveaux: &[(&str, &str)]) ->
     remplacer(chemin, &sortie)
 }
 
+/// Sous Windows, un fichier qu'un autre programme lit ou remplace est refusé un court instant : on réessaie, 2 secondes au plus.
+fn patienter<T>(faire: impl Fn() -> std::io::Result<T>) -> std::io::Result<T> {
+    let mut essais = 0;
+    loop {
+        match faire() {
+            Err(e) if essais < 80 && cfg!(windows) && (e.kind() == std::io::ErrorKind::PermissionDenied || e.raw_os_error() == Some(32)) => {
+                essais += 1;
+                std::thread::sleep(std::time::Duration::from_millis(25));
+            }
+            r => return r,
+        }
+    }
+}
+
 /// Un seul programme à la fois modifie ce fichier. Le verrou, hors du projet, tombe tout seul à la fin du programme.
 fn verrouiller(chemin: &Path) -> Option<fs::File> {
-    let nom = format!("memoire-{}.verrou", empreinte(&fs::canonicalize(chemin).unwrap_or(chemin.into()).to_string_lossy()));
-    let f = fs::File::options().create(true).append(true).open(std::env::temp_dir().join(nom)).ok()?;
+    let nom = format!("memoire-{}.verrou", empreinte(&patienter(|| fs::canonicalize(chemin)).unwrap_or(chemin.into()).to_string_lossy()));
+    let f = patienter(|| fs::File::options().create(true).append(true).open(std::env::temp_dir().join(&nom))).ok()?;
     f.lock().ok()?;
     Some(f)
 }
@@ -287,7 +301,7 @@ fn verrouiller(chemin: &Path) -> Option<fs::File> {
 /// Remplace un fichier d'un seul coup : un lecteur voit l'ancien texte ou le nouveau, jamais un fichier vide.
 fn remplacer(chemin: &Path, texte: &str) -> Resultat<()> {
     let faire = || {
-        let but = fs::canonicalize(chemin).unwrap_or(chemin.into()); // un lien symbolique reste un lien
+        let but = patienter(|| fs::canonicalize(chemin)).unwrap_or(chemin.into()); // un lien symbolique reste un lien
         let dossier = but.parent().unwrap();
         fs::create_dir_all(dossier)?;
         let provisoire = dossier.join(format!(".memoire-{}.tmp", std::process::id()));
@@ -295,17 +309,7 @@ fn remplacer(chemin: &Path, texte: &str) -> Resultat<()> {
             if let Ok(m) = fs::metadata(&but) {
                 fs::set_permissions(&provisoire, m.permissions())?;
             }
-            // Sous Windows, un antivirus ou un éditeur peut tenir le fichier un court instant.
-            let mut essais = 0;
-            loop {
-                match fs::rename(&provisoire, &but) {
-                    Err(e) if essais < 20 && cfg!(windows) && e.kind() == std::io::ErrorKind::PermissionDenied => {
-                        essais += 1;
-                        std::thread::sleep(std::time::Duration::from_millis(25));
-                    }
-                    r => return r,
-                }
-            }
+            patienter(|| fs::rename(&provisoire, &but))
         });
         if ecrit.is_err() {
             let _ = fs::remove_file(&provisoire);
@@ -333,7 +337,7 @@ pub fn creer(chemin: &Path, texte: &str) -> Resultat<()> {
 }
 
 pub fn lire_texte(chemin: &Path) -> Resultat<String> {
-    let octets = fs::read(chemin).map_err(|e| format!("{} : {e}", chemin.display()))?;
+    let octets = patienter(|| fs::read(chemin)).map_err(|e| format!("{} : {e}", chemin.display()))?;
     let texte = String::from_utf8_lossy(&octets);
     Ok(texte.strip_prefix('\u{feff}').unwrap_or(&texte).replace("\r\n", "\n"))
 }
