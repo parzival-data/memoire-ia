@@ -332,6 +332,44 @@ pub fn termes(texte: &str) -> Vec<String> {
     mots(&sans_accents(texte)).filter_map(racine_mot).collect()
 }
 
+/// Un numéro de décision, d'exigence ou de ticket : `d-012`, `pret-stock-006`, `q41`.
+fn est_identifiant(mot: &str) -> bool {
+    let lettres = mot.trim_end_matches(|c: char| c.is_ascii_digit());
+    lettres.len() < mot.len() && !lettres.is_empty()
+        && lettres.strip_suffix('-').unwrap_or(lettres).split('-').all(|p| !p.is_empty() && p.bytes().all(|c| c.is_ascii_lowercase()))
+}
+
+pub fn identifiants(demande: &str) -> Vec<String> {
+    let mut sortie: Vec<String> = vec![];
+    for m in sans_accents(demande).split(|c: char| !(c.is_ascii_alphanumeric() || c == '-')).filter(|m| est_identifiant(m)) {
+        if !sortie.iter().any(|x| x == m) {
+            sortie.push(m.into());
+        }
+    }
+    sortie
+}
+
+/// Nombre de fois où un identifiant apparaît en entier : `d-012` n'est ni dans `id-012` ni dans `d-0123`.
+pub fn citations(plat: &str, identifiant: &str) -> usize {
+    let colle = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() || c == '-');
+    plat.match_indices(identifiant).filter(|(i, m)| {
+        !colle(plat[..*i].chars().next_back()) && !plat[i + m.len()..].starts_with(|c: char| c.is_alphanumeric())
+    }).count()
+}
+
+/// La ligne qui définit un identifiant : un titre ou une ligne de tableau qui commence par lui.
+pub fn definit(ligne_plate: &str, identifiant: &str) -> bool {
+    ligne_plate.starts_with(['|', '#'])
+        && ligne_plate.trim_start_matches(|c: char| !c.is_alphanumeric()).strip_prefix(identifiant)
+            .is_some_and(|r| !r.starts_with(|c: char| c.is_alphanumeric() || c == '-'))
+}
+
+/// Empreinte courte et stable d'un texte, sans tenir compte des espaces ni des retours à la ligne (FNV-1a).
+pub fn empreinte(texte: &str) -> String {
+    let h = espaces_simples(texte).bytes().fold(0xcbf2_9ce4_8422_2325_u64, |h, o| (h ^ o as u64).wrapping_mul(0x100_0000_01b3));
+    format!("{:010x}", h >> 24)
+}
+
 /// Nombre d'apparitions de chaque terme voulu dans un texte sans accents.
 pub fn compter(plat: &str, voulus: &[String]) -> Vec<usize> {
     let mut nombres = vec![0; voulus.len()];
@@ -344,6 +382,9 @@ pub fn compter(plat: &str, voulus: &[String]) -> Vec<usize> {
         {
             nombres[i] += 1;
         }
+    }
+    for (i, v) in voulus.iter().enumerate().filter(|x| x.1.contains('-')) {
+        nombres[i] = citations(plat, v);
     }
     nombres
 }

@@ -2,8 +2,6 @@
 
 mod outils;
 use outils::{Essai, programme};
-use std::io::Write;
-use std::process::Stdio;
 
 /// mère (Ana) → direction (Ana, Luc) → entreprise (toute l'équipe), et un domaine privé.
 fn foret(nom: &str) -> Essai {
@@ -122,27 +120,20 @@ fn la_recherche_dit_qui_peut_lire() {
     assert!(e.lancer("mere", &["chercher", "montants", "--projets"]).1.contains("[direction] réservé à ana, luc"));
 }
 
-fn fin(e: &Essai, nom: &str) -> String {
-    let mut p = programme().arg("--racine").arg(e.chemin(nom)).arg("fin")
-        .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
-    p.stdin.take().unwrap().write_all(br#"{"session_id": "s"}"#).unwrap();
-    String::from_utf8(p.wait_with_output().unwrap().stdout).unwrap()
-}
-
 #[test]
 fn ecrire_plus_bas_demande_un_accord() {
     let e = foret("accord");
     for nom in ["mere", "direction", "entreprise", "graphisme"] {
         e.commit(nom);
     }
-    assert_eq!(fin(&e, "mere"), "");
+    assert_eq!(e.fin("mere"), "");
     e.note("graphisme/notes/a", "", "Aussi privé que la mère.");
-    assert_eq!(fin(&e, "mere"), "");
+    assert_eq!(e.fin("mere"), "");
     e.note("entreprise/notes/b", "", "Partagé.");
-    let rappel = fin(&e, "mere");
+    let rappel = e.fin("mere");
     assert!(rappel.contains("entreprise") && rappel.contains("accord") && !rappel.contains("graphisme"), "{rappel}");
-    assert_eq!(fin(&e, "mere"), "", "un seul rappel par conversation");
-    assert!(!fin(&e, "entreprise").contains("privé"));
+    assert_eq!(e.fin("mere"), "", "un seul rappel par conversation");
+    assert!(!e.fin("entreprise").contains("privé"));
 }
 
 #[test]

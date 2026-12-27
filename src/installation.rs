@@ -7,8 +7,9 @@ macro_rules! modele {
     ($($nom:literal),* $(,)?) => { [$(($nom, include_str!(concat!("../modele/", $nom)))),*] };
 }
 
-const MODELE: [(&str, &str); 7] = modele![
-    "AGENTS.md", "CLAUDE.md", "ETAT.md", "memoire.toml", ".claude/settings.json", ".codex/hooks.json", ".github/workflows/memoire.yml",
+const MODELE: [(&str, &str); 8] = modele![
+    "AGENTS.md", "CLAUDE.md", "ETAT.md", "memoire.toml", ".claude/settings.json", ".codex/hooks.json", ".codex/rules/memoire.rules",
+    ".github/workflows/memoire.yml",
 ];
 const REGLES_COUCHE: &str = include_str!("../arbre-mere/AGENTS.md");
 const CONFIG_COUCHE: &str = include_str!("../arbre-mere/memoire.toml");

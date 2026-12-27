@@ -1,0 +1,6 @@
+prefix_rule(
+    pattern = ["memoire", "valider"],
+    decision = "prompt",
+    justification = "Une validation se fait au nom d'un humain : c'est à lui de l'accepter.",
+    match = ["memoire valider choix --par ana"],
+)

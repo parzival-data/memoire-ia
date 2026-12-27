@@ -35,7 +35,7 @@ fn lancer(dossier: &Path, mots: &[&str], entree: &str) -> Value {
 
 fn jouer(nom: &str) {
     let fichier = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/scenarios.json");
-    let mut tous: Value = serde_json::from_str(include_str!("scenarios.json")).unwrap();
+    let mut tous: Value = serde_json::from_str(&fs::read_to_string(&fichier).unwrap()).unwrap();
     let essai = Essai::nouveau(nom);
     for (f, texte) in tous[nom]["fichiers"].as_object().unwrap() {
         essai.ecrire(f, texte.as_str().unwrap());

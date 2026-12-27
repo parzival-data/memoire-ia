@@ -1,4 +1,12 @@
 {
+  "permissions": {
+    "ask": [
+      "Bash(memoire valider *)",
+      "Bash(memoire --racine * valider *)",
+      "PowerShell(memoire valider *)",
+      "PowerShell(memoire --racine * valider *)"
+    ]
+  },
   "hooks": {
     "Stop": [
       {

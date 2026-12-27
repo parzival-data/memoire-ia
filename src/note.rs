@@ -4,7 +4,7 @@ use crate::texte::*;
 use chrono::NaiveDate;
 use regex::Regex;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::LazyLock;
 
 type Resultat<T> = Result<T, String>;
@@ -174,7 +174,13 @@ pub fn modifier_entete(chemin: &Path, nouveaux: &[(&str, &str)]) -> Resultat<()>
         let ligne = format!("{cle}: {valeur}");
         let a_ce_nom = |l: &String| l.strip_prefix(cle).is_some_and(|r| r.trim_start().starts_with(':'));
         match entete.iter().position(a_ce_nom) {
-            Some(i) => entete[i] = ligne,
+            Some(i) => {
+                entete[i] = ligne;
+                // La valeur précédente pouvait tenir sur plusieurs lignes.
+                while entete.get(i + 1).is_some_and(|l| l.starts_with([' ', '\t']) || PUCE.is_match(l)) {
+                    entete.remove(i + 1);
+                }
+            }
             None => entete.push(ligne),
         }
     }
@@ -256,9 +262,32 @@ impl Note {
         termes(&format!("{} {} {}", self.resume, self.sujets().join(" "), sections.join(" ")))
     }
 
+    /// Ce que dit la note, sans ses dates ni son statut : ce que lit une note qui en dépend.
+    pub fn empreinte(&self) -> String {
+        empreinte(&format!("{} {} {}", self.titre, self.resume, self.contenu()))
+    }
+
+    /// Ce qu'un humain valide : le texte, plus ce sur quoi il s'appuie et ce qu'il remplace.
+    pub fn empreinte_validee(&self) -> String {
+        let liens = [self.relation("depend_de"), self.relation("remplace")].map(|x| x.join(", ")).join(" ; ");
+        empreinte(&format!("{} {} {liens} {} {}", self.genre(), self.titre, self.resume, self.contenu()))
+    }
+
+    fn contenu(&self) -> String {
+        self.texte.split('\n').skip(self.corps).collect::<Vec<_>>().join("\n")
+    }
+
+    /// Pour chaque note dont celle-ci dépend, l'empreinte du texte connu à la dernière relecture.
+    pub fn relu_avec(&self) -> Vec<(String, String)> {
+        self.champs.liste("relu_avec").iter().filter_map(|x| x.rsplit_once(" = ")).map(|(n, e)| (n.into(), e.into())).collect()
+    }
+
     pub fn analyser(racine: &Path, rel: String, relations: &[String]) -> Resultat<Note> {
-        let fichier: PathBuf = racine.join(&rel);
-        let texte = lire_texte(&fichier)?;
+        let texte = lire_texte(&racine.join(&rel))?;
+        Ok(Note::depuis(texte, rel, relations))
+    }
+
+    pub fn depuis(texte: String, rel: String, relations: &[String]) -> Note {
         let lignes: Vec<&str> = texte.split('\n').collect();
         let (champs, corps) = lire_entete(&lignes);
         let (mut sections, mut liens): (Vec<Section>, Vec<(String, usize)>) = (vec![], vec![]);
@@ -332,6 +361,6 @@ impl Note {
         }
         let relations = relations.iter().filter(|r| champs.lire(r).is_some()).map(|r| (r.clone(), cibles(&champs.liste(r)))).collect();
         let taille = tokens(&texte);
-        Ok(Note { id, chemin: rel, champs, titre, resume, corps, theme, sections, liens, relations, taille, texte })
+        Note { id, chemin: rel, champs, titre, resume, corps, theme, sections, liens, relations, taille, texte }
     }
 }

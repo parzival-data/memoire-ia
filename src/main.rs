@@ -29,7 +29,7 @@ memoire [--racine DOSSIER] <commande>
   chercher <mots>          trouver où lire (--max, --type, --tout, --json)
   fiche <note>             statut, liens et plan d'une note, sans son texte (--json)
   lire <note>[#section]    lire une note, ou une section (--tout)
-  impact <note>            ce qui est à relire si cette note change (--json)
+  impact <note ou fichier> ce qui est à relire si cette note, ou ce fichier de code, change (--json)
   liste                    notes par type ou statut (--type, --statut, --max, --json)
   nouveau <type> <titre>   créer une note (--resume, --dossier)
   a-revoir                 les quelques notes les plus risquées à recontrôler (--max, --json)
@@ -452,10 +452,24 @@ fn lire(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 
 /// Qui faut-il relire si cette note change ? Suit depend_de à l'envers.
 fn impact(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
-    let depart = mem.une(&d.mots[0])?;
-    let mut vues = BTreeSet::from([depart.chemin.as_str()]);
-    let mut file = VecDeque::from([(depart, 0)]);
+    let fichier = d.mots[0].replace('\\', "/");
+    let fichier = normaliser(fichier.strip_prefix(&format!("{}/", affiche(&mem.racine))).unwrap_or(&fichier));
+    let temoins = mem.temoins(&BTreeSet::from([fichier.clone()]));
     let (mut lignes, mut donnees) = (vec![], vec![]);
+    let (mut vues, mut file) = (BTreeSet::new(), VecDeque::new());
+    let est_note = !mem.resoudre(&d.mots[0], None).is_empty();
+    if !est_note && (!temoins.is_empty() || mem.racine.join(&fichier).is_file()) {
+        for n in temoins {
+            vues.insert(&n.chemin);
+            file.push_back((n, 1));
+            lignes.push(format!("{} ({}) cite {fichier}", n.id, n.chemin));
+            donnees.push(json!({"id": n.id, "chemin": n.chemin, "niveau": 1, "via": fichier}));
+        }
+    } else {
+        let depart = mem.une(&d.mots[0])?;
+        vues.insert(&depart.chemin);
+        file.push_back((depart, 0));
+    }
     while let Some((n, niveau)) = file.pop_front() {
         for (_, i, _) in mem.entrants(n).iter().filter(|e| e.0 == "depend_de") {
             let x = &mem.notes[*i];
@@ -472,7 +486,7 @@ fn impact(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         lignes.push(format!("({} autres, voir --json)", total - 30));
     }
     if total == 0 {
-        lignes.push(format!("Aucune note ne dépend de {}.", depart.id));
+        lignes.push(if est_note { format!("Aucune note ne dépend de {}.", mem.une(&d.mots[0])?.id) } else { format!("Aucune note ne cite {fichier} dans ses preuves.") });
     }
     montrer(s, d, json!(donnees), lignes.join("\n"));
     Ok(())
@@ -509,7 +523,7 @@ fn a_revoir(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let mut risques: BTreeMap<&str, (f64, String)> = BTreeMap::new();
     for c in mem.verifier(Some(jour), None)? {
         let chemin = if mem.numero(&c.ou).is_some() { c.ou.as_str() } else { c.ou.rsplit_once(':').map_or(c.ou.as_str(), |x| x.0) };
-        let prouve = ["à revérifier", "date de péremption", "preuve", "s'appuie"].iter().any(|p| c.message.starts_with(p));
+        let prouve = ["à revérifier", "date de péremption", "preuve", "s'appuie", "modifiée après"].iter().any(|p| c.message.starts_with(p));
         if let Some(i) = mem.numero(chemin).filter(|_| prouve) {
             let n = &mem.notes[i];
             risques.insert(&n.chemin, (1e6 + mem.entrants(n).len() as f64, c.message));
@@ -580,7 +594,7 @@ fn valider(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let n = mem.une(&d.mots[0])?;
     let remplacees = n.relation("remplace").iter().filter(|x| !x.contains(':')).map(|x| mem.une(x)).collect::<Resultat<Vec<_>>>()?;
     let jour = date_du_jour().to_string();
-    modifier_entete(&mem.racine.join(&n.chemin), &[("statut", "valide"), ("valide_par", par), ("maj", &jour)])?;
+    modifier_entete(&mem.racine.join(&n.chemin), &[("statut", "valide"), ("valide_par", par), ("maj", &jour), ("texte_valide", &n.empreinte_validee())])?;
     *s += &format!("{} : valide, par {par}\n", n.id);
     for r in remplacees {
         modifier_entete(&mem.racine.join(&r.chemin), &[("statut", "remplace"), ("maj", &jour)])?;
@@ -591,9 +605,21 @@ fn valider(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 
 fn revu(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let n = mem.une(&d.mots[0])?;
-    modifier_entete(&mem.racine.join(&n.chemin), &[("verifie", &date_du_jour().to_string())])?;
+    let jour = date_du_jour().to_string();
+    let connues: Vec<(String, String)> =
+        n.relation("depend_de").iter().filter_map(|nom| mem.amont(n, nom).map(|a| (nom.clone(), a.empreinte()))).collect();
+    let mut champs = vec![("verifie", jour)];
+    if !connues.is_empty() {
+        champs.push(("relu_avec", liste_relu(&connues)));
+    }
+    let champs: Vec<(&str, &str)> = champs.iter().map(|(c, v)| (*c, v.as_str())).collect();
+    modifier_entete(&mem.racine.join(&n.chemin), &champs)?;
     *s += &format!("{} : relue, toujours vraie\n", n.id);
     Ok(())
+}
+
+fn liste_relu(connues: &[(String, String)]) -> String {
+    format!("[{}]", connues.iter().map(|(n, e)| format!("\"{n} = {e}\"")).collect::<Vec<_>>().join(", "))
 }
 
 // -------------------------------------------------------------------- Git
@@ -620,9 +646,8 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     let mut constats = mem.verifier(Some(date_du_jour()), None)?;
     let (mut fins, mut changement) = (vec![], Value::Null);
     if d.a("depuis") && !d.option("depuis").is_empty() {
-        let (sans_date, suite, donnees) = comparer(mem, d.option("depuis"))?;
-        let message = "modifiée sans changer le champ maj";
-        constats.splice(0..0, sans_date.into_iter().map(|ou| Constat { erreur: true, ou, message: message.into() }));
+        let (nouveaux, suite, donnees) = comparer(mem, d.option("depuis"))?;
+        constats.splice(0..0, nouveaux);
         (fins, changement) = (suite, donnees);
     }
     let erreurs = constats.iter().filter(|c| c.erreur).count();
@@ -638,10 +663,33 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     Ok((erreurs > 0) as u8)
 }
 
+/// Les notes telles qu'elles étaient dans un commit.
+struct Avant<'a> {
+    mem: &'a Memoire,
+    base: String,
+    prefixe: String,
+}
+
+impl Avant<'_> {
+    fn note(&self, chemin: &str) -> Option<Note> {
+        let texte = git(&self.mem.racine, &["show", &format!("{}:{}{chemin}", self.base, self.prefixe)]).ok()?;
+        let texte = texte.strip_prefix('\u{feff}').unwrap_or(&texte).replace("\r\n", "\n");
+        Some(Note::depuis(texte, chemin.into(), &self.mem.config.relations))
+    }
+}
+
+const A_LA_MAIN: &str = "marquée valide, ou modifiée une fois validée, sans passer par « memoire valider » : remets « statut: propose »";
+
+/// Vrai si une note réservée à l'humain est devenue valide, ou a changé, sans que la commande `valider` l'ait enregistré.
+fn validee_a_la_main(mem: &Memoire, n: &Note, ancien: Option<&Note>) -> bool {
+    mem.config.genre(&n.genre()).is_some_and(|g| g.humain) && n.statut() == "valide" && n.champs.texte("texte_valide").is_empty()
+        && ancien.is_none_or(|a| a.statut() != "valide" || a.empreinte_validee() != n.empreinte_validee())
+}
+
 /// Ce qu'un changement demande : dates à tenir, validation humaine, notes à relire.
-fn comparer(mem: &Memoire, reference: &str) -> Resultat<(Vec<String>, Vec<String>, Value)> {
+fn comparer(mem: &Memoire, reference: &str) -> Resultat<(Vec<Constat>, Vec<String>, Value)> {
     let base = git(&mem.racine, &["merge-base", reference, "HEAD"])?.trim().to_string();
-    let prefixe = git(&mem.racine, &["rev-parse", "--show-prefix"])?.trim().to_string();
+    let avant = Avant { mem, base: base.clone(), prefixe: git(&mem.racine, &["rev-parse", "--show-prefix"])?.trim().to_string() };
     let mut noms: Vec<String> = vec![];
     for n in [noms_changes(&mem.racine, &[&base])?, noms_nouveaux(&mem.racine)?].concat() {
         if !noms.contains(&n) {
@@ -649,17 +697,18 @@ fn comparer(mem: &Memoire, reference: &str) -> Resultat<(Vec<String>, Vec<String
         }
     }
     let touchees: Vec<&Note> = noms.iter().filter_map(|n| mem.numero(n)).map(|i| &mem.notes[i]).collect();
-    let (mut sans_date, mut a_valider, mut a_relire) = (vec![], vec![], vec![]);
+    let (mut constats, mut a_valider, mut a_relire) = (vec![], vec![], vec![]);
     let mut pilotage = false;
     for n in &touchees {
-        if let Ok(ancien) = git(&mem.racine, &["show", &format!("{base}:{prefixe}{}", n.chemin)]) {
-            let ancien = ancien.replace("\r\n", "\n");
-            let avant = lire_entete(&ancien.split('\n').collect::<Vec<_>>()).0;
-            if !mem.est_journal(n) && n.champs.lire("maj") == avant.lire("maj") && n.maj() != Some(date_du_jour())
-                && ancien.trim() != n.texte.trim()
-            {
-                sans_date.push(n.chemin.clone());
-            }
+        let ancien = avant.note(&n.chemin);
+        if let Some(ancien) = &ancien
+            && !mem.est_journal(n) && n.champs.lire("maj") == ancien.champs.lire("maj") && n.maj() != Some(date_du_jour())
+            && ancien.empreinte_validee() != n.empreinte_validee()
+        {
+            constats.push(Constat { erreur: true, ou: n.chemin.clone(), message: "modifiée sans changer le champ maj".into() });
+        }
+        if validee_a_la_main(mem, n, ancien.as_ref()) {
+            constats.push(Constat { erreur: true, ou: n.chemin.clone(), message: A_LA_MAIN.into() });
         }
         if mem.config.genre(&n.genre()).is_some_and(|g| g.humain) {
             a_valider.push(n.chemin.clone());
@@ -687,9 +736,10 @@ fn comparer(mem: &Memoire, reference: &str) -> Resultat<(Vec<String>, Vec<String
         l.push(format!("À RELIRE, car elles dépendent d'une note modifiée : {}{reste}", v.join(", ")));
     }
     let relire: serde_json::Map<String, Value> = a_relire.into_iter().map(|(c, v)| (c, json!(v))).collect();
+    let sans_date: Vec<&str> = constats.iter().filter(|c| c.message != A_LA_MAIN).map(|c| c.ou.as_str()).collect();
     let donnees = json!({"etat_oublie": oublie, "notes_modifiees": touchees.len(), "sans_date": sans_date,
         "a_valider": a_valider, "a_relire": relire});
-    Ok((sans_date, l, donnees))
+    Ok((constats, l, donnees))
 }
 
 /// Appelée par l'outil quand l'IA finit de répondre. Muette, donc gratuite, si tout va bien.
@@ -702,52 +752,166 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
     if entree["stop_hook_active"].as_bool() == Some(true) {
         return Ok(()); // déjà relancée une fois : on ne boucle pas
     }
-    let preparer = || -> Resultat<(Memoire, BTreeSet<String>, PathBuf)> {
-        let mem = Memoire::ouvrir(&d.racine)?;
-        let mut noms = noms_changes(&mem.racine, &["HEAD"])?;
-        noms.extend(noms_nouveaux(&mem.racine)?);
-        noms.extend(noms_changes(&mem.racine, &["@{upstream}", "HEAD"]).unwrap_or_default()); // branche sans suivi distant
-        let suivi = Path::new(git(&mem.racine, &["rev-parse", "--absolute-git-dir"])?.trim()).join("memoire-rappels.json");
-        Ok((mem, noms.into_iter().collect(), suivi))
+    let Ok(mut mem) = Memoire::ouvrir(&d.racine) else {
+        return Ok(());
     };
-    let Ok((mem, noms, suivi)) = preparer() else {
+    let Ok((noms, base, prefixe, mut suivi)) = depuis_la_derniere_fois(&mem) else {
         return Ok(()); // pas encore de dépôt ou de commit : ne jamais gêner le travail
     };
+    if retenir_versions(&Avant { mem: &mem, base: base.clone(), prefixe: prefixe.clone() }, &noms)? {
+        mem = Memoire::ouvrir(&d.racine)?;
+    }
     let notes: BTreeSet<String> = noms.iter().filter(|n| mem.numero(n).is_some()).cloned().collect();
-    let erreurs: Vec<String> = mem.verifier(Some(date_du_jour()), Some(&notes))?.iter().filter(|c| c.erreur).take(8)
+    let mut raisons: Vec<String> = vec![];
+
+    // Les notes modifiées, et celles dont une preuve se trouve dans un fichier modifié.
+    let mut a_controler = notes.clone();
+    a_controler.extend(mem.temoins(&noms).iter().map(|n| n.chemin.clone()));
+    let mut erreurs: Vec<String> = mem.verifier(Some(date_du_jour()), Some(&a_controler))?.iter()
+        .filter(|c| c.erreur && (notes.contains(&c.ou) || c.ou.rsplit_once(':').is_some_and(|x| notes.contains(x.0)) || c.message.starts_with("preuve")))
         .map(|c| format!("- {} : {}", c.ou, c.message)).collect();
-    let mut raison = String::new();
-    let session = entree["session_id"].as_str().unwrap_or("").to_string();
-    let descendues = ecritures_plus_bas(&mem)?;
-    if !erreurs.is_empty() {
-        raison = format!("La mémoire a des erreurs dans les notes que tu as modifiées. Corrige-les :\n{}", erreurs.join("\n"));
-    } else if !descendues.is_empty() && premiere_fois(&suivi, &format!("{session}:bas"))? {
-        raison = format!("Tu travailles dans une couche privée et ces projets ont des changements non enregistrés : {}. \
-                          Dis à l'humain ce que tu y as écrit, ce qui vient d'une source privée, et demande son accord avant tout envoi.",
-                         descendues.join(", "));
-    } else if notes.is_empty() && !noms.contains("ETAT.md") && noms.iter().any(|n| !n.starts_with("index/")) {
-        if !session.is_empty() && premiere_fois(&suivi, &session)? {
-            raison = "Des fichiers ont changé, pas la mémoire. Une décision, un fait durable ou un piège est-il apparu ? \
-                      Si oui, note-le maintenant. Sinon, termine sans rien ajouter.".into();
+    let avant = Avant { mem: &mem, base, prefixe };
+    let mut validees = vec![];
+    for n in notes.iter().filter_map(|c| mem.numero(c)).map(|i| &mem.notes[i]) {
+        if n.statut() != "valide" || !mem.config.genre(&n.genre()).is_some_and(|g| g.humain) {
+            continue;
+        }
+        let (ancien, empreinte) = (avant.note(&n.chemin), n.champs.texte("texte_valide"));
+        if validee_a_la_main(&mem, n, ancien.as_ref()) {
+            erreurs.push(format!("- {} : {A_LA_MAIN}", n.chemin));
+        } else if empreinte == n.empreinte_validee() && ancien.is_none_or(|a| a.champs.texte("texte_valide") != empreinte)
+            && suivi.premiere_fois(&format!("valide:{}:{empreinte}", n.chemin))
+        {
+            validees.push(format!("- {}, par {}", n.id, n.champs.texte("valide_par")));
         }
     }
-    if !raison.is_empty() {
-        *s += &format!("{}\n", json!({"decision": "block", "reason": raison}));
+    if !erreurs.is_empty() {
+        raisons.push(format!("La mémoire a des erreurs dans les notes que tu as modifiées, ou à cause d'un fichier que tu as modifié. Corrige-les :\n{}", quelques(&erreurs)));
+    }
+    let mut douteuses = vec![];
+    for n in mem.actives().into_iter().filter(|n| n.statut() != "clos") {
+        for (nom, amont) in mem.changes(n) {
+            if (nom.contains(':') || notes.contains(&amont.chemin))
+                && suivi.premiere_fois(&format!("doute:{}:{nom}:{}", n.chemin, amont.empreinte()))
+            {
+                douteuses.push(format!("- {} dépend de {nom}", n.id));
+            }
+        }
+    }
+    if !douteuses.is_empty() {
+        raisons.push(format!("Des notes dépendent d'un texte qui vient de changer. Relis chacune, corrige-la si besoin, puis lance « memoire revu <note> » :\n{}", quelques(&douteuses)));
+    }
+    if !validees.is_empty() {
+        raisons.push(format!("Ces notes viennent d'être validées. Dis-le à l'humain en une phrase, pour qu'il puisse corriger si ce n'était pas sa demande :\n{}", quelques(&validees)));
+    }
+    let session = entree["session_id"].as_str().unwrap_or("").to_string();
+    let descendues = ecritures_plus_bas(&mem)?;
+    if !descendues.is_empty() && suivi.premiere_fois(&format!("{session}:bas")) {
+        raisons.push(format!("Tu travailles dans une couche privée et ces projets ont des changements non enregistrés : {}. \
+                              Dis à l'humain ce que tu y as écrit, ce qui vient d'une source privée, et demande son accord avant tout envoi.",
+                             descendues.join(", ")));
+    }
+    if raisons.is_empty() && notes.is_empty() && !noms.contains("ETAT.md") && noms.iter().any(|n| !n.starts_with("index/"))
+        && !session.is_empty() && suivi.premiere_fois(&session)
+    {
+        raisons.push("Des fichiers ont changé, pas la mémoire. Une décision, un fait durable ou un piège est-il apparu ? \
+                      Si oui, note-le maintenant. Sinon, termine sans rien ajouter.".into());
+    }
+    suivi.enregistrer()?;
+    if !raisons.is_empty() {
+        *s += &format!("{}\n", json!({"decision": "block", "reason": raisons.join("\n\n")}));
     }
     Ok(())
 }
 
-/// Un rappel ne se répète pas : vrai la première fois qu'on voit cette clé.
-fn premiere_fois(suivi: &Path, cle: &str) -> Resultat<bool> {
-    let mut deja: Vec<String> =
-        std::fs::read_to_string(suivi).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
-    if deja.iter().any(|x| x == cle) {
-        return Ok(false);
+fn quelques(lignes: &[String]) -> String {
+    let reste = if lignes.len() > 8 { format!("\n({} autres : memoire verifier)", lignes.len() - 8) } else { String::new() };
+    lignes[..lignes.len().min(8)].join("\n") + &reste
+}
+
+/// Les fichiers changés depuis le dernier contrôle, même déjà enregistrés dans Git, et le commit auquel les comparer.
+fn depuis_la_derniere_fois(mem: &Memoire) -> Resultat<(BTreeSet<String>, String, String, Suivi)> {
+    let r = &mem.racine;
+    let mut noms: BTreeSet<String> = noms_changes(r, &["HEAD"])?.into_iter().collect();
+    noms.extend(noms_nouveaux(r)?);
+    noms.extend(noms_changes(r, &["@{upstream}", "HEAD"]).unwrap_or_default()); // branche sans suivi distant
+    let tete = git(r, &["rev-parse", "HEAD"])?.trim().to_string();
+    let mut suivi = Suivi::lire(Path::new(git(r, &["rev-parse", "--absolute-git-dir"])?.trim()).join("memoire-rappels.json"));
+    let mut base = git(r, &["merge-base", "@{upstream}", "HEAD"]).map_or(tete.clone(), |b| b.trim().to_string());
+    if let Some(vue) = suivi.derniere_tete(&tete)
+        && git(r, &["merge-base", "--is-ancestor", &vue, "HEAD"]).is_ok()
+    {
+        // Seulement ses propres commits : ceux reçus des autres ont été contrôlés chez eux.
+        let auteur = format!("--committer={}", git(r, &["config", "user.email"]).unwrap_or_default().trim());
+        let siens = git(r, &["log", "--name-only", "--relative", "--format=", "-F", &auteur, &format!("{vue}..HEAD")])?;
+        noms.extend(siens.lines().filter(|l| !l.is_empty()).map(str::to_string));
+        base = vue;
     }
-    deja.push(cle.into());
-    let garde = &deja[deja.len().saturating_sub(50)..];
-    std::fs::write(suivi, json!(garde).to_string()).map_err(|e| format!("{} : {e}", suivi.display()))?;
-    Ok(true)
+    Ok((noms, base, git(r, &["rev-parse", "--show-prefix"])?.trim().to_string(), suivi))
+}
+
+/// Note dans `relu_avec` la version de chaque note dont une autre dépend, quand personne ne l'a encore fait.
+/// Si seule la note en amont a changé, on retient sa version d'avant : le changement reste ainsi visible.
+fn retenir_versions(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
+    let mem = avant.mem;
+    let mut ecrit = false;
+    for n in mem.actives().into_iter().filter(|n| n.statut() != "clos") {
+        let deja = n.relu_avec();
+        let mut connues = vec![];
+        let mut nouvelle = false;
+        for nom in n.relation("depend_de") {
+            if let Some(x) = deja.iter().find(|x| x.0 == *nom) {
+                connues.push(x.clone());
+            } else if let Some(amont) = mem.amont(n, nom).filter(|a| a_change(n, nom, a).is_none()) {
+                let ancienne = if !nom.contains(':') && noms.contains(&amont.chemin) && !noms.contains(&n.chemin) {
+                    avant.note(&amont.chemin)
+                } else {
+                    None
+                };
+                connues.push((nom.clone(), ancienne.as_ref().unwrap_or(amont).empreinte()));
+                nouvelle = true;
+            }
+        }
+        if nouvelle {
+            modifier_entete(&mem.racine.join(&n.chemin), &[("relu_avec", &liste_relu(&connues))])?;
+            ecrit = true;
+        }
+    }
+    Ok(ecrit)
+}
+
+/// Ce qui a déjà été dit sur cette machine, gardé dans le dossier de Git : un rappel ne se répète pas.
+struct Suivi {
+    fichier: PathBuf,
+    cles: Vec<String>,
+}
+
+impl Suivi {
+    fn lire(fichier: PathBuf) -> Suivi {
+        let cles = std::fs::read_to_string(&fichier).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+        Suivi { fichier, cles }
+    }
+
+    /// Vrai la première fois qu'on voit cette clé.
+    fn premiere_fois(&mut self, cle: &str) -> bool {
+        let nouvelle = !self.cles.iter().any(|x| x == cle);
+        if nouvelle {
+            self.cles.push(cle.into());
+        }
+        nouvelle
+    }
+
+    /// Rend le commit vu au dernier contrôle, et le remplace par celui-ci.
+    fn derniere_tete(&mut self, tete: &str) -> Option<String> {
+        let vue = self.cles.iter().position(|x| x.starts_with("tete:")).map(|i| self.cles.remove(i)[5..].to_string());
+        self.cles.push(format!("tete:{tete}"));
+        vue
+    }
+
+    fn enregistrer(&self) -> Resultat<()> {
+        let garde = &self.cles[self.cles.len().saturating_sub(1000)..];
+        std::fs::write(&self.fichier, json!(garde).to_string()).map_err(|e| format!("{} : {e}", self.fichier.display()))
+    }
 }
 
 /// Les projets reliés, plus largement lus que cette couche, où quelque chose a été écrit sans être enregistré dans Git.

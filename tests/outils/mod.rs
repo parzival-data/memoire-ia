@@ -2,8 +2,9 @@
 //! Un dossier d'essai, supprimé à la fin.
 
 use std::fs;
+use std::io::Write;
 use std::path::PathBuf;
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 /// `MEMOIRE_PROGRAMME` permet d'essayer un programme déjà construit, par exemple sur une autre machine.
 pub fn programme() -> Command {
@@ -54,11 +55,20 @@ impl Essai {
     }
 
     pub fn commit(&self, nom: &str) {
-        for mots in [&["init", "-q", "-b", "main"][..], &["add", "-A"], &["commit", "-q", "-m", "x"]] {
-            let r = Command::new("git").args(["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.autocrlf=false"])
+        for mots in [&["init", "-q", "-b", "main"][..], &["config", "user.email", "t@example.com"], &["add", "-A"],
+                     &["commit", "-q", "--allow-empty", "-m", "x"]] {
+            let r = Command::new("git").args(["-c", "user.name=t", "-c", "core.autocrlf=false"])
                 .args(mots).current_dir(self.chemin(nom)).output().unwrap();
             assert!(r.status.success(), "{}", String::from_utf8_lossy(&r.stderr));
         }
+    }
+
+    /// Ce que dit le contrôle de fin de réponse.
+    pub fn fin(&self, nom: &str) -> String {
+        let mut p = programme().arg("--racine").arg(self.chemin(nom)).arg("fin").env("MEMOIRE_JOUR", "2026-06-15")
+            .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        p.stdin.take().unwrap().write_all(br#"{"session_id": "s"}"#).unwrap();
+        String::from_utf8(p.wait_with_output().unwrap().stdout).unwrap()
     }
 
     /// Code, puis sortie et erreurs réunies.

@@ -4,7 +4,7 @@ use crate::couche::*;
 use crate::note::*;
 use crate::texte::*;
 use chrono::NaiveDate;
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -34,7 +34,7 @@ liens_casses = "erreur"
 [vocabulaire]
 exclus = []
 [verification]
-niveau = "sur"
+niveau = "econome"
 validateurs = []
 [types.regle]
 dossier = "regles"
@@ -114,6 +114,11 @@ impl Config {
         let Some(jours) = NIVEAUX.iter().find(|n| n.0 == niveau).map(|n| n.1) else {
             return Err("memoire.toml : niveau de vérification inconnu, choisis sur, equilibre, econome".into());
         };
+        for (nom, t) in table["types"].as_table().into_iter().flatten() {
+            if let Some(v) = t.get("validation").filter(|v| !["humain", "ia"].contains(&v.as_str().unwrap_or(""))) {
+                return Err(format!("memoire.toml : validation = {v} inconnue pour le type {nom}, choisis humain ou ia"));
+            }
+        }
         let genre = |(nom, t): (&String, &toml::Value)| Genre {
             nom: nom.clone(),
             dossier: t.get("dossier").and_then(|v| v.as_str()).unwrap_or("notes").into(),
@@ -208,6 +213,7 @@ pub struct Memoire {
     noms: Vec<String>,
     entrants: OnceLock<Vec<Vec<Entrant>>>,
     projets: OnceLock<Resultat<Vec<Projet>>>,
+    doutes: OnceLock<Vec<Option<String>>>,
 }
 
 pub struct Trouvaille {
@@ -239,7 +245,18 @@ fn externe(nom: &str) -> bool {
     nom.contains(':') && !nom.starts_with("http")
 }
 
-fn normaliser(chemin: &str) -> String {
+/// Dit quand `amont` a changé depuis que `n` a été relue. L'empreinte fait foi ; sans elle, on compare les dates.
+pub fn a_change(n: &Note, nom: &str, amont: &Note) -> Option<String> {
+    if let Some((_, connue)) = n.relu_avec().into_iter().find(|x| x.0 == nom) {
+        return (connue != amont.empreinte()).then(|| "depuis sa dernière relecture".into());
+    }
+    match (amont.maj(), n.vue()) {
+        (Some(maj), Some(vue)) if maj > vue => Some(format!("le {maj}")),
+        _ => None,
+    }
+}
+
+pub fn normaliser(chemin: &str) -> String {
     let mut parts: Vec<&str> = vec![];
     for p in chemin.split('/') {
         match p {
@@ -277,7 +294,7 @@ impl Memoire {
             }
         }
         let par_chemin = notes.iter().enumerate().map(|(i, n)| (n.chemin.clone(), i)).collect();
-        Ok(Memoire { racine, config, notes, par_chemin, par_nom, noms, entrants: OnceLock::new(), projets: OnceLock::new() })
+        Ok(Memoire { racine, config, notes, par_chemin, par_nom, noms, entrants: OnceLock::new(), projets: OnceLock::new(), doutes: OnceLock::new() })
     }
 
     pub fn projets(&self) -> Resultat<&[Projet]> {
@@ -357,28 +374,47 @@ impl Memoire {
         &tous[self.par_chemin[&n.chemin]]
     }
 
-    /// Nom d'une note en amont qui a changé sans que la suite ait été relue.
-    fn douteuse(&self, note: &Note, vues: &mut Vec<String>) -> Option<String> {
-        if vues.contains(&note.chemin) {
-            return None;
+    /// La note que désigne une relation, ici ou dans un projet relié présent sur la machine.
+    pub fn amont(&self, n: &Note, nom: &str) -> Option<&Note> {
+        if !externe(nom) {
+            let [i] = self.resoudre(nom, Some(n))[..] else { return None };
+            return Some(&self.notes[i]);
         }
-        vues.push(note.chemin.clone());
-        let mut trouve = None;
-        for nom in note.relation("depend_de").iter().filter(|n| !externe(n)) {
-            if let Some(i) = self.resoudre(nom, Some(note)).first() {
-                let amont = &self.notes[*i];
-                if note.vue().is_some() && amont.maj() > note.vue() {
-                    trouve = Some(amont.id.clone());
-                } else {
-                    trouve = self.douteuse(amont, vues);
-                }
-                if trouve.is_some() {
-                    break;
+        let (projet, note) = nom.split_once(':')?;
+        let autre = self.projets().ok()?.iter().find(|p| p.nom == projet)?.local().ok()??;
+        autre.resoudre(note, None).first().map(|i| &autre.notes[*i])
+    }
+
+    /// Les notes dont celle-ci dépend directement et qui ont changé depuis sa dernière relecture.
+    pub fn changes<'a>(&'a self, n: &'a Note) -> impl Iterator<Item = (&'a str, &'a Note)> {
+        n.relation("depend_de").iter().filter_map(|nom| {
+            self.amont(n, nom).filter(|amont| a_change(n, nom, amont).is_some()).map(|amont| (nom.as_str(), amont))
+        })
+    }
+
+    /// Nom de la note dont le changement met celle-ci en doute, de près ou de loin.
+    fn doute(&self, note: usize) -> Option<&str> {
+        let tous = self.doutes.get_or_init(|| {
+            let mut sortie: Vec<Option<String>> =
+                self.notes.iter().map(|n| self.changes(n).find(|x| !externe(x.0)).map(|x| x.1.id.clone())).collect();
+            let mut file: VecDeque<usize> = (0..sortie.len()).filter(|i| sortie[*i].is_some()).collect();
+            while let Some(i) = file.pop_front() {
+                for (_, suivante, _) in self.entrants(&self.notes[i]).iter().filter(|e| e.0 == "depend_de") {
+                    if sortie[*suivante].is_none() {
+                        sortie[*suivante] = sortie[i].clone();
+                        file.push_back(*suivante);
+                    }
                 }
             }
-        }
-        vues.pop();
-        trouve
+            sortie
+        });
+        tous[note].as_deref()
+    }
+
+    /// Les notes actives dont une preuve se trouve dans l'un de ces fichiers.
+    pub fn temoins(&self, fichiers: &BTreeSet<String>) -> Vec<&Note> {
+        let cite = |p: &String| fichiers.contains(&normaliser(p.split_once("::").map_or(p.as_str(), |x| x.0).trim()));
+        self.actives().into_iter().filter(|n| n.champs.liste("preuves").iter().any(cite)).collect()
     }
 
     pub fn est_journal(&self, n: &Note) -> bool {
@@ -393,8 +429,24 @@ impl Memoire {
 
     /// Classement BM25 au niveau de la note, puis meilleur passage de chaque note retenue.
     pub fn chercher(&self, demande: &str, limite: usize, tout: bool, genre: &str) -> Resultat<Reponse> {
-        let mut voulus: Vec<String> = vec![];
-        for t in termes(demande) {
+        let mut notes: Vec<&Note> = if tout { self.notes.iter().collect() } else { self.actives() };
+        notes.retain(|n| genre.is_empty() || n.genre() == genre);
+        // Un identifiant se cherche en entier. S'il n'existe pas, on revient aux mots qui le composent.
+        let mut reste = sans_accents(demande);
+        let mut identifiants = identifiants(demande);
+        if !identifiants.is_empty() {
+            let comptes = en_parallele(&notes, |n| {
+                let plat = sans_accents(&n.texte);
+                identifiants.iter().map(|x| citations(&plat, x) > 0).collect::<Vec<_>>()
+            });
+            let mut i = 0;
+            identifiants.retain(|_| { i += 1; comptes.iter().any(|c| c[i - 1]) });
+            for x in &identifiants {
+                reste = reste.split_whitespace().filter(|m| citations(m, x) == 0).collect::<Vec<_>>().join(" ");
+            }
+        }
+        let mut voulus = identifiants.clone();
+        for t in termes(&reste) {
             if !voulus.contains(&t) {
                 voulus.push(t);
             }
@@ -402,8 +454,6 @@ impl Memoire {
         if voulus.is_empty() {
             return Err("Donne au moins un mot significatif.".into());
         }
-        let mut notes: Vec<&Note> = if tout { self.notes.iter().collect() } else { self.actives() };
-        notes.retain(|n| genre.is_empty() || n.genre() == genre);
         // Un mot du titre compte 10 fois, du résumé ou d'un sujet 3 fois.
         let comptes = en_parallele(&notes, |n| {
             let plat = sans_accents(&n.texte);
@@ -411,14 +461,15 @@ impl Memoire {
             let fois = |l: &[String], t: &String| l.iter().filter(|x| *x == t).count();
             let poids: Vec<usize> =
                 voulus.iter().enumerate().map(|(i, t)| corps[i] + 3 * fois(&milieu, t) + 10 * fois(&tete, t)).collect();
-            (poids, plat.chars().count(), tete.len(), voulus.iter().filter(|t| tete.contains(t)).count())
+            (poids, plat.chars().count(), tete.len(), voulus.iter().filter(|t| tete.contains(t)).count(),
+             !identifiants.is_empty() && plat.split('\n').any(|l| identifiants.iter().any(|x| definit(l, x))))
         });
         let freq: Vec<usize> = (0..voulus.len()).map(|i| comptes.iter().filter(|c| c.0[i] > 0).count()).collect();
         let total: usize = comptes.iter().map(|c| c.1).sum();
         let nombre = notes.len() as f64;
         let moyenne = if total == 0 { 1.0 } else { total as f64 / nombre };
-        let mut scores: Vec<(f64, &Note)> = vec![];
-        for (n, (poids, longueur, taille_titre, dans_titre)) in notes.iter().zip(&comptes) {
+        let mut scores: Vec<(f64, &Note, bool)> = vec![];
+        for (n, (poids, longueur, taille_titre, dans_titre, definition)) in notes.iter().zip(&comptes) {
             let presents = poids.iter().filter(|p| **p > 0).count();
             if presents == 0 {
                 continue;
@@ -431,12 +482,14 @@ impl Memoire {
             }
             s *= (presents as f64 / voulus.len() as f64).powi(2);
             s *= 1.0 + 0.6 * *dans_titre as f64 / (*taille_titre).max(voulus.len()) as f64;
-            scores.push((s, n));
+            scores.push((s, n, *definition));
         }
-        scores.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.chemin.cmp(&b.1.chemin)));
+        // La note qui définit un identifiant passe avant celles qui le citent.
+        scores.sort_by(|a, b| b.2.cmp(&a.2).then(b.0.total_cmp(&a.0)).then_with(|| a.1.chemin.cmp(&b.1.chemin)));
+        let meilleur = scores.iter().map(|x| x.0).fold(0.0, f64::max);
         let resultats = scores.iter().take(limite)
-            .filter(|x| x.0 >= 0.25 * scores[0].0) // la queue faible coûte sans servir
-            .map(|x| self.meilleur_passage(x.1, &voulus)).collect();
+            .filter(|x| x.2 || x.0 >= 0.25 * meilleur) // la queue faible coûte sans servir
+            .map(|x| self.meilleur_passage(x.1, &voulus, &identifiants)).collect();
         let mut absents = vec![];
         if freq.contains(&0) {
             let vocabulaire: BTreeSet<String> = en_parallele(&notes, |n| [n.tete(), n.milieu()].concat()).into_iter().flatten().collect();
@@ -448,11 +501,16 @@ impl Memoire {
         Ok(Reponse { total: scores.len(), absents, resultats })
     }
 
-    fn meilleur_passage(&self, n: &Note, voulus: &[String]) -> Trouvaille {
+    fn meilleur_passage(&self, n: &Note, voulus: &[String], identifiants: &[String]) -> Trouvaille {
         let lignes: Vec<&str> = n.texte.split('\n').collect();
         let (mut meilleur, mut ligne) = (0, n.corps + 1);
         for (i, l) in lignes.iter().enumerate().skip(n.corps) {
-            let presents = compter(&sans_accents(l), voulus).iter().filter(|c| **c > 0).count();
+            let plat = sans_accents(l);
+            if identifiants.iter().any(|x| definit(&plat, x)) {
+                (meilleur, ligne) = (voulus.len(), i + 1);
+                break;
+            }
+            let presents = compter(&plat, voulus).iter().filter(|c| **c > 0).count();
             if presents > meilleur {
                 (meilleur, ligne) = (presents, i + 1);
                 if presents == voulus.len() {
@@ -524,6 +582,12 @@ impl Memoire {
             if statut == "valide" && par.is_empty() {
                 dire(true, ici, "marquée valide sans valide_par".into());
             }
+            let valide = n.champs.texte("texte_valide");
+            if statut == "valide" && valide.is_empty() {
+                dire(false, ici, "validée sans empreinte du texte : à faire valider de nouveau par « memoire valider »".into());
+            } else if statut == "valide" && valide != n.empreinte_validee() {
+                dire(true, ici, "modifiée après sa validation : rétablis le texte, ou remets « statut: propose »".into());
+            }
             if !par.is_empty() && !self.config.validateurs.is_empty() && !self.config.validateurs.contains(&par) {
                 dire(true, ici, format!("validée par « {par} », absent des validateurs de memoire.toml"));
             }
@@ -560,11 +624,9 @@ impl Memoire {
                 if relation == "depend_de" {
                     if cible.statut() == "remplace" {
                         dire(true, ici, format!("s'appuie sur {}, qui est remplacée", cible.id));
-                    } else if let (Some(maj), Some(vue)) = (cible.maj(), n.vue())
-                        && maj > vue
-                    {
-                        dire(false, ici, format!("à revérifier : {} a changé le {maj}", cible.id));
-                    } else if let Some(amont) = self.douteuse(cible, &mut vec![]) {
+                    } else if let Some(quand) = a_change(n, nom, cible) {
+                        dire(false, ici, format!("à revérifier : {} a changé {quand}", cible.id));
+                    } else if let Some(amont) = self.doute(i) {
                         dire(false, ici, format!("à revérifier après {}, elle-même en doute depuis que {amont} a changé", cible.id));
                     }
                 }
@@ -638,10 +700,8 @@ impl Memoire {
         if relation == "depend_de" && !["remplace", "clos"].contains(&n.statut().as_str()) {
             if cible.statut() == "remplace" {
                 dire(true, &n.chemin, format!("s'appuie sur {nom}, qui est remplacée"));
-            } else if let (Some(maj), Some(vue)) = (cible.maj(), n.vue())
-                && maj > vue
-            {
-                dire(false, &n.chemin, format!("à revérifier : {nom} a changé le {maj}"));
+            } else if let Some(quand) = a_change(n, nom, cible) {
+                dire(false, &n.chemin, format!("à revérifier : {nom} a changé {quand}"));
             }
         }
         Ok(())
@@ -653,7 +713,7 @@ impl Memoire {
             let par: Vec<&str> = self.entrants(n).iter().filter(|e| e.0 == "remplace").map(|e| self.notes[e.1].id.as_str()).collect();
             return Ok(vec![if par.is_empty() { "remplacée".into() } else { format!("remplacée par {}", par.join(", ")) }]);
         }
-        let debuts = ["à revérifier", "date de péremption", "preuve", "contradiction", "s'appuie"];
+        let debuts = ["à revérifier", "date de péremption", "preuve", "contradiction", "s'appuie", "modifiée après"];
         let mut sortie: Vec<String> = self.verifier(Some(jour), Some(&BTreeSet::from([n.chemin.clone()])))?
             .into_iter().map(|c| c.message).filter(|m| debuts.iter().any(|d| m.starts_with(d))).collect();
         if n.statut() == "propose" {
@@ -670,6 +730,6 @@ impl Memoire {
     pub fn trop_vieille(&self, n: &Note, jour: NaiveDate) -> i64 {
         let limite = self.config.genre(&n.genre()).and_then(|g| g.fraicheur).unwrap_or(self.config.jours);
         let age = n.vue().map_or(0, |v| (jour - v).num_days());
-        if limite != 0 && age > limite { age } else { 0 }
+        if limite != 0 && !["remplace", "clos"].contains(&n.statut().as_str()) && age > limite { age } else { 0 }
     }
 }
