@@ -2,6 +2,7 @@
 
 use crate::couche::*;
 use crate::note::*;
+use crate::objet;
 use crate::texte::*;
 use chrono::NaiveDate;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
@@ -77,6 +78,7 @@ pub struct Config {
     pub acces: Vec<String>,
     pub exclus: Vec<String>,
     pub jours: i64,
+    pub objets: Vec<objet::Regle>,
 }
 
 pub fn textes(v: Option<&toml::Value>) -> Vec<String> {
@@ -129,7 +131,10 @@ impl Config {
         if nom.is_empty() {
             nom = racine.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         }
+        let objets = table.get("objets").map(|v| v.as_array().cloned().unwrap_or(vec![v.clone()])).unwrap_or_default().iter()
+            .map(objet::Regle::lire).collect::<Resultat<Vec<_>>>().map_err(|e| format!("memoire.toml : {e}"))?;
         let config = Config {
+            objets,
             nom,
             resume: texte("projet", "resume"),
             ignores: textes(champ("dossiers", "ignores")),
@@ -143,6 +148,9 @@ impl Config {
             exclus: textes(champ("vocabulaire", "exclus")),
             table,
         };
+        if let Some(r) = config.objets.iter().find(|r| config.genre(r.genre()).is_none()) {
+            return Err(format!("memoire.toml : [[objets]] emploie le type « {} », qui n'est pas déclaré", r.genre()));
+        }
         if config.projets(racine).iter().any(|p| p.nom.is_empty()) {
             return Err("memoire.toml : chaque [[projets]] doit avoir un nom".into());
         }
@@ -207,7 +215,9 @@ pub type Entrant = (String, usize, usize);
 pub struct Memoire {
     pub racine: PathBuf,
     pub config: Config,
+    /// Les notes, puis les objets.
     pub notes: Vec<Note>,
+    premier_objet: usize,
     par_chemin: HashMap<String, usize>,
     par_nom: HashMap<String, Vec<usize>>,
     noms: Vec<String>,
@@ -280,13 +290,37 @@ impl Memoire {
         let config = Config::charger(&racine)?;
         let mut chemins = vec![];
         fichiers(&racine, "", &config.ignores, &mut chemins)?;
-        let notes = en_parallele(&chemins, |c| Note::analyser(&racine, c.clone(), &config.relations))
-            .into_iter().collect::<Resultat<Vec<Note>>>()?;
+        let lus = en_parallele(&chemins, |c| {
+            let mut n = Note::analyser(&racine, c.clone(), &config.relations)?;
+            let objets = objet::extraire(&mut n, &config.objets);
+            Ok((n, objets))
+        }).into_iter().collect::<Resultat<Vec<(Note, Vec<Note>)>>>()?;
+        let (mut notes, objets): (Vec<Note>, Vec<Vec<Note>>) = lus.into_iter().unzip();
+        let objets: Vec<Note> = objets.into_iter().flatten().collect();
+        if !objets.is_empty() {
+            // `[[registre|D-012]]` et `registre#D-012` désignent la ligne, pas tout le registre.
+            let connus: HashMap<String, &str> = objets.iter().map(|o| (sans_accents(&o.id), o.id.as_str())).collect();
+            for n in &mut notes {
+                for (relation, noms) in &mut n.relations {
+                    let bruts = n.champs.liste(relation);
+                    if bruts.len() == noms.len() {
+                        for (nom, brut) in noms.iter_mut().zip(bruts) {
+                            let precis = brut.rsplit(['|', '#']).next().unwrap_or("").trim_matches(['[', ']', ' ', '"', '\'']);
+                            if let Some(id) = connus.get(&sans_accents(precis)) {
+                                *nom = id.to_string();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let premier_objet = notes.len();
+        notes.extend(objets);
         let mut par_nom: HashMap<String, Vec<usize>> = HashMap::new();
         let mut noms = vec![];
         for (i, n) in notes.iter().enumerate() {
-            let fichier = n.chemin.rsplit('/').next().unwrap().strip_suffix(".md").unwrap().to_string();
-            let mut siens = vec![n.id.clone(), fichier];
+            let mut siens = vec![n.id.clone()];
+            siens.extend(n.chemin.rsplit('/').next().unwrap().strip_suffix(".md").map(str::to_string));
             siens.extend(n.aliases());
             let siens: BTreeSet<String> = siens.iter().map(|x| sans_accents(x)).collect();
             for nom in siens {
@@ -294,7 +328,7 @@ impl Memoire {
             }
         }
         let par_chemin = notes.iter().enumerate().map(|(i, n)| (n.chemin.clone(), i)).collect();
-        Ok(Memoire { racine, config, notes, par_chemin, par_nom, noms, entrants: OnceLock::new(), projets: OnceLock::new(), doutes: OnceLock::new() })
+        Ok(Memoire { racine, config, notes, premier_objet, par_chemin, par_nom, noms, entrants: OnceLock::new(), projets: OnceLock::new(), doutes: OnceLock::new() })
     }
 
     pub fn projets(&self) -> Resultat<&[Projet]> {
@@ -332,6 +366,12 @@ impl Memoire {
     }
 
     pub fn une(&self, nom: &str) -> Resultat<&Note> {
+        if let Some((_, objet)) = nom.split_once('#')
+            && let [i] = self.resoudre(objet, None)[..]
+            && self.notes[i].est_objet()
+        {
+            return Ok(&self.notes[i]);
+        }
         let trouves = self.resoudre(nom.split('#').next().unwrap(), None);
         match trouves[..] {
             [i] => Ok(&self.notes[i]),
@@ -366,6 +406,14 @@ impl Memoire {
                         && vues.insert(*c)
                     {
                         sortie[*c].push(("cite".into(), i, *ligne));
+                    }
+                }
+                for (c, ligne) in self.objets_cites(note) {
+                    if let Ok(c) = c
+                        && c != i
+                        && vues.insert(c)
+                    {
+                        sortie[c].push(("cite".into(), i, ligne));
                     }
                 }
             }
@@ -417,11 +465,40 @@ impl Memoire {
         self.actives().into_iter().filter(|n| n.champs.liste("preuves").iter().any(cite)).collect()
     }
 
+    pub fn compte(&self) -> String {
+        let objets = self.objets().len();
+        let suite = if objets > 0 { format!(", {objets} objets") } else { String::new() };
+        format!("{} notes{suite}", self.premier_objet)
+    }
+
+    pub fn objets(&self) -> &[Note] {
+        &self.notes[self.premier_objet..]
+    }
+
+    /// Chaque identifiant écrit dans une note, avec sa ligne : l'objet qu'il désigne, ou son texte s'il n'est défini nulle part.
+    fn objets_cites<'a>(&'a self, n: &'a Note) -> Vec<(Result<usize, &'a str>, usize)> {
+        let mut sortie = vec![];
+        for r in &self.config.objets {
+            for (k, ligne) in n.cherchable().split('\n').enumerate() {
+                for id in r.cites(ligne) {
+                    let c = self.par_nom.get(&sans_accents(id)).and_then(|x| x.iter().find(|c| **c >= self.premier_objet));
+                    sortie.push((c.copied().ok_or(id), if n.est_objet() { n.ligne } else { k + 1 }));
+                }
+            }
+        }
+        sortie
+    }
+
     pub fn est_journal(&self, n: &Note) -> bool {
         self.config.journal.iter().any(|j| n.chemin.split('/').next() == Some(j))
     }
 
     pub fn actives(&self) -> Vec<&Note> {
+        self.utiles().into_iter().filter(|n| !n.est_objet()).collect()
+    }
+
+    /// Les notes et les objets qu'on peut proposer par défaut.
+    pub fn utiles(&self) -> Vec<&Note> {
         self.notes.iter().filter(|n| !self.est_journal(n) && n.statut() != "remplace").collect()
     }
 
@@ -429,14 +506,19 @@ impl Memoire {
 
     /// Classement BM25 au niveau de la note, puis meilleur passage de chaque note retenue.
     pub fn chercher(&self, demande: &str, limite: usize, tout: bool, genre: &str) -> Resultat<Reponse> {
-        let mut notes: Vec<&Note> = if tout { self.notes.iter().collect() } else { self.actives() };
+        let mut notes: Vec<&Note> = if tout { self.notes.iter().collect() } else { self.utiles() };
+        // Un objet remplacé demandé par son nom se montre, avec son alerte.
+        let demandes = identifiants(demande);
+        if !tout {
+            notes.extend(self.objets().iter().filter(|o| o.statut() == "remplace" && demandes.contains(&sans_accents(&o.id))));
+        }
         notes.retain(|n| genre.is_empty() || n.genre() == genre);
         // Un identifiant se cherche en entier. S'il n'existe pas, on revient aux mots qui le composent.
         let mut reste = sans_accents(demande);
-        let mut identifiants = identifiants(demande);
+        let mut identifiants = demandes;
         if !identifiants.is_empty() {
             let comptes = en_parallele(&notes, |n| {
-                let plat = sans_accents(&n.texte);
+                let plat = sans_accents(n.cherchable());
                 identifiants.iter().map(|x| citations(&plat, x) > 0).collect::<Vec<_>>()
             });
             let mut i = 0;
@@ -456,7 +538,7 @@ impl Memoire {
         }
         // Un mot du titre compte 10 fois, du résumé ou d'un sujet 3 fois.
         let comptes = en_parallele(&notes, |n| {
-            let plat = sans_accents(&n.texte);
+            let plat = sans_accents(n.cherchable());
             let (tete, milieu, corps) = (n.tete(), n.milieu(), compter(&plat, &voulus));
             let fois = |l: &[String], t: &String| l.iter().filter(|x| *x == t).count();
             let poids: Vec<usize> =
@@ -502,7 +584,10 @@ impl Memoire {
     }
 
     fn meilleur_passage(&self, n: &Note, voulus: &[String], identifiants: &[String]) -> Trouvaille {
-        let lignes: Vec<&str> = n.texte.split('\n').collect();
+        if n.est_objet() {
+            return Trouvaille { note: self.par_chemin[&n.chemin], ligne: n.ligne, section: String::new(), extrait: String::new() };
+        }
+        let lignes: Vec<&str> = n.cherchable().split('\n').collect();
         let (mut meilleur, mut ligne) = (0, n.corps + 1);
         for (i, l) in lignes.iter().enumerate().skip(n.corps) {
             let plat = sans_accents(l);
@@ -545,6 +630,7 @@ impl Memoire {
             for s in self.actives().iter().flat_map(|n| n.sujets()) {
                 formes.insert(termes(&s), espaces_simples(&sans_accents(&s)));
             }
+            self.verifier_objets(&mut dire);
             for (a, b) in presque_pareils(&formes.into_values().collect::<Vec<_>>()) {
                 dire(false, "sujets", format!("« {a} » et « {b} » : même sujet ? Garde un seul mot"));
             }
@@ -552,7 +638,7 @@ impl Memoire {
         let mut titres: HashMap<String, Vec<&Note>> = HashMap::new();
         for n in self.notes.iter().filter(|n| seules.is_none_or(|s| s.contains(&n.chemin)) && !self.est_journal(n)) {
             self.verifier_note(n, jour, &mut dire)?;
-            if n.statut() != "remplace" {
+            if n.statut() != "remplace" && !n.est_objet() {
                 titres.entry(termes(&n.titre).join(" ")).or_default().push(n);
             }
         }
@@ -564,7 +650,35 @@ impl Memoire {
         Ok(constats)
     }
 
+    fn verifier_objets(&self, dire: &mut impl FnMut(bool, &str, String)) {
+        if self.config.objets.is_empty() {
+            return;
+        }
+        let mut lieux: BTreeMap<String, Vec<&Note>> = BTreeMap::new();
+        for o in self.objets() {
+            lieux.entry(sans_accents(&o.id)).or_default().push(o);
+            if o.statut().is_empty() && self.config.genre(&o.genre()).is_some_and(|g| g.humain) {
+                dire(false, &o.chemin, format!("{} : statut illisible, vois « statut » et « statuts » dans [[objets]]", o.id));
+            }
+        }
+        for g in lieux.values().filter(|g| g.len() > 1) {
+            let autres: Vec<&str> = g[1..].iter().take(3).map(|o| o.chemin.as_str()).collect();
+            dire(true, &g[0].chemin, format!("{} est aussi défini dans {}. Une copie ? Limite « fichiers » dans [[objets]]", g[0].id, autres.join(", ")));
+        }
+        for n in &self.notes {
+            let mut vus = HashSet::new();
+            for (c, ligne) in self.objets_cites(n) {
+                if let Err(id) = c && vus.insert(id) {
+                    dire(false, &format!("{}:{ligne}", n.fichier()), format!("{id} n'est défini nulle part"));
+                }
+            }
+        }
+    }
+
     fn verifier_note(&self, n: &Note, jour: Option<NaiveDate>, dire: &mut impl FnMut(bool, &str, String)) -> Resultat<()> {
+        if n.est_objet() {
+            return Ok(()); // sa ligne n'a ni date, ni relation, ni preuve : voir verifier_objets
+        }
         let ici = n.chemin.as_str();
         let (genre, statut) = (n.genre(), n.statut());
         let connu = self.config.genre(&genre);
@@ -711,6 +825,11 @@ impl Memoire {
     pub fn alertes(&self, n: &Note, jour: NaiveDate) -> Resultat<Vec<String>> {
         if n.statut() == "remplace" {
             let par: Vec<&str> = self.entrants(n).iter().filter(|e| e.0 == "remplace").map(|e| self.notes[e.1].id.as_str()).collect();
+            let voisins: Vec<&str> = self.config.objets.iter().filter(|r| n.est_objet() && r.genre() == n.genre())
+                .flat_map(|r| r.cites(&n.texte)).filter(|id| *id != n.id).collect();
+            if !voisins.is_empty() {
+                return Ok(vec![format!("remplacée, voir {}", voisins.join(", "))]);
+            }
             return Ok(vec![if par.is_empty() { "remplacée".into() } else { format!("remplacée par {}", par.join(", ")) }]);
         }
         let debuts = ["à revérifier", "date de péremption", "preuve", "contradiction", "s'appuie", "modifiée après"];

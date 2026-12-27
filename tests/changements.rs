@@ -97,7 +97,7 @@ fn une_decision_validee_ne_change_pas_en_silence() {
     e.commit("p");
     assert_eq!(e.lancer("p", &["valider", "prix", "--par", "ana"]).0, 0);
     let dit = e.fin("p");
-    assert!(dit.contains("viennent d'être validées") && dit.contains("- prix, par ana"), "{dit}");
+    assert!(dit.contains("vient d'être validé") && dit.contains("- prix, par ana"), "{dit}");
     assert_eq!(e.fin("p"), "");
     assert!(verifier(&e).contains("0 erreur(s)"));
     e.commit("p");

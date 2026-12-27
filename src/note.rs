@@ -222,6 +222,10 @@ pub struct Note {
     pub relations: Vec<(String, Vec<String>)>,
     pub texte: String,
     pub taille: usize,
+    /// Pour un objet, le numéro de sa ligne dans le fichier ; 0 pour une note.
+    pub ligne: usize,
+    /// Pour une note qui contient des objets, son texte sans leurs lignes.
+    pub sans_objets: Option<String>,
 }
 
 impl Note {
@@ -254,27 +258,68 @@ impl Note {
     pub fn relation(&self, nom: &str) -> &[String] {
         self.relations.iter().find(|r| r.0 == nom).map_or(&[], |r| &r.1)
     }
+    /// Une ligne de tableau. Son chemin finit par son numéro de ligne, donc il reste unique.
+    pub fn objet(id: &str, fichier: &str, ligne: usize, texte: &str, titre: String, champs: Champs) -> Note {
+        let titre = court(MISE_EN_FORME.replace_all(&titre, "").trim(), 200);
+        Note {
+            id: id.into(),
+            chemin: format!("{fichier}:{ligne}"),
+            champs,
+            resume: titre.clone(),
+            titre,
+            corps: 0,
+            theme: String::new(),
+            sections: vec![],
+            liens: vec![],
+            relations: vec![],
+            taille: tokens(texte),
+            texte: texte.trim().into(),
+            ligne,
+            sans_objets: None,
+        }
+    }
+
+    pub fn est_objet(&self) -> bool {
+        self.ligne > 0
+    }
+
+    /// Le fichier où se trouve cette note ou cet objet.
+    pub fn fichier(&self) -> &str {
+        if self.est_objet() { self.chemin.rsplit_once(':').unwrap().0 } else { &self.chemin }
+    }
+
+    pub fn cherchable(&self) -> &str {
+        self.sans_objets.as_deref().unwrap_or(&self.texte)
+    }
+
     pub fn tete(&self) -> Vec<String> {
+        if self.est_objet() {
+            return [termes(&self.titre), vec![sans_accents(&self.id)]].concat();
+        }
         termes(&format!("{} {} {}", self.titre, self.id, self.aliases().join(" ")))
     }
     pub fn milieu(&self) -> Vec<String> {
         let sections: Vec<&str> = self.sections.iter().map(|s| s.titre.as_str()).collect();
+        if self.est_objet() {
+            return vec![]; // le titre dit déjà tout
+        }
         termes(&format!("{} {} {}", self.resume, self.sujets().join(" "), sections.join(" ")))
     }
 
     /// Ce que dit la note, sans ses dates ni son statut : ce que lit une note qui en dépend.
     pub fn empreinte(&self) -> String {
-        empreinte(&format!("{} {} {}", self.titre, self.resume, self.contenu()))
+        empreinte(&format!("{} {} {}", self.titre, self.resume, self.contenu(&self.texte)))
     }
 
     /// Ce qu'un humain valide : le texte, plus ce sur quoi il s'appuie et ce qu'il remplace.
+    /// Les objets d'un registre n'en font pas partie : chacun a son propre statut.
     pub fn empreinte_validee(&self) -> String {
         let liens = [self.relation("depend_de"), self.relation("remplace")].map(|x| x.join(", ")).join(" ; ");
-        empreinte(&format!("{} {} {liens} {} {}", self.genre(), self.titre, self.resume, self.contenu()))
+        empreinte(&format!("{} {} {liens} {} {}", self.genre(), self.titre, self.resume, self.contenu(self.cherchable())))
     }
 
-    fn contenu(&self) -> String {
-        self.texte.split('\n').skip(self.corps).collect::<Vec<_>>().join("\n")
+    fn contenu(&self, texte: &str) -> String {
+        texte.split('\n').skip(self.corps).collect::<Vec<_>>().join("\n")
     }
 
     /// Pour chaque note dont celle-ci dépend, l'empreinte du texte connu à la dernière relecture.
@@ -361,6 +406,6 @@ impl Note {
         }
         let relations = relations.iter().filter(|r| champs.lire(r).is_some()).map(|r| (r.clone(), cibles(&champs.liste(r)))).collect();
         let taille = tokens(&texte);
-        Note { id, chemin: rel, champs, titre, resume, corps, theme, sections, liens, relations, taille, texte }
+        Note { id, chemin: rel, champs, titre, resume, corps, theme, sections, liens, relations, taille, texte, ligne: 0, sans_objets: None }
     }
 }

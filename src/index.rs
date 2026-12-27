@@ -288,11 +288,25 @@ fn controles(mem: &Memoire, actives: &[&Note]) -> Result<String, String> {
         format!("{} notes actives, environ {} tokens au total. {}.", actives.len(),
                 milliers(actives.iter().map(|n| n.taille).sum()), types.join(", ")),
     ];
+    let mut comptes: BTreeMap<String, (usize, BTreeMap<String, usize>)> = BTreeMap::new();
+    for o in mem.objets() {
+        let c = comptes.entry(o.genre()).or_default();
+        c.0 += 1;
+        *c.1.entry(if o.statut().is_empty() { "sans statut".into() } else { o.statut() }).or_default() += 1;
+    }
+    if !comptes.is_empty() {
+        let l: Vec<String> = comptes.iter().map(|(genre, (total, statuts))| {
+            let detail: Vec<String> = statuts.iter().map(|(s, c)| format!("{s} {c}")).collect();
+            format!("- {genre} : {total} ({})", detail.join(", "))
+        }).collect();
+        lignes.push(format!("## Objets des tableaux ({})\n\n{}", mem.objets().len(), l.join("\n")));
+    }
+    let tous: Vec<&Note> = actives.iter().copied().chain(mem.objets()).collect();
     for (titre, statut) in [("Propositions à valider", "propose"), ("Questions ouvertes", "ouvert")] {
-        let notes: Vec<&&Note> = actives.iter().filter(|n| n.statut() == statut).collect();
+        let notes: Vec<&&Note> = tous.iter().filter(|n| n.statut() == statut).collect();
         if !notes.is_empty() {
             let mut l: Vec<String> = notes.iter().take(15)
-                .map(|n| format!("- [{}]({}) : {}", n.titre, lien(page, &n.chemin), court(&n.resume, 120))).collect();
+                .map(|n| format!("- [{}]({}) : {}", if n.est_objet() { &n.id } else { &n.titre }, lien(page, n.fichier()), court(&n.resume, 120))).collect();
             if notes.len() > 15 {
                 l.push(format!("- … {} de plus", notes.len() - 15));
             }
