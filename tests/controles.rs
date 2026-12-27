@@ -52,9 +52,11 @@ fn un_commit_corrige_apres_coup_est_controle() {
     git(&e, "p", &["add", "-A"]);
     git(&e, "p", &["commit", "-q", "--amend", "-m", "prix"]);
     assert!(session(&e, "p", "a").contains("type « inconnu »"));
+    e.note("p/notes/tarif", "", "Prix : 10.");
+    e.commit("p");
+    session(&e, "p", "a");
     e.ecrire("p/prix.py", "PRIX = 20\n");
-    git(&e, "p", &["add", "-A"]);
-    git(&e, "p", &["commit", "-qm", "prix"]);
+    e.commit("p");
     assert!(session(&e, "p", "a").contains("Des fichiers ont changé, pas la mémoire"));
     assert_eq!(session(&e, "p", "a"), "", "un rappel ne se répète pas");
 }
@@ -118,6 +120,16 @@ fn les_chiffres_se_controlent_si_le_type_le_demande() {
 }
 
 #[test]
+fn des_espaces_ne_perdent_pas_une_preuve() {
+    let e = projet("espaces");
+    e.ecrire("p/page.html", "<h1 class = \"titre\">Bonjour\n  à tous</h1>\n");
+    e.note("p/notes/page", "preuves: [\"page.html :: <h1 class=\\\"titre\\\">Bonjour à tous\"]\n", "Le titre.");
+    assert!(!e.lancer("p", &["verifier"]).1.contains("preuve"), "{}", e.lancer("p", &["verifier"]).1);
+    e.ecrire("p/page.html", "<h1 class=\"titre\">Au revoir</h1>\n");
+    assert!(e.lancer("p", &["verifier"]).1.contains("preuve périmée"));
+}
+
+#[test]
 fn une_cle_d_acces_se_voit() {
     let e = projet("cle");
     let cle = format!("{}-fictif-0123456789abcdef", "sk");
@@ -160,4 +172,41 @@ fn l_outil_dit_ou_est_ce_qu_il_ne_montre_pas() {
     assert!(e.lancer("p", &["chercher", "Vésuve"]).1.contains("Lis AGENTS.md pour Vésuve"));
     assert!(e.lancer("p", &["chercher", "Zanzibar"]).1.contains("(vieux)"));
     assert!(e.lancer("p", &["verifier"]).1.contains("sujet (1, pour sujets ?)"));
+}
+
+#[test]
+fn une_preuve_peut_viser_une_fonction() {
+    let e = projet("fonction");
+    let code = "def total(a, b):\n    return a+b\n\ndef autre():\n    return 1\n";
+    e.ecrire("p/src/prix.py", code);
+    e.note("p/notes/calcul", "preuves: [\"src/prix.py#total\"]\n", "Le total additionne.");
+    e.note("p/notes/suite", "depend_de: [\"[[calcul]]\"]\n", "Suite.");
+    assert_eq!(session(&e, "p", "a"), "");
+    assert!(e.lire("p/notes/calcul.md").contains("src/prix.py#total = "));
+    // Des espaces, ou une autre fonction : rien à relire.
+    e.ecrire("p/src/prix.py", &code.replace("a+b", "a  +  b").replace("return 1", "return 2"));
+    assert!(!session(&e, "p", "a").contains("calcul"));
+    e.commit("p");
+    // Changée puis enregistrée dans Git : la note et ce qui en dépend sont à relire.
+    e.ecrire("p/src/prix.py", &code.replace("a+b", "a-b"));
+    e.commit("p");
+    assert!(session(&e, "p", "b").contains("calcul s'appuie sur le code de src/prix.py#total"));
+    let r = e.lancer("p", &["verifier"]).1;
+    assert!(r.contains("calcul.md : à revérifier : le code de total a changé dans src/prix.py") && r.contains("suite.md : à revérifier après calcul"), "{r}");
+    assert!(e.lancer("p", &["impact", "src/prix.py"]).1.contains("calcul (notes/calcul.md) cite"));
+    e.lancer("p", &["revu", "calcul"]);
+    assert!(!e.lancer("p", &["verifier"]).1.contains("à revérifier"));
+    // Renommée : la preuve n'existe plus.
+    e.ecrire("p/src/prix.py", &code.replace("total", "somme"));
+    assert!(session(&e, "p", "c").contains("fonction introuvable : total n'est pas dans src/prix.py"));
+}
+
+#[test]
+fn la_premiere_relecture_compare_la_fonction_a_git() {
+    let e = projet("fonction-git");
+    e.ecrire("p/src/prix.py", "def total():\n    return 1\n");
+    e.note("p/notes/calcul", "preuves: [\"src/prix.py#total\"]\n", "Le total vaut un.");
+    e.commit("p");
+    e.ecrire("p/src/prix.py", "def total():\n    return 2\n");
+    assert!(session(&e, "p", "a").contains("calcul s'appuie sur le code"));
 }

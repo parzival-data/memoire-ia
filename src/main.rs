@@ -4,6 +4,7 @@
 
 mod couche;
 mod examiner;
+mod fonction;
 mod index;
 mod installation;
 mod memoire;
@@ -744,7 +745,8 @@ fn revu(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     refuser_objet(n)?;
     let jour = date_du_jour().to_string();
     let connues: Vec<(String, String)> =
-        n.relation("depend_de").filter_map(|nom| mem.amont(n, nom).map(|a| (cle_relue(nom), version(nom, a)))).collect();
+        n.relation("depend_de").filter_map(|nom| mem.amont(n, nom).map(|a| (cle_relue(nom), version(nom, a))))
+            .chain(mem.fonctions(n).into_iter().filter_map(|(nom, f)| Some((nom, f.ok()?)))).collect();
     let mut champs = vec![("verifie", jour)];
     if !connues.is_empty() {
         champs.push(("relu_avec", liste_relu(&connues)));
@@ -836,11 +838,15 @@ struct Avant<'a> {
 }
 
 impl Avant<'_> {
-    fn lire(&self, chemin: &str) -> Option<(Note, Vec<Note>)> {
+    fn fichier(&self, chemin: &str) -> Option<String> {
         if self.base.is_empty() {
             return None; // rien avant le premier commit, ou pas de Git
         }
-        let texte = git(&self.mem.racine, &["show", &format!("{}:{}{chemin}", self.base, self.prefixe)]).ok()?;
+        git(&self.mem.racine, &["show", &format!("{}:{}{}", self.base, self.prefixe, normaliser(chemin))]).ok()
+    }
+
+    fn lire(&self, chemin: &str) -> Option<(Note, Vec<Note>)> {
+        let texte = self.fichier(chemin)?;
         let texte = texte.strip_prefix('\u{feff}').unwrap_or(&texte).replace("\r\n", "\n");
         let mut n = Note::depuis(texte, chemin.into(), &self.mem.config.mots);
         let objets = objet::extraire(&mut n, &self.mem.config.objets);
@@ -1009,7 +1015,8 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
                               Dis à l'humain ce que tu y as écrit, ce qui vient d'une source privée, et demande son accord avant tout envoi.",
                              descendues.join(", ")));
     }
-    if raisons.is_empty() && notes.is_empty() && disparues.is_empty() && !noms.contains("ETAT.md") && noms.iter().any(|n| !n.starts_with("index/"))
+    let ecrites = modifiees.iter().any(|n| avant.note(&n.chemin).is_none_or(|a| a.statut() != n.statut() || a.empreinte_validee() != n.empreinte_validee()));
+    if raisons.is_empty() && !ecrites && disparues.is_empty() && !noms.contains("ETAT.md") && noms.iter().any(|n| !n.starts_with("index/") && !notes.contains(n) && n != "memoire.toml")
         && !session.is_empty() && suivi.premiere_fois(&session)
     {
         raisons.push("Des fichiers ont changé, pas la mémoire. Une décision, un fait durable ou un piège est-il apparu ? \
@@ -1080,11 +1087,8 @@ fn dire_reglages(avant: &Avant, suivi: &mut Suivi) -> Option<String> {
         noter("validateurs".into(), table.get("verification").and_then(|v| v.get("validateurs")));
         l
     };
-    if avant.base.is_empty() {
-        return None;
-    }
     // Un projet qui vient d'adopter l'outil n'a rien d'ancien à comparer.
-    let ancien = lire(git(&avant.mem.racine, &["show", &format!("{}:{}memoire.toml", avant.base, avant.prefixe)]).ok()?);
+    let ancien = lire(avant.fichier("memoire.toml")?);
     let nouveau = lire(note::lire_texte(&avant.mem.racine.join("memoire.toml")).ok()?);
     let cles: BTreeSet<&String> = ancien.keys().chain(nouveau.keys()).collect();
     let valeur = |t: &BTreeMap<String, String>, c: &String| t.get(c).cloned().unwrap_or("rien".into());
@@ -1102,6 +1106,11 @@ fn dire_doutes(mem: &Memoire, suivi: &mut Suivi, session: &str, concerne: impl F
         for (nom, amont) in mem.changes(n) {
             if (externe(nom) || concerne(amont)) && suivi.premiere_fois(&format!("doute:{session}:{}:{nom}:{}", n.chemin, version(nom, amont))) {
                 douteuses.push(format!("- {} dépend de {nom}", n.id));
+            }
+        }
+        for (nom, f) in mem.fonctions_changees(n) {
+            if suivi.premiere_fois(&format!("doute:{session}:{}:{nom}:{f}", n.chemin)) {
+                douteuses.push(format!("- {} s'appuie sur le code de {nom}", n.id));
             }
         }
     }
@@ -1185,7 +1194,15 @@ fn faits_ici(racine: &Path) -> HashSet<String> {
 /// Si seule la note en amont a changé, on retient sa version d'avant : le changement reste ainsi visible.
 fn retenir_versions(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
     let mem = avant.mem;
-    let dernier_commit = Avant { mem, base: "HEAD".into(), prefixe: avant.prefixe.clone() }; // pour une note créée entre-temps
+    let dernier_commit = Avant { mem, base: "HEAD".into(), prefixe: avant.prefixe.clone() };
+    let mut en_cours = noms_changes(&mem.racine, &["HEAD"]).unwrap_or_default();
+    en_cours.extend(noms_nouveaux(&mem.racine).unwrap_or_default());
+    // Une note écrite ou enregistrée après un changement en tient compte. Sinon, on compare à ce qu'elle connaissait.
+    let connu = |n: &Note, amont: &str| match () {
+        _ if !noms.contains(amont) || en_cours.contains(&n.chemin) => None,
+        _ if noms.contains(&n.chemin) => Some(&dernier_commit),
+        _ => Some(avant),
+    };
     let mut ecrit = false;
     for n in mem.actives().into_iter().filter(|n| !n.finie()) {
         let deja = n.relu_avec();
@@ -1195,12 +1212,21 @@ fn retenir_versions(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
             if let Some(x) = deja.iter().find(|x| x.0 == cle_relue(nom)) {
                 connues.push(x.clone());
             } else if let Some(amont) = mem.amont(n, nom).filter(|a| a_change(n, nom, a).is_none()) {
-                let ancienne = if !externe(nom) && noms.contains(amont.fichier()) && !noms.contains(&n.chemin) {
-                    avant.amont(amont).or_else(|| dernier_commit.amont(amont))
-                } else {
-                    None
-                };
+                let ancienne = connu(n, amont.fichier()).filter(|_| !externe(nom))
+                    .and_then(|v| v.amont(amont).or_else(|| dernier_commit.amont(amont)));
                 connues.push((cle_relue(nom), version(nom, ancienne.as_ref().unwrap_or(amont))));
+                nouvelle = true;
+            }
+        }
+        for (nom, f) in mem.fonctions(n) {
+            if let Some(x) = deja.iter().find(|x| x.0 == nom) {
+                connues.push(x.clone());
+            } else if let Ok(actuelle) = f {
+                // Le code a changé sans que la note bouge : on retient la fonction d'avant.
+                let (fichier, fonction) = nom.split_once('#').unwrap();
+                let ancienne = connu(n, &normaliser(fichier)).and_then(|v| v.fichier(fichier).or_else(|| dernier_commit.fichier(fichier)))
+                    .and_then(|t| fonction::trouver(fichier, &t, fonction).ok()).map(|f| f.empreinte);
+                connues.push((nom, ancienne.unwrap_or(actuelle)));
                 nouvelle = true;
             }
         }

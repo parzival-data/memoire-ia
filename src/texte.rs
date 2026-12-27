@@ -481,6 +481,11 @@ pub fn espaces_simples(texte: &str) -> String {
     texte.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// Pour comparer un passage cité à son fichier : une remise en forme n'est pas un changement.
+pub fn sans_espaces(texte: &str) -> String {
+    texte.split_whitespace().collect()
+}
+
 pub fn court(texte: &str, n: usize) -> String {
     let texte = espaces_simples(texte);
     if texte.chars().count() <= n {

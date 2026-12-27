@@ -1,6 +1,7 @@
 //! L'ensemble des notes : configuration, noms, liens, recherche, contrôles.
 
 use crate::couche::*;
+use crate::fonction;
 use crate::note::*;
 use crate::objet;
 use crate::texte::*;
@@ -534,11 +535,27 @@ impl Memoire {
         })
     }
 
+    /// Les fonctions de code qui prouvent cette note, et leur empreinte actuelle.
+    pub fn fonctions(&self, n: &Note) -> Vec<(String, Resultat<String>)> {
+        n.champs.liste("preuves").iter().filter_map(|p| fonction::visee(p)).map(|(fichier, nom)| {
+            let f = lire_texte(&self.racine.join(fichier)).and_then(|t| fonction::trouver(fichier, &t, nom)).map(|f| f.empreinte);
+            (cle_relue(&format!("{fichier}#{nom}")), f)
+        }).collect()
+    }
+
+    /// Celles dont le code a changé depuis la dernière relecture de la note.
+    pub fn fonctions_changees(&self, n: &Note) -> Vec<(String, String)> {
+        let connues = n.relu_avec();
+        self.fonctions(n).into_iter().filter_map(|(nom, f)| Some((nom, f.ok()?)))
+            .filter(|(nom, f)| connues.iter().any(|x| x.0 == *nom && x.1 != *f)).collect()
+    }
+
     /// Nom de la note dont le changement met celle-ci en doute, de près ou de loin.
     fn doute(&self, note: usize) -> Option<&str> {
         let tous = self.doutes.get_or_init(|| {
             let mut sortie: Vec<Option<String>> =
-                self.notes.iter().map(|n| self.changes(n).find(|x| !externe(x.0)).map(|x| x.1.id.clone())).collect();
+                self.notes.iter().map(|n| self.changes(n).find(|x| !externe(x.0)).map(|x| x.1.id.clone())
+                    .or_else(|| if n.finie() { None } else { self.fonctions_changees(n).into_iter().next().map(|x| x.0) })).collect();
             let mut file: VecDeque<usize> = (0..sortie.len()).filter(|i| sortie[*i].is_some()).collect();
             while let Some(i) = file.pop_front() {
                 for (_, suivante, ..) in self.entrants(&self.notes[i]).iter().filter(|e| e.0 == "depend_de") {
@@ -560,7 +577,10 @@ impl Memoire {
 
     /// Les notes actives dont une preuve se trouve dans l'un de ces fichiers.
     pub fn temoins(&self, fichiers: &BTreeSet<String>) -> Vec<&Note> {
-        let cite = |p: &String| fichiers.contains(&normaliser(p.split_once("::").map_or(p.as_str(), |x| x.0).trim()));
+        let cite = |p: &String| {
+            let fichier = fonction::visee(p).map_or(p.split("::").next().unwrap(), |x| x.0);
+            fichiers.contains(&normaliser(fichier.trim()))
+        };
         self.actives().into_iter().filter(|n| n.champs.liste("preuves").iter().any(cite)).collect()
     }
 
@@ -1012,6 +1032,20 @@ impl Memoire {
         }
         let mut prouve = vec![];
         for preuve in n.champs.liste("preuves") {
+            if let Some((fichier, nom)) = fonction::visee(&preuve)
+                && let Ok(t) = lire_texte(&self.racine.join(fichier))
+            {
+                match fonction::trouver(fichier, &t, nom) {
+                    Err(raison) => dire(true, ici, format!("preuve : {raison}")),
+                    Ok(f) => {
+                        if !n.finie() && self.fonctions_changees(n).iter().any(|x| x.0 == cle_relue(&format!("{fichier}#{nom}"))) {
+                            dire(false, ici, format!("à revérifier : le code de {nom} a changé dans {fichier}"));
+                        }
+                        prouve.push(f.texte);
+                    }
+                }
+                continue;
+            }
             let (fichier, passage) = preuve.split_once("::").unwrap_or((&preuve, ""));
             let (fichier, passage) = (fichier.trim(), passage.trim());
             if preuve.starts_with("http://") || preuve.starts_with("https://") {
@@ -1020,7 +1054,7 @@ impl Memoire {
             let f = self.racine.join(fichier);
             if !f.is_file() {
                 dire(true, ici, format!("preuve introuvable : {fichier}"));
-            } else if !passage.is_empty() && !espaces_simples(&lire_texte(&f)?).contains(&espaces_simples(passage)) {
+            } else if !passage.is_empty() && !sans_espaces(&lire_texte(&f)?).contains(&sans_espaces(passage)) {
                 let octets = fs::read(&f).unwrap_or_default();
                 if octets.starts_with(b"%PDF") || octets.contains(&0) {
                     dire(false, ici, format!("passage non contrôlable : {fichier} n'est pas du texte"));
