@@ -16,7 +16,7 @@
   <b><a href="#install">Install</a></b> ·
   <a href="docs/guide.md">Guide (French)</a> ·
   <a href="docs/relier-des-projets.md">Connecting projects (French)</a> ·
-  <a href="exemple-projets/arbre-mere/index/accueil.md">Example (French)</a> ·
+  <a href="example-projects/mother-tree/index/accueil.md">Example</a> ·
   <a href="https://github.com/parzival-data/memoire-ia/releases">Releases</a>
 </p>
 
@@ -27,10 +27,10 @@
   </picture>
 </p>
 
-<p align="center"><sub>Real answers from the program, shortened, on the <a href="exemple-projets/">fictional projects</a> provided. The English comments were added for this page.</sub></p>
+<p align="center"><sub>Real answers from the program, shortened, on the <a href="example-projects/">fictional projects</a> provided. The comments were added for this page.</sub></p>
 
 > [!IMPORTANT]
-> **The tool speaks French or English**, project by project. The guide, the examples and the setting names are in French, but an English project gets rules, commands, notes and answers in English. The examples below come from a French project.
+> **The tool speaks English or French**, project by project. An English project gets its rules, commands, notes and answers in English, as on this page. Only the detailed guide, the setting names in `memoire.toml` and a few file names, such as `ETAT.md`, are in French.
 
 ## Why
 
@@ -49,44 +49,44 @@ Ana roasts coffee, sells it online and helps run her neighbourhood's street part
 
 | Level | Repository | Who reads it | What it holds |
 | --- | --- | --- | --- |
-| At the top | `arbre-mere` (mother tree) | Ana | Whatever spans several projects |
-| In between | `gerance` (management) | Ana and Luc, partners | Prices and margins |
-| Projects | `torrefaction` (roastery) | Ana and Luc | Purchases, production, expenses |
-| | `boutique` (online shop) | Ana, Luc and Nadia | Code, delivery, website costs |
-| | `fete-du-quartier` (street party) | The neighbours | Venue, equipment, budget |
-| | `graphisme` (design) | Ana | What she has learned, for all her projects |
+| At the top | `mother-tree` | Ana | Whatever spans several projects |
+| In between | `management` | Ana and Luc, partners | Prices and margins |
+| Projects | `roastery` | Ana and Luc | Purchases, production, expenses |
+| | `shop` | Ana, Luc and Nadia | Code, delivery, website costs |
+| | `street-party` | The neighbours | Venue, equipment, budget |
+| | `design` | Ana | What she has learned, for all her projects |
 
-The price of a bag depends on a purchase by the roastery and on a decision by the shop. Nadia runs the website without seeing this calculation, which stays between partners in `gerance`:
+The price of a bag depends on a purchase by the roastery and on a decision by the shop. Nadia runs the website without seeing this calculation, which stays between partners in `management`:
 
 ```markdown
 ---
-resume: 12 euros le paquet de 250 g, dont 2,32 de café vert.
-depend_de: ["[[torrefaction:cafe-vert]]", "[[boutique:2026-11-18-livraison-offerte]]"]
+summary: 12 euros for a 250 g bag, including 2.32 of green coffee.
+depends_on: ["[[roastery:green-coffee]]", "[[shop:2026-11-18-free-delivery]]"]
 ---
-# Prix du paquet
+# Price of a bag
 ```
 
-The summary (`resume`) says "12 euros for a 250 g bag, including 2.32 of green coffee", and `depend_de` means "depends on". Luc writes down a new price for green coffee. Once her copy is up to date, Ana's AI is warned, even when searching from the mother tree (answer shortened):
+Luc writes down a new price for green coffee. Once her copy is up to date, Ana's AI is warned, even when searching from the mother tree (answer shortened):
 
 ```console
-$ memoire chercher prix paquet --projets
-[gerance] réservé à ana, luc
-gerance:prix-du-paquet
-  12 euros le paquet de 250 g, dont 2,32 de café vert.
-  ⚠ à revérifier : torrefaction:cafe-vert a changé depuis sa dernière relecture
+$ memoire search bag price --projects
+[management] reserved for ana, luc
+management:bag-price
+  12 euros for a 250 g bag, including 2.32 of green coffee.
+  ⚠ to recheck: roastery:green-coffee has changed since it was last read
 ```
 
-The last line means "to recheck: `torrefaction:cafe-vert` has changed since the last review". Two projects can also cite each other directly, if their readers have access to both: the roastery's expenses depend on `[[boutique:couts]]`. Otherwise, the mother tree makes the link, with a theme such as `budget`.
+Two projects can also cite each other directly, if their readers have access to both: the roastery's expenses depend on `[[shop:costs]]`. Otherwise, the mother tree makes the link, with a theme such as `budget`.
 
 Try it with nothing to prepare, from a copy of this repository:
 
 ```sh
-cd exemple-projets/arbre-mere
+cd example-projects/mother-tree
 memoire themes budget                          # expenses, project by project
-memoire ou "livraison d'une commande du site"  # which project is this about?
-memoire chercher prix paquet --projets         # search everywhere
-memoire projets --etat                         # where each project stands
-memoire vue                                    # the overview: decisions, rules, open questions
+memoire which "delivery of a website order"    # which project is this about?
+memoire search bag price --projects            # search everywhere
+memoire projects --state                       # where each project stands
+memoire overview                               # the overview: decisions, rules, open questions
 ```
 
 [Connecting projects](docs/relier-des-projets.md) (in French) shows how to do the same with yours, [without writing anything in them](docs/relier-des-projets.md#lire-un-projet-sans-rien-y-écrire) if you prefer.
@@ -108,13 +108,13 @@ curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.11.0/in
 Then in each project:
 
 ```sh
-memoire installer mon-projet
-cd mon-projet
-memoire construire
-memoire verifier
+memoire install my-project
+cd my-project
+memoire build
+memoire check
 ```
 
-Replace `mon-projet` with your project's folder. **For a project in English**, start with `memoire install mon-projet` instead: rules, notes and answers are then in English, and `memoire help` lists the commands. These commands set up the memory, build its index and check it. No existing file is replaced. Then fill in `memoire.toml` and `ETAT.md` (the project's current state), or ask your AI to do it. In Codex, accept the automatic check once with `/hooks`.
+Replace `my-project` with your project's folder. `memoire help` lists the commands. **For a project in French**, start with `memoire installer my-project` instead: rules, notes and answers are then in French. These commands set up the memory, build its index and check it. No existing file is replaced. Then fill in `memoire.toml` and `ETAT.md` (the project's current state), or ask your AI to do it. In Codex, accept the automatic check once with `/hooks`.
 
 <details>
 <summary>Compile it yourself, or change version</summary>
@@ -136,17 +136,17 @@ For a project that already has a memory: [move to a newer version](docs/guide.md
 ```markdown
 ---
 type: decision
-statut: valide
-resume: Delivery is free from 45 euros.
-depend_de: ["[[costs]]"]
-preuves: ["src/delivery.js#deliveryFee"]
+status: approved
+summary: Delivery is free from 45 euros.
+depends_on: ["[[costs]]"]
+evidence: ["src/delivery.js#deliveryFee"]
 ---
 # Free delivery from 45 euros
 
 Free text, with links to [[another-note]].
 ```
 
-In a French project, field names are in French: `statut: valide` is "status: approved", `resume` is the summary, `depend_de` is "depends on" and `preuves` is the evidence. If the costs or the `deliveryFee` function change, this decision is flagged for rechecking. Once replaced, it leaves the search but stays in the project, with its reason. Only `resume` is really useful everywhere, and Obsidian notes work without conversion.
+If the costs or the `deliveryFee` function change, this decision is flagged for rechecking. Once replaced, it leaves the search but stays in the project, with its reason. Only `summary` is really useful everywhere, and Obsidian notes work without conversion.
 
 ## Day to day
 
@@ -154,22 +154,22 @@ You talk to your AI as usual. It runs the commands:
 
 | When | Command |
 | --- | --- |
-| Find something | `memoire chercher livraison offerte` |
-| See a note's status and links | `memoire fiche prix-du-paquet` |
-| Read a note, or a single section | `memoire lire couts` |
-| Know what to reread after a change | `memoire impact src/livraison.js` |
-| See what uses a function, and the decisions behind it | `memoire code fraisDeLivraison` |
-| Think about the whole project | `memoire vue` |
-| Check what was just written | `memoire fin`, automatic after each answer |
+| Find something | `memoire search free delivery` |
+| See a note's status and links | `memoire card bag-price` |
+| Read a note, or a single section | `memoire read costs` |
+| Know what to reread after a change | `memoire impact src/delivery.js` |
+| See what uses a function, and the decisions behind it | `memoire code deliveryFee` |
+| Think about the whole project | `memoire overview` |
+| Check what was just written | `memoire done`, automatic after each answer |
 
 **You set a rule in passing?** The AI writes it down, then suggests in one go how to correct the documents it makes wrong.
 
-**Your project already has its habits?** Keep them. The tool also reads a [register kept as a table](docs/guide.md#les-registres-en-tableau), a [decision log in a single file](docs/guide.md#un-journal-en-un-seul-fichier), an [ADR folder](docs/guide.md#un-remplacement-écrit-dans-une-note) and [the project's own words](docs/guide.md#garder-les-mots-du-projet). `memoire examiner` suggests the settings without writing anything.
+**Your project already has its habits?** Keep them. The tool also reads a [register kept as a table](docs/guide.md#les-registres-en-tableau), a [decision log in a single file](docs/guide.md#un-journal-en-un-seul-fichier), an [ADR folder](docs/guide.md#un-remplacement-écrit-dans-une-note) and [the project's own words](docs/guide.md#garder-les-mots-du-projet). `memoire examine` suggests the settings without writing anything.
 
 ## What it does not do
 
 - Opened on its own, a project sees nothing of the others. To find out that a problem is already solved elsewhere, open the conversation in the mother tree.
-- It searches for words, not meaning: "VAT" does not find "taxes". When a result is weak, it says so and suggests topics from the project to rephrase with.
+- It searches for words, not meaning: "VAT" does not find "taxes", but "VAT or taxes" works. When a result is weak, it says so and suggests topics from the project to rephrase with.
 - From one project to another, the warning goes one level up when a precise piece of evidence changes, and further only once the note has changed. It is worked out from the copies on your machine.
 - It checks consistency, not truth: a false sentence, with no evidence or dependency, goes unnoticed.
 - It does not make the AI more accurate by itself. In one trial across several connected projects, the mother tree gave as many right answers as opening every folder, and far more than opening a single one. For one small project, a plain notes file does just as well with fewer commands. The automatic check has not been tried over long real use yet.

@@ -231,6 +231,16 @@ fn la_meme_version_partout() {
     }
 }
 
+/// Les exemples du README anglais et leur équivalent dans le français.
+const EXEMPLES: [(&str, &str); 14] = [
+    ("example-projects/mother-tree", "exemple-projets/arbre-mere"), ("example-projects", "exemple-projets"),
+    ("memoire which \"delivery of a website order\"", "memoire ou \"livraison d'une commande du site\""),
+    ("memoire search bag price --projects", "memoire chercher prix paquet --projets"), ("memoire projects --state", "memoire projets --etat"),
+    ("memoire overview", "memoire vue"), ("memoire install my-project", "memoire installer mon-projet"), ("cd my-project", "cd mon-projet"),
+    ("memoire build", "memoire construire"), ("memoire check", "memoire verifier"),
+    ("memoire search", "memoire chercher"), ("memoire card", "memoire fiche"), ("memoire read", "memoire lire"), ("memoire done", "memoire fin"),
+];
+
 /// Ce qui doit être pareil dans les deux langues : la suite des titres, listes, tableaux et blocs, les commandes et les liens.
 fn structure(readme: &str) -> Vec<String> {
     let mut sortie = vec![];
@@ -262,7 +272,8 @@ fn structure(readme: &str) -> Vec<String> {
 #[test]
 fn les_deux_readme_se_suivent() {
     let lire = |f: &str| std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(f)).unwrap();
-    let (anglais, francais) = (structure(&lire("README.md")), structure(&lire("README.fr.md")));
+    let anglais = EXEMPLES.iter().fold(lire("README.md"), |t, (en, fr)| t.replace(en, fr));
+    let (anglais, francais) = (structure(&anglais), structure(&lire("README.fr.md")));
     for (i, (en, fr)) in anglais.iter().zip(&francais).enumerate() {
         assert_eq!(en, fr, "README.md et README.fr.md ne disent plus la même chose (élément {i})");
     }

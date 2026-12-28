@@ -166,7 +166,7 @@ Tu parles à ton IA comme d'habitude. C'est elle qui lance les commandes :
 ## Ce qu'il ne fait pas
 
 - Ouvert seul, un projet ne voit rien des autres. Pour savoir qu'un problème est déjà réglé ailleurs, ouvre la conversation dans l'arbre mère.
-- Il cherche des mots, pas du sens : « TVA » ne trouve pas « taxes ». Quand le résultat est faible, il le dit et propose des sujets du projet pour reformuler.
+- Il cherche des mots, pas du sens : « TVA » ne trouve pas « taxes », mais « TVA ou taxes » suffit. Quand le résultat est faible, il le dit et propose des sujets du projet pour reformuler.
 - D'un projet à l'autre, l'alerte monte d'un étage quand une preuve précise change, et plus haut seulement une fois la note changée. Elle se calcule d'après les copies présentes sur ta machine.
 - Il contrôle la cohérence, pas la vérité : une phrase fausse, sans preuve ni dépendance, passe inaperçue.
 - Il ne rend pas l'IA plus juste à lui seul. Dans un essai sur plusieurs projets reliés, l'arbre mère a donné autant de bonnes réponses que l'ouverture de tous les dossiers, et bien plus que celle d'un seul. Pour un petit projet isolé, un simple fichier de notes fait aussi bien, avec moins de commandes. Le contrôle automatique n'a pas encore été essayé dans un long usage réel.
