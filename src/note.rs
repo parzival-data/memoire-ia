@@ -31,9 +31,10 @@ regle!(MISE_EN_FORME, r"[*`]|\b_+\B|\B_+\b|\[\[|\]\]|\]\([^)]*\)|\[");
 
 // « Superseded by [[b]] », « Remplacée en partie par [[b]] », « Cette décision remplace [[a]] », en début de ligne.
 regle!(DIT_REMPLACE, concat!(
-    r"(?i)^[\s*_-]*(?:(statut|status)[\s*_]*:[\s*_]*)?(en partie |partiellement |partially |partly )?(?:",
-    r"(superseded|replaced|obsoleted|remplacée?s?|abrogée?s?)|",
-    r"(?:(?:cette (?:décision|note|règle|version)|this (?:decision|adr|note|document|record|rule)|elle|it) )?(remplace|supersedes|replaces|abroge))\b",
+    r"(?i)^[\s*_-]*(?:\d{4}[.-]\d\d[.-]\d\d[\s:–—-]+)?(?:(statut|status)[\s*_]*:[\s*_]*)?",
+    r"(?:(?:this|cette|ce|cet) [\w-]+ (?:was|is|has been|est|a été) )?(en partie |partiellement |partially |partly )?(?:",
+    r"(superceded|superseded|replaced|obsoleted|remplacée?s?|abrogée?s?)|",
+    r"(?:(?:cette (?:décision|note|règle|version)|this (?:decision|adr|note|document|record|rule)|elle|it) )?(remplace|supersedes|supercedes|replaces|abroge))\b",
     r"( en partie| partiellement| partially| partly| in part)?(.*)$"));
 regle!(PAR, r"(?i)^(?: (?:le|on|en|depuis|since) [^\[.]{1,30})? (?:by|par)\b");
 regle!(CIBLE_DITE, r"\[\[([^\]\n]+)\]\]|\[[^\]]*\]\(<?([^)\s>#]+\.md)(?:#[^)>]*)?>?\)");
@@ -398,7 +399,7 @@ pub struct Relation {
 }
 
 /// « Status: Accepted », « - **Date** : 2024-02-03 », en tête d'une fiche.
-static TETE_DITE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^[\s*_-]*(statut|status|date)[\s*_]*:[\s*_]*(\w.*)$").unwrap());
+static TETE_DITE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^[\s*_-]*(statut|status|date|created|start date)[\s*_]*:[\s*_]*(\w.*)$").unwrap());
 
 /// Une ligne qui dit cette note remplacée par une autre, ou l'inverse.
 pub struct Dit {
@@ -415,7 +416,7 @@ pub struct Dit {
 impl Dit {
     fn lire(ligne: &str, en_statut: bool) -> Option<Dit> {
         // La plupart des lignes n'en parlent pas : un test rapide évite l'expression.
-        if ligne.len() > 600 || !["emplac", "uperse", "eplace", "brog", "bsolete"].iter().any(|m| ligne.contains(m)) {
+        if ligne.len() > 600 || !["emplac", "uperse", "uperce", "eplace", "brog", "bsolete"].iter().any(|m| ligne.contains(m)) {
             return None;
         }
         let ligne = CODE.replace_all(ligne, "");
@@ -516,7 +517,7 @@ impl Note {
     /// Le statut tel que le projet l'écrit.
     pub fn mot_statut(&self) -> String {
         let ecrit = if self.est_objet() { String::new() } else { self.champs.texte("statut") };
-        if self.est_objet() || ecrit.is_empty() && !self.statut_dit.is_empty() { self.sens.clone() } else { ecrit }
+        if self.est_objet() || ecrit.is_empty() && !self.statut_dit.is_empty() { crate::vocabulaire::dire_sens(&self.sens).into() } else { ecrit }
     }
     /// Plus rien à y revérifier.
     pub fn finie(&self) -> bool {
@@ -785,7 +786,7 @@ impl Note {
             let en_statut = sections.last().is_some_and(|s| ["statut", "status"].contains(&sans_accents(&s.titre).as_str()));
             dits.extend(Dit::lire(ligne, en_statut));
             if (sections.is_empty() || en_statut) && ligne.len() < 200 && let Some(c) = TETE_DITE.captures(nue) {
-                if c.get(1).is_some_and(|m| m.as_str().to_lowercase().starts_with("date")) {
+                if c.get(1).is_some_and(|m| !m.as_str().to_lowercase().starts_with("stat")) {
                     date_dite = date_dite.or(date_en_tete(&c[2]).map(|x| x.0));
                 } else if statut_dit.is_empty() && c.get(1).is_some() {
                     statut_dit = c[2].to_string();

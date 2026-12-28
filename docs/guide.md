@@ -168,6 +168,18 @@ Les notes ne changent pas, et les commandes affichent les mots du projet. Les au
 
 Un mot rattaché au mauvais sens fausserait les contrôles sans bruit. Les sens communs ne peuvent donc pas être redéfinis, et `memoire fin` montre à l'humain tout changement de sens ou de validation. Pour un projet neuf, prends les mots de l'outil.
 
+## Un projet en anglais
+
+`memoire install <dossier>`, le nom anglais d'`installer`, pose des règles et des réglages en anglais. Pour un projet qui existe déjà, une ligne suffit sous `[projet]` :
+
+```toml
+langue = "en"
+```
+
+L'outil répond, écrit et calcule l'index en anglais. Les mots anglais des notes sont compris sans réglage : `status: proposed`, `summary`, `updated`, `depends_on`, `replaces`, `evidence`… Les commandes ont un nom anglais, que `memoire help` liste ; les noms français marchent aussi.
+
+Restent en français les noms des réglages de `memoire.toml`, expliqués en anglais dans le fichier, ceux d'`ETAT.md` et des pages d'`index/`, et la réponse `--json`. Sans cette ligne, rien ne change. Et `memoire approve` est refusé dans un projet en français, où seule `memoire valider` fait demander ton accord.
+
 ## Des réponses plus courtes
 
 Une recherche rend jusqu'à 6 résultats avec un extrait. Pour un projet où chaque token compte, écris `reponse = 220` sous `[budgets]` de `memoire.toml` : la recherche s'arrête à ce nombre de tokens estimés. Le premier résultat et les alertes de ceux qui sont montrés restent entiers. `--max 6` redonne le détail. Garde la réponse normale pour un projet sérieux : l'IA y voit plus de notes d'un coup.
@@ -208,6 +220,7 @@ De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle rep
 
 ## Limites connues
 
+- L'outil ne lit que le Markdown. `memoire examiner` le dit si la documentation est surtout écrite autrement (`.rst`, `.adoc`, `.org`).
 - La recherche porte sur les mots, pas sur le sens : « TVA » ne trouve pas « taxes ». Quand aucune note ne réunit l'essentiel de la demande, l'outil le dit et montre les sujets du projet, pour que l'IA reformule.
 - Une clé d'accès n'est reconnue que si elle a une forme connue (OpenAI, GitHub, AWS, Google, Slack, clé privée).
 - Sans Git, `memoire fin` ne sait pas ce qui vient de changer : il dit chaque anomalie une fois par conversation.

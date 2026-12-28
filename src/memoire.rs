@@ -690,7 +690,7 @@ impl Memoire {
             let (id, v) = (n.id.clone(), &self.notes[vieille]);
             let connu = STATUTS.contains(&v.statut()) && !v.remplacee_dite;
             if en_partie || connu {
-                if !v.finie() {
+                if !v.finie() || v.statut() == "refuse" {
                     self.dites.push((neuve, vieille, en_partie));
                 }
                 continue;
@@ -1356,7 +1356,7 @@ impl Memoire {
         if !n.remplacement_dit.is_empty() {
             dire(false, ici, t!("se dit remplacée, sans que l'autre note soit reconnue. Mets un lien : « Remplacée par [[note]] »", "says it is replaced, but the other note is not recognised. Add a link: “Replaced by [[note]]”").into());
         }
-        for (autre, _) in self.completee_par(n).iter().filter(|x| x.1 == DITE) {
+        for (autre, _) in self.completee_par(n).iter().filter(|x| x.1 == DITE && n.statut() != "refuse") {
             dire(false, ici, f!("un texte la dit remplacée par {}, mais son statut est « {} » : corrige l'un des deux", "a text says it is replaced by {}, but its status is “{}”: fix one of the two", autre.id, n.mot_statut()));
         }
         let decide_par = n.champs.texte("decide_par");

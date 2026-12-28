@@ -21,7 +21,7 @@ static DEPASSEE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\W*\*\*[^*]*\b
 static ANCRE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[([^\]]+)\]\(#([^)\s]+)\)").unwrap());
 /// Les noms de champs anglais, à côté de ceux du projet.
 const CHAMPS_ANGLAIS: [(&str, &str); 5] = [("status", "statut"), ("supersedes", "remplace"), ("replaces", "remplace"), ("superseded_by", "remplacee_par"), ("replaced_by", "remplacee_par")];
-pub const STATUTS_ANGLAIS: [(&str, &str); 6] = [("accepted", "valide"), ("approved", "valide"), ("proposed", "propose"), ("draft", "propose"), ("rejected", "refuse"), ("deprecated", "clos")];
+pub const STATUTS_ANGLAIS: [(&str, &str); 9] = [("final", "valide"), ("implemented", "valide"), ("superseded", "remplace"), ("accepted", "valide"), ("approved", "valide"), ("proposed", "propose"), ("draft", "propose"), ("rejected", "refuse"), ("deprecated", "clos")];
 /// Ajouté à la cible d'un remplacement partiel qui ne nomme pas de section.
 pub const EN_PARTIE: &str = "en partie";
 

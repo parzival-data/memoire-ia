@@ -3,6 +3,7 @@
 use crate::memoire::{archivee, normaliser, Config, Memoire};
 use crate::note::{lire_texte, Note};
 use regex::Regex;
+use std::path::Path;
 use std::sync::LazyLock;
 use crate::texte::*;
 use crate::vocabulaire::RELATIONS;
@@ -254,6 +255,26 @@ fn registre(mem: &Memoire, genre: &str, membres: &[(String, usize)], fichier: &s
     l.join("\n")
 }
 
+/// La documentation écrite autrement qu'en Markdown, que l'outil ne lit pas : le format le plus fréquent et son nombre de fichiers.
+fn autres_formats(racine: &Path, ignores: &[String]) -> (&'static str, usize) {
+    fn compter(dossier: &Path, prefixe: &str, ignores: &[String], comptes: &mut [(&'static str, usize)]) {
+        for e in std::fs::read_dir(dossier).into_iter().flatten().flatten() {
+            let nom = e.file_name().to_string_lossy().into_owned();
+            let rel = format!("{prefixe}{nom}");
+            if nom.starts_with('.') || ignores.contains(&rel) || ["node_modules", "target", "vendor"].contains(&nom.as_str()) {
+                continue;
+            }
+            match e.file_type() {
+                Ok(t) if t.is_dir() => compter(&e.path(), &format!("{rel}/"), ignores, comptes),
+                _ => comptes.iter_mut().filter(|c| nom.rsplit_once('.').is_some_and(|x| x.1 == c.0)).for_each(|c| c.1 += 1),
+            }
+        }
+    }
+    let mut comptes = [("rst", 0), ("adoc", 0), ("org", 0)];
+    compter(racine, "", ignores, &mut comptes);
+    comptes.into_iter().max_by_key(|c| c.1).unwrap()
+}
+
 /// Ce qu'une IA lit à chaque conversation : les règles et leurs imports `@fichier`, à coup sûr.
 /// Un fichier que les règles disent de lire l'est peut-être en partie, ou selon le besoin : on le nomme sans l'additionner.
 fn poids_au_depart(mem: &Memoire) -> Option<String> {
@@ -310,6 +331,11 @@ pub fn examiner(mem: &Memoire) -> String {
     let lourdes = sans(&|n| n.taille > mem.config.budget("note"));
     if lourdes > 0 {
         l.push(f!("{lourdes} notes dépassent le budget de lecture : les découper aide plus que tout le reste.", "{lourdes} notes exceed the reading budget: splitting them helps more than anything else."));
+    }
+    let ailleurs = autres_formats(&mem.racine, &mem.config.ignores);
+    if ailleurs.1 > notes.len() {
+        l.push(f!("La documentation est surtout en .{} : {} fichiers, contre {} notes en Markdown. L'outil ne lit que le Markdown, donc presque rien d'elle.",
+                  "The documentation is mostly in .{}: {} files, against {} Markdown notes. The tool only reads Markdown, so almost nothing of it.", ailleurs.0, ailleurs.1, notes.len()));
     }
     l.extend(poids_au_depart(mem));
     let mots = &mem.config.mots;

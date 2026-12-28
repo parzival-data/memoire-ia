@@ -30,7 +30,7 @@
 <p align="center"><sub>Real answers from the program, shortened, on the <a href="exemple-projets/">fictional projects</a> provided. The English comments were added for this page.</sub></p>
 
 > [!IMPORTANT]
-> **The tool speaks French for now**: command names, field names, answers, the rules it gives your AI, the guide and the examples. Your notes can be in English, and your AI can run the commands for you.
+> **The tool speaks French or English**, project by project. The guide, the examples and the setting names are in French, but an English project gets rules, commands, notes and answers in English. The examples below come from a French project.
 
 ## Why
 
@@ -95,13 +95,13 @@ memoire projets --etat                         # where each project stands
 Once per machine, nothing to compile. On Windows, in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.8.0/installer.ps1 | iex
+irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.9.0/installer.ps1 | iex
 ```
 
 On Mac and Linux:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.8.0/installer.sh | sh
+curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.9.0/installer.sh | sh
 ```
 
 Then in each project:
@@ -113,7 +113,7 @@ memoire construire
 memoire verifier
 ```
 
-Replace `mon-projet` with your project's folder. These commands set up the memory, build its index and check it. No existing file is replaced. Then fill in `memoire.toml` and `ETAT.md` (the project's current state), or ask your AI to do it. In Codex, accept the automatic check once with `/hooks`.
+Replace `mon-projet` with your project's folder. **For a project in English**, start with `memoire install mon-projet` instead: rules, notes and answers are then in English, and `memoire help` lists the commands. These commands set up the memory, build its index and check it. No existing file is replaced. Then fill in `memoire.toml` and `ETAT.md` (the project's current state), or ask your AI to do it. In Codex, accept the automatic check once with `/hooks`.
 
 <details>
 <summary>Compile it yourself, or change version</summary>
@@ -123,7 +123,7 @@ Replace `mon-projet` with your project's folder. These commands set up the memor
 Both scripts verify the program's checksum. With [Rust](https://rustup.rs) 1.89 or later, you can also compile it:
 
 ```sh
-cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.8.0
+cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.9.0
 ```
 
 For a project that already has a memory: [move to a newer version](docs/guide.md#passer-un-projet-à-une-version-plus-récente) (in French).
@@ -145,7 +145,7 @@ preuves: ["src/delivery.js#deliveryFee"]
 Free text, with links to [[another-note]].
 ```
 
-Field names stay in French: `statut: valide` is "status: approved", `resume` is the summary, `depend_de` is "depends on" and `preuves` is the evidence. If the costs or the `deliveryFee` function change, this decision is flagged for rechecking. Once replaced, it leaves the search but stays in the project, with its reason. Only `resume` is really useful everywhere, and Obsidian notes work without conversion.
+In a French project, field names are in French: `statut: valide` is "status: approved", `resume` is the summary, `depend_de` is "depends on" and `preuves` is the evidence. If the costs or the `deliveryFee` function change, this decision is flagged for rechecking. Once replaced, it leaves the search but stays in the project, with its reason. Only `resume` is really useful everywhere, and Obsidian notes work without conversion.
 
 ## Day to day
 

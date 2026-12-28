@@ -17,9 +17,9 @@ const TITRES_COUCHE: [&str; 2] = ["## Projets reliés", "## Linked projects"];
 
 /// Les textes propres à l'anglais. Les autres fichiers du modèle sont les mêmes, à quelques phrases près.
 const MODELE_ANGLAIS: [(&str, &str); 3] =
-    [("AGENTS.md", include_str!("../modele-en/AGENTS.md")), ("ETAT.md", include_str!("../modele-en/ETAT.md")), ("memoire.toml", include_str!("../modele-en/memoire.toml"))];
-const REGLES_COUCHE_ANGLAISES: &str = include_str!("../modele-en/COUCHE.md");
-const CONFIG_COUCHE_ANGLAISE: &str = include_str!("../modele-en/couche.toml");
+    [("AGENTS.md", include_str!("../modele/en/AGENTS.md")), ("ETAT.md", include_str!("../modele/en/ETAT.md")), ("memoire.toml", include_str!("../modele/en/memoire.toml"))];
+const REGLES_COUCHE_ANGLAISES: &str = include_str!("../modele/en/COUCHE.md");
+const CONFIG_COUCHE_ANGLAISE: &str = include_str!("../modele/en/couche.toml");
 const PHRASES_ANGLAISES: [(&str, &str); 11] = [
     ("Le programme memoire n'est pas installé : aucun contrôle automatique. Passe par index/accueil.md, et dis à l'humain de lancer l'installation décrite sur",
      "The memoire program is not installed: no automatic check. Use index/accueil.md, and tell the human to run the installation described on"),

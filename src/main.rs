@@ -27,7 +27,7 @@ use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 use texte::*;
-use vocabulaire::STATUTS;
+use vocabulaire::{STATUTS, dire_sens};
 
 type Resultat<T> = Result<T, String>;
 
@@ -617,8 +617,8 @@ fn fiche(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let n = mem.une(&d.mots[0])?;
     let (entrants, alertes) = (mem.entrants(n), mem.alertes(n, date_du_jour())?);
     let statut = match n.mot_statut() {
-        mot if mot.is_empty() || mot == n.statut() => mot,
-        mot => format!("{mot} ({})", n.statut()),
+        mot if mot.is_empty() || mot == dire_sens(n.statut()) => mot,
+        mot => format!("{mot} ({})", dire_sens(n.statut())),
     };
     let montres = mem.config.montres(n);
     let mut l = vec![

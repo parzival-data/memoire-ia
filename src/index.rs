@@ -358,7 +358,7 @@ fn controles(mem: &Memoire, actives: &[&Note]) -> Result<String, String> {
     for o in mem.objets() {
         let c = comptes.entry(o.genre()).or_default();
         c.0 += 1;
-        *c.1.entry(if o.statut().is_empty() { t!("sans statut", "no status").into() } else { o.statut().to_string() }).or_default() += 1;
+        *c.1.entry(if o.statut().is_empty() { t!("sans statut", "no status").into() } else { crate::vocabulaire::dire_sens(o.statut()).to_string() }).or_default() += 1;
     }
     if !comptes.is_empty() {
         let l: Vec<String> = comptes.iter().map(|(genre, (total, statuts))| {

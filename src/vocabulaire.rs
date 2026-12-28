@@ -23,6 +23,11 @@ const CHAMPS_EN: [(&str, &str); 12] = [
     ("evidence", "preuves"), ("approved_by", "valide_par"), ("decided_by", "decide_par"), ("alias", "aliases"),
 ];
 
+/// Le sens commun d'un statut, tel qu'il s'affiche.
+pub fn dire_sens(sens: &str) -> &str {
+    if crate::langue::anglais() { STATUTS_EN.iter().find(|x| x.1 == sens).map_or(sens, |x| x.0) } else { sens }
+}
+
 /// Un mot du projet et son sens. `genre` est vide si le mot vaut pour tous les types.
 struct Mot {
     genre: String,
