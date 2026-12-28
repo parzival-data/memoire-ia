@@ -147,7 +147,88 @@ fn un_ecart_de_chiffre_peut_bloquer() {
     e.projet("p", &[], &[]);
     e.ecrire("p/memoire.toml", "[types.note]\nchiffres = \"erreur\"\n");
     e.ecrire("p/mesure.csv", "gain,12\n");
-    e.ecrire("p/notes/gain.md", "---\nresume: Gain de 99.\nmaj: 2026-06-01\npreuves: [\"mesure.csv\"]\n---\n# Gain\n");
+    e.ecrire("p/notes/gain.md", "---\nresume: Gain de 99 en 7 jours.\nmaj: 2026-06-01\npreuves: [\"mesure.csv\"]\n---\n# Gain\n");
+    let (code, dit) = e.lancer("p", &["verifier"]);
+    assert!(code == 0 && dit.contains("chiffre absent de ses preuves : 7, 99"), "{dit}");
+    e.ecrire("p/notes/gain.md", &e.lire("p/notes/gain.md").replace("maj:", "chiffres: [99]\nmaj:"));
     let (code, dit) = e.lancer("p", &["verifier"]);
     assert!(code == 1 && dit.contains("chiffre absent de ses preuves : 99"), "{dit}");
+}
+
+#[test]
+fn une_phrase_de_remplacement_n_est_pas_ignoree() {
+    let e = club("journal-phrases");
+    e.ecrire("p/docs/CHOIX.md", "# Choix\n\n## 4 mars 2026 · Cadeau de bienvenue\n\nUn badge est offert. Remplace le cadeau décidé le 28 novembre, trop cher.\n\n\
+        ## 3 mars 2026 · Montant du parrainage\n\nLe parrain reçoit 5 euros.\n\n## 3 mars 2026 · Horaires : été\n\nOuvert à 8 h.\n\n\
+        ## 28 novembre 2025 · Cadeau de bienvenue en nature\n\nCadeau : un casque offert.\n\n\
+        ## 2 novembre 2025 · Montant parrainage\n\nLe parrain reçoit 10 euros. Règle initiale, remplacée le 3 mars.\n");
+    e.note("p/notes/affiche", "depend_de: [\"[[3 mars 2026 · Horaires : été]]\"]\n", "8 h.");
+    let dit = |mots: &[&str]| e.lancer("p", mots).1;
+    let cadeau = dit(&["chercher", "cadeau", "bienvenue"]);
+    assert!(cadeau.starts_with("2026-03-04-") && cadeau.contains("⚠ en partie remplacée par 2026-03-04-cadeau-de-bienvenue"), "{cadeau}");
+    let montant = dit(&["chercher", "montant", "parrainage"]);
+    assert!(montant.starts_with("2026-03-03-") && montant.contains("2025-11-02-montant-parrainage [decision · valide]") && montant.contains("⚠ parle d'un remplacement"), "{montant}");
+    let controle = dit(&["verifier"]);
+    assert!(controle.contains("parle d'un remplacement, mais l'autre entrée n'est pas reconnue") && controle.contains("0 erreur(s)"), "{controle}");
+}
+
+#[test]
+fn une_archive_laisse_passer_la_note_vivante() {
+    let e = Essai::nouveau("archive");
+    e.projet("p", &[], &[]);
+    e.note("p/archives/prestataire-paiement", "titre: Prestataire paiement\n", "Prestataire de paiement : l'ancien. Paiement, prestataire.");
+    e.note("p/notes/caisse", "", "Le prestataire de paiement est choisi.");
+    assert!(e.lancer("p", &["chercher", "prestataire", "paiement"]).1.starts_with("caisse "));
+}
+
+#[test]
+fn examiner_n_ajoute_jamais_d_erreur() {
+    let e = Essai::nouveau("examiner-erreurs");
+    e.projet("p", &[], &[]);
+    e.ecrire("p/memoire.toml", "[projet]\nnom = \"p\"\n");
+    for i in 0..4 {
+        let cible = if i == 0 { "absente" } else { "n0" };
+        e.note(&format!("p/notes/n{i}"), &format!("source: [\"[[{cible}]]\"]\nlieu: [\"[[commune:Paris]]\"]\netat: fini\n"), "Voir [[résumé]][1] et [[1]](https://example.org).\n\n[1]: https://example.org");
+    }
+    let erreurs = |e: &Essai| e.lancer("p", &["verifier"]).1.lines().filter(|l| l.starts_with("erreur")).count();
+    assert_eq!(erreurs(&e), 0, "{}", e.lancer("p", &["verifier"]).1);
+    let dit = e.lancer("p", &["examiner"]).1;
+    assert!(dit.contains("lieu (4 cibles sur 4 introuvables)") && dit.contains("Réglages écartés, car ils ajouteraient des erreurs : source (+1)"), "{dit}");
+}
+
+#[test]
+fn un_lien_vers_la_regle_actuelle_suffit() {
+    let e = club("journal-ancres");
+    let ancre = "4-mars-2026--tarif-daccès--été";
+    e.ecrire("p/docs/CHOIX.md", &format!("# Choix\n\n## 4 mars 2026 · Tarif d’accès : été\n\nL’accès au parc coûte 4 euros. Cet objet remplace le haut de page. Elle remplace les tarifs du 3 mars.\n\n\
+        ## 3 mars 2026 · Tarif du parc\n\n**Règle initiale, revue le 4 mars.** L’accès au parc coûte 3 euros. [Tarif](#{ancre})\n\n\
+        ## 3 mars 2026 · Seuil du parc\n\n**Seuil initial.** Le parc accueille 30 personnes.\n\n\
+        ## 3 mars 2026 · Clés du parc\n\nAna garde les clés du parc. La caution a été révisée. [Règle actuelle](#{ancre})\n\n\
+        ## 3 mars 2026 · Badges du parc\n\nLes badges ne peuvent être ni révoqués ni remplacés. Un badge perdu sera remplacé par un neuf.\n"));
+    let dit = |mots: &[&str]| e.lancer("p", mots).1;
+    let tarif = dit(&["chercher", "accès", "parc", "euros"]);
+    assert!(tarif.starts_with("2026-03-04-tarif") && !tarif.contains("2026-03-03-tarif"), "{tarif}");
+    assert!(dit(&["fiche", "2026-03-03-tarif-du-parc"]).contains("⚠ remplacée par 2026-03-04-tarif"));
+    let seuil = dit(&["chercher", "seuil", "parc"]);
+    assert!(seuil.contains("2026-03-03-seuil-du-parc [decision]") && seuil.contains("⚠ parle d'un remplacement : « Seuil initial."), "{seuil}");
+    let cles = dit(&["fiche", "2026-03-03-cles-du-parc"]);
+    assert!(cles.contains("decision · valide") && cles.contains("⚠ en partie remplacée par 2026-03-04-tarif"), "{cles}");
+    assert!(!dit(&["fiche", "2026-03-03-badges-du-parc"]).contains("⚠"));
+    let controle = dit(&["verifier"]);
+    assert_eq!(controle.matches("parle d'un remplacement").count(), 2, "{controle}");
+}
+
+#[test]
+fn des_fichiers_homonymes_et_des_sujets_numerotes_sont_normaux() {
+    let e = Essai::nouveau("homonymes");
+    e.projet("p", &[], &[]);
+    for d in ["nord", "sud"] {
+        for i in 1..5 {
+            e.note(&format!("p/{d}/theme-0{i}"), &format!("sujets: [theme-0{i}]\n"), "Voir [[theme-01]].");
+            e.ecrire(&format!("p/{d}/theme-0{i}.md"), &e.lire(&format!("p/{d}/theme-0{i}.md")).replace("Résumé", &format!("Côté {d}, résumé")));
+        }
+    }
+    let dit = e.lancer("p", &["verifier"]).1;
+    assert!(dit.contains("8 notes, 0 erreur(s), 0 avertissement(s)"), "{dit}");
+    assert!(e.lancer("p", &["fiche", "sud/theme-01"]).1.contains("sud/theme-04.md"));
 }

@@ -3,7 +3,7 @@
 
 8 notes actives, environ 677 tokens au total. decision : 1, methode : 1, note : 5, question : 1.
 
-## Objets des tableaux (3)
+## Objets des tableaux et des journaux (3)
 
 - question : 3 (clos 1, ouvert 2)
 

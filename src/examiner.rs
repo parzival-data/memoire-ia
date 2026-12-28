@@ -78,6 +78,45 @@ fn journaux(mem: &Memoire) -> Vec<(&str, usize)> {
         .map(|n| (n.chemin.as_str(), n.sections.iter().filter(|s| date_en_tete(&s.titre).is_some()).count())).filter(|x| x.1 >= 5).collect()
 }
 
+/// Garde les réglages qui n'ajoutent aucune erreur, en les essayant l'un après l'autre sans rien écrire.
+/// Rend aussi ceux qui en ajouteraient, avec leur nombre.
+fn essayer(mem: &Memoire, blocs: Vec<String>) -> (Vec<String>, Vec<(String, usize)>) {
+    // Un bloc déjà présent dans le fichier ne se répète pas : son essai est illisible, et on le laisse à relire.
+    let erreurs = |gardes: &[String]| Memoire::ouvrir_avec(&mem.racine, &gardes.join("\n\n")).and_then(|m| m.verifier(None, None))
+        .map(|c| c.iter().filter(|c| c.erreur).count()).ok();
+    let (mut gardes, mut rejetes): (Vec<String>, Vec<(String, usize)>) = (vec![], vec![]);
+    let mut connues = erreurs(&[]).unwrap_or(0);
+    for bloc in blocs {
+        let mut essai = gardes.clone();
+        essai.push(bloc.clone());
+        match erreurs(&essai) {
+            Some(k) if k > connues => {
+                // Dans une table de mots, une seule ligne peut être en cause.
+                let lignes: Vec<&str> = bloc.lines().collect();
+                let table = ["[statuts]", "[relations]", "[champs]"].contains(&lignes[0]);
+                let mut bonnes = lignes[0].to_string();
+                for l in lignes[1..].iter().filter(|_| table) {
+                    *essai.last_mut().unwrap() = format!("{bonnes}\n{l}");
+                    match erreurs(&essai) {
+                        Some(k) if k > connues => rejetes.push((l.split(" = ").next().unwrap().into(), k - connues)),
+                        k => (bonnes, connues) = (format!("{bonnes}\n{l}"), k.unwrap_or(connues)),
+                    }
+                }
+                if !table {
+                    rejetes.push((bloc.lines().take(2).map(|l| l.split("  #").next().unwrap()).collect::<Vec<_>>().join(" "), k - connues));
+                } else if bonnes.contains('\n') {
+                    gardes.push(bonnes);
+                }
+            }
+            k => {
+                connues = k.unwrap_or(connues);
+                gardes = essai;
+            }
+        }
+    }
+    (gardes, rejetes)
+}
+
 pub fn examiner(mem: &Memoire) -> String {
     let notes: Vec<&Note> = mem.notes.iter().filter(|n| !n.est_objet() && !mem.est_journal(n)).collect();
     let sans = |f: &dyn Fn(&Note) -> bool| notes.iter().filter(|n| f(n)).count();
@@ -91,6 +130,8 @@ pub fn examiner(mem: &Memoire) -> String {
     }
     let mots = &mem.config.mots;
     let (mut statuts, mut relations, mut champs) = (BTreeMap::new(), BTreeMap::new(), BTreeMap::new());
+    let mut suivis: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    let mut ecartes = vec![];
     let mut types: BTreeMap<String, Vec<&Note>> = BTreeMap::new();
     for n in &notes {
         let genre = n.genre();
@@ -105,11 +146,24 @@ pub fn examiner(mem: &Memoire) -> String {
                 continue;
             }
             if v.liste().iter().any(|v| v.contains("[[")) {
+                for x in crate::note::cibles(&v.liste()) {
+                    let c = suivis.entry(nom.clone()).or_insert((0, 0));
+                    c.0 += (mem.resoudre(&x, Some(n)).len() == 1) as usize;
+                    c.1 += 1;
+                }
                 *relations.entry(nom.clone()).or_insert(0) += 1;
             } else {
                 *champs.entry(nom.clone()).or_insert(0) += 1;
             }
         }
+    }
+    // Des cibles qui ne sont pas des notes donneraient autant d'erreurs : ce champ n'est pas une relation.
+    relations.retain(|nom: &String, _: &mut usize| suivis.get(nom).is_none_or(|(bons, total)| {
+        if 2 * bons < *total { ecartes.push(format!("{nom} ({} cibles sur {total} introuvables)", total - bons)); }
+        2 * bons >= *total
+    }));
+    if !ecartes.is_empty() {
+        l.push(format!("Champs avec des liens qui ne mènent pas à une note, à laisser tels quels : {}.", ecartes.join(", ")));
     }
     let mut bloc = vec![];
     let mut table = |titre: &str, trouves: &BTreeMap<String, usize>, sens: &dyn Fn(&str) -> &'static str| {
@@ -146,12 +200,17 @@ pub fn examiner(mem: &Memoire) -> String {
     let types_chiffres: Vec<String> = mem.config.types.iter().filter(|t| t.chiffres.is_none()).map(|t| (t, chiffrees(&t.nom))).filter(|x| x.1 >= 3)
         .map(|(t, k)| format!("[types.{}] ({k} notes)", cle(&t.nom))).collect();
     if !types_chiffres.is_empty() {
-        l.push(format!("Des résumés donnent des chiffres et des preuves. Sous {}, « chiffres = true » signale un écart, « chiffres = \"erreur\" » le bloque.", types_chiffres.join(", ")));
+        l.push(format!("Des résumés donnent des chiffres et des preuves. Sous {}, « chiffres = true » signale un écart, « chiffres = \"erreur\" » bloque ceux que la note nomme dans « chiffres: [...] ».", types_chiffres.join(", ")));
     }
     let autres: Vec<String> = champs.iter().filter(|x| deviner(&CHAMPS_COURANTS, x.0, "").is_empty()).map(|(c, k)| format!("{c} ({k})")).collect();
     if !autres.is_empty() {
         l.push(format!("Champs propres au projet, gardés tels quels : {}. « afficher = [\"{}\"] » dans un type les montre.",
                        autres.join(", "), autres[0].split(' ').next().unwrap()));
+    }
+    let (bloc, rejetes) = essayer(mem, bloc);
+    if !rejetes.is_empty() {
+        let noms: Vec<String> = rejetes.iter().map(|(nom, k)| format!("{nom} (+{k})")).collect();
+        l.push(format!("Réglages écartés, car ils ajouteraient des erreurs : {}. Corrige d'abord les notes, ou laisse ces mots tels quels.", noms.join(", ")));
     }
     if bloc.is_empty() {
         l.push("Tous les mots du projet ont déjà un sens. Rien à déclarer.".into());

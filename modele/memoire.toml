@@ -44,7 +44,7 @@ fraicheur = 0
 [types.note]
 dossier = "notes"
 validation = "ia"
-# chiffres = true  # recherche, finance : signale un nombre du résumé absent de ses preuves. "erreur" bloque au lieu d'avertir
+# chiffres = true  # recherche, finance : signale un nombre du résumé absent de ses preuves. "erreur" bloque pour ceux que la note nomme : chiffres: [45]
 
 # Des connaissances appliquées à un besoin précis, avec le moyen de contrôler le résultat.
 [types.methode]

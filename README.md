@@ -139,7 +139,7 @@ fichiers = ["DECISIONS.md"]
 defaut = "valide"
 ```
 
-L'entrée remplacée sort de la recherche, sans toucher à son texte. Écris `Remplace en partie :` si le reste tient encore : les deux entrées sont montrées, la plus récente d'abord. Une ligne `Statut : refusé` change le statut d'une seule entrée. Dates lues : `2026-03-12`, `12/03/2026`, `12 mars 2026`.
+L'entrée remplacée sort de la recherche, sans toucher à son texte. Écris `Remplace en partie :` si le reste tient encore : les deux entrées sont montrées, la plus récente d'abord. Un lien `[Règle actuelle](#titre)` dans l'ancienne entrée suffit aussi. Une phrase comme « remplacée le 3 mars » ou « Remplace la règle du 3 mars » est lue si la date mène à une seule entrée ; sinon l'entrée porte une alerte, et `verifier` liste celles à préciser. Une ligne `Statut : refusé` change le statut d'une seule entrée. Dates lues : `2026-03-12`, `12/03/2026`, `12 mars 2026`.
 
 Entre deux notes, `remplace: ["[[ancienne#Section]]"]` vise de même une seule section : `valider` laisse alors le reste de l'ancienne en vigueur.
 
@@ -166,7 +166,7 @@ Un mot rattaché au mauvais sens fausserait les contrôles sans bruit. Les sens 
 
 ### Comparer les chiffres à leurs preuves
 
-Pour un projet de recherche ou de finance, ajoute `chiffres = true` à un type, par exemple sous `[types.note]`, ou `chiffres = "erreur"` pour bloquer au lieu d'avertir. Chaque nombre du résumé doit alors se trouver dans les `preuves` de la note, à l'arrondi près. Un nombre calculé se déclare : `calcules: [13]`.
+Pour un projet de recherche ou de finance, ajoute `chiffres = true` à un type, par exemple sous `[types.note]`, qui avertit. Une note peut nommer ses seuls chiffres importants, avec `chiffres: [45]` : les durées et les réglages cités dans le résumé sont alors ignorés, et `chiffres = "erreur"` dans `memoire.toml` bloque sur ceux-là. Chaque nombre du résumé doit alors se trouver dans les `preuves` de la note, à l'arrondi près. Un nombre calculé se déclare : `calcules: [13]`.
 
 **L'absence d'alerte ne veut pas dire que le chiffre est juste.** Le programme ne lit pas les unités, ne contrôle que le résumé, et ne sait pas si la preuve elle-même est fausse.
 

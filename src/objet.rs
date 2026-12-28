@@ -8,10 +8,17 @@ use crate::vocabulaire::{Mots, STATUTS};
 use regex::Regex;
 use std::sync::LazyLock;
 
-/// « **Remplace** : [[...]] », ou la phrase « Remplace l'entrée du 3 mars 2026. »
+/// « **Remplace** : [[...]] »
 static LIGNE_CHAMP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[\s>*_-]*([\p{L}][\p{L}_ ]{2,25}?)[\s*_]*:[\s*_]*(\S.*)$").unwrap());
-static REMPLACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[\s>*_-]*[Rr]emplace\s+(\S.*)$").unwrap());
 static CROCHETS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[\[([^\]]+)\]\]").unwrap());
+/// Sans accents : « règle remplacée le 3 mars », où que ce soit. « Sera remplacée par » ou « ni remplacés » ne disent rien de l'entrée.
+static ANCIENNE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(remplace|annule|abroge)e?s?\s+(depuis )?les?\s+\d").unwrap());
+/// « Remplace la règle du 3 mars », « Cette décision remplace celle du 3 mars », mais pas « cet objet remplace le haut ».
+static NOUVELLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\W*((elle|cette (decision|regle|entree|version)|ce choix) )?(remplace|annule|abroge) (l['’]|la |les? |celles? |celui |ceux )").unwrap());
+/// Une première phrase en gras qui dit l'entrée dépassée : « **Règle initiale.** », « **Étape intermédiaire.** ».
+static DEPASSEE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\W*\*\*[^*]*\b(initiale?s?|intermediaires?|ancienn?e?s?|provisoires?|obsoletes?|perimee?s?|remplacee?s?|abandonnee?s?)\b[^*]*\*\*").unwrap());
+/// Un lien vers une autre entrée du même fichier.
+static ANCRE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[([^\]]+)\]\(#([^)\s]+)\)").unwrap());
 /// Ajouté à la cible d'un remplacement partiel qui ne nomme pas de section.
 pub const EN_PARTIE: &str = "en partie";
 
@@ -116,16 +123,37 @@ impl Regle {
         let mut statut = self.statuts.iter().find(|x| titre.contains(&x.0)).map(|x| x.1.clone());
         let mut relations: Vec<Relation> = vec![];
         let mut dans_code = false;
+        let (mut ancienne, mut nouvelle) = (String::new(), String::new());
+        let (mut premiere, mut depassee, mut actuelle) = (true, false, None);
         for l in texte.split('\n').skip(1) {
             dans_code ^= l.trim_start().starts_with("```");
             if dans_code {
                 continue;
             }
-            let (nom, valeur) = match (LIGNE_CHAMP.captures(l), REMPLACE.captures(l)) {
-                (Some(c), _) => (sans_accents(c[1].trim()).replace(' ', "_"), c[2].trim().to_string()),
-                (_, Some(c)) => ("remplace".into(), c[1].to_string()),
-                _ => continue,
-            };
+            let (nom, valeur) = LIGNE_CHAMP.captures(l).map_or((String::new(), String::new()), |c| (sans_accents(c[1].trim()).replace(' ', "_"), c[2].trim().to_string()));
+            if nom.is_empty() || !["statut", "remplace_par", "remplacee_par"].contains(&nom.as_str()) && mots.relation(&nom).is_none() && !nom.starts_with("remplace_") {
+                let plate = sans_accents(l);
+                if premiere && !l.trim().is_empty() {
+                    premiere = false;
+                    depassee = DEPASSEE.is_match(&plate);
+                    if depassee {
+                        ancienne = court(&sans_mise_en_forme(l), 120);
+                    }
+                }
+                let ancres: Vec<(String, String)> = ANCRE.captures_iter(l).map(|c| (sans_accents(&c[1]), c[2].to_string())).collect();
+                let vigueur = ancres.iter().find(|a| ["actuel", "en vigueur", "nouvelle regle"].iter().any(|x| a.0.contains(x)));
+                if actuelle.is_none() {
+                    actuelle = vigueur.or(if depassee && ancres.len() == 1 { ancres.first() } else { None }).map(|a| (a.1.clone(), !depassee));
+                }
+                for phrase in l.split_inclusive(['.', ';', '!']).map(str::trim) {
+                    if ancienne.is_empty() && ANCIENNE.is_match(&sans_accents(phrase)) {
+                        ancienne = sans_mise_en_forme(phrase);
+                    } else if nouvelle.is_empty() && NOUVELLE.is_match(&sans_accents(phrase)) {
+                        nouvelle = sans_mise_en_forme(phrase);
+                    }
+                }
+                continue;
+            }
             if nom == "statut" {
                 statut = self.sens(&valeur, mots).or(statut);
             } else if ["remplace_par", "remplacee_par"].contains(&nom.as_str()) {
@@ -146,14 +174,25 @@ impl Regle {
                 relations.push(Relation { nom: nom.clone(), sens: sens.into(), cibles });
             }
         }
-        champs.poser("statut", Valeur::Texte(statut.unwrap_or(self.defaut.clone())));
+        // Une entrée qui se dit remplacée n'est pas « valide » par défaut.
+        let depart = if !depassee { self.defaut.clone() } else { String::new() };
+        let sans_statut = statut.is_none();
+        champs.poser("statut", Valeur::Texte(statut.unwrap_or(depart)));
         let mut n = Note::objet(&id, fichier, ligne, texte, titre.to_string(), champs);
-        let suite = texte.split('\n').skip(1).find(|l| l.trim_start().starts_with(|c: char| c.is_alphanumeric() || c == '*') && !LIGNE_CHAMP.is_match(l) && !REMPLACE.is_match(l));
+        let suite = texte.split('\n').skip(1).find(|l| l.trim_start().starts_with(|c: char| c.is_alphanumeric() || c == '*') && !LIGNE_CHAMP.is_match(l));
         if let Some(l) = suite {
             n.resume = court(&format!("{titre} : {}", sans_mise_en_forme(l)), 200);
         }
         n.relations = relations;
         n.entree = true;
+        n.actuelle = actuelle.filter(|_| sans_statut);
+        if !ancienne.is_empty() && sans_statut {
+            n.remplacement_dit = ancienne;
+        } else if !nouvelle.is_empty() && !n.relations.iter().any(|r| r.sens == "remplace") {
+            // Une date seule peut mener à la bonne entrée ; le remplacement est alors dit partiel, car on ne sait pas ce qui tient encore.
+            n.relations.push(Relation { nom: "remplace".into(), sens: "remplace".into(), cibles: vec![format!("{nouvelle}#{EN_PARTIE}")] });
+            n.remplacement_dit = nouvelle;
+        }
         Some(n)
     }
 

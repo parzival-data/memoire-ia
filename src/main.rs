@@ -1356,7 +1356,7 @@ fn ecritures_plus_bas(mem: &Memoire) -> Resultat<Vec<String>> {
     let mut sortie = vec![];
     for p in mem.projets()? {
         if let Some(c) = p.chemin.as_deref().filter(|c| c.join("memoire.toml").exists())
-            && Config::charger(c).map_or(true, |x| ouvert_a_d_autres(&x))
+            && Config::charger(c, "").map_or(true, |x| ouvert_a_d_autres(&x))
             && git(c, &["status", "--porcelain", "--", "."]).is_ok_and(|x| !x.trim().is_empty())
         {
             sortie.push(p.nom.clone());

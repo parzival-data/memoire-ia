@@ -88,7 +88,7 @@ pub fn verifier_couche(mem: &Memoire, ici: bool) -> Resultat<Vec<(bool, String)>
         if let Some(autre) = chemins.insert(p.nom.clone(), c.clone()).filter(|a| *a != c) {
             sortie.push((true, format!("« {} » désigne deux dossiers : {} et {}", p.nom, affiche(&autre), affiche(&c))));
         }
-        let config = match Config::charger(&c) {
+        let config = match Config::charger(&c, "") {
             Ok(config) => config,
             Err(e) => {
                 sortie.push((true, format!("« {} » est ignoré : {}", p.nom, e.lines().next().unwrap_or(""))));
@@ -124,7 +124,7 @@ pub fn relies(racine: &Path, config: &Config) -> Resultat<Vec<Projet>> {
             vus.insert(c.clone());
             if c.join("memoire.toml").exists() {
                 // Un projet illisible ne doit pas bloquer les autres : verifier_couche le signale.
-                file.extend(Config::charger(c).map(|x| x.projets(c)).unwrap_or_default());
+                file.extend(Config::charger(c, "").map(|x| x.projets(c)).unwrap_or_default());
             }
         }
         sortie.push(p);

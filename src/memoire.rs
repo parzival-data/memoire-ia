@@ -7,7 +7,7 @@ use crate::note::*;
 use crate::objet;
 use crate::texte::*;
 use crate::vocabulaire::{CHAMPS, Mots, RELATIONS};
-use chrono::NaiveDate;
+use chrono::{Datelike, NaiveDate};
 use regex::Regex;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::fs;
@@ -26,6 +26,7 @@ static CLE_ACCES: LazyLock<Regex> = LazyLock::new(|| Regex::new(
 static DATES: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b\d{4}-\d{2}(-\d{2})?\b|\b\d{1,2}/\d{1,2}/\d{2,4}\b|\b(19|20)\d{2}\b").unwrap());
 /// Une date dans une phrase, comme « l'entrée du 3 mars 2026 ».
 static DATE_ECRITE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\d{4}-\d{2}-\d{2}|\d{1,2}(er)?[ /.](\d{1,2}|[a-z]{3,9}\.?)[ /.]\d{4}").unwrap());
+static JOUR_ECRIT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b\d{1,2}(er)? (janv|fevr|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec)[a-z]*").unwrap());
 /// Assez pour reformuler, sans alourdir une réponse.
 const SUJETS_PROPOSES: usize = 15;
 const HORS_NOTES: [&str; 5] = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "ETAT.md", "README.md"];
@@ -105,11 +106,12 @@ pub fn textes(v: Option<&toml::Value>) -> Vec<String> {
 }
 
 impl Config {
-    pub fn charger(racine: &Path) -> Resultat<Config> {
+    /// `ajout` complète le fichier sans l'écrire, pour essayer un réglage.
+    pub fn charger(racine: &Path, ajout: &str) -> Resultat<Config> {
         let mut table: toml::Table = DEFAUTS.parse().unwrap();
         let fichier = racine.join("memoire.toml");
         if fichier.exists() {
-            let lu: toml::Table = lire_texte(&fichier)?.parse().map_err(|e| format!("memoire.toml est illisible : {e}"))?;
+            let lu: toml::Table = format!("{}\n{ajout}", lire_texte(&fichier)?).parse().map_err(|e| format!("memoire.toml est illisible : {e}"))?;
             for (cle, valeur) in lu {
                 match (table.get_mut(&cle), valeur) {
                     (Some(toml::Value::Table(t)), toml::Value::Table(v)) => {
@@ -324,12 +326,13 @@ pub struct Constat {
 impl Constat {
     /// Le plus grave d'abord : erreurs, installation, ce qui peut rendre une réponse fausse, puis le reste.
     pub fn rang(&self) -> u8 {
-        let doute = ["à revérifier", "s'appuie", "contradiction", "chiffre", "date ", "preuve", "validée", "[["];
+        let doute = ["à revérifier", "s'appuie", "contradiction", "chiffre", "date ", "preuve", "validée", "parle d'un remplacement", "[["];
         match () {
-            _ if self.erreur => 0,
-            _ if ["AGENTS.md", "CLAUDE.md", "ETAT.md", "memoire.toml"].contains(&self.ou.as_str()) || self.ou.starts_with('.') => 1,
-            _ if doute.iter().any(|d| self.message.starts_with(d)) => 2,
-            _ => 3,
+            _ if self.erreur && self.ou == "memoire.toml" => 0, // peut causer toutes les autres
+            _ if self.erreur => 1,
+            _ if ["AGENTS.md", "CLAUDE.md", "ETAT.md", "memoire.toml"].contains(&self.ou.as_str()) || self.ou.starts_with('.') => 2,
+            _ if doute.iter().any(|d| self.message.starts_with(d)) => 3,
+            _ => 4,
         }
     }
 
@@ -338,8 +341,9 @@ impl Constat {
     }
 }
 
+/// `projet:note`. Un titre comme « Bilan : premier mois » a une espace autour des deux points.
 pub fn externe(nom: &str) -> bool {
-    nom.split('#').next().unwrap().contains(':') && !nom.starts_with("http")
+    nom.split('#').next().unwrap().split_once(':').is_some_and(|(a, b)| !a.ends_with(char::is_whitespace) && !b.starts_with(char::is_whitespace)) && !nom.starts_with("http")
 }
 
 /// L'empreinte de ce dont dépend un lien : un seul passage pour `[[suites#Théorème 2.4]]`, sinon toute la note.
@@ -388,6 +392,17 @@ pub fn normaliser(chemin: &str) -> String {
     parts.join("/")
 }
 
+/// Ce qui reste commun à un titre et à son ancre : GitHub retire la ponctuation, d'autres la remplacent par un tiret.
+fn ancre(titre: &str) -> String {
+    format!("#{}", sans_accents(titre).chars().filter(|c| c.is_alphanumeric()).collect::<String>())
+}
+
+/// Rangée par le projet : un type, un statut ou un dossier « archive ».
+fn archivee(n: &Note) -> bool {
+    let archive = |x: &str| sans_accents(x).starts_with("archiv");
+    archive(&n.genre()) || archive(&n.mot_statut()) || parent(n.fichier()).split('/').any(archive)
+}
+
 pub fn parent(chemin: &str) -> &str {
     chemin.rsplit_once('/').map_or("", |x| x.0)
 }
@@ -399,8 +414,12 @@ fn quelques_noms(noms: &[&str]) -> String {
 
 impl Memoire {
     pub fn ouvrir(racine: &Path) -> Resultat<Memoire> {
+        Self::ouvrir_avec(racine, "")
+    }
+
+    pub fn ouvrir_avec(racine: &Path, ajout: &str) -> Resultat<Memoire> {
         let racine = absolu(racine);
-        let config = Config::charger(&racine)?;
+        let config = Config::charger(&racine, ajout)?;
         let mut chemins = vec![];
         fichiers(&racine, "", &config.ignores, &mut chemins)?;
         let lus = en_parallele(&chemins, |c| {
@@ -426,20 +445,62 @@ impl Memoire {
                 for nom in [vec![o.id.clone()], o.aliases()].concat() {
                     par_nom.entry(plat(&nom)).or_default().insert(o.id.clone());
                 }
+                if o.entree {
+                    par_nom.entry(ancre(&o.titre)).or_default().insert(o.id.clone());
+                }
             }
             // Deux entrées du même jour : la date seule ne suffit pas.
             let connus: HashMap<String, String> = par_nom.into_iter().filter(|x| x.1.len() == 1).map(|(k, v)| (k, v.into_iter().next().unwrap())).collect();
+            let dates: Vec<(NaiveDate, String)> = objets.iter().filter(|o| o.entree).filter_map(|o| Some((o.maj()?, o.id.clone()))).collect();
             for o in objets.iter_mut().filter(|o| o.entree) {
+                let (jour, sien) = (o.maj(), o.id.clone());
                 for nom in o.relations.iter_mut().flat_map(|r| &mut r.cibles) {
                     let (vise, partie) = match nom.strip_suffix(&format!("#{}", objet::EN_PARTIE)) {
                         Some(x) => (x.to_string(), format!("#{}", objet::EN_PARTIE)),
                         None => (nom.clone(), String::new()),
                     };
                     let precis = vise.rsplit(['|', '#']).next().unwrap_or("");
-                    let par_date = || DATE_ECRITE.find(&plat(&vise)).and_then(|m| date_en_tete(m.as_str())).and_then(|d| connus.get(&d.0.to_string()).cloned());
+                    // « décidé le 28 novembre » : sans année, la dernière fois avant cette entrée.
+                    let par_date = || {
+                        let texte = plat(&vise);
+                        let voulues: Vec<NaiveDate> = DATE_ECRITE.find(&texte).and_then(|m| date_en_tete(m.as_str())).map(|d| vec![d.0]).or_else(|| {
+                            let (court, jour) = (JOUR_ECRIT.find(&texte)?, jour?);
+                            let annee = |a: i32| date_en_tete(&format!("{} {a}", court.as_str())).map(|d| d.0);
+                            Some([annee(jour.year()), annee(jour.year() - 1)].into_iter().flatten().filter(|d| *d <= jour).take(1).collect())
+                        })?;
+                        let mut possibles = dates.iter().filter(|x| voulues.contains(&x.0) && x.1 != sien);
+                        possibles.next().filter(|_| possibles.next().is_none()).map(|x| x.1.clone())
+                    };
                     if let Some(id) = connus.get(&plat(&vise)).or_else(|| connus.get(&plat(precis))).cloned().or_else(par_date) {
                         *nom = id + &partie;
                     }
+                }
+                // La phrase a mené à une entrée : plus rien à signaler. Sinon, elle ne fait pas une relation.
+                if o.relations.iter().any(|r| r.sens == "remplace") && !o.remplacement_dit.is_empty() {
+                    let brut = format!("{}#{}", o.remplacement_dit, objet::EN_PARTIE);
+                    if o.relations.iter().any(|r| r.cibles == [brut.clone()]) {
+                        o.relations.retain(|r| r.cibles != [brut.clone()]);
+                    } else {
+                        o.remplacement_dit.clear();
+                    }
+                }
+            }
+            // « [Règle actuelle](#ancre) » : l'ancienne entrée désigne elle-même celle qui la remplace.
+            let mut completees: Vec<(String, String)> = vec![];
+            for o in objets.iter_mut() {
+                let Some((lien, en_partie)) = o.actuelle.clone() else { continue };
+                let Some(id) = connus.get(&ancre(&lien)).filter(|id| **id != o.id) else { continue };
+                o.remplacement_dit.clear();
+                if en_partie {
+                    completees.push((id.clone(), format!("{}#{}", o.id, objet::EN_PARTIE)));
+                } else {
+                    o.sens = "remplace".into();
+                    o.champs.poser("remplacee_par", Valeur::Texte(id.clone()));
+                }
+            }
+            for (id, cible) in completees {
+                if let Some(o) = objets.iter_mut().find(|o| o.id == id) {
+                    o.relations.push(Relation { nom: "remplace".into(), sens: "remplace".into(), cibles: vec![cible] });
                 }
             }
             // Un journal ne se réécrit pas : l'entrée qui en remplace une autre suffit à la mettre de côté.
@@ -515,7 +576,15 @@ impl Memoire {
         }
         let trouves = connus(&nom);
         let exacts: Vec<usize> = trouves.iter().copied().filter(|i| sans_accents(&self.notes[*i].id) == nom).collect();
-        if exacts.is_empty() { trouves } else { exacts }
+        let retenus = if exacts.is_empty() { trouves } else { exacts };
+        // Deux fichiers du même nom : celui du même dossier est le plus probable.
+        if let (true, Some(n)) = (retenus.len() > 1, depuis) {
+            let voisins: Vec<usize> = retenus.iter().copied().filter(|i| parent(self.notes[*i].fichier()) == parent(n.fichier())).collect();
+            if voisins.len() == 1 {
+                return voisins;
+            }
+        }
+        retenus
     }
 
     pub fn une(&self, nom: &str) -> Resultat<&Note> {
@@ -782,7 +851,12 @@ impl Memoire {
             if let (true, Some(d), Some(a), Some(b)) = (n.entree, n.maj(), debut, fin) {
                 s *= 1.0 + 0.3 * (d - a).num_days() as f64 / (b - a).num_days().max(1) as f64;
             }
-            let titre_complet = voulus.len() > 1 && *dans_titre == voulus.len();
+            // Ce que le projet a rangé, ou qui se dit remplacé, reste trouvable mais laisse passer ce qui est en vigueur.
+            let ecartee = archivee(n) || n.entree && n.statut().is_empty() && !n.remplacement_dit.is_empty();
+            if ecartee {
+                s *= 0.4;
+            }
+            let titre_complet = !ecartee && voulus.len() > 1 && *dans_titre == voulus.len();
             let rang = if *definition { 2 + n.est_objet() as u8 } else { titre_complet as u8 };
             scores.push((s, n, rang, presents));
         }
@@ -974,21 +1048,20 @@ impl Memoire {
             if !sans_date.is_empty() {
                 dire(false, "maj", format!("{} note(s) sans date, donc d'âge inconnu : {}", sans_date.len(), quelques_noms(&sans_date)));
             }
-            let doubles: BTreeSet<&str> = self.actives().into_iter()
-                .filter(|n| self.par_nom[&sans_accents(&n.id)].iter().filter(|i| sans_accents(&self.notes[**i].id) == sans_accents(&n.id)).count() > 1)
-                .map(|n| n.id.as_str()).collect();
-            if !doubles.is_empty() {
-                dire(false, "noms", format!("portés par plusieurs notes, donc à préciser avec leur dossier : {}", quelques_noms(&doubles.into_iter().collect::<Vec<_>>())));
-            }
-            for (a, b) in presque_pareils(&formes.into_values().collect::<Vec<_>>()) {
-                dire(false, "sujets", format!("« {a} » et « {b} » : même sujet ? Garde un seul mot"));
+            // Une seule ligne d'information : c'est un soupçon, pas une faute.
+            let paires: Vec<String> = presque_pareils(&formes.into_values().collect::<Vec<_>>()).into_iter()
+                .filter(|(a, b)| !a.chars().chain(b.chars()).any(|c| c.is_ascii_digit())).map(|(a, b)| format!("{a} / {b}")).collect();
+            if !paires.is_empty() {
+                dire(false, "sujets", format!("peut-être le même mot écrit de deux façons : {}", quelques_noms(&paires.iter().map(String::as_str).collect::<Vec<_>>())));
             }
         }
         let mut titres: HashMap<String, Vec<&Note>> = HashMap::new();
         for n in self.notes.iter().filter(|n| seules.is_none_or(|s| s.contains(&n.chemin)) && !self.est_journal(n)) {
             self.verifier_note(n, jour, &mut dire)?;
             if n.statut() != "remplace" && !n.est_objet() {
-                titres.entry(termes(&n.titre).join(" ")).or_default().push(n);
+                // Le même titre dans deux dossiers est courant. Avec le même résumé, c'est sans doute une copie.
+                let dossier = if n.resume_ecrit { sans_accents(&n.resume) } else { parent(&n.chemin).to_string() };
+                titres.entry(format!("{} | {dossier}", termes(&n.titre).join(" "))).or_default().push(n);
             }
         }
         for groupe in titres.values().filter(|g| g.len() > 1) {
@@ -1003,6 +1076,8 @@ impl Memoire {
         if self.config.objets.is_empty() {
             return;
         }
+        // Un registre introuvable rendrait inconnu chacun de ses identifiants : une seule erreur suffit.
+        let perdus: Vec<&objet::Regle> = self.config.objets.iter().filter(|r| r.fichiers.iter().any(|f| !self.racine.join(f.trim_end_matches('/')).exists())).collect();
         for r in &self.config.objets {
             for f in &r.fichiers {
                 let nom = f.trim_end_matches('/');
@@ -1027,10 +1102,13 @@ impl Memoire {
                 }
             }
         }
+        for o in self.objets().iter().filter(|o| !o.remplacement_dit.is_empty()) {
+            dire(false, &o.chemin, "parle d'un remplacement, mais l'autre entrée n'est pas reconnue. Dans la plus récente, écris « Remplace : [[titre entier de l'ancienne]] »".into());
+        }
         let mut lieux: BTreeMap<String, Vec<&Note>> = BTreeMap::new();
         for o in self.objets() {
             lieux.entry(sans_accents(&o.id)).or_default().push(o);
-            if o.statut().is_empty() && self.config.genre(&o.genre()).is_some_and(|g| g.humain) {
+            if o.statut().is_empty() && o.remplacement_dit.is_empty() && self.config.genre(&o.genre()).is_some_and(|g| g.humain) {
                 dire(false, &o.chemin, format!("{} : statut illisible, vois « statut » et « statuts » dans [[objets]]", o.id));
             }
         }
@@ -1041,7 +1119,7 @@ impl Memoire {
         for n in &self.notes {
             let mut vus = HashSet::new();
             for (c, ligne) in self.objets_cites(n) {
-                if let Err(id) = c && vus.insert(id) {
+                if let Err(id) = c && !perdus.iter().any(|r| r.cites(id).next().is_some()) && vus.insert(id) {
                     dire(false, &format!("{}:{ligne}", n.fichier()), format!("{id} n'est défini nulle part"));
                 }
             }
@@ -1056,7 +1134,7 @@ impl Memoire {
         let (genre, statut) = (n.genre(), n.statut());
         let connu = self.config.genre(&genre);
         if connu.is_none() {
-            dire(true, ici, format!("type « {genre} » absent de memoire.toml"));
+            dire(true, ici, format!("type « {genre} » absent de memoire.toml. Ajoute-y « [types.{genre}] » puis « sens = \"note\" » (ou decision, regle, question, methode)"));
         }
         if !statut.is_empty() && self.config.mots.statut(&genre, &n.mot_statut()).is_none() {
             dire(true, ici, format!("statut « {statut} » inconnu ({}). Déclare-le dans [statuts] de memoire.toml", self.config.mots.statuts_possibles(&genre)));
@@ -1215,7 +1293,11 @@ impl Memoire {
         if let Some(bloquant) = connu.and_then(|g| g.chiffres) {
             let sans_dates = |t: &str| nombres(&DATES.replace_all(t, " "));
             let calcules = nombres(&n.champs.liste("calcules").join(" ; "));
-            let a_prouver: BTreeSet<String> = sans_dates(&n.resume).into_iter().filter(|x| !calcules.contains(x)).collect();
+            // Un résumé cite aussi des durées ou des réglages. Si la note nomme ses chiffres clés, seuls ceux-là comptent, et eux seuls bloquent.
+            let cles = n.champs.liste("chiffres");
+            let bloquant = bloquant && !cles.is_empty();
+            let source = if cles.is_empty() { n.resume.clone() } else { cles.join(" ; ") };
+            let a_prouver: BTreeSet<String> = sans_dates(&source).into_iter().filter(|x| !calcules.contains(x)).collect();
             if prouve.is_empty() && !a_prouver.is_empty() {
                 dire(false, ici, "chiffres non contrôlés : aucune preuve lisible dans « preuves »".into());
             } else {
@@ -1301,6 +1383,9 @@ impl Memoire {
         }
         if n.statut() == "refuse" {
             sortie.push("idée refusée : ne la repropose pas sans élément nouveau".into());
+        }
+        if !n.remplacement_dit.is_empty() && !n.relations.iter().any(|r| r.sens == "remplace") {
+            sortie.push(format!("parle d'un remplacement : « {} ». Cherche l'entrée en vigueur", court(&n.remplacement_dit, 120)));
         }
         for (autre, partie) in self.completee_par(n) {
             let partie = if partie == objet::EN_PARTIE { String::new() } else { format!(" ({partie})") };

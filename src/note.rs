@@ -379,6 +379,10 @@ pub struct Note {
     pub ligne: usize,
     /// Vrai pour une entrée de journal : un titre et le texte qui le suit, au lieu d'une ligne de tableau.
     pub entree: bool,
+    /// Pour une entrée, la phrase qui parle d'un remplacement sans lien reconnu. On la montre, on ne la devine pas.
+    pub remplacement_dit: String,
+    /// Pour une entrée, le lien « [Règle actuelle](#...) » vers celle qui la remplace, et vrai si le reste de l'entrée tient encore.
+    pub actuelle: Option<(String, bool)>,
     /// Pour une note qui contient des objets, son texte sans leurs lignes.
     pub sans_objets: Option<String>,
     /// Ses objets : identifiant, première et dernière ligne.
@@ -446,6 +450,8 @@ impl Note {
             texte: texte.trim().into(),
             ligne,
             entree: false,
+            remplacement_dit: String::new(),
+            actuelle: None,
             sans_objets: None,
             objets: vec![],
         }
@@ -640,7 +646,13 @@ impl Note {
                 premier = nue;
             }
             if ligne.contains("[[") {
-                for m in LIEN.captures_iter(&HORS_TEXTE.replace_all(ligne, "")) {
+                let texte = HORS_TEXTE.replace_all(ligne, "");
+                for m in LIEN.captures_iter(&texte) {
+                    // `[[1]][ref]` et `[[1]](adresse)` sont des liens Markdown dont le texte est entre crochets.
+                    let suite = &texte[m.get(0).unwrap().end()..];
+                    if suite.starts_with('(') || suite.starts_with('[') && !suite.starts_with("[[") {
+                        continue;
+                    }
                     let avant = m[1].split('|').next().unwrap().split('#').next().unwrap();
                     let cible = avant.trim_end_matches('\\').trim();
                     if !cible.is_empty() {
@@ -701,6 +713,6 @@ impl Note {
         let genre = ou("type", "type");
         let sens = mots.statut(if genre.is_empty() { "note" } else { &genre }, &statut).map_or(statut, str::to_string);
         let taille = tokens(&texte);
-        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, relations, sens, taille, texte, ligne: 0, entree: false, sans_objets: None, objets: vec![] }
+        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, relations, sens, taille, texte, ligne: 0, entree: false, remplacement_dit: String::new(), actuelle: None, sans_objets: None, objets: vec![] }
     }
 }
