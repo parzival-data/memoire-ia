@@ -259,7 +259,7 @@ fn registre(mem: &Memoire, genre: &str, membres: &[(String, usize)], fichier: &s
 fn poids_au_depart(mem: &Memoire) -> Option<String> {
     static CITE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"@?[\w./-]+\.md\b").unwrap());
     static LIRE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(lis|lire|lisez|relis|relire|ouvre|ouvrir|commenc\w*|demarrage|read|start|open|first)\b").unwrap());
-    const LOURD: usize = 5000;
+    let lourd = mem.config.budget("demarrage");
     let mut vus = BTreeSet::new(); // AGENTS.md est parfois un lien symbolique vers CLAUDE.md
     let mut peser = |nom: &str| {
         let chemin = mem.racine.join(nom);
@@ -284,12 +284,12 @@ fn poids_au_depart(mem: &Memoire) -> Option<String> {
         }
     }
     for nom in cites {
-        if let Some(k) = peser(&nom).map(|t| tokens(&t)).filter(|k| *k >= LOURD) {
+        if let Some(k) = peser(&nom).map(|t| tokens(&t)).filter(|k| *k >= lourd) {
             peut_etre.push((nom, k));
         }
     }
     let total: usize = surs.iter().map(|x| x.1).sum();
-    if total < LOURD && peut_etre.is_empty() {
+    if total < lourd && peut_etre.is_empty() {
         return None;
     }
     let noms = |l: &mut Vec<(String, usize)>| {
@@ -297,7 +297,7 @@ fn poids_au_depart(mem: &Memoire) -> Option<String> {
         l.iter().take(4).map(|(n, k)| format!("{n} ~{k} tk")).collect::<Vec<_>>().join(", ")
     };
     let suite = if peut_etre.is_empty() { String::new() } else { format!(" Les règles citent aussi, peut-être à lire en entier : {}.", noms(&mut peut_etre)) };
-    Some(format!("Au démarrage, une IA lit ~{total} tk de règles : {}.{suite} Garde l'essentiel dans les règles, et mets le détail dans des notes lues à la demande.", noms(&mut surs)))
+    Some(format!("Au démarrage, une IA lit ~{total} tk de règles : {}.{suite} Sans gravité si le reste du travail lit peu. Sinon, garde l'essentiel dans les règles et mets le détail dans des notes lues à la demande.", noms(&mut surs)))
 }
 
 pub fn examiner(mem: &Memoire) -> String {

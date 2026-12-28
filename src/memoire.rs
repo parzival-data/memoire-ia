@@ -43,6 +43,7 @@ agents = 1200
 etat = 800
 page = 2000
 note = 4000
+demarrage = 8000
 resultats = 6
 [controles]
 liens_casses = "erreur"
