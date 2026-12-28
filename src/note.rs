@@ -364,9 +364,10 @@ fn vrai_chemin(chemin: &Path) -> std::path::PathBuf {
 }
 
 /// Un seul programme à la fois modifie ce fichier. Le verrou, hors du projet, tombe tout seul à la fin du programme.
+/// Windows refuse de verrouiller un fichier ouvert en ajout seul : il faut aussi pouvoir le lire.
 fn verrouiller(chemin: &Path) -> Option<fs::File> {
     let nom = format!("memoire-{}.verrou", empreinte(&vrai_chemin(chemin).to_string_lossy()));
-    let f = patienter(|| fs::File::options().create(true).append(true).open(std::env::temp_dir().join(&nom))).ok()?;
+    let f = patienter(|| fs::File::options().read(true).create(true).append(true).open(std::env::temp_dir().join(&nom))).ok()?;
     f.lock().ok()?;
     Some(f)
 }

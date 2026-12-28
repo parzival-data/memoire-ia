@@ -26,6 +26,7 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 
 ### Fixed
 - A theme such as `../../x` can no longer make the tool write a page outside `index/`.
+- On Windows, two programs changing the same note at the same moment no longer lose one of the changes: the lock never held there.
 - A note that is not in UTF-8 is reported and never rewritten: its accents would have been lost.
 - A header field written twice is reported, and is no longer half changed by an approval.
 - `memoire fin` no longer adds a date to files that are not notes, such as `CHANGELOG.md` or a web page.
