@@ -4,9 +4,9 @@
 - `modele/` et `arbre-mere/` : ce que `memoire installer` dépose. Ils sont intégrés au programme : recompile après un changement.
 - `exemple/` : une petite mémoire fictive, pour essayer les commandes. Rien d'un vrai projet n'y entre.
 - `tests/projet-0.5.0/` : une mémoire laissée par la 0.5.0, qui doit rester valide. Ne la modifie pas, corrige le programme.
-- `README.md` : la présentation, courte. Le détail va dans `docs/`, les images dans `docs/images/`.
+- `README.md` (anglais) et `README.fr.md` (français) : la présentation, courte. **Si tu modifies l'un, traduis le changement dans l'autre, dans le même commit.** Un test compare leurs titres, listes, commandes et liens, pas le sens des phrases : relis-les. Le détail va dans `docs/`, les images dans `docs/images/`.
 
-Changer de version : `Cargo.toml`, `README.md`, `installer.sh`, `installer.ps1` et `modele/.github/workflows/memoire.yml` ; un test vérifie qu'ils concordent.
+Changer de version : `Cargo.toml`, `README.md`, `README.fr.md`, `installer.sh`, `installer.ps1` et `modele/.github/workflows/memoire.yml` ; un test vérifie qu'ils concordent.
 
 Après un changement de dépendance : `python3 .github/licences.py`, qui récrit `LICENCES-TIERCES.txt`, joint aux programmes publiés.
 

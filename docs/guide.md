@@ -1,6 +1,6 @@
 # Guide
 
-Tout ce que `memoire` sait faire dans un projet. Pour une première visite, commence par la [présentation](../README.md). Pour relier plusieurs projets, vois [Relier des projets](relier-des-projets.md).
+Tout ce que `memoire` sait faire dans un projet. Pour une première visite, commence par la [présentation](../README.fr.md). Pour relier plusieurs projets, vois [Relier des projets](relier-des-projets.md).
 
 **Sommaire :** [les notes](#les-notes) · [registres en tableau](#les-registres-en-tableau) · [journal en un fichier](#un-journal-en-un-seul-fichier) · [remplacements](#un-remplacement-écrit-dans-une-note) · [typer un dossier](#dire-ce-que-contient-un-dossier) · [ses mots](#garder-les-mots-du-projet) · [chiffres et preuves](#comparer-les-chiffres-à-leurs-preuves) · [projet existant](#dans-un-projet-existant) · [changer de version](#passer-un-projet-à-une-version-plus-récente) · [commandes](#toutes-les-commandes) · [limites](#limites-connues)
 
@@ -178,7 +178,7 @@ Sous Windows, si une IA reçoit des accents illisibles par PowerShell, elle doit
 
 ## Passer un projet à une version plus récente
 
-1. Relance la commande d'[installation](../README.md#installer) : le programme est remplacé, une fois par machine.
+1. Relance la commande d'[installation](../README.fr.md#installer) : le programme est remplacé, une fois par machine.
 2. Dans chaque projet, lance `memoire verifier`. S'il signale que GitHub contrôle le projet avec une ancienne version, l'IA remplace ce numéro dans `.github/workflows/memoire.yml`.
 3. Lance `memoire construire`, puis `memoire verifier`. Une page d'index « en retard » après un changement de version est normale : cette commande la remet à jour.
 

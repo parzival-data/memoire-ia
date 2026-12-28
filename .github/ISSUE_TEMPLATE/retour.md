@@ -5,7 +5,7 @@ title: "Retour : "
 ---
 <!-- Ce message est public. Ne donne ni nom, ni code, ni chemin, ni contenu de ton projet. Deux lignes suffisent, toute question peut rester vide. -->
 
-- **À quoi il sert**, en termes généraux (produit vendu, usage personnel, recherche…) :
+- **À quoi il sert, et pourquoi**, en termes généraux (produit vendu, usage personnel, recherche…) :
 - **Ce que j'ai modifié**, s'il y a lieu :
 - **Ce qui marche** :
 - **Ce qui bloque ou manque** :

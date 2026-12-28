@@ -1,6 +1,6 @@
 # Relier des projets
 
-Cette page suppose un projet qui a déjà sa mémoire. Pour cela, vois la [présentation](../README.md) et le [guide](guide.md).
+Cette page suppose un projet qui a déjà sa mémoire. Pour cela, vois la [présentation](../README.fr.md) et le [guide](guide.md).
 
 ## Pourquoi
 

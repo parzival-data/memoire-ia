@@ -225,8 +225,46 @@ fn la_premiere_relecture_compare_la_fonction_a_git() {
 fn la_meme_version_partout() {
     let ici = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for (f, forme) in [("installer.sh", "MEMOIRE_VERSION:-{}}"), ("installer.ps1", "else { \"{}\" }"), ("README.md", "/v{}/installer.sh"),
-                       ("README.md", "/v{}/installer.ps1"), ("modele/.github/workflows/memoire.yml", "/v{}/installer.sh")] {
+                       ("README.md", "/v{}/installer.ps1"), ("README.fr.md", "/v{}/installer.sh"), ("README.fr.md", "/v{}/installer.ps1"), ("modele/.github/workflows/memoire.yml", "/v{}/installer.sh")] {
         let texte = std::fs::read_to_string(ici.join(f)).unwrap();
         assert!(texte.contains(&forme.replace("{}", env!("CARGO_PKG_VERSION"))), "{f}");
     }
+}
+
+/// Ce qui doit être pareil dans les deux langues : la suite des titres, listes, tableaux et blocs, les commandes et les liens.
+fn structure(readme: &str) -> Vec<String> {
+    let mut sortie = vec![];
+    let mut bloc: Option<bool> = None;
+    for ligne in readme.lines() {
+        if let Some(langue) = ligne.strip_prefix("```") {
+            bloc = if bloc.is_some() { None } else { Some(["sh", "powershell"].contains(&langue)) };
+            sortie.push(format!("bloc {langue}"));
+        } else if let Some(commandes) = bloc {
+            if commandes {
+                sortie.push(ligne.split(" #").next().unwrap().trim_end().into());
+            }
+        } else {
+            if let Some(debut) = ["## ", "- ", "| "].iter().find(|d| ligne.starts_with(**d)) {
+                sortie.push(debut.to_string());
+            }
+            // Une ancre #titre change avec la langue, et une phrase traduite peut ranger ses liens autrement.
+            let mut liens: Vec<String> = ligne.split("](").skip(1).filter_map(|l| l.split(')').next())
+                .chain(ligne.split("href=\"").skip(1).filter_map(|l| l.split('"').next()))
+                .filter(|l| !l.starts_with('#') && !l.starts_with("README"))
+                .map(|l| l.replace("feedback.md", "retour.md")).collect();
+            liens.sort();
+            sortie.extend(liens);
+        }
+    }
+    sortie
+}
+
+#[test]
+fn les_deux_readme_se_suivent() {
+    let lire = |f: &str| std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(f)).unwrap();
+    let (anglais, francais) = (structure(&lire("README.md")), structure(&lire("README.fr.md")));
+    for (i, (en, fr)) in anglais.iter().zip(&francais).enumerate() {
+        assert_eq!(en, fr, "README.md et README.fr.md ne disent plus la même chose (élément {i})");
+    }
+    assert_eq!(anglais.len(), francais.len(), "un des deux README est plus long que l'autre");
 }
