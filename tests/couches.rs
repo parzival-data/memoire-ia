@@ -213,3 +213,21 @@ fn une_recherche_dans_la_couche_dit_ce_qui_est_deja_regle_ailleurs() {
     // La réponse pour un programme ne change pas.
     assert!(!e.lancer("mere", &["chercher", "relance", "secours", "--json"]).1.contains("graphisme"));
 }
+
+/// Un projet relié dont l'outil ne lit rien n'est pas un projet sans défaut.
+#[test]
+fn un_projet_sans_note_lisible_se_dit() {
+    let e = Essai::nouveau("sans-note");
+    e.projet("mere", &[], &["velos"]);
+    e.ecrire("velos/README.md", "# Vélos\n\nUn atelier de vélos.\n");
+    (1..4).for_each(|i| e.ecrire(&format!("velos/fiches/V-00{i}.toml"), "cadre = 'bleu'\n"));
+    e.note("mere/notes/serre", "", "La serre.");
+    for (commande, attendu) in [(&["verifier"][..], "velos : aucune note Markdown, hors README.md, donc rien à contrôler, et 3 fichiers .toml non lus"),
+                                (&["--projet", "velos", "verifier"], "aucune note Markdown"), (&["--projet", "velos", "examiner"], "aucune note Markdown"),
+                                (&["chercher", "guidon", "--projets"], "Sans note Markdown, hors README.md, donc presque rien n'est lu : velos")] {
+        let r = e.lancer("mere", commande).1;
+        assert!(r.contains(attendu), "{commande:?}\n{r}");
+    }
+    e.note("velos/fiches/guide", "", "Un vélo.");
+    assert!(!e.lancer("mere", &["verifier"]).1.contains("Markdown"));
+}

@@ -535,7 +535,11 @@ fn chercher_partout(mem: &Memoire, relies: Vec<&Projet>, d: &Demande, demande: &
         lignes.push([dire_faible(), reformuler()].concat());
     }
     usage::recherche(reponses.iter().map(|x| x.3.total).sum(), reponses.iter().all(|x| x.3.faible));
-    let vides: Vec<&str> = reponses.iter().filter(|x| x.3.total == 0).map(|x| x.0).collect();
+    let (muets, vides): (Vec<&str>, Vec<&str>) = reponses.iter().filter(|x| x.3.total == 0).map(|x| (x.0, x.1.is_some() && examiner::sans_note(x.2).is_some()))
+        .fold((vec![], vec![]), |mut l, (nom, muet)| { if muet { l.0.push(nom) } else { l.1.push(nom) }; l });
+    if !muets.is_empty() {
+        lignes.push(f!("Sans note Markdown, hors README.md, donc presque rien n'est lu : {}", "Without a Markdown note, apart from README.md, so almost nothing is read: {}", muets.join(", ")));
+    }
     if !vides.is_empty() {
         lignes.push(f!("Rien dans : {}", "Nothing in: {}", vides.join(", ")));
     }
@@ -1549,6 +1553,16 @@ fn noms_nouveaux(racine: &Path) -> Resultat<Vec<String>> {
     Ok(git(racine, &["ls-files", "--others", "--exclude-standard"])?.lines().map(str::to_string).collect())
 }
 
+/// Les fichiers changés depuis ce jour, exclu, selon Git : la date `maj` d'une note ne le dit que si quelqu'un l'a tenue.
+/// Un dépôt cloné sans son histoire donnerait tous ses fichiers : là, seul ce qui n'est pas enregistré compte.
+fn noms_depuis(racine: &Path, jour: chrono::NaiveDate) -> HashSet<String> {
+    let lendemain = jour + chrono::Days::new(1);
+    let entier = git(racine, &["rev-parse", "--is-shallow-repository"]).is_ok_and(|x| x.trim() == "false");
+    let histoire = || git(racine, &["log", &format!("--since={lendemain}T00:00:00"), "--name-only", "--no-renames", "--relative", "--format="]).unwrap_or_default();
+    let passes = if entier { histoire() } else { String::new() };
+    passes.lines().map(str::to_string).chain(noms_changes(racine, &["HEAD"]).unwrap_or_default()).chain(noms_nouveaux(racine).unwrap_or_default()).collect()
+}
+
 /// Vrai pour une note que rien ne met en doute, sinon celle dont elle dépend, elle-même à relire.
 fn en_attente_d_une_autre(message: &str) -> bool {
     message.starts_with("à revérifier après") || message.starts_with("to recheck after")
@@ -1566,6 +1580,15 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     }
     if let Some(message) = installation::version_fixee(&mem.racine) {
         constats.push(Constat { erreur: false, ou: installation::CONTROLE_GITHUB.into(), message });
+    }
+    // « 0 erreur » sur un projet relié que l'outil n'a pas pu lire ferait croire qu'il va bien.
+    if mem.config.dehors && let Some(vide) = examiner::sans_note(mem) {
+        constats.push(Constat { erreur: false, ou: mem.config.nom.clone(), message: vide });
+    }
+    for p in mem.projets()? {
+        if let Ok(Some(autre)) = p.local() && let Some(vide) = examiner::sans_note(autre) {
+            constats.push(Constat { erreur: false, ou: p.nom.clone(), message: vide });
+        }
     }
     let ailleurs = installation::index_laisse_a_github(&mem.racine);
     let retard = if ailleurs { 0 } else { index::en_retard(mem)? };

@@ -29,8 +29,10 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 ### Fixed
 - `memoire verifier` shows first what is broken and what appeared since the last commit, so that older warnings no longer hide it.
 - Fewer pointless warnings: an identifier defined in a heading or in bold counts as defined, a table without any status takes one line instead of one per row, and so do notes that are too long.
+- A short audit also reads the notes that Git saw change, even when nobody updated their date.
+- A linked project without any Markdown note is reported, instead of looking free of errors.
 - A theme such as `../../x` can no longer make the tool write a page outside `index/`.
-- On Windows, two programs changing the same note at the same moment no longer lose one of the changes: the lock never held there.
+- On Windows, two programs changing the same note at the same moment no longer lose one of the changes. The lock never held there, in any version up to 0.13.0.
 - A note that is not in UTF-8 is reported and never rewritten: its accents would have been lost.
 - A header field written twice is reported, and is no longer half changed by an approval.
 - `memoire fin` no longer adds a date to files that are not notes, such as `CHANGELOG.md` or a web page.

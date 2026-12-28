@@ -286,8 +286,25 @@ fn registre(mem: &Memoire, genre: &str, membres: &[(String, usize)], fichier: &s
     l.join("\n")
 }
 
+const DOCUMENTATION: [&str; 4] = ["rst", "adoc", "org", "mdx"];
+const DONNEES: [&str; 13] = ["rst", "adoc", "org", "mdx", "toml", "json", "jsonl", "yaml", "yml", "csv", "txt", "html", "pdf"];
+
+/// Un projet dont l'outil ne lit aucune note n'est pas un projet sans défaut : le dire, avec ce qu'il contient à la place.
+pub fn sans_note(mem: &Memoire) -> Option<String> {
+    if !mem.notes.iter().all(|n| n.chemin == "README.md") {
+        return None;
+    }
+    let (format, k) = autres_formats(&mem.racine, &mem.config.ignores, &DONNEES);
+    // Une simple page de présentation se suffit.
+    if k == 0 && !mem.notes.is_empty() {
+        return None;
+    }
+    let suite = if k > 0 { f!(", et {k} fichiers .{format} non lus", ", and {k} .{format} files not read") } else { String::new() };
+    Some(f!("aucune note Markdown, hors README.md, donc rien à contrôler{suite}", "no Markdown note, apart from README.md, so nothing to check{suite}"))
+}
+
 /// La documentation écrite autrement qu'en Markdown, que l'outil ne lit pas : le format le plus fréquent et son nombre de fichiers.
-fn autres_formats(racine: &Path, ignores: &[String]) -> (&'static str, usize) {
+fn autres_formats(racine: &Path, ignores: &[String], formats: &[&'static str]) -> (&'static str, usize) {
     fn compter(dossier: &Path, prefixe: &str, ignores: &[String], comptes: &mut [(&'static str, usize)]) {
         for e in std::fs::read_dir(dossier).into_iter().flatten().flatten() {
             let nom = e.file_name().to_string_lossy().into_owned();
@@ -301,7 +318,7 @@ fn autres_formats(racine: &Path, ignores: &[String]) -> (&'static str, usize) {
             }
         }
     }
-    let mut comptes = [("rst", 0), ("adoc", 0), ("org", 0), ("mdx", 0)];
+    let mut comptes: Vec<(&'static str, usize)> = formats.iter().map(|f| (*f, 0)).collect();
     compter(racine, "", ignores, &mut comptes);
     comptes.into_iter().max_by_key(|c| c.1).unwrap()
 }
@@ -388,8 +405,10 @@ fn rapport(mem: &Memoire, tete: &str) -> String {
     if lourdes > 0 {
         l.push(f!("{lourdes} notes dépassent le budget de lecture : les découper aide plus que tout le reste.", "{lourdes} notes exceed the reading budget: splitting them helps more than anything else."));
     }
-    let ailleurs = autres_formats(&mem.racine, &mem.config.ignores);
-    if ailleurs.1 > notes.len() {
+    let ailleurs = autres_formats(&mem.racine, &mem.config.ignores, &DOCUMENTATION);
+    if let Some(vide) = sans_note(mem) {
+        l.push(f!("Ce projet : {vide}.", "This project: {vide}."));
+    } else if ailleurs.1 > notes.len() {
         l.push(f!("La documentation est surtout en .{} : {} fichiers, contre {} notes en Markdown. L'outil ne lit que le Markdown, donc presque rien d'elle.",
                   "The documentation is mostly in .{}: {} files, against {} Markdown notes. The tool only reads Markdown, so almost nothing of it.", ailleurs.0, ailleurs.1, notes.len()));
     }

@@ -89,3 +89,24 @@ fn un_audit_se_propose_sans_jamais_bloquer() {
     e.ecrire("p/memoire.toml", &e.lire("p/memoire.toml").replace("decisions = 1", "decisions = 0"));
     assert!(!verifier().contains("Audit :"), "0 éteint la proposition");
 }
+
+/// La date d'une note ne suit que si le contrôle de fin est passé. Git, lui, sait qu'elle a changé.
+#[test]
+fn une_note_changee_sans_sa_date_se_relit_aussi() {
+    let e = projet("sans-date");
+    e.commit("p");
+    assert_eq!(e.lancer("p", &["audit", "--fait", "complet"]).0, 0);
+    e.commit("p");
+    let changees = || e.lancer("p", &["relire", "--changees"]).1;
+    // Le commit de l'essai porte la date réelle, plus récente que celle de l'audit : il compte tout ce qu'il contient.
+    let base = e.lire("p/memoire.toml").replace("2026-06-15", "2090-01-01");
+    e.ecrire("p/memoire.toml", &base);
+    assert!(!changees().contains("- ronde"), "{}", changees());
+    e.ecrire("p/notes/ronde.md", &(e.lire("p/notes/ronde.md") + "\nIl a changé d'heure.\n"));
+    assert!(changees().contains("- ronde") && changees().contains("(1 sur 1)"), "{}", changees());
+    let r = e.lancer("p", &["audit"]).1;
+    assert!(r.contains("1 notes changées que rien ne surveille. Un audit court relirait 1 notes."), "{r}");
+    e.commit("p");
+    e.ecrire("p/memoire.toml", &base.replace("2090-01-01", "2026-06-15"));
+    assert!(changees().contains("- ronde"), "enregistrée dans Git depuis, sans sa date");
+}

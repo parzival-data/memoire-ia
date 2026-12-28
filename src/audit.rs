@@ -6,10 +6,10 @@ use crate::memoire::Memoire;
 use crate::note::{self, Note, lire_texte};
 use crate::propager::engage;
 use crate::texte::date_du_jour;
-use crate::{Demande, montrer};
+use crate::{Demande, montrer, noms_depuis};
 use chrono::NaiveDate;
 use serde_json::json;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 
 type Resultat<T> = Result<T, String>;
 
@@ -42,10 +42,17 @@ fn relisibles(mem: &Memoire) -> Vec<&Note> {
 /// Les décisions nouvelles depuis le dernier audit complet, et les notes changées depuis le dernier audit que rien d'autre ne surveille.
 fn changements(mem: &Memoire) -> (usize, usize) {
     let (dernier, complet) = (date(mem, "dernier"), date(mem, "dernier_complet"));
-    let apres = |n: &Note, d: Option<NaiveDate>| d.is_none() || n.maj() > d;
-    let decisions = mem.notes.iter().filter(|n| en_vigueur(mem, n) && apres(n, complet)).count();
-    let notes = relisibles(mem).into_iter().filter(|n| !engage(mem, n) && !mem.suivie(n) && apres(n, dernier)).count();
+    let decisions = mem.notes.iter().filter(|n| en_vigueur(mem, n) && (complet.is_none() || n.maj() > complet)).count();
+    let touchees = dernier.map(|d| noms_depuis(&mem.racine, d)).unwrap_or_default();
+    let notes = relisibles(mem).into_iter().filter(|n| !engage(mem, n) && !mem.suivie(n) && (dernier.is_none() || n.maj() > dernier || touchees.contains(&n.chemin))).count();
     (decisions, notes)
+}
+
+/// Ce que relit un audit court. Le jour même du dernier, mieux vaut relire une note de trop. Sans date, rien ne dit qu'elle n'a pas changé.
+fn a_relire<'a>(mem: &Memoire, notes: Vec<&'a Note>) -> Vec<&'a Note> {
+    let Some(dernier) = date(mem, "dernier") else { return notes };
+    let touchees: HashSet<String> = noms_depuis(&mem.racine, dernier);
+    notes.into_iter().filter(|n| n.maj().is_none_or(|d| d >= dernier) || touchees.contains(&n.chemin)).collect()
 }
 
 /// Une ligne à dire à l'humain quand assez de choses ont changé.
@@ -86,9 +93,10 @@ pub fn audit(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         return Ok(());
     }
     let (decisions, notes) = changements(mem);
+    let court = a_relire(mem, relisibles(mem).into_iter().filter(|n| !en_vigueur(mem, n)).collect()).len();
     let dit = |cle: &str| date(mem, cle).map_or(t!("jamais", "never").to_string(), |d| d.to_string());
-    *s += &f!("Dernier audit : {}. Dernier audit complet : {}. Depuis : {decisions} décisions ou règles nouvelles, {notes} notes changées que rien ne surveille.\n\n{}",
-              "Last audit: {}. Last full audit: {}. Since then: {decisions} new decisions or rules, {notes} changed notes that nothing watches.\n\n{}",
+    *s += &f!("Dernier audit : {}. Dernier audit complet : {}. Depuis : {decisions} décisions ou règles nouvelles, {notes} notes changées que rien ne surveille. Un audit court relirait {court} notes.\n\n{}",
+              "Last audit: {}. Last full audit: {}. Since then: {decisions} new decisions or rules, {notes} changed notes that nothing watches. A short audit would read {court} notes.\n\n{}",
               dit("dernier"), dit("dernier_complet"), t!(include_str!("audit.fr.md"), include_str!("audit.en.md")));
     Ok(())
 }
@@ -126,14 +134,12 @@ fn en_une_ligne(mem: &Memoire, n: &Note) -> String {
 
 /// `memoire relire <page>` : les règles en vigueur, puis le texte de toutes les notes, ou de celles qui ont changé depuis le dernier audit.
 pub fn relire(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
-    let dernier = date(mem, "dernier");
-    if d.a("changees") && dernier.is_none() {
+    if d.a("changees") && date(mem, "dernier").is_none() {
         return Err(t!("Aucun audit n'est noté : commence par un audit complet, « memoire relire 1 »", "No audit is recorded: start with a full audit, “memoire reread 1”").into());
     }
     let (regles, notes): (Vec<&Note>, Vec<&Note>) = relisibles(mem).into_iter().partition(|n| en_vigueur(mem, n));
     let total = notes.len();
-    // Le jour même de l'audit, mieux vaut relire une note de trop. Sans date, rien ne dit qu'elle n'a pas changé.
-    let notes: Vec<&Note> = notes.into_iter().filter(|n| !d.a("changees") || n.maj().is_none() || n.maj() >= dernier).collect();
+    let notes = if d.a("changees") { a_relire(mem, notes) } else { notes };
     let mut lignes = vec![f!("# Règles et décisions en vigueur ({})", "# Rules and decisions in force ({})", regles.len())];
     lignes.extend(regles.iter().map(|n| en_une_ligne(mem, n)));
     lignes.push(if d.a("changees") { f!("# Notes changées depuis le dernier audit ({} sur {total})", "# Notes changed since the last audit ({} out of {total})", notes.len()) } else { format!("# Notes ({total})") });
