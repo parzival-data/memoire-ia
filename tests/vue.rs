@@ -35,6 +35,19 @@ fn chaque_sujet_avec_ses_decisions_et_ce_qui_est_tu() {
     assert!(code == 2 && rien.contains("eau") && rien.contains("outils"), "{rien}");
 }
 
+/// Un projet de longs rapports n'a presque pas de décisions : ce sont leurs noms et leurs titres qui disent ses sujets.
+#[test]
+fn chaque_rapport_d_un_petit_projet_est_nomme_avec_ses_titres() {
+    let e = projet("vue-rapports");
+    for i in 0..30 {
+        e.ecrire(&format!("p/rapports/essai-{i}.md"), &format!("# Bilan de la planche {i}\n\n{}\n\n## Verdict numéro {i}\n\nFin.\n", "La terre reste humide longtemps. ".repeat(100)));
+    }
+    let (_, vue) = e.lancer("p", &["vue"]);
+    for i in 0..30 {
+        assert!(vue.contains(&format!("- essai-{i} : ")) && vue.contains(&format!("Verdict numéro {i}")), "essai-{i} absent :\n{vue}");
+    }
+}
+
 #[test]
 fn elle_grandit_avec_les_sujets_et_non_avec_les_notes() {
     let e = projet("vue-taille");

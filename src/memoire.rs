@@ -5,6 +5,7 @@ use crate::fonction;
 use crate::installation;
 use crate::note::*;
 use crate::objet;
+use crate::oreille::{entendus, voisins};
 use crate::texte::*;
 use crate::vocabulaire::{CHAMPS, Mots, RELATIONS, STATUTS};
 use chrono::{Datelike, NaiveDate};
@@ -396,6 +397,8 @@ pub struct Reponse {
     pub dehors: Vec<(String, &'static str)>,
     /// Mots présents seulement dans des notes d'un autre type que celui demandé.
     pub autre_type: Vec<String>,
+    /// Notes dont le nom s'entend dans la demande sans y être écrit, avec les mots qui l'ont dit.
+    pub entendues: Vec<(String, usize)>,
     /// Notes remplacées, donc non montrées, dont le titre contient toute la demande.
     pub remplacees: Vec<usize>,
     pub resultats: Vec<Trouvaille>,
@@ -779,6 +782,16 @@ impl Memoire {
         retenus
     }
 
+    /// Une note dont le nom s'entend dans la demande, si la recherche ne l'a pas déjà trouvée.
+    fn entendues(&self, demande: &str, trouvees: &[Trouvaille]) -> Vec<(String, usize)> {
+        let plate = sans_accents(demande);
+        entendus(demande, self.noms.iter().map(String::as_str)).into_iter()
+            .filter(|(_, nom)| !plate.contains(nom))
+            .filter_map(|(dit, nom)| match self.resoudre(nom, None)[..] { [i] => Some((dit, i)), _ => None })
+            .filter(|(_, i)| !trouvees.iter().any(|x| x.note == *i))
+            .take(3).collect()
+    }
+
     pub fn une(&self, nom: &str) -> Resultat<&Note> {
         if let Some((_, objet)) = nom.split_once('#')
             && let [i] = self.resoudre(objet, None)[..]
@@ -790,7 +803,7 @@ impl Memoire {
         match trouves[..] {
             [i] => Ok(&self.notes[i]),
             [] => {
-                let p = proches(&sans_accents(nom), &self.noms, 3, 0.6);
+                let p = voisins(nom, &self.noms, 3, 0.6);
                 let aide = if p.is_empty() { String::new() } else { f!(" Noms proches : {}.", " Close names: {}.", p.join(", ")) };
                 Err(f!("Aucune note « {nom} ».{aide} Essaie : chercher {nom}", "No note “{nom}”.{aide} Try: search {nom}"))
             }
@@ -1097,7 +1110,7 @@ impl Memoire {
         let faible = 3 * reunis < 2 * voulus.len();
         let sujets = if faible { self.sujets_voisins(&notes, &scores) } else { vec![] };
         let meilleur = scores.iter().map(|x| x.0).fold(0.0, f64::max);
-        let resultats = scores.iter().take(limite)
+        let resultats: Vec<Trouvaille> = scores.iter().take(limite)
             .filter(|x| x.2 > 0 || x.0 >= 0.25 * meilleur) // la queue faible coûte sans servir
             .map(|x| self.meilleur_passage(x.1, &voulus, &raretes, &identifiants)).collect();
         let montrees: HashSet<&str> = notes.iter().map(|n| n.chemin.as_str()).collect();
@@ -1126,7 +1139,8 @@ impl Memoire {
                 if ou.is_empty() && let Some((f, _)) = demarrage.iter().find(|x| x.1[i] > 0) {
                     dehors.push((mot, *f));
                 } else if ou.is_empty() {
-                    absents.push((mot, proches(t, &vocabulaire, 3, 0.75)));
+                    let p = voisins(&mot, &vocabulaire, 3, 0.75);
+                    absents.push((mot, p));
                 } else if ou.iter().any(|n| self.config.est_du_type(n, genre)) {
                     ecartes.push(mot);
                     ou_ecartes.extend(ou.iter().filter(|n| self.config.est_du_type(n, genre)).map(|n| n.id.clone()));
@@ -1135,7 +1149,8 @@ impl Memoire {
                 }
             }
         }
-        Ok(Reponse { total: scores.len(), absents, ecartes, ou_ecartes, dehors, autre_type, remplacees, resultats, faible, sujets })
+        let entendues = self.entendues(demande, &resultats);
+        Ok(Reponse { total: scores.len(), absents, entendues, ecartes, ou_ecartes, dehors, autre_type, remplacees, resultats, faible, sujets })
     }
 
     /// Les sujets et les thèmes du projet, ceux des notes les plus proches de la demande d'abord.

@@ -2,6 +2,7 @@
 
 use crate::memoire::*;
 use crate::note::Note;
+use crate::oreille::{entendus, suites, voisins};
 use crate::texte::*;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::path::{Component, Path, PathBuf};
@@ -318,7 +319,7 @@ pub fn trouver_theme(mem: &Memoire, noeuds: &Noeuds, demande: &str) -> Resultat<
         return Ok(t.clone());
     }
     let noms: Vec<String> = noeuds.keys().cloned().collect();
-    let p = proches(&sans_accents(demande), &noms, 4, 0.5);
+    let p = voisins(demande, &noms, 4, 0.5);
     let aide = if p.is_empty() { String::new() } else { f!(" Proches : {}.", " Proches: {}.", p.join(", ")) };
     Err(f!("Thème « {demande} » inconnu.{aide} Liste : themes", "Theme “{demande}” unknown.{aide} List: themes"))
 }
@@ -380,6 +381,22 @@ pub fn aiguiller<'a>(mem: &'a Memoire, demande: &str) -> Resultat<(Vec<(usize, &
     trouves.retain(|x| 2 * x.0 >= seuil);
     trouves.truncate(5);
     Ok((trouves, par_contenu))
+}
+
+/// Les projets dont le nom s'entend dans cette phrase.
+pub fn projets_entendus(mem: &Memoire, demande: &str) -> Vec<String> {
+    entendus(demande, mem.projets().unwrap_or_default().iter().map(|p| p.nom.as_str())).into_iter().map(|x| x.1.into()).collect()
+}
+
+/// Les mêmes, ou à défaut ceux dont le nom ressemble à une suite de mots.
+pub fn projets_voisins(mem: &Memoire, demande: &str) -> Vec<String> {
+    let noms: Vec<String> = mem.projets().unwrap_or_default().iter().map(|p| p.nom.clone()).collect();
+    let mut sortie = projets_entendus(mem, demande);
+    if sortie.is_empty() {
+        // Une lettre changée, ou une syllabe du mot d'avant collée au nom.
+        sortie = suites(demande).iter().filter(|x| x.1.len() > 4).flat_map(|x| voisins(&x.0.replace(' ', ""), &noms, 1, 0.78)).collect::<BTreeSet<_>>().into_iter().take(3).collect();
+    }
+    sortie
 }
 
 pub fn presque_pareils(labels: &[String]) -> Vec<(String, String)> {

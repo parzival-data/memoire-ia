@@ -140,3 +140,25 @@ fn les_regles_de_validation_ne_jugent_pas_un_projet_lu_du_dehors() {
     let (code, dit) = e.lancer("mere", &["--projet", "menuiserie", "verifier"]);
     assert!(code == 0 && !dit.contains("valide_par") && !dit.contains("statut obligatoire"), "{dit}");
 }
+
+/// Un nom dicté arrive souvent mal écrit : l'outil propose le bon, sans le remplacer en silence.
+#[test]
+fn un_nom_dicte_est_reconnu_a_l_oreille() {
+    let e = Essai::nouveau("oreille");
+    e.ecrire("mere/memoire.toml", "[projet]\nnom = \"mere\"\n[[projets]]\nnom = \"torrefaction\"\nchemin = \"../t\"\n");
+    e.ecrire("t/moulin7.md", "# Moulin7\n\nLa machine qui moud le café.\n");
+    e.ecrire("t/cafe-vert.md", "---\nsujets: [grains]\n---\n# Le café vert\n\nOn le garde au sec.\n");
+    let dit = |ou: &str, mots: &[&str]| e.lancer(ou, mots).1;
+    for args in [&["ou", "la torréfaxion"][..], &["--projet", "torrefacsion", "vue"], &["vue", "torréfaxion"], &["fiche", "torefaction:cafe-vert"], &["chercher", "torréfaxion"]] {
+        let r = dit("mere", args);
+        assert!(r.contains("roche") && r.contains("torrefaction"), "{args:?} : {r}");
+    }
+    let r = dit("t", &["chercher", "moulin", "sept"]);
+    assert!(r.contains("« moulin sept » s'entend comme moulin7") || r.starts_with("moulin7"), "{r}");
+    let r = dit("t", &["chercher", "mou", "lin", "sept"]);
+    assert!(r.contains("« mou lin sept » s'entend comme moulin7") && !r.contains("Rien trouvé"), "{r}");
+    let r = dit("mere", &["chercher", "mou", "lin", "sept", "--projets"]);
+    assert!(r.contains("s'entend comme torrefaction:moulin7"), "{r}");
+    let r = dit("t", &["chercher", "café", "vert"]);
+    assert!(!r.contains("s'entend"), "{r}");
+}

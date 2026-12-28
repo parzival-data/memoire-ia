@@ -13,6 +13,7 @@ mod installation;
 mod memoire;
 mod note;
 mod objet;
+mod oreille;
 mod renommage;
 mod texte;
 mod vocabulaire;
@@ -299,7 +300,7 @@ fn vise_ailleurs<'a>(mem: &'a Memoire, commande: &str, d: &Demande) -> Resultat<
     if !d.projet.is_empty() {
         let p = trouver(&d.projet)?.ok_or_else(|| {
             let connus: Vec<&str> = mem.projets().unwrap_or_default().iter().map(|p| p.nom.as_str()).collect();
-            f!("Projet « {} » non relié ici. Projets : {}", "Project “{}” is not linked here. Projects: {}", d.projet, connus.join(", "))
+            f!("Projet « {} » non relié ici.{} Projets : {}", "Project “{}” is not linked here.{} Projects: {}", d.projet, proche(&projets_voisins(mem, &d.projet)), connus.join(", "))
         })?;
         return Ok((Some(p), d.mots.first().cloned()));
     }
@@ -312,7 +313,17 @@ fn vise_ailleurs<'a>(mem: &'a Memoire, commande: &str, d: &Demande) -> Resultat<
         }
         return Ok((Some(p), Some(note.into())));
     }
+    if let Some((nom, _)) = d.mots.first().and_then(|m| m.split_once(':')).filter(|x| !x.0.contains(['/', '.', '#']))
+        && let voisins @ [_, ..] = &projets_voisins(mem, nom)[..]
+        && mem.resoudre(&d.mots[0], None).is_empty()
+    {
+        return Err(f!("Projet « {nom} » non relié ici.{}", "Project “{nom}” is not linked here.{}", proche(voisins)));
+    }
     Ok((None, None))
+}
+
+fn proche(noms: &[String]) -> String {
+    if noms.is_empty() { String::new() } else { f!(" Proche : {}.", " Close: {}.", noms.join(", ")) }
 }
 
 fn montrer(s: &mut String, d: &Demande, donnees: Value, texte: String) {
@@ -333,9 +344,16 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let theme = d.option("theme");
     let relies = if d.a("projets") || !theme.is_empty() { projets_du_theme(mem, theme)? } else { vec![] };
     let mut paquets = serde_json::Map::new();
+    // Le nom d'un projet mal écrit ne se trouve dans aucune note.
+    let nommes = match projets_entendus(mem, &demande) {
+        p if p.is_empty() && ici.total == 0 => projets_voisins(mem, &demande),
+        p => p,
+    };
+    let nommes: Vec<String> = nommes.into_iter().filter(|n| !sans_accents(&demande).contains(&sans_accents(n))).collect();
+    let nommes = if nommes.is_empty() { vec![] } else { vec![f!("Peut-être un projet mal écrit.{}", "Maybe a misspelt project.{}", proche(&nommes))] };
     if relies.is_empty() {
         type_connu(mem, d)?;
-        let mut lignes = vec![];
+        let mut lignes = nommes;
         let paquet = montrer_reponse(mem, None, &demande, ici, bref, &mut lignes)?;
         montrer(s, d, json!({ mem.config.nom.as_str(): paquet }), lignes.join("\n"));
         return Ok(());
@@ -358,7 +376,11 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
             Some(deja) => siens.filter(|m| deja.contains(m)).collect(),
         });
     }
-    let mut lignes: Vec<String> = absents.unwrap_or_default().iter().map(|m| f!("« {m} » n'existe nulle part.", "“{m}” does not exist anywhere.")).collect();
+    let mut lignes = nommes;
+    lignes.extend(absents.unwrap_or_default().iter().map(|m| {
+        let noms: BTreeSet<&str> = reponses.iter().filter_map(|x| x.2.as_ref()).flat_map(|x| &x.1.absents).filter(|x| x.0 == *m).flat_map(|x| x.1.iter().map(String::as_str)).collect();
+        f!("« {m} » n'existe nulle part.{}", "“{m}” does not exist anywhere.{}", proche(&noms.into_iter().take(4).map(String::from).collect::<Vec<_>>()))
+    }));
     let toutes_faibles = reponses.iter().filter_map(|x| x.2.as_ref()).all(|x| x.1.faible);
     let part = bref.div_ceil(reponses.iter().filter_map(|x| x.2.as_ref()).filter(|x| x.1.total > 0).count().max(1));
     let (mut vides, mut loin) = (vec![], vec![]);
@@ -375,7 +397,7 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
                 let vide = r.total == 0;
                 let paquet = montrer_reponse(autre, projet, &demande, r, part, &mut siennes)?;
                 if vide {
-                    lignes.extend(siennes.into_iter().filter(|l| [avec_tout(), autre_type(), dehors()].iter().any(|d| l.starts_with(d))).map(|l| format!("[{nom}] {l}")));
+                    lignes.extend(siennes.into_iter().filter(|l| l.contains(entendu()) || [avec_tout(), autre_type(), dehors()].iter().any(|d| l.starts_with(d))).map(|l| format!("[{nom}] {l}")));
                     vides.push(nom);
                 } else {
                     if projet.is_some() && !autre.config.acces.is_empty() {
@@ -383,7 +405,7 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
                     } else if autre.config.dehors {
                         lignes.push(format!("[{nom}] {}", prive()));
                     }
-                    lignes.extend(siennes.into_iter().filter(|l| !["« ", "“", dire_faible().split(' ').next().unwrap(), sujets()].iter().any(|d| l.starts_with(d))));
+                    lignes.extend(siennes.into_iter().filter(|l| l.contains(entendu()) || !["« ", "“", dire_faible().split(' ').next().unwrap(), sujets()].iter().any(|d| l.starts_with(d))));
                 }
                 paquet
             }
@@ -415,6 +437,9 @@ fn avec_tout() -> &'static str {
 fn autre_type() -> &'static str {
     t!("Retire --type pour ", "Remove --type for ")
 }
+fn entendu() -> &'static str {
+    t!(" s'entend comme ", " sounds like ")
+}
 fn dehors() -> &'static str {
     t!("Lis ", "Read ")
 }
@@ -431,7 +456,7 @@ fn reformuler() -> &'static str {
 fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Reponse, bref: usize, lignes: &mut Vec<String>) -> Resultat<Value> {
     let (tete, base) = projet.map_or((String::new(), String::new()), |p| (format!("{p}:"), format!("{}/", affiche(&mem.racine))));
     let mut donnees = vec![];
-    for (mot, proches) in &r.absents {
+    for (mot, proches) in r.absents.iter().filter(|(m, _)| !r.entendues.iter().any(|x| x.0.split(' ').any(|d| d == m))) {
         let suite = if proches.is_empty() { String::new() } else { f!(" Proche : {}", " Close: {}", proches.join(", ")) };
         lignes.push(f!("« {mot} » n'existe nulle part.{suite}", "“{mot}” does not exist anywhere.{suite}"));
     }
@@ -445,6 +470,11 @@ fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Repons
     }
     if !r.autre_type.is_empty() {
         lignes.push(f!("{}{} : seulement dans des notes d'un autre type", "{}{}: only in notes of another type", autre_type(), r.autre_type.join(", ")));
+    }
+    for (dit, i) in &r.entendues {
+        let n = &mem.notes[*i];
+        let statut = if ["", "valide", "actif"].contains(&n.statut()) { String::new() } else { format!(" [{}]", n.mot_statut()) };
+        lignes.push(f!("« {dit} »{}{tete}{}{statut} : {}", "“{dit}”{}{tete}{}{statut}: {}", entendu(), n.id, presentation(n, 100)));
     }
     let mut remplacees = vec![];
     for n in r.remplacees.iter().map(|i| &mem.notes[*i]) {
@@ -486,7 +516,9 @@ fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Repons
     if r.total > montres {
         lignes.push(if bref > 0 { f!("({} autres : --max 6)", "({} autres: --max 6)", r.total - montres) } else { f!("({} autres : précise la demande ou ajoute --max)", "({} others: narrow the request or add --max)", r.total - montres) });
     }
-    if r.total == 0 {
+    if r.total == 0 && !r.entendues.is_empty() {
+        // Le bon nom est proposé : pas de quoi reformuler.
+    } else if r.total == 0 {
         lignes.push(f!("Rien trouvé. {}", "Nothing found. {}", reformuler()));
     } else if r.faible {
         lignes.push(if bref > 0 { t!("Résultat faible : reformule avec d'autres mots avant de conclure.", "Weak result: rephrase with other words before concluding.").into() } else { [dire_faible(), reformuler()].concat() });
@@ -494,8 +526,9 @@ fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Repons
     if !r.sujets.is_empty() && bref == 0 {
         lignes.push(format!("{}{}", sujets(), r.sujets.join(", ")));
     }
+    let entendues: Vec<Value> = r.entendues.iter().map(|(dit, i)| json!({"dit": dit, "id": mem.notes[*i].id})).collect();
     let absents: serde_json::Map<String, Value> = r.absents.into_iter().map(|(k, v)| (k, json!(v))).collect();
-    Ok(json!({"demande": demande, "total": r.total, "absents": absents, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "remplacees": remplacees, "resultats": donnees, "faible": r.faible, "sujets": r.sujets}))
+    Ok(json!({"demande": demande, "total": r.total, "absents": absents, "entendues": entendues, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "remplacees": remplacees, "resultats": donnees, "faible": r.faible, "sujets": r.sujets}))
 }
 
 /// Le résumé, précédé du titre s'il n'a pas été écrit : une première phrase ne suffit pas à reconnaître la note.
@@ -522,10 +555,16 @@ fn ou(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let mut l: Vec<String> = trouves.iter().map(|(_, p)| {
         format!("{} → {}", p.nom, if p.chemin.is_some() { p.ou() } else { p.depot.clone() })
     }).collect();
+    let sur = !par_contenu && !trouves.is_empty();
+    let mut entendus = if sur { projets_entendus(mem, &d.mots.join(" ")) } else { projets_voisins(mem, &d.mots.join(" ")) };
+    entendus.retain(|n| !trouves.iter().any(|x| x.1.nom == *n));
     if l.is_empty() {
-        l.push(t!("Aucun projet reconnu. Liste : projets", "No project recognised. List: projects").into());
+        l.push(f!("Aucun projet reconnu.{} Liste : projets", "No project recognised.{} List: projects", proche(&entendus)));
     } else if par_contenu {
         l.insert(0, t!("Trouvé dans le contenu, pas dans le catalogue :", "Found in the content, not in the catalogue:").into());
+    }
+    if !trouves.is_empty() && !entendus.is_empty() {
+        l.push(f!("Peut-être un nom mal écrit.{}", "Maybe a misspelt name.{}", proche(&entendus)));
     }
     if trouves.len() > 1 {
         l.push(t!("Plusieurs projets possibles : prends-les tous si la demande est globale, sinon demande lequel.", "Several possible projects: take them all if the request is global, otherwise ask which one.").into());

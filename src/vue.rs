@@ -3,11 +3,12 @@
 //! Elle est calculée à la demande et ne s'écrit nulle part. Sa taille suit le nombre de sujets et de décisions en
 //! vigueur, pas le nombre de notes : passé quelques lignes par sujet, elle dit combien il en reste et comment les lire.
 
-use crate::couche::{themes_communs, trouver_theme};
+use crate::couche::{projets_voisins, themes_communs, trouver_theme};
+use crate::oreille::voisins;
 use crate::memoire::Memoire;
 use crate::note::Note;
 use crate::texte::{court, sans_accents, termes, tokens, tokens_de};
-use crate::{Demande, Resultat, montrer, presentation, prive};
+use crate::{Demande, Resultat, montrer, presentation, prive, proche};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -175,7 +176,7 @@ fn detail(mem: &Memoire, projet: &str, notes: &[(Sorte, &Note)], franc: usize, t
     for s in sortes {
         let siennes: Vec<&Note> = notes.iter().filter(|x| x.0 == s).map(|x| x.1).collect();
         let resumees = if s == Sorte::Note && !notes_decrites { 0 } else { part(siennes.len(), franc) };
-        let nommees = resumees + part(siennes.len() - resumees, if s == Sorte::Note || resume_projet { 8 } else { 150 });
+        let nommees = resumees + part(siennes.len() - resumees, if resume_projet { 8 } else if s != Sorte::Note { 150 } else if mem.notes.len() <= 150 { 40 } else { 8 });
         let reste = siennes.len() - nommees;
         let autres = if reste > 0 && resume_projet {
             f!(" (et {reste} autres : memoire --projet {} vue)", " (and {reste} more: memoire --project {} overview)", projet.trim_end_matches(':'))
@@ -233,6 +234,8 @@ fn par_sujet(mem: &Memoire, notes: &[(Sorte, &Note)], sans: &str, max: Option<us
     let ouverts = if groupes.len() <= 12 { groupes.len() } else { part(groupes.iter().filter(|g| g.essentielles() > 0 || g.notes.len() > 1).count(), 12) };
     // Tant qu'il y a peu de décisions, de règles et de questions, toutes sont résumées.
     let franc = max.unwrap_or(if groupes.iter().map(Groupe::essentielles).sum::<usize>() <= 60 { 60 } else { (60 / groupes.len()).max(5) });
+    // De même pour les notes : dans un petit projet, ce sont les titres des rapports qui portent les sujets.
+    let peu = max.is_none() && notes.len() <= 60;
     let mut json = vec![];
     for (i, g) in groupes.iter().enumerate().take(ouverts) {
         let plein: usize = g.notes.iter().map(|x| ligne(mem, "", x.1, 160).chars().count() + 1).sum();
@@ -252,7 +255,7 @@ fn par_sujet(mem: &Memoire, notes: &[(Sorte, &Note)], sans: &str, max: Option<us
         }
         // Un sujet sans décision ne parle que par ses notes : les premières sont alors résumées.
         let muet = g.essentielles() == 0;
-        detail(mem, "", &g.notes, if muet { max.unwrap_or((60 / groupes.len()).clamp(2, 8)) } else { franc }, 110, muet || max.is_some(), l);
+        detail(mem, "", &g.notes, if muet && !peu { max.unwrap_or((60 / groupes.len()).clamp(2, 8)) } else { franc }, 110, muet || peu || max.is_some(), l);
         json.push(json!({"sujet": g.nom, "sert_a": lies, "notes": donnees(&g.notes)}));
     }
     let petits = &groupes[ouverts..];
@@ -260,8 +263,8 @@ fn par_sujet(mem: &Memoire, notes: &[(Sorte, &Note)], sans: &str, max: Option<us
         let montres = part(petits.len(), 40);
         let reste = if petits.len() > montres { f!(" et {} autres", " and {} more", petits.len() - montres) } else { String::new() };
         l.push(String::new());
-        let noms: Vec<String> = petits[..montres].iter().map(|g| if g.notes.len() > 1 { format!("{} ({})", g.nom, g.notes.len()) } else { g.nom.clone() }).collect();
-        l.push(f!("Autres sujets : {}{reste}", "Other topics: {}{reste}", noms.join(", ")));
+        let noms: Vec<String> = petits[..montres].iter().map(|g| if let [(_, n)] = g.notes[..] { format!("{} ({})", g.nom, bref(mem, "", n)) } else { format!("{} ({})", g.nom, g.notes.len()) }).collect();
+        l.push(f!("Autres sujets : {}{reste}", "Other topics: {}{reste}", noms.join(" ; ")));
         json.extend(petits.iter().map(|g| json!({"sujet": g.nom, "notes": donnees(&g.notes)})));
     }
     json!(json)
@@ -352,13 +355,16 @@ fn un_sujet(mem: &Memoire, demande: &str, max: Option<usize>, l: &mut Vec<String
                 detail(autre, &format!("{nom}:"), &notes, max.unwrap_or(8), 160, true, l);
                 sortie.insert(nom.clone(), donnees(&notes));
             },
-            Err(e) if notes.is_empty() => return Err(e),
+            Err(e) if notes.is_empty() => return Err(match &projets_voisins(mem, demande)[..] {
+                [] => e,
+                noms => f!("{e}. Projet proche : {0}, à lire avec --projet {0}", "{e}. Close project: {0}, read it with --project {0}", noms[0]),
+            }),
             Err(_) => {}
         }
     } else if notes.is_empty() {
         let groupes = grouper(mem, &toutes, "");
-        let noms: Vec<&str> = groupes.iter().take(part(groupes.len(), 20)).map(|g| g.nom.as_str()).collect();
-        return Err(f!("Aucun sujet « {demande} ». Sujets : {}", "No topic “{demande}”. Topics: {}", noms.join(", ")));
+        let noms: Vec<String> = groupes.iter().map(|g| g.nom.clone()).collect();
+        return Err(f!("Aucun sujet « {demande} ».{} Sujets : {}", "No topic “{demande}”.{} Topics: {}", proche(&voisins(demande, &noms, 3, 0.7)), noms[..part(noms.len(), 20)].join(", ")));
     }
     Ok(Value::Object(sortie))
 }
