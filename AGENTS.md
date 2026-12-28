@@ -8,6 +8,8 @@
 
 Changer de version : `Cargo.toml`, `README.md`, `installer.sh`, `installer.ps1` et `modele/.github/workflows/memoire.yml` ; un test vérifie qu'ils concordent.
 
+Après un changement de dépendance : `python3 .github/licences.py`, qui récrit `LICENCES-TIERCES.txt`, joint aux programmes publiés.
+
 Avant de livrer : `cargo test`. Les réponses attendues sont dans `tests/scenarios.json`. Après un changement voulu, `MEMOIRE_ENREGISTRER=1 cargo test --test scenarios`, puis relis chaque ligne du diff.
 
 Une même commande doit donner la même réponse sous Windows, Mac et Linux : chemins affichés avec `/`, textes en UTF-8, fins de ligne `\n` à l'écriture.
