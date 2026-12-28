@@ -4,6 +4,8 @@ version = "0.5.2"
 edition = "2024"
 rust-version = "1.89"
 description = "Mémoire de projet en Markdown pour les IA et les humains"
+license = "Apache-2.0"
+repository = "https://github.com/parzival-data/memoire-ia"
 publish = false
 
 [dependencies]

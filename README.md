@@ -165,6 +165,13 @@ Tu parles à ton IA comme d'habitude. C'est elle qui lance les commandes :
 
 La [liste complète des limites](docs/guide.md#limites-connues) est dans le guide.
 
+## Licence
+
+[Apache 2.0](LICENSE) : tu peux utiliser, modifier et vendre, en gardant la mention de l'auteur ([NOTICE](NOTICE)) et en signalant les fichiers que tu as modifiés.
+
+> [!NOTE]
+> **Tu l'utilises dans un produit, ou tu l'as modifié ? [Dis-le-moi](https://github.com/parzival-data/memoire-ia/issues/new?title=J%27utilise%20memoire).** Rien ne t'y oblige, mais ça me ferait plaisir de le savoir.
+
 ## Pour une IA
 
 Tu travailles dans un projet qui a cette mémoire ? Son `AGENTS.md` suffit, inutile de lire cette page. Tu modifies cet outil ? Lis [AGENTS.md](AGENTS.md).

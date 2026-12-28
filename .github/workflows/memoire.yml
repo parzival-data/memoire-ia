@@ -65,15 +65,17 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
       - name: Préparer les fichiers
         run: |
           mkdir sortie
+          licences="LICENSE NOTICE LICENCES-TIERCES.txt"
           for nom in linux-x86_64 mac-arm64 mac-x86_64; do
             chmod +x "memoire-$nom/memoire"
-            tar czf "sortie/memoire-$nom.tar.gz" -C "memoire-$nom" memoire
+            tar czf "sortie/memoire-$nom.tar.gz" -C "memoire-$nom" memoire -C .. $licences
           done
-          (cd memoire-windows-x86_64 && zip ../sortie/memoire-windows-x86_64.zip memoire.exe)
+          zip -j sortie/memoire-windows-x86_64.zip memoire-windows-x86_64/memoire.exe $licences
           (cd sortie && sha256sum * > sommes.txt)
       - name: Publier
         env:
