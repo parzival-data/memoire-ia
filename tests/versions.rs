@@ -22,7 +22,9 @@ fn un_projet_de_la_0_5_0_reste_valide() {
     assert!(code == 0 && dit.contains(" 0 erreur(s)"), "{dit}");
     let ici = env!("CARGO_PKG_VERSION");
     assert!(dit.contains(&format!("GitHub contrôle ce projet avec la version 0.5.0, et ce programme est la {ici}")), "{dit}");
+    // Une version peut rédiger l'index autrement : le reconstruire suffit, et rien d'autre ne change.
     assert_eq!(e.lancer("p", &["construire"]).0, 0);
+    assert!(!e.lancer("p", &["verifier"]).1.contains("en retard"), "{}", e.lancer("p", &["verifier"]).1);
     for (f, avant) in &notes {
         assert_eq!(&e.lire(&format!("p/{f}")), avant, "{f}");
     }

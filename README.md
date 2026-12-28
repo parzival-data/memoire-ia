@@ -221,7 +221,7 @@ Aucun fichier existant n'est remplacé : `installer` affiche ce qu'il manque dan
 
 1. Relance la commande d'installation ci-dessus : le programme est remplacé, une fois par machine.
 2. Dans chaque projet, lance `memoire verifier`. S'il signale que GitHub contrôle le projet avec une ancienne version, l'IA remplace ce numéro dans `.github/workflows/memoire.yml`.
-3. Lance `memoire construire`, puis `memoire verifier`.
+3. Lance `memoire construire`, puis `memoire verifier`. Une page d'index « en retard » après un changement de version est normale : cette commande la remet à jour.
 
 Les notes et `memoire.toml` ne changent pas. Un projet sans erreur en 0.5.0 le reste, ce qu'un test contrôle à chaque version ; de nouveaux avertissements peuvent apparaître. Depuis la 0.4 seulement, fais valider de nouveau tes décisions : `verifier` les liste.
 
