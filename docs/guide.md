@@ -270,7 +270,7 @@ Depuis une couche ou l'arbre mère, `memoire vue` résume chaque projet relié, 
 ## Limites connues
 
 - L'outil ne lit comme notes que le Markdown, pas les pages HTML. `memoire examiner` le dit si la documentation est surtout écrite autrement (`.rst`, `.adoc`, `.org`).
-- La recherche porte sur les mots, pas sur le sens : « TVA » ne trouve pas « taxes ». Donne les deux, « TVA ou taxes », et l'un suffit. Les mots d'une même famille se rapprochent seuls, comme « livrer » et « livraison », mais pas toujours. Quand aucune note ne réunit l'essentiel de la demande, l'outil le dit et montre les sujets du projet, pour que l'IA reformule.
+- La recherche porte sur les mots, pas sur le sens : « TVA » ne trouve pas « taxes ». Donne les deux, « TVA ou taxes », et l'un suffit. Les mots d'une même famille se rapprochent seuls, comme « livrer » et « livraison », mais pas toujours. Ce rapprochement ne suffit jamais à présenter un résultat comme sûr. Quand aucune note ne réunit l'essentiel de la demande, l'outil le dit et montre les sujets du projet, pour que l'IA reformule.
 - Une clé d'accès n'est reconnue que si elle a une forme connue (OpenAI, GitHub, AWS, Google, Slack, clé privée).
 - Sans Git, `memoire fin` ne sait pas ce qui vient de changer : il dit chaque anomalie une fois par conversation.
 - Deux notes qui donnent des chiffres contraires ne sont pas repérées sans `depend_de` ni `contredit`.

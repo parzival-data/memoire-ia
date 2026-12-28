@@ -1063,13 +1063,15 @@ impl Memoire {
         if voulus.is_empty() {
             return Err(t!("Donne au moins un mot significatif.", "Give at least one meaningful word.").into());
         }
+        // Une famille de mots aide à trouver, elle ne prouve pas que la note répond : « règlement » n'est pas « règle ».
+        let famille = |i: usize| voulus[i].starts_with('~');
         // Un mot du titre compte 10 fois, du résumé ou d'un sujet 3 fois.
         let comptes = en_parallele(&notes, |n| {
             let plat = sans_accents(n.cherchable());
             let (tete, milieu, corps) = (n.tete(), n.milieu(), compter(&plat, &voulus));
             let mut poids = corps;
-            tete.iter().filter_map(|t| place(&voulus, t)).for_each(|i| poids[i] += 10);
-            milieu.iter().filter_map(|t| place(&voulus, t)).for_each(|i| poids[i] += 3);
+            tete.iter().filter_map(|t| place(&voulus, t)).filter(|i| !famille(*i)).for_each(|i| poids[i] += 10);
+            milieu.iter().filter_map(|t| place(&voulus, t)).filter(|i| !famille(*i)).for_each(|i| poids[i] += 3);
             (poids, plat.chars().count(), tete.len(), idees.iter().filter(|i| (**i).clone().any(|i| valeurs[i] == 1.0 && tete.contains(&voulus[i]))).count(),
              !identifiants.is_empty() && plat.split('\n').any(|l| identifiants.iter().any(|x| definit(l, x))))
         });
@@ -1087,6 +1089,7 @@ impl Memoire {
             if presents == 0 {
                 continue;
             }
+            let surs = idees.iter().filter(|x| (**x).clone().any(|i| poids[i] > 0 && !famille(i))).count();
             let mut s = 0.0;
             for idee in &idees {
                 // Deux noms de la même idée ne comptent pas deux fois : le meilleur suffit.
@@ -1095,7 +1098,7 @@ impl Memoire {
                     raretes[i] * p * 2.2 / (p + 1.2 * (0.4 + 0.6 * *longueur as f64 / moyenne))
                 }).fold(0.0, f64::max);
             }
-            s *= (presents as f64 / idees.len() as f64).powi(2);
+            s *= ((surs as f64 + 0.7 * (presents - surs) as f64) / idees.len() as f64).powi(2);
             s *= 1.0 + 0.6 * *dans_titre as f64 / (*taille_titre).max(idees.len()) as f64;
             if let (true, Some(d), Some(a), Some(b)) = (n.entree, n.maj(), debut, fin) {
                 s *= 1.0 + 0.3 * (d - a).num_days() as f64 / (b - a).num_days().max(1) as f64;
@@ -1107,7 +1110,7 @@ impl Memoire {
             }
             let titre_complet = !ecartee && idees.len() > 1 && *dans_titre == idees.len();
             let rang = if *definition { 2 + n.est_objet() as u8 } else { titre_complet as u8 };
-            scores.push((s, n, rang, presents));
+            scores.push((s, n, rang, surs));
         }
         // La note qui définit un identifiant passe avant celles qui le citent, puis celles dont le titre a tous les mots.
         scores.sort_by(|a, b| b.2.cmp(&a.2).then(b.0.total_cmp(&a.0)).then_with(|| a.1.chemin.cmp(&b.1.chemin)));

@@ -43,6 +43,19 @@ fn les_mots_d_une_famille_se_rapprochent() {
 }
 
 #[test]
+fn une_famille_ne_leve_pas_l_alerte() {
+    let e = Essai::nouveau("fausse-famille");
+    e.projet("p", &[], &[]);
+    e.note("p/notes/regle-de-calcul", "resume: La règle de calcul de la marge.\n", "Une règle simple, la même règle partout.");
+    e.note("p/notes/encaisser", "resume: Le client reçoit un reçu.\n", "Le paiement passe par la banque, puis un mail part au client.");
+    e.note("p/notes/etude", "resume: Analyse du marché.\n", "Le marché grandit.");
+    let (note, texte) = premiere(&e, "p", &["paiement", "ou", "règlement"]);
+    assert_eq!(note, "encaisser", "{texte}");
+    let (_, texte) = premiere(&e, "p", &["marcher"]);
+    assert!(texte.contains("Résultat faible"), "{texte}");
+}
+
+#[test]
 fn un_theme_de_la_couche_amene_ses_synonymes() {
     let e = cafe("theme-synonymes");
     e.projet("mere", &[], &["p"]);
