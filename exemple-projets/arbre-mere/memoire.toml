@@ -1,0 +1,57 @@
+[projet]
+nom = "arbre-mere"
+resume = "Tout ce que fait Ana, relié. Elle seule lit ce dépôt."
+acces = ["ana"]
+
+[verification]
+niveau = "econome"
+validateurs = ["ana"]
+
+[budgets]
+agents = 1500  # les règles d'une couche s'ajoutent à celles d'un projet
+
+[types.decision]
+dossier = "decisions"
+validation = "humain"
+fraicheur = 0
+
+[types.methode]
+dossier = "methodes"
+validation = "humain"
+fraicheur = 0
+
+[types.note]
+dossier = "notes"
+validation = "ia"
+
+[[projets]]
+nom = "torrefaction"
+resume = "L'atelier : achats de café vert, torréfaction, clients."
+themes = ["travail"]
+mots = ["atelier", "café"]
+chemin = "../torrefaction"
+
+[[projets]]
+nom = "boutique"
+resume = "Le site de vente en ligne : code, livraison, hébergement."
+themes = ["travail"]
+mots = ["site", "commande"]
+chemin = "../boutique"
+
+[[projets]]
+nom = "fete-du-quartier"
+resume = "La fête du 12 juin, avec les voisins."
+themes = ["association"]
+mots = ["fête", "voisins"]
+chemin = "../../exemple"
+
+[[projets]]
+nom = "graphisme"
+resume = "Ce que j'ai appris en graphisme, réutilisable partout."
+themes = ["connaissances"]
+mots = ["couleur", "affiche"]
+chemin = "../graphisme"
+
+[themes.budget]
+definition = "Ce qui est prévu ou dépensé."
+synonymes = ["dépenses", "coûts"]

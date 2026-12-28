@@ -1,0 +1,17 @@
+[projet]
+nom = "boutique"
+resume = "Le site de vente en ligne : code, livraison, hébergement."
+acces = ["ana", "nadia"]
+
+[verification]
+niveau = "econome"
+validateurs = ["ana"]
+
+[types.decision]
+dossier = "decisions"
+validation = "humain"
+fraicheur = 0
+
+[types.note]
+dossier = "notes"
+validation = "ia"

@@ -1,0 +1,17 @@
+[projet]
+nom = "torrefaction"
+resume = "L'atelier : achats de café vert, torréfaction, clients."
+acces = ["ana", "luc"]
+
+[verification]
+niveau = "econome"
+validateurs = ["ana"]
+
+[types.decision]
+dossier = "decisions"
+validation = "humain"
+fraicheur = 0
+
+[types.note]
+dossier = "notes"
+validation = "ia"

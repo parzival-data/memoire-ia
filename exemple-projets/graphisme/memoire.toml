@@ -1,0 +1,12 @@
+[projet]
+nom = "graphisme"
+resume = "Ce que j'ai appris en graphisme, réutilisable partout."
+acces = ["ana"]
+
+[verification]
+niveau = "econome"
+validateurs = ["ana"]
+
+[types.note]
+dossier = "notes"
+validation = "ia"

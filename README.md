@@ -1,41 +1,94 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/banniere-sombre.png">
-    <img src="docs/images/banniere-clair.png" width="100%" alt="memoire : des notes en Markdown que tes IA lisent, tiennent à jour et remettent en question.">
+    <img src="docs/images/banniere-clair.png" width="100%" alt="memoire : relie la mémoire de tous tes projets. Tes IA la lisent et la tiennent à jour.">
   </picture>
 </p>
 
 <p align="center">
-  Ton IA ne relit plus tout le projet à chaque conversation : elle trouve la bonne note,<br>
-  écrit ce qu'elle apprend et sait ce qui n'est peut-être plus vrai.
+  Chaque projet garde ses notes, dans son dépôt. Un arbre mère les relie sans rien recopier :<br>
+  ton IA répond sur l'ensemble, et voit quand un changement ici fausse un calcul là-bas.
 </p>
 
 <p align="center">
   <b><a href="#installer">Installer</a></b> ·
   <a href="docs/guide.md">Guide</a> ·
   <a href="docs/relier-des-projets.md">Relier des projets</a> ·
-  <a href="exemple/index/accueil.md">Exemple</a> ·
+  <a href="exemple-projets/arbre-mere/index/accueil.md">Exemple</a> ·
   <a href="https://github.com/parzival-data/memoire-ia/releases">Versions</a>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-sombre.gif">
-    <img src="docs/images/demo-clair.gif" width="90%" alt="Une recherche trouve la note inventaire. Le prix d'une tente change dans tarifs.csv. La même recherche avertit alors que la preuve est périmée, et memoire impact désigne le budget à relire.">
+    <img src="docs/images/demo-clair.gif" width="90%" alt="memoire themes budget rassemble les dépenses de trois projets. Le prix du café change dans l'un d'eux. memoire a-revoir désigne alors le prix du paquet, calculé dans l'arbre mère.">
   </picture>
 </p>
 
-<p align="center"><sub>Les réponses du programme, abrégées, sur l'<a href="exemple/index/accueil.md">exemple</a> fourni.</sub></p>
+<p align="center"><sub>Les réponses du programme, abrégées, sur les <a href="exemple-projets/">projets fictifs</a> fournis.</sub></p>
 
 ## Pourquoi
 
+- **Une question, tous tes projets.** « Où part l'argent ? » trouve les dépenses de l'atelier, les coûts du site et le budget de la fête, même si chaque projet a ses propres mots.
+- **Savoir ce qui ne tient plus, même ailleurs.** Une note dit de quoi elle dépend et ce qui la prouve, y compris dans un autre projet. Quand cela change, elle est signalée.
+- **Réutiliser ce que tu as appris.** Tes règles de graphisme vivent à un seul endroit et servent partout.
+- **Chacun ne voit que son projet.** Un dépôt ne sait pas qu'un autre le relie. Ton arbre mère reste privé.
 - **Lire moins.** Quelques mots-clés mènent à la section utile, au lieu de tout le dossier.
-- **Savoir ce qui ne tient plus.** Une note dit de quoi elle dépend et ce qui la prouve. Quand cela change, elle est signalée, et celles qui en dépendent aussi.
-- **Ne pas ressortir une vieille décision.** Une décision remplacée quitte la recherche, mais reste dans le projet avec sa raison.
-- **Garder la main.** L'IA propose les décisions et les règles, un humain les valide.
-- **Rester chez toi.** Des fichiers Markdown dans ton dépôt Git, un petit programme, aucune base de données ni service en ligne.
+- **Garder la main.** L'IA propose les décisions, un humain les valide. Tout reste en Markdown dans tes dépôts Git, sans base de données ni service en ligne.
 
-Conçu pour Claude Code et Codex. Une IA sans terminal lit les mêmes notes, à partir d'un index prêt à parcourir.
+Conçu pour Claude Code et Codex. Une IA sans terminal lit les mêmes notes, à partir d'un index prêt à parcourir. Tu peux commencer par un seul projet.
+
+## Un exemple : cinq mémoires, une personne
+
+Ana torréfie du café, le vend en ligne et aide à la fête de son quartier. Chaque projet a ses lecteurs, elle seule voit l'ensemble.
+
+```mermaid
+flowchart TD
+    M["<b>arbre-mere</b><br/>Ana seule<br/>le prix du paquet, le stand à la fête"]
+    A["<b>torrefaction</b><br/>Ana et Luc<br/>achats, production"]
+    B["<b>boutique</b><br/>Ana et Nadia<br/>code, livraison"]
+    F["<b>fete-du-quartier</b><br/>les voisins<br/>lieu, matériel"]
+    G["<b>graphisme</b><br/>Ana seule<br/>ce qu'elle a appris"]
+    M --> A
+    M --> B
+    M --> F
+    M --> G
+    classDef mere fill:#1B1913,stroke:#FFD447,stroke-width:2px,color:#FFF9E6
+    classDef projet fill:#FFD447,stroke:#1B1913,color:#1B1913
+    class M mere
+    class A,B,F,G projet
+```
+
+Le prix du paquet dépend d'un achat de l'atelier et d'une décision de la boutique. Aucun des deux projets ne connaît ce calcul, il vit dans l'arbre mère :
+
+```markdown
+---
+resume: 12 euros le paquet de 250 g, dont 2,32 de café vert.
+depend_de: ["[[torrefaction:cafe-vert]]", "[[boutique:2026-11-18-livraison-offerte]]"]
+---
+# Prix du paquet
+```
+
+Luc note un nouveau prix du café vert. Une fois la copie d'Ana à jour, son IA est prévenue dès la recherche suivante (réponse abrégée) :
+
+```console
+$ memoire chercher prix paquet
+prix-du-paquet notes/prix-du-paquet.md:9 (~167 tk)
+  12 euros le paquet de 250 g, dont 2,32 de café vert.
+  ⚠ à revérifier : torrefaction:cafe-vert a changé depuis sa dernière relecture
+```
+
+Essaie sans rien préparer, depuis une copie de ce dépôt :
+
+```sh
+cd exemple-projets/arbre-mere
+memoire themes budget                          # les dépenses, projet par projet
+memoire ou "livraison d'une commande du site"  # de quel projet parle-t-on ?
+memoire chercher livraison prix --projets      # chercher partout
+memoire projets --etat                         # où en est chaque projet
+```
+
+[Relier des projets](docs/relier-des-projets.md) montre comment faire la même chose avec les tiens.
 
 ## Installer
 
@@ -83,16 +136,16 @@ Pour un projet qui a déjà une mémoire : [passer à une version plus récente]
 ---
 type: decision
 statut: valide
-resume: On facture au mois, sans engagement.
-depend_de: ["[[etude-des-prix]]"]
-preuves: ["src/prix.py#total"]
+resume: La livraison est offerte à partir de 45 euros.
+depend_de: ["[[couts]]"]
+preuves: ["src/livraison.js#fraisDeLivraison"]
 ---
-# Facturation mensuelle
+# Livraison offerte dès 45 euros
 
 Texte libre, avec des liens [[autre-note]].
 ```
 
-Si l'étude des prix ou la fonction `total` change, cette décision est signalée « à revérifier ». Seul `resume` est vraiment utile partout, et des notes Obsidian marchent sans conversion.
+Si les coûts ou la fonction `fraisDeLivraison` changent, cette décision est signalée « à revérifier ». Remplacée, elle quitte la recherche mais reste dans le projet, avec sa raison. Seul `resume` est vraiment utile partout, et des notes Obsidian marchent sans conversion.
 
 ## Au quotidien
 
@@ -100,45 +153,18 @@ Tu parles à ton IA comme d'habitude. C'est elle qui lance les commandes :
 
 | Moment | Commande |
 | --- | --- |
-| Trouver | `memoire chercher tentes euros` |
-| Voir le statut et les liens d'une note | `memoire fiche budget` |
-| Lire une seule section | `memoire lire lieux#parc` |
-| Savoir quoi relire après un changement | `memoire impact tarifs.csv` |
+| Trouver | `memoire chercher livraison offerte` |
+| Voir le statut et les liens d'une note | `memoire fiche prix-du-paquet` |
+| Lire une note, ou une seule section | `memoire lire couts` |
+| Savoir quoi relire après un changement | `memoire impact src/livraison.js` |
 | Contrôler ce qui vient d'être écrit | `memoire fin`, automatique à chaque réponse |
 
 **Ton projet a déjà ses habitudes ?** Garde-les. L'outil lit aussi un [registre en tableau](docs/guide.md#les-registres-en-tableau), un [journal de décisions en un seul fichier](docs/guide.md#un-journal-en-un-seul-fichier), un [dossier d'ADR](docs/guide.md#un-remplacement-écrit-dans-une-note) et [les mots du projet](docs/guide.md#garder-les-mots-du-projet). `memoire examiner` propose les réglages, sans rien écrire.
 
-## Plusieurs projets
-
-```mermaid
-flowchart TD
-    M["Arbre mère<br/>toi seul"]
-    D["Direction<br/>les responsables"]
-    E["Entreprise<br/>toute l'équipe"]
-    G["Graphisme<br/>tes connaissances"]
-    C["Cours<br/>ton groupe"]
-    M --> D --> E
-    M --> G
-    M --> C
-```
-
-Chaque case est un dépôt Git, avec ses propres lecteurs. Un dépôt lit ceux d'en dessous, et ceux d'en dessous ignorent qu'il existe. Rien n'est recopié, et tu peux commencer par un seul projet. [Relier des projets](docs/relier-des-projets.md) montre comment faire.
-
-## Essayer avec l'exemple
-
-[`exemple/`](exemple/index/accueil.md) est une petite mémoire fictive, déjà remplie : une décision qui en remplace une autre, un budget qui dépend d'un inventaire, une preuve dans un fichier de prix, une contradiction ouverte et un tableau de questions. Essaie les commandes sans rien préparer :
-
-```sh
-memoire --racine exemple chercher tentes euros
-memoire --racine exemple fiche budget
-memoire --racine exemple liste --type question --statut ouvert
-```
-
-Change ensuite le prix d'une tente dans `exemple/tarifs.csv` et lance `memoire --racine exemple verifier` : la preuve de l'inventaire n'est plus vraie, et l'outil le dit.
-
 ## Ce qu'il ne fait pas
 
 - Il cherche des mots, pas du sens : « TVA » ne trouve pas « taxes ». Quand le résultat est faible, il le dit et propose des sujets du projet pour reformuler.
+- `impact` s'arrête au projet où tu es. D'un projet à l'autre, l'alerte vient une fois la note changée, pas avant.
 - Il contrôle la cohérence, pas la vérité : une phrase fausse, sans preuve ni dépendance, passe inaperçue.
 - Il est encore à l'essai. Dans une première comparaison, neuf questions sur une petite mémoire, l'IA a répondu aussi juste avec et sans lui, en lisant environ moitié moins.
 
@@ -147,3 +173,5 @@ La [liste complète des limites](docs/guide.md#limites-connues) est dans le guid
 ## Pour une IA
 
 Tu travailles dans un projet qui a cette mémoire ? Son `AGENTS.md` suffit, inutile de lire cette page. Tu modifies cet outil ? Lis [AGENTS.md](AGENTS.md).
+
+<p align="center"><br><img src="docs/images/logo.svg" width="48" alt=""></p>
