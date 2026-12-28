@@ -74,7 +74,10 @@ Depuis une couche ou l'arbre mère :
   themes [nom]             les thèmes communs, ou les notes d'un thème (--max, --json)
   chercher <mots>          ajoute --projets, ou --theme <thème>
   lire <projet>:<note>     de même pour fiche et impact
-  --projet NOM <commande>  lire un projet relié sans y aller : chercher, liste, verifier, examiner…";
+  --projet NOM <commande>  lire un projet relié sans y aller : chercher, liste, verifier, examiner…
+
+Outil trop lourd pour un projet ? Il peut garder sa façon de faire et rester relié :
+https://github.com/parzival-data/memoire-ia/blob/main/docs/memoire-sur-mesure.md";
 
 const AIDE_EN: &str = "\
 Project memory in Markdown for AIs and humans.
@@ -112,6 +115,9 @@ From a layer or the parent tree:
   search <words>           add --projects, or --theme <theme>
   read <project>:<note>    same for card and impact
   --project NAME <command> read a linked project without going there: search, list, check, examine…
+
+Too heavy for one project? It can keep its own way and stay linked (guide in French):
+https://github.com/parzival-data/memoire-ia/blob/main/docs/memoire-sur-mesure.md
 
 The French names work too: memoire aide.";
 
@@ -1568,6 +1574,13 @@ fn en_attente_d_une_autre(message: &str) -> bool {
     message.starts_with("à revérifier après") || message.starts_with("to recheck after")
 }
 
+/// Une note déjà trop longue, ou sans résumé, au dernier commit : y toucher ne rend pas l'alerte nouvelle.
+fn deja_ainsi(avant: &Avant, fichier: &str, message: &str) -> bool {
+    let trop_longue = message.ends_with(t!("à découper", "to split"));
+    (trop_longue || message == t!("aucun résumé", "no summary"))
+        && avant.note(fichier).is_some_and(|n| if trop_longue { n.taille > avant.mem.config.budget("note") } else { n.resume.is_empty() })
+}
+
 fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     let mut constats = mem.verifier(Some(date_du_jour()), None)?;
     constats.extend(pas_encore_commites(mem));
@@ -1603,7 +1616,11 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     }
     // Ce qui est apparu depuis le dernier commit passe devant les anciennes alertes, qui le cacheraient.
     let neufs: BTreeSet<String> = noms_changes(&mem.racine, &["HEAD"]).unwrap_or_default().into_iter().chain(noms_nouveaux(&mem.racine).unwrap_or_default()).collect();
-    constats.sort_by_key(|c| (c.rang().min(2), !neufs.contains(c.ou.split(':').next().unwrap()), c.rang()));
+    let avant = Avant { mem, base: "HEAD".into(), prefixe: git(&mem.racine, &["rev-parse", "--show-prefix"]).unwrap_or_default().trim().into() };
+    constats.sort_by_cached_key(|c| {
+        let fichier = c.ou.split(':').next().unwrap();
+        (c.rang().min(2), !neufs.contains(fichier) || deja_ainsi(&avant, fichier, &c.message), c.rang())
+    });
     let erreurs = constats.iter().filter(|c| c.erreur).count();
     let max = d.max(40);
     // Une même cause sur beaucoup de notes tient en une ligne.
@@ -2144,8 +2161,8 @@ fn dire_rendus(mem: &Memoire, rendus: &[&Note], session: &str, suivi: &mut Suivi
 }
 
 fn consigne_des_rendus() -> &'static str {
-    t!("Quelles règles ce compte rendu touche-t-il, dans leur texte ou dans leur raison, même dit avec d'autres mots ? Ajoute-lui une ligne pour chacune : « Touche [[nom]] : ce qui change, en une phrase ». Aucune : « Ne touche aucune règle. » Si l'humain a changé la règle elle-même, crée plutôt la décision qui la remplace.",
-       "Which rules does this report affect, in their text or in their reason, even said with other words? Add one line to it for each: “Affects [[name]]: what changes, in one sentence”. None: “Affects no rule.” If the human changed the rule itself, create the decision that replaces it instead.")
+    t!("Quelles règles ce compte rendu touche-t-il, dans leur texte ou dans leur raison, même dit avec d'autres mots ? Ajoute-lui une ligne pour chacune : « Touche [[nom]] : ce qui change, en une phrase ». Aucune : « Aucune règle trouvée. » Si l'humain a changé la règle elle-même, crée plutôt la décision qui la remplace.",
+       "Which rules does this report affect, in their text or in their reason, even said with other words? Add one line to it for each: “Affects [[name]]: what changes, in one sentence”. None: “No rule found.” If the human changed the rule itself, create the decision that replaces it instead.")
 }
 
 /// Les comptes rendus écrits avant que l'outil ne pose la question, les plus récents d'abord.

@@ -2,7 +2,7 @@
 //!
 //! Un compte rendu dément une règle avec d'autres mots qu'elle : les comparer mot à mot en manque la moitié.
 //! Celui qui l'écrit, lui, sait quelle règle il touche. Il le note une fois, en clair :
-//! « Touche [[regle]] : ce qui change », ou « Ne touche aucune règle ». Un simple [[lien]] compte aussi.
+//! « Touche [[regle]] : ce qui change », ou « Aucune règle trouvée ». Un simple [[lien]] compte aussi.
 
 use crate::memoire::{Memoire, Trouvaille};
 use crate::note::Note;
@@ -20,7 +20,7 @@ const POUR_UNE_AUTRE: usize = 1;
 const REGLES_DITES: usize = 100;
 
 static TOUCHE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[\s>*_-]*(?i:touche|affects)\b[\s*_:]*((?:\[\[[^\]]+\]\][\s,]*(?:et\b|and\b)?\s*)+)[\s*_:.]*(.*)$").unwrap());
-static AUCUNE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^[\s>*_-]*(?:ne touche aucune r[èe]gle|affects no rule)\b").unwrap());
+static AUCUNE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^[\s>*_-]*(?:aucune r[èe]gle trouv(?:é|e)e|ne touche aucune r[èe]gle|no rule found|affects no rule)\b").unwrap());
 static LIEN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[\[([^\]|]+)[^\]]*\]\]").unwrap());
 static RAISON: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(raisons?|parce que|car|puisque|a cause|faute de|tant que|because|reasons?|since|due to|as long as)\b").unwrap());
 
@@ -189,6 +189,6 @@ mod tests {
             assert_eq!((c[1].trim(), &c[2]), (cibles, dit), "{ligne}");
         }
         assert!(!TOUCHE.is_match("On touche [[a]]") && !TOUCHE.is_match("Touche pas à ça"));
-        assert!(AUCUNE.is_match("- Ne touche aucune règle.") && AUCUNE.is_match("Affects no rule"));
+        assert!(AUCUNE.is_match("- Ne touche aucune règle.") && AUCUNE.is_match("Aucune règle trouvée.") && AUCUNE.is_match("No rule found.") && AUCUNE.is_match("Affects no rule"));
     }
 }

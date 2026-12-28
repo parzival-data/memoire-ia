@@ -279,3 +279,22 @@ fn ce_qui_vient_d_apparaitre_ou_de_casser_se_montre_d_abord() {
     assert!(place("z-neuve.md") < place("z-cassee.md") && place("z-cassee.md") < place("notes/a"), "{r}");
     assert!(r.contains("autres : ajoute --max"), "{r}");
 }
+
+/// Toucher une note déjà trop longue ne fait pas passer cette vieille alerte devant les autres.
+#[test]
+fn une_ancienne_alerte_ne_passe_pas_pour_nouvelle() {
+    let e = Essai::nouveau("ancienne-alerte");
+    e.projet("p", &[], &[]);
+    let long = "Un mot de plus. ".repeat(900);
+    for n in ["a", "b", "c", "d", "e"] {
+        e.note(&format!("p/notes/{n}"), "", &long);
+    }
+    e.commit("p");
+    let alerte = || e.lancer("p", &["verifier"]).1.lines().find(|l| l.contains("à découper")).unwrap().to_string();
+    let avant = alerte();
+    assert!(avant.contains("(notes/a.md, notes/b.md, notes/c.md, …)"), "{avant}");
+    e.ecrire("p/notes/e.md", &(e.lire("p/notes/e.md") + "\nEncore un.\n"));
+    assert_eq!(alerte(), avant);
+    e.note("p/notes/f", "", &long);
+    assert!(alerte().contains("(notes/f.md, "), "{}", alerte());
+}

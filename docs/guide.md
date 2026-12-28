@@ -245,6 +245,8 @@ Aucun fichier existant n'est remplacé : `installer` affiche ce qu'il manque dan
 
 **Sans rien installer** : un `memoire.toml` de deux lignes, `[projet]` et `nom = "…"`, suffit pour `chercher`, `verifier` et le reste. `memoire examiner` propose la suite, dont le sens des marques d'un registre (✅, 🟡…). Pour ne rien ajouter du tout au projet, [lis-le depuis une couche](relier-des-projets.md#lire-un-projet-sans-rien-y-écrire).
 
+**L'outil est trop lourd pour ce projet ?** Il peut garder sa propre façon de faire et rester relié : [une mémoire sur mesure](memoire-sur-mesure.md).
+
 **Des notes gardées ailleurs exprès** ne sont pas des liens cassés : `absentes = ["contrat", "prive/"]` sous `[controles]`.
 
 Dans Codex, accepte une fois le contrôle automatique avec `/hooks`.
@@ -268,7 +270,7 @@ Tu peux sauter des versions : le passage direct a été essayé depuis la 0.5.0,
 Touche [[machines]] : plus personne à déranger au-dessus.
 ```
 
-ou `Ne touche aucune règle.` En anglais : `Affects [[machines]]: …` et `Affects no rule.` Tu n'as rien à demander : quand l'IA a écrit dans le dossier `journal`, le contrôle de fin de réponse lui montre les règles en vigueur avec leur raison, une fois par conversation.
+ou `Aucune règle trouvée.` En anglais : `Affects [[machines]]: …` et `No rule found.` Tu n'as rien à demander : quand l'IA a écrit dans le dossier `journal`, le contrôle de fin de réponse lui montre les règles en vigueur avec leur raison, une fois par conversation.
 
 Ensuite, `chercher`, `lire` et `fiche` montrent cette ligne sous la règle, et `verifier` signale la règle à relire. `memoire revu <règle>` éteint ce signal si elle tient encore. Si elle a changé, crée la décision qui la remplace.
 
@@ -303,7 +305,7 @@ decisions = 10   # décisions ou règles nouvelles : audit complet
 
 **Noms réservés dans un en-tête :** `type`, `titre`, `resume`, `statut`, `maj`, `verifie`, `revoir_le`, `doute`, `sujets`, `aliases`, `id`, `theme`, `preuves`, `valide_par`, `decide_par`, `origine`, `depend_de`, `remplace`, `contredit`, `cite`, `remplacee_par`, `chiffres`, `calcules`, et ceux que l'outil remplit, `relu_avec`, `jamais_relu` et `texte_valide`. Dans un projet en anglais, leurs traductions le sont aussi, comme `status` ou `depends_on`. `a_partir_de` est gardé pour une version future. Tout autre champ est à toi : l'outil le conserve et ne lui donne aucun sens. Si une version devait en réserver un de plus, ses notes de publication le diraient, et un nom commençant par `x_` ne sera jamais pris.
 
-**Lignes lues dans un compte rendu :** `Touche [[règle]] : …` et `Ne touche aucune règle`, ou `Affects [[rule]]: …` et `Affects no rule`.
+**Lignes lues dans un compte rendu :** `Touche [[règle]] : …` et `Aucune règle trouvée`, ou `Affects [[rule]]: …` et `No rule found`.
 
 **Codes de sortie :** 0 si tout va bien, 1 si `verifier` ou `fin` trouve quelque chose à corriger, 2 si la demande est impossible (commande inconnue, note introuvable, réglage illisible).
 

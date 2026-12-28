@@ -1,6 +1,6 @@
 # Relier des projets
 
-Tes projets n'ont pas besoin d'avoir installé l'outil : une couche sait [lire un projet tel qu'il est](#lire-un-projet-sans-rien-y-écrire). Pour donner sa propre mémoire à un projet, vois la [présentation](../README.fr.md) et le [guide](guide.md).
+Tes projets n'ont pas besoin d'avoir installé l'outil : une couche sait [lire un projet tel qu'il est](#lire-un-projet-sans-rien-y-écrire). Pour donner sa propre mémoire à un projet, vois la [présentation](../README.fr.md) et le [guide](guide.md). Pour lui donner une mémoire à sa façon, sans perdre le lien : [une mémoire sur mesure](memoire-sur-mesure.md).
 
 ## Pourquoi
 
@@ -60,7 +60,7 @@ Pour lire ou contrôler un seul de ces projets sans quitter la couche : `memoire
 
 ## Lire un projet sans rien y écrire
 
-Un projet partagé, ou qui a déjà sa façon de faire, se relie sans aucun fichier ajouté chez lui. Son bloc `[[projets]]` suffit : ses fichiers Markdown sont ses notes.
+Un projet partagé, ou qui a déjà sa façon de faire, se relie sans aucun fichier ajouté chez lui. Son bloc `[[projets]]` suffit : ses fichiers Markdown sont ses notes. S'il n'a pas de Markdown, vois [comment construire un pont](memoire-sur-mesure.md#construire-un-pont).
 
 S'il a un registre, un journal ou ses propres mots, garde ses réglages dans la couche :
 
