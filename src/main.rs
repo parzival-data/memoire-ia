@@ -10,14 +10,16 @@ mod installation;
 mod memoire;
 mod note;
 mod objet;
+mod renommage;
 mod texte;
 mod vocabulaire;
 
 use couche::*;
 use memoire::*;
 use note::{Note, lire_entete, modifier_entete};
+use renommage::Parti;
 use serde_json::{Value, json};
-use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
@@ -901,6 +903,7 @@ fn noms_nouveaux(racine: &Path) -> Resultat<Vec<String>> {
 fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     let mut constats = mem.verifier(Some(date_du_jour()), None)?;
     constats.extend(pas_encore_commites(mem));
+    constats.extend(fichiers_changes(mem, d.option("depuis")));
     for (nom, manque) in installation::manques(&mem.racine).into_iter().filter(|_| !mem.config.dehors) {
         constats.push(Constat { erreur: false, ou: nom.into(), message: format!("{manque}. « memoire installer . » affiche quoi ajouter") });
     }
@@ -943,6 +946,22 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     let liste: Vec<Value> = constats.iter().map(|c| json!({"niveau": c.niveau(), "ou": c.ou, "message": c.message})).collect();
     montrer(s, d, json!({"constats": liste, "changement": changement}), l.join("\n"));
     Ok((erreurs > 0) as u8)
+}
+
+/// Les fichiers cités ou donnés en preuve qui ont bougé depuis un commit, le dernier par défaut.
+fn fichiers_changes(mem: &Memoire, reference: &str) -> Vec<Constat> {
+    let depuis = if reference.is_empty() { "HEAD" } else { reference };
+    let Ok(base) = git(&mem.racine, &["merge-base", depuis, "HEAD"]) else { return vec![] };
+    let (Ok(noms), Ok(prefixe)) = (noms_changes(&mem.racine, &[base.trim()]), git(&mem.racine, &["rev-parse", "--show-prefix"])) else { return vec![] };
+    let noms: BTreeSet<String> = noms.into_iter().chain(noms_nouveaux(&mem.racine).unwrap_or_default()).collect();
+    let avant = Avant { mem, base: base.trim().into(), prefixe: prefixe.trim().into() };
+    let avis = |ou: String, message: String| Constat { erreur: false, ou, message };
+    let mut sortie: Vec<Constat> = renommage::citations(mem, &partis(&avant, &noms), &hors_notes(mem), |n| libre(mem, n)).iter().map(|c| {
+        let aide = if c.corrigee.is_some() && !mem.config.dehors { ". « memoire fin » le corrige" } else { "" };
+        avis(format!("{}:{}", c.chemin, c.ligne), c.dire() + aide)
+    }).collect();
+    sortie.extend(preuves_modifiees(&avant, &noms).into_iter().map(|(n, p)| avis(n, format!("à revérifier : sa preuve {p} a changé"))));
+    sortie
 }
 
 /// Les notes dont une dépendance a changé depuis le dernier commit, quand aucune empreinte ne permet encore de le dire.
@@ -1090,8 +1109,14 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
     let Ok((noms, base, prefixe, mut suivi)) = depuis_la_derniere_fois(&mem) else {
         return fin_sans_git(d, mem, &session, s);
     };
-    let ecrit = retenir_versions(&Avant { mem: &mem, base: base.clone(), prefixe: prefixe.clone() }, &noms)?;
-    if tenir_les_dates(&Avant { mem: &mem, base: base.clone(), prefixe: prefixe.clone() }, &noms)? || ecrit {
+    if retenir_versions(&Avant { mem: &mem, base: base.clone(), prefixe: prefixe.clone() }, &noms)? {
+        mem = Memoire::ouvrir(&d.racine)?;
+    }
+    let (corrigees, renommes, restent) = suivre_renommages(&Avant { mem: &mem, base: base.clone(), prefixe: prefixe.clone() }, &noms)?;
+    if !corrigees.is_empty() {
+        mem = Memoire::ouvrir(&d.racine)?;
+    }
+    if tenir_les_dates(&Avant { mem: &mem, base: base.clone(), prefixe: prefixe.clone() }, &noms.union(&corrigees).cloned().collect())? {
         mem = Memoire::ouvrir(&d.racine)?;
     }
     let avant = Avant { mem: &mem, base, prefixe };
@@ -1144,6 +1169,18 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
         }
     }
     raisons.extend(dire_erreurs(&erreurs, " dans les notes que tu as modifiées, ou à cause d'un fichier que tu as modifié"));
+    if !renommes.is_empty() {
+        raisons.push(format!("Des fichiers ont changé de nom. L'outil a corrigé leur chemin dans ces notes, dis-le à l'humain en une phrase :\n{}", quelques(&renommes)));
+    }
+    let restent: Vec<String> = restent.into_iter().filter(|x| suivi.premiere_fois(&format!("parti:{session}:{x}"))).collect();
+    if !restent.is_empty() {
+        raisons.push(format!("Des textes citent un fichier que tu viens de déplacer ou de supprimer. Corrige chacun, ou écris qu'il a disparu :\n{}", quelques(&restent)));
+    }
+    let entieres: Vec<String> = preuves_modifiees(&avant, &noms).into_iter().filter(|(n, p)| suivi.premiere_fois(&format!("preuve:{session}:{n}:{p}")))
+        .map(|(n, p)| format!("- {n} s'appuie sur {p}")).collect();
+    if !entieres.is_empty() {
+        raisons.push(format!("Tu as modifié un fichier qui sert de preuve entière. Vérifie que ces notes restent vraies :\n{}", quelques(&entieres)));
+    }
     raisons.extend(dire_doutes(&mem, &mut suivi, &session, |amont| notes.contains(amont.fichier())));
     raisons.extend(dire_validees(&validees));
     if noms.contains("memoire.toml") {
@@ -1377,6 +1414,96 @@ fn retenir_versions(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
         }
     }
     Ok(ecrit)
+}
+
+/// Les fichiers qui étaient là avant et qui n'y sont plus, avec leur nouveau chemin s'il se retrouve.
+fn partis(avant: &Avant, noms: &BTreeSet<String>) -> Vec<Parti> {
+    let racine = &avant.mem.racine;
+    let la = |n: &str| std::fs::symlink_metadata(racine.join(n)).is_ok();
+    if avant.base.is_empty() || noms.iter().all(|n| la(n)) {
+        return vec![];
+    }
+    let Ok(liste) = git(racine, &["ls-tree", "-r", &avant.base]) else { return vec![] };
+    let connus: HashMap<&str, &str> = liste.lines().filter_map(|l| l.split_once('\t')).filter_map(|(infos, nom)| Some((nom, infos.split(' ').nth(2)?))).collect();
+    let anciens: Vec<(String, String)> = noms.iter().filter(|n| !la(n) && !n.starts_with("index/")).filter_map(|n| Some((n.clone(), connus.get(n.as_str())?.to_string()))).collect();
+    let nouveaux: Vec<&str> = noms.iter().map(String::as_str).filter(|n| la(n) && !connus.contains_key(n) && racine.join(n).is_file()).collect();
+    let mut contenus = vec![];
+    for paquet in nouveaux.chunks(50) {
+        if let Ok(l) = git(racine, &[&["hash-object", "--"], paquet].concat()) {
+            contenus.extend(paquet.iter().zip(l.lines()).map(|(n, h)| (n.to_string(), h.to_string())));
+        }
+    }
+    renommage::associer(&anciens, &contenus)
+}
+
+/// ETAT.md se corrige comme une note. Les règles du projet se lisent seulement : un humain les valide.
+fn hors_notes(mem: &Memoire) -> Vec<Note> {
+    ["ETAT.md", "AGENTS.md", "CLAUDE.md", "README.md"].iter().filter_map(|n| Note::analyser(&mem.racine, n.to_string(), &mem.config.mots).ok()).collect()
+}
+
+/// Une note que l'outil peut corriger sans défaire l'accord de l'humain.
+fn libre(mem: &Memoire, n: &Note) -> bool {
+    let humaine = mem.config.genre(&n.genre()).is_some_and(|g| g.humain) && n.statut() == "valide";
+    !["AGENTS.md", "CLAUDE.md", "README.md"].contains(&n.chemin.as_str()) && (!humaine || n.champs.texte("texte_valide") == n.empreinte_validee())
+}
+
+/// Corrige dans les notes le chemin d'un fichier renommé, quand il n'y a aucun doute. Rend les notes écrites, ce qui a été fait et ce qui reste à voir.
+fn suivre_renommages(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<(BTreeSet<String>, Vec<String>, Vec<String>)> {
+    let mem = avant.mem;
+    let trouvees = renommage::citations(mem, &partis(avant, noms), &hors_notes(mem), |n| libre(mem, n));
+    let mut par_note: BTreeMap<&str, Vec<&renommage::Citation>> = BTreeMap::new();
+    for c in trouvees.iter().filter(|c| c.corrigee.is_some()) {
+        par_note.entry(&c.chemin).or_default().push(c);
+    }
+    let restent = trouvees.iter().filter(|c| c.corrigee.is_none()).map(|c| format!("- {}:{} {}", c.chemin, c.ligne, c.dire())).collect();
+    if par_note.is_empty() {
+        return Ok((BTreeSet::new(), vec![], restent));
+    }
+    for (chemin, citations) in &par_note {
+        let lignes: Vec<(usize, &str, &str)> = citations.iter().map(|c| (c.ligne, c.avant.as_str(), c.corrigee.as_deref().unwrap())).collect();
+        note::modifier_lignes(&mem.racine.join(chemin), &lignes)?;
+    }
+    // Un chemin corrigé ne change pas le sens : la validation tient, et les notes qui en dépendent restent relues.
+    let apres = Memoire::ouvrir(&mem.racine)?;
+    for n in apres.notes.iter().filter(|n| !n.est_objet()) {
+        let Some(ancien) = mem.numero(&n.chemin).map(|i| &mem.notes[i]) else { continue };
+        let mut champs = vec![];
+        if par_note.contains_key(n.chemin.as_str()) && !ancien.champs.texte("texte_valide").is_empty() && ancien.champs.texte("texte_valide") == ancien.empreinte_validee() {
+            champs.push(("texte_valide", n.empreinte_validee()));
+        }
+        let mut relues = n.relu_avec();
+        for (vieux, neuf) in ancien.relation("depend_de").zip(n.relation("depend_de")) {
+            let Some(r) = relues.iter_mut().find(|r| r.0 == cle_relue(vieux)) else { continue };
+            r.0 = cle_relue(neuf);
+            if let (Some(a), Some(b)) = (mem.amont(ancien, vieux), apres.amont(n, neuf))
+                && par_note.contains_key(b.fichier()) && version(ancien, vieux, a) == r.1
+            {
+                r.1 = version(n, neuf, b);
+            }
+        }
+        if relues != n.relu_avec() {
+            champs.push(("relu_avec", liste_relu(&relues)));
+        }
+        if !champs.is_empty() {
+            let champs: Vec<(&str, &str)> = champs.iter().map(|(c, v)| (*c, v.as_str())).collect();
+            modifier_entete(&apres.racine.join(&n.chemin), &apres.config.mots, &champs)?;
+        }
+    }
+    let faits = trouvees.iter().filter(|c| c.corrigee.is_some()).map(|c| format!("- {}:{} : {} devient {}", c.chemin, c.ligne, c.ancien, c.nouveau)).collect();
+    Ok((par_note.keys().map(|c| c.to_string()).collect(), faits, restent))
+}
+
+/// Les notes dont une preuve est un fichier entier qui vient d'être modifié, sans qu'elles le soient.
+fn preuves_modifiees(avant: &Avant, noms: &BTreeSet<String>) -> Vec<(String, String)> {
+    let mem = avant.mem;
+    let mut en_cours = noms_changes(&mem.racine, &["HEAD"]).unwrap_or_default();
+    en_cours.extend(noms_nouveaux(&mem.racine).unwrap_or_default());
+    // Une note écrite avec la preuve, ou après elle, en tient compte.
+    let connu = |n: &Note, p: &String| if en_cours.contains(p) { en_cours.contains(&n.chemin) } else { noms.contains(&n.chemin) };
+    mem.temoins(noms).into_iter().filter(|n| !n.finie()).flat_map(|n| {
+        renommage::preuves_entieres(n).into_iter().filter(|p| noms.contains(p) && !connu(n, p) && mem.racine.join(p).is_file() && avant.fichier(p).is_some())
+            .map(|p| (n.chemin.clone(), p)).collect::<Vec<_>>()
+    }).collect()
 }
 
 /// Ce qui a déjà été dit sur cette machine, gardé dans le dossier de Git : un rappel ne se répète pas.

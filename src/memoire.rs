@@ -1404,6 +1404,13 @@ impl Memoire {
                 dire(self.config.liens_casses == "erreur", &ou, format!("lien cassé [[{nom}]]"));
             }
         }
+        for (nom, titre, ligne) in n.titres_vises.iter().filter(|x| !externe(&x.0)) {
+            if let [i] = self.resoudre(nom, Some(n))[..]
+                && !self.notes[i].est_objet() && !self.notes[i].a_le_titre(titre)
+            {
+                dire(false, &format!("{ici}:{ligne}"), format!("[[{nom}#{titre}]] : ce titre n'est pas dans {}", self.notes[i].chemin));
+            }
+        }
         if n.texte.contains("\n<<<<<<< ") && n.texte.contains("\n>>>>>>> ") {
             dire(true, ici, "fusion Git inachevée : choisis entre les deux versions, puis retire les marques".into());
         }

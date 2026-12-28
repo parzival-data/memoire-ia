@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installe le programme « memoire » sous Linux ou Mac, sans rien compiler. La somme de contrôle est vérifiée avant.
 set -eu
-VERSION="${MEMOIRE_VERSION:-0.6.0}"
+VERSION="${MEMOIRE_VERSION:-0.7.0}"
 SOURCE="${MEMOIRE_SOURCE:-https://github.com/parzival-data/memoire-ia/releases/download/v$VERSION}"
 DOSSIER="${MEMOIRE_DOSSIER:-$HOME/.local/bin}"
 

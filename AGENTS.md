@@ -1,6 +1,6 @@
 # Règles pour toute IA qui travaille sur cet outil
 
-- `src/` : le programme. `texte` (mots, dates), `note` (lire une note), `objet` (lignes de tableau), `fonction` (une fonction dans un fichier de code), `vocabulaire` (mots du projet, sens commun), `memoire` (recherche et contrôles), `couche` (projets reliés, thèmes), `index` (pages calculées), `examiner` (projet existant), `installation`, `main` (commandes).
+- `src/` : le programme. `texte` (mots, dates), `note` (lire une note), `objet` (lignes de tableau), `fonction` (une fonction dans un fichier de code), `vocabulaire` (mots du projet, sens commun), `memoire` (recherche et contrôles), `couche` (projets reliés, thèmes), `renommage` (fichiers cités qui changent de nom), `index` (pages calculées), `examiner` (projet existant), `installation`, `main` (commandes).
 - `modele/` et `arbre-mere/` : ce que `memoire installer` dépose. Ils sont intégrés au programme : recompile après un changement.
 - `exemple/` : une petite mémoire fictive, pour essayer les commandes. Rien d'un vrai projet n'y entre.
 - `tests/projet-0.5.0/` : une mémoire laissée par la 0.5.0, qui doit rester valide. Ne la modifie pas, corrige le programme.

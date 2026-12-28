@@ -332,6 +332,19 @@ fn remplacer(chemin: &Path, texte: &str) -> Resultat<()> {
     faire().map_err(|e: std::io::Error| format!("{} : {e}", chemin.display()))
 }
 
+/// Remplace des lignes, si elles sont encore telles qu'on les a lues.
+pub fn modifier_lignes(chemin: &Path, changees: &[(usize, &str, &str)]) -> Resultat<()> {
+    let _verrou = verrouiller(chemin);
+    let texte = lire_texte(chemin)?;
+    let mut lignes: Vec<&str> = texte.split('\n').collect();
+    for (k, avant, apres) in changees {
+        if lignes.get(k - 1) == Some(avant) {
+            lignes[k - 1] = apres;
+        }
+    }
+    remplacer(chemin, &lignes.join("\n"))
+}
+
 pub fn ecrire(chemin: &Path, texte: &str) -> Resultat<()> {
     let _verrou = verrouiller(chemin);
     remplacer(chemin, texte)
@@ -439,6 +452,8 @@ pub struct Note {
     pub theme: String,
     pub sections: Vec<Section>,
     pub liens: Vec<(String, usize)>,
+    /// Les liens vers un titre précis, `[[note#titre]]` : la note, le titre et la ligne.
+    pub titres_vises: Vec<(String, String, usize)>,
     pub relations: Vec<Relation>,
     /// Le sens commun du statut, quel que soit le mot du projet.
     pub sens: String,
@@ -524,6 +539,7 @@ impl Note {
             theme: String::new(),
             sections: vec![],
             liens: vec![],
+            titres_vises: vec![],
             relations: vec![],
             taille: tokens(texte),
             texte: texte.trim().into(),
@@ -653,6 +669,14 @@ impl Note {
     }
 
     /// Une section, ou à défaut un théorème, une définition ou un encadré, d'après un bout de son titre.
+    /// Vrai si un lien « note#titre » mène quelque part : un titre, son ancre, un repère `<a id>` ou un bloc `^nom`.
+    pub fn a_le_titre(&self, titre: &str) -> bool {
+        let lettres = |x: &str| sans_accents(x).chars().filter(|c| c.is_alphanumeric()).collect::<String>();
+        let dernier = titre.rsplit('#').next().unwrap().trim(); // Obsidian écrit « note#partie#sous-partie »
+        self.passage(dernier).is_some() || self.sections.iter().any(|s| lettres(&s.titre) == lettres(dernier))
+            || self.texte.contains(dernier) && [format!("id=\"{dernier}\""), format!("name=\"{dernier}\""), dernier.to_string()].iter().any(|x| (x != dernier || x.starts_with('^')) && self.texte.contains(x.as_str()))
+    }
+
     pub fn passage(&self, nom: &str) -> Option<Section> {
         let copie = |s: &Section| Section { titre: s.titre.clone(), ligne: s.ligne, fin: s.fin, niveau: s.niveau };
         if let Some(s) = self.homonymes(nom).first() {
@@ -702,6 +726,7 @@ impl Note {
         let (mut champs, corps, incomprise) = analyser_entete(&lignes);
         mots.traduire(&mut champs);
         let (mut sections, mut liens): (Vec<Section>, Vec<(String, usize)>) = (vec![], vec![]);
+        let mut titres_vises = vec![];
         let statut_ecrit = ["statut", "status"].map(|c| champs.texte(c)).into_iter().find(|x| !x.is_empty()).unwrap_or_default();
         let mut dits: Vec<Dit> = Dit::lire(&statut_ecrit, true).into_iter().collect();
         let mut en_attente = pas_adoptee(&statut_ecrit);
@@ -746,6 +771,9 @@ impl Note {
                     let avant = m[1].split('|').next().unwrap().split('#').next().unwrap();
                     let cible = avant.trim_end_matches('\\').trim();
                     if !cible.is_empty() {
+                        if let Some((_, titre)) = m[1].split('|').next().unwrap().trim_end_matches('\\').split_once('#') {
+                            titres_vises.push((cible.into(), titre.trim().into(), i + 1));
+                        }
                         liens.push((cible.into(), i + 1));
                     }
                 }
@@ -803,6 +831,6 @@ impl Note {
         let genre = ou("type", "type");
         let sens = mots.statut(if genre.is_empty() { "note" } else { &genre }, &statut).map_or(statut, str::to_string);
         let taille = tokens(&texte);
-        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, relations, sens, taille, texte, ligne: 0, entree: false, remplacement_dit: String::new(), remplace_autre: false, actuelles: (vec![], false), dits, en_attente, remplacee_dite: false, type_du_dossier: false, sans_objets: None, objets: vec![] }
+        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, titres_vises, relations, sens, taille, texte, ligne: 0, entree: false, remplacement_dit: String::new(), remplace_autre: false, actuelles: (vec![], false), dits, en_attente, remplacee_dite: false, type_du_dossier: false, sans_objets: None, objets: vec![] }
     }
 }

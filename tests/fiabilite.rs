@@ -28,11 +28,11 @@ fn deux_ecritures_simultanees_ne_perdent_rien() {
 }
 
 #[test]
-fn une_note_supprimee_ou_renommee_se_voit() {
+fn une_note_supprimee_se_voit() {
     let e = projet("suppression");
     assert_eq!(e.fin("p"), "");
     e.commit("p");
-    std::fs::rename(e.chemin("p/notes/sol.md"), e.chemin("p/notes/terre.md")).unwrap();
+    std::fs::remove_file(e.chemin("p/notes/sol.md")).unwrap();
     let dit = e.fin("p");
     assert!(dit.contains("notes/semis.md cite « sol », supprimée ou renommée") && !dit.contains("pas la mémoire"), "{dit}");
 }
