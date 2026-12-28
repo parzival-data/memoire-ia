@@ -41,7 +41,7 @@ const CLES: [&str; 8] = ["type", "forme", "motif", "fichiers", "titre", "statut"
 
 impl Regle {
     pub fn lire(t: &toml::Value) -> Result<Regle, String> {
-        let table = t.as_table().ok_or("chaque [[objets]] est un bloc avec « type » et « motif »")?;
+        let table = t.as_table().ok_or(t!("chaque [[objets]] est un bloc avec « type » et « motif »", "each [[objets]] is a block with “type” and “motif”"))?;
         if let Some(cle) = table.keys().find(|c| !CLES.contains(&c.as_str())) {
             return Err(format!("[[objets]] : « {cle} » inconnu ({})", CLES.join(", ")));
         }
@@ -50,25 +50,25 @@ impl Regle {
         let entrees = match texte("forme").as_str() {
             "" | "tableau" => false,
             "journal" => true,
-            autre => return Err(format!("[[objets]] : forme « {autre} » inconnue, choisis tableau ou journal")),
+            autre => return Err(f!("[[objets]] : forme « {autre} » inconnue, choisis tableau ou journal", "[[objets]]: unknown forme “{autre}”, choose tableau or journal")),
         };
         if genre.is_empty() || (motif.is_empty() && !entrees) {
-            return Err("chaque [[objets]] doit avoir un « type » et un « motif »".into());
+            return Err(t!("chaque [[objets]] doit avoir un « type » et un « motif »", "each [[objets]] must have a “type” and a “motif”").into());
         }
         let (defaut, fichiers) = (texte("defaut"), crate::memoire::textes(table.get("fichiers")));
         if !defaut.is_empty() && !STATUTS.contains(&defaut.as_str()) {
-            return Err(format!("[[objets]] {genre} : defaut = « {defaut} », attendu {}", STATUTS.join(", ")));
+            return Err(f!("[[objets]] {genre} : defaut = « {defaut} », attendu {}", "[[objets]] {genre}: defaut = “{defaut}”, expected {}", STATUTS.join(", ")));
         }
         if entrees && fichiers.is_empty() {
-            return Err(format!("[[objets]] {genre} : un journal doit dire son fichier dans « fichiers »"));
+            return Err(f!("[[objets]] {genre} : un journal doit dire son fichier dans « fichiers »", "[[objets]] {genre}: a journal must give its file in “fichiers”"));
         }
         let statuts: Vec<(String, String)> = table.get("statuts").and_then(|v| v.as_table()).into_iter().flatten()
             .map(|(signe, v)| (signe.clone(), v.as_str().unwrap_or("").to_string())).collect();
         if let Some((signe, s)) = statuts.iter().find(|x| !STATUTS.contains(&x.1.as_str())) {
-            return Err(format!("[[objets]] {genre} : « {signe} » mène à « {s} », attendu {}", STATUTS.join(", ")));
+            return Err(f!("[[objets]] {genre} : « {signe} » mène à « {s} », attendu {}", "[[objets]] {genre}: “{signe}” leads to “{s}”, expected {}", STATUTS.join(", ")));
         }
         Ok(Regle {
-            motif: if motif.is_empty() { None } else { Some(Regex::new(&motif).map_err(|_| format!("[[objets]] {genre} : motif « {motif} » illisible"))?) },
+            motif: if motif.is_empty() { None } else { Some(Regex::new(&motif).map_err(|_| f!("[[objets]] {genre} : motif « {motif} » illisible", "[[objets]] {genre}: unreadable motif “{motif}”"))?) },
             entrees,
             defaut,
             fichiers,

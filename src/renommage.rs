@@ -225,9 +225,9 @@ pub fn citations(mem: &Memoire, partis: &[Parti], autres: &[Note], libre: impl F
 impl Citation {
     pub fn dire(&self) -> String {
         match self.nouveau.as_str() {
-            "" => format!("cite {}, qui n'existe plus", self.ancien),
-            n if n == self.ancien => format!("a changé de dossier : son lien vers {n} ne mène plus nulle part"),
-            n => format!("cite {}, sans doute devenu {n}", self.ancien),
+            "" => f!("cite {}, qui n'existe plus", "cites {}, which no longer exists", self.ancien),
+            n if n == self.ancien => f!("a changé de dossier : son lien vers {n} ne mène plus nulle part", "moved to another folder: its link to {n} leads nowhere"),
+            n => f!("cite {}, sans doute devenu {n}", "cites {}, probably now {n}", self.ancien),
         }
     }
 }

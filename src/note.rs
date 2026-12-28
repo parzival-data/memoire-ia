@@ -372,7 +372,7 @@ pub fn creer(chemin: &Path, texte: &str) -> Resultat<()> {
         fs::File::create_new(chemin)?.write_all(texte.as_bytes())
     };
     faire().map_err(|e: std::io::Error| match e.kind() {
-        std::io::ErrorKind::AlreadyExists => format!("{} existe déjà", chemin.display()),
+        std::io::ErrorKind::AlreadyExists => f!("{} existe déjà", "{} already exists", chemin.display()),
         _ => format!("{} : {e}", chemin.display()),
     })
 }

@@ -188,7 +188,7 @@ pub struct Fonction {
 
 /// La fonction de ce nom, ou la raison qui empêche de la suivre.
 pub fn trouver(fichier: &str, texte: &str, nom: &str) -> Result<Fonction, String> {
-    let l = langage(fichier).ok_or("langage non suivi")?;
+    let l = langage(fichier).ok_or(t!("langage non suivi", "language not supported"))?;
     let texte = texte.replace("\r\n", "\n");
     let lignes: Vec<&str> = texte.split('\n').collect();
     let nues: Vec<String> = sans_textes(&texte, l).into_iter().collect::<String>().split('\n').map(str::to_string).collect();
@@ -208,11 +208,11 @@ pub fn trouver(fichier: &str, texte: &str, nom: &str) -> Result<Fonction, String
     let larges = trouvees.clone();
     trouvees.retain(|x| !larges.iter().any(|y| y != x && y.0 <= x.0 && y.1 >= x.1));
     match trouvees[..] {
-        [] => Err(format!("fonction introuvable : {nom} n'est pas dans {fichier}")),
+        [] => Err(f!("fonction introuvable : {nom} n'est pas dans {fichier}", "function not found: {nom} is not in {fichier}")),
         [(a, b)] => Ok(Fonction { texte: lignes[a..=b].join("\n"), empreinte: empreinte(&compacter(&lignes[a..=b], &nues[a..=b], l)) }),
         _ => {
             let l: Vec<String> = trouvees.iter().map(|x| (x.0 + 1).to_string()).collect();
-            Err(format!("fonction ambiguë : {nom} est défini {} fois dans {fichier}, lignes {}. Précise « Classe.{nom} », ou cite un passage avec « :: »", l.len(), l.join(", ")))
+            Err(f!("fonction ambiguë : {nom} est défini {} fois dans {fichier}, lignes {}. Précise « Classe.{nom} », ou cite un passage avec « :: »", "ambiguous function: {nom} is defined {} times in {fichier}, lines {}. Write “Class.{nom}”, or quote a passage with “::”", l.len(), l.join(", ")))
         }
     }
 }

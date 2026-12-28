@@ -9,7 +9,17 @@ use std::fs;
 use std::path::Path;
 
 const ENTETE: &str = "<!-- Page calculée par memoire : ne pas modifier à la main. -->\n";
-const MARQUE: &str = "<!-- Page calculée";
+const ENTETE_EN: &str = "<!-- Page computed by memoire: do not edit by hand. -->\n";
+const MARQUES: [&str; 2] = ["<!-- Page calculée", "<!-- Page computed by memoire"];
+
+fn entete() -> &'static str {
+    t!(ENTETE, ENTETE_EN)
+}
+
+/// Vrai pour une page écrite par cet outil, dans l'une ou l'autre langue.
+fn calculee(texte: &str) -> bool {
+    MARQUES.iter().any(|m| texte.starts_with(m))
+}
 const SANS_TERMINAL: &str = "index/sans-terminal.md";
 type Pages = BTreeMap<String, String>;
 
@@ -81,18 +91,18 @@ pub fn pages_index(mem: &Memoire) -> Result<Pages, String> {
             let mut v = vedettes[e].clone();
             v.sort();
             let desc = resumes.get(e).cloned().unwrap_or_else(|| {
-                format!("dont {}", v.iter().take(3).map(|x| court(x.1, 40)).collect::<Vec<_>>().join(", "))
+                f!("dont {}", "including {}", v.iter().take(3).map(|x| court(x.1, 40)).collect::<Vec<_>>().join(", "))
             });
             let nom = e.rsplit('/').next().unwrap();
-            entrees.push(format!("- **[{nom}/]({})** ({}) : {}", lien(&page, &nom_page(e)), v.len(), court(&desc, 140)));
+            entrees.push(f!("- **[{nom}/]({})** ({}) : {}", "- **[{nom}/]({})** ({}): {}", lien(&page, &nom_page(e)), v.len(), court(&desc, 140)));
         }
         let mut siennes = directes.get(theme).cloned().unwrap_or_default();
         siennes.sort_by_key(|n| sans_accents(&n.titre));
         for n in siennes {
             let etiquette = n.etiquette();
             let suite = if etiquette.is_empty() { etiquette } else { format!(" · *{etiquette}*") };
-            let resume = if n.resume == n.titre { String::new() } else { format!(" : {}", court(&n.resume, 160)) };
-            let doute = if mem.en_doute(n) { " · ⚠ à vérifier" } else { "" };
+            let resume = if n.resume == n.titre { String::new() } else { f!(" : {}", ": {}", court(&n.resume, 160)) };
+            let doute = if mem.en_doute(n) { t!(" · ⚠ à vérifier", " · ⚠ to check") } else { "" };
             entrees.push(format!("- [{}]({}){suite}{doute}{resume}", n.titre, lien(&page, &n.chemin)));
         }
         let lots = paginer(entrees, utile);
@@ -101,24 +111,23 @@ pub fn pages_index(mem: &Memoire) -> Result<Pages, String> {
         for (i, lot) in lots.iter().enumerate() {
             let titre = if theme.is_empty() { &mem.config.nom } else { *theme };
             let part = if lots.len() > 1 { format!(" ({}/{})", i + 1, lots.len()) } else { String::new() };
-            let mut lignes = vec![format!("{ENTETE}# {titre}{part}")];
+            let mut lignes = vec![format!("{}# {titre}{part}", entete())];
             if !theme.is_empty() {
                 lignes.push(format!("[Remonter]({})", lien(&page, &nom_page(parent(theme)))));
             } else {
                 if !mem.config.resume.is_empty() {
                     lignes.push(mem.config.resume.clone());
                 }
-                lignes.push(format!(
-                    "{} notes. Tu connais le nom d'une notion : [lexique]({}). À trancher ou à vérifier : [contrôles]({}). Pour écrire sans le programme : [marche à suivre]({}).",
+                lignes.push(f!("{} notes. Tu connais le nom d'une notion : [lexique]({}). À trancher ou à vérifier : [contrôles]({}). Pour écrire sans le programme : [marche à suivre]({}).", "{} notes. You know the name of a concept: [glossary]({}). To settle or to check: [checks]({}). To write without the program: [how to]({}).",
                     actives.len(), lien(&page, "index/lexique.md"), lien(&page, "index/controles.md"), lien(&page, SANS_TERMINAL)));
                 if couche {
-                    lignes.push(format!("Autres projets : [catalogue]({}), [thèmes communs]({}).",
+                    lignes.push(f!("Autres projets : [catalogue]({}), [thèmes communs]({}).", "Other projects: [catalogue]({}), [shared themes]({}).",
                                         lien(&page, "index/projets.md"), lien(&page, "index/communs.md")));
                 }
             }
             if let Some(suivant) = lots.get(i + 1) {
                 let mot = suivant[0].split_once('[').and_then(|x| x.1.split_once(']')).map_or("", |x| x.0);
-                lignes.push(format!("[Suite, à partir de « {mot} »]({})", lien(&page, &nom(i + 1))));
+                lignes.push(f!("[Suite, à partir de « {mot} »]({})", "[Next, starting from “{mot}”]({})", lien(&page, &nom(i + 1))));
             }
             pages.insert(nom(i), format!("{}\n\n{}\n", lignes.join("\n\n"), lot.join("\n")));
         }
@@ -135,10 +144,10 @@ pub fn pages_index(mem: &Memoire) -> Result<Pages, String> {
 /// Comment écrire une note sans le programme. Hors d'AGENTS.md, pour ne rien coûter à ceux qui l'ont.
 fn sans_terminal(mem: &Memoire) -> String {
     let types: Vec<String> = mem.config.types.iter().map(|g| {
-        let statut = if g.humain { format!(", avec `statut: {}` : un humain valide", mem.config.mots.mot_statut(&g.nom, "propose")) } else { String::new() };
-        format!("- `{}` dans `{}/`{statut}", g.nom, g.dossier.trim_matches('/'))
+        let statut = if g.humain { f!(", avec `statut: {}` : un humain valide", ", with `status: {}`: a human approves", mem.config.mots.mot_statut(&g.nom, "propose")) } else { String::new() };
+        f!("- `{}` dans `{}/`{statut}", "- `{}` in `{}/`{statut}", g.nom, g.dossier.trim_matches('/'))
     }).collect();
-    format!("{ENTETE}# Écrire sans le programme
+    f!("{ENTETE}# Écrire sans le programme
 
 1. Cherche d'abord la note qui existe : [accueil](accueil.md), [lexique](lexique.md). Un `⚠` signale une note douteuse.
 2. Relis le fichier juste avant de le modifier : une autre IA a pu y toucher. Ne change que ton passage.
@@ -161,6 +170,29 @@ sujets: [un, deux]
 Types de ce projet :
 
 {}
+", "{ENTETE_EN}# Writing without the program
+
+1. First look for the note that already exists: [home](accueil.md), [glossary](lexique.md). A `⚠` marks a doubtful note.
+2. Read the file again just before changing it: another AI may have touched it. Change only your passage.
+3. Set `updated` to today's date. Never mark a note as approved, and do not touch `relu_avec`, `texte_valide` or `index/`.
+4. Open the notes that cite the one you changed, and fix them or tell the human they need a review.
+5. Tell the human that the checks did not run: “memoire check” will do it.
+
+A new note is called `<folder>/<short-name>.md` and starts like this:
+
+```
+---
+type: note
+summary: \"One sentence.\"
+updated: YYYY-MM-DD
+topics: [one, two]
+---
+# Title
+```
+
+Types of this project:
+
+{}
 ", types.join("\n"))
 }
 
@@ -168,9 +200,9 @@ fn catalogue(mem: &Memoire) -> String {
     let lignes: Vec<String> = mem.config.projets(&mem.racine).iter().map(|p| {
         let themes = if p.themes.is_empty() { String::new() } else { format!(" ({})", p.themes.join(", ")) };
         let depot = if p.depot.is_empty() { String::new() } else { format!(" · {}", p.depot) };
-        format!("- **{}**{themes} : {}{depot}", p.nom, p.resume)
+        f!("- **{}**{themes} : {}{depot}", "- **{}**{themes}: {}{depot}", p.nom, p.resume)
     }).collect();
-    format!("{ENTETE}# Projets reliés\n\nPour citer une note d'un autre projet : `projet:nom-de-la-note`.\n\n{}\n", lignes.join("\n"))
+    f!("{ENTETE}# Projets reliés\n\nPour citer une note d'un autre projet : `projet:nom-de-la-note`.\n\n{}\n", "{ENTETE_EN}# Linked projects\n\nTo cite a note of another project: `project:note-name`.\n\n{}\n", lignes.join("\n"))
 }
 
 /// Une page par thème présent dans plusieurs projets. Rien s'il manque la copie d'un projet.
@@ -186,7 +218,7 @@ fn pages_communes(mem: &Memoire) -> Result<Option<Pages>, String> {
     let (mut pages, mut sommaire) = (Pages::new(), vec![]);
     for (theme, projets) in noeuds.iter().filter(|x| x.1.len() > 1) {
         let page = format!("index/communs/{}.md", slug(theme));
-        let mut lignes = vec![format!("{ENTETE}# {theme}")];
+        let mut lignes = vec![format!("{}# {theme}", entete())];
         let definition = mem.config.section("themes").find(|t| t.0 == theme).and_then(|t| t.1.get("definition")).and_then(|d| d.as_str());
         lignes.extend(definition.filter(|d| !d.is_empty()).map(str::to_string));
         for (projet, notes) in projets {
@@ -196,25 +228,25 @@ fn pages_communes(mem: &Memoire) -> Result<Option<Pages>, String> {
                     "" => nom,
                     depot => format!("[{nom}]({depot}/blob/HEAD/{})", n.chemin.replace(' ', "%20")),
                 };
-                format!("- {nom} : {}", court(&n.resume, 120))
+                f!("- {nom} : {}", "- {nom}: {}", court(&n.resume, 120))
             }).collect();
             if notes.len() > 8 {
-                l.push(format!("- … {} de plus", notes.len() - 8));
+                l.push(f!("- … {} de plus", "- … {} more", notes.len() - 8));
             }
             if l.is_empty() {
-                l.push("Tout le projet porte sur ce thème.".into());
+                l.push(t!("Tout le projet porte sur ce thème.", "The whole project is about this theme.").into());
             }
             lignes.push(format!("## {projet}\n\n{}", l.join("\n")));
         }
         let noms: Vec<&str> = projets.keys().map(String::as_str).collect();
-        sommaire.push(format!("- [{theme}]({}) : {}", lien("index/communs.md", &page), noms.join(", ")));
+        sommaire.push(f!("- [{theme}]({}) : {}", "- [{theme}]({}): {}", lien("index/communs.md", &page), noms.join(", ")));
         pages.insert(page, lignes.join("\n\n") + "\n");
     }
     let lots = paginer(sommaire, mem.config.budget("page").saturating_sub(150));
     for (i, lot) in lots.iter().enumerate() {
         let suite = if i + 1 < lots.len() { format!("\n\n[Suite](communs.p{}.md)", i + 2) } else { String::new() };
         let nom = if i == 0 { "index/communs.md".into() } else { format!("index/communs.p{}.md", i + 1) };
-        pages.insert(nom, format!("{ENTETE}# Thèmes communs à plusieurs projets\n\n{}{suite}\n", lot.join("\n")));
+        pages.insert(nom, f!("{ENTETE}# Thèmes communs à plusieurs projets\n\n{}{suite}\n", "{ENTETE_EN}# Themes shared by several projects\n\n{}{suite}\n", lot.join("\n")));
     }
     Ok(Some(pages))
 }
@@ -233,7 +265,7 @@ impl Lexique<'_> {
         for mot in groupe.iter().flat_map(|c| &self.cles[c]) {
             let notes: Vec<&&Note> = self.mots[mot].values().collect();
             let liens: Vec<String> = notes.iter().take(5).map(|n| format!("[{}]({})", n.id, lien(page, &n.chemin))).collect();
-            let reste = if notes.len() > 5 { format!(" et {} autres", notes.len() - 5) } else { String::new() };
+            let reste = if notes.len() > 5 { f!(" et {} autres", " and {} others", notes.len() - 5) } else { String::new() };
             sortie.push(format!("- {mot} → {}{reste}", liens.join(", ")));
         }
         sortie.join("\n")
@@ -257,13 +289,13 @@ impl Lexique<'_> {
                 if !courts.is_empty() {
                     let nom = format!("{}_", &a[..commun]);
                     let page = format!("index/lexique/{nom}.md");
-                    pages.insert(page.clone(), format!("{ENTETE}{}\n", self.lignes(&courts, &page)));
+                    pages.insert(page.clone(), format!("{}{}\n", entete(), self.lignes(&courts, &page)));
                     self.sommaire.push(nom);
                 }
                 return;
             }
         }
-        pages.insert(page, format!("{ENTETE}{lignes}\n"));
+        pages.insert(page, format!("{}{lignes}\n", entete()));
         self.sommaire.push(prefixe.into());
     }
 }
@@ -294,8 +326,7 @@ fn lexique(actives: &[&Note], budget: usize, pages: &mut Pages) {
     if tokens(&parts.join(" ")) > budget {
         parts = l.sommaire; // les noms suffisent pour ouvrir la page
     }
-    pages.insert("index/lexique.md".into(), format!(
-        "{ENTETE}# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n{}\n", parts.join(" ")));
+    pages.insert("index/lexique.md".into(), f!("{ENTETE}# Lexique\n\nOuvre `index/lexique/<début>.md` avec le plus long début qui correspond, sans accent.\n\n{}\n", "{ENTETE_EN}# Glossary\n\nOpen `index/lexique/<beginning>.md` with the longest beginning that matches, without accents.\n\n{}\n", parts.join(" ")));
 }
 
 fn milliers(n: usize) -> String {
@@ -317,42 +348,42 @@ fn controles(mem: &Memoire, actives: &[&Note]) -> Result<String, String> {
     for n in actives {
         *par_type.entry(n.genre()).or_default() += 1;
     }
-    let types: Vec<String> = par_type.iter().map(|(t, c)| format!("{t} : {c}")).collect();
+    let types: Vec<String> = par_type.iter().map(|(t, c)| f!("{t} : {c}", "{t}: {c}")).collect();
     let mut lignes = vec![
-        format!("{ENTETE}# Contrôles"),
-        format!("{} notes actives, environ {} tokens au total. {}.", actives.len(),
+        f!("{ENTETE}# Contrôles", "{ENTETE_EN}# Checks"),
+        f!("{} notes actives, environ {} tokens au total. {}.", "{} active notes, about {} tokens in total. {}.", actives.len(),
                 milliers(actives.iter().map(|n| n.taille).sum()), types.join(", ")),
     ];
     let mut comptes: BTreeMap<String, (usize, BTreeMap<String, usize>)> = BTreeMap::new();
     for o in mem.objets() {
         let c = comptes.entry(o.genre()).or_default();
         c.0 += 1;
-        *c.1.entry(if o.statut().is_empty() { "sans statut".into() } else { o.statut().to_string() }).or_default() += 1;
+        *c.1.entry(if o.statut().is_empty() { t!("sans statut", "no status").into() } else { o.statut().to_string() }).or_default() += 1;
     }
     if !comptes.is_empty() {
         let l: Vec<String> = comptes.iter().map(|(genre, (total, statuts))| {
             let detail: Vec<String> = statuts.iter().map(|(s, c)| format!("{s} {c}")).collect();
-            format!("- {genre} : {total} ({})", detail.join(", "))
+            f!("- {genre} : {total} ({})", "- {genre}: {total} ({})", detail.join(", "))
         }).collect();
-        lignes.push(format!("## Objets des tableaux et des journaux ({})\n\n{}", mem.objets().len(), l.join("\n")));
+        lignes.push(f!("## Objets des tableaux et des journaux ({})\n\n{}", "## Items from tables and journals ({})\n\n{}", mem.objets().len(), l.join("\n")));
     }
     let tous: Vec<&Note> = actives.iter().copied().chain(mem.objets()).collect();
-    for (titre, statut) in [("Propositions à valider", "propose"), ("Questions ouvertes", "ouvert")] {
+    for (titre, statut) in [(t!("Propositions à valider", "Proposals to approve"), "propose"), (t!("Questions ouvertes", "Open questions"), "ouvert")] {
         let notes: Vec<&&Note> = tous.iter().filter(|n| n.statut() == statut).collect();
         if !notes.is_empty() {
             let mut l: Vec<String> = notes.iter().take(15)
-                .map(|n| format!("- [{}]({}) : {}", if n.est_objet() { &n.id } else { &n.titre }, lien(page, n.fichier()), court(&n.resume, 120))).collect();
+                .map(|n| f!("- [{}]({}) : {}", "- [{}]({}): {}", if n.est_objet() { &n.id } else { &n.titre }, lien(page, n.fichier()), court(&n.resume, 120))).collect();
             if notes.len() > 15 {
-                l.push(format!("- … {} de plus", notes.len() - 15));
+                l.push(f!("- … {} de plus", "- … {} more", notes.len() - 15));
             }
             lignes.push(format!("## {titre} ({})\n\n{}", notes.len(), l.join("\n")));
         }
     }
     let constats = mem.verifier(None, None)?;
     if !constats.is_empty() {
-        let mut l: Vec<String> = constats.iter().take(20).map(|c| format!("- {} · {} : {}", c.niveau(), c.ou, c.message)).collect();
+        let mut l: Vec<String> = constats.iter().take(20).map(|c| f!("- {} · {} : {}", "- {} · {}: {}", c.niveau_dit(), c.ou, c.message)).collect();
         if constats.len() > 20 {
-            l.push(format!("- … {} de plus : `verifier`", constats.len() - 20));
+            l.push(f!("- … {} de plus : `verifier`", "- … {} more: `check`", constats.len() - 20));
         }
         lignes.push(format!("## Anomalies ({})\n\n{}", constats.len(), l.join("\n")));
     }
@@ -360,8 +391,8 @@ fn controles(mem: &Memoire, actives: &[&Note]) -> Result<String, String> {
         .map(|n| (n.champs.texte("revoir_le"), n)).collect();
     dates.sort_by(|a, b| (&a.0, &a.1.chemin).cmp(&(&b.0, &b.1.chemin)));
     if !dates.is_empty() {
-        let l: Vec<String> = dates.iter().take(15).map(|(d, n)| format!("- {d} : [{}]({})", n.titre, lien(page, &n.chemin))).collect();
-        lignes.push(format!("## Dates de péremption\n\n{}", l.join("\n")));
+        let l: Vec<String> = dates.iter().take(15).map(|(d, n)| f!("- {d} : [{}]({})", "- {d}: [{}]({})", n.titre, lien(page, &n.chemin))).collect();
+        lignes.push(f!("## Dates de péremption\n\n{}", "## Expiry dates\n\n{}", l.join("\n")));
     }
     Ok(lignes.join("\n\n") + "\n")
 }
@@ -397,7 +428,7 @@ pub fn construire(mem: &Memoire) -> Result<(usize, usize), String> {
         match pages_communes(mem)? {
             Some(p) => pages.extend(p),
             None => {
-                eprintln!("Thèmes communs non recalculés : il manque la copie locale d'un projet.");
+                eprintln!("{}", t!("Thèmes communs non recalculés : il manque la copie locale d'un projet.", "Shared themes not recomputed: the local copy of a project is missing."));
                 incomplet = true;
             }
         }
@@ -406,10 +437,10 @@ pub fn construire(mem: &Memoire) -> Result<(usize, usize), String> {
     let mut presentes = vec![];
     pages_presentes(&mem.racine.join("index"), "index", &mut presentes);
     for nom in presentes.iter().filter(|n| !pages.contains_key(*n) && !(incomplet && n.starts_with("index/communs"))) {
-        if !lire(nom).unwrap_or_default().starts_with(MARQUE) {
-            return Err(format!("{nom} n'a pas été créé par cet outil. Déplace-le : le dossier index/ est réservé aux pages calculées."));
+        if !calculee(&lire(nom).unwrap_or_default()) {
+            return Err(f!("{nom} n'a pas été créé par cet outil. Déplace-le : le dossier index/ est réservé aux pages calculées.", "{nom} was not created by this tool. Move it: the index/ folder is reserved for computed pages."));
         }
-        fs::remove_file(mem.racine.join(nom)).map_err(|e| format!("{nom} : {e}"))?;
+        fs::remove_file(mem.racine.join(nom)).map_err(|e| f!("{nom} : {e}", "{nom}: {e}"))?;
     }
     let mut changees = 0;
     for (nom, texte) in &pages {
@@ -417,8 +448,8 @@ pub fn construire(mem: &Memoire) -> Result<(usize, usize), String> {
             if ancien == *texte {
                 continue;
             }
-            if !ancien.starts_with(MARQUE) {
-                return Err(format!("{nom} n'a pas été créé par cet outil. Déplace-le avant de construire l'index."));
+            if !calculee(&ancien) {
+                return Err(f!("{nom} n'a pas été créé par cet outil. Déplace-le avant de construire l'index.", "{nom} was not created by this tool. Move it before building the index."));
             }
         }
         ecrire(&mem.racine.join(nom), texte)?;

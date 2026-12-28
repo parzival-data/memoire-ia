@@ -105,33 +105,33 @@ pub fn verifier_couche(mem: &Memoire, ici: bool) -> Resultat<Vec<(bool, String)>
     while let Some(p) = file.pop_front() {
         let Some(c) = p.present().map(Path::to_path_buf) else {
             if ici && p.chemin.is_some() {
-                sortie.push((false, format!("« {} » introuvable dans {} : déplacé, ou absent de cette machine ?", p.nom, p.ou())));
+                sortie.push((false, f!("« {} » introuvable dans {} : déplacé, ou absent de cette machine ?", "“{}” not found in {}: moved, or missing from this machine?", p.nom, p.ou())));
             }
             continue;
         };
         if let Some(autre) = chemins.insert(p.nom.clone(), c.clone()).filter(|a| *a != c) {
-            sortie.push((true, format!("« {} » désigne deux dossiers : {} et {}", p.nom, affiche(&autre), affiche(&c))));
+            sortie.push((true, f!("« {} » désigne deux dossiers : {} et {}", "“{}” names two folders: {} and {}", p.nom, affiche(&autre), affiche(&c))));
         }
         if p.reglages.is_some() && c.join("memoire.toml").exists() {
-            sortie.push((false, format!("« {} » a maintenant son propre memoire.toml : « reglages » est sans effet, retire-le", p.nom)));
+            sortie.push((false, f!("« {} » a maintenant son propre memoire.toml : « reglages » est sans effet, retire-le", "“{}” now has its own memoire.toml: “reglages” has no effect, remove it", p.nom)));
         }
         let config = match p.config(&c) {
             Ok(config) => config,
             Err(e) => {
-                sortie.push((true, format!("« {} » est ignoré : {}", p.nom, e.lines().next().unwrap_or(""))));
+                sortie.push((true, f!("« {} » est ignoré : {}", "“{}” is ignored: {}", p.nom, e.lines().next().unwrap_or(""))));
                 continue;
             }
         };
         if config.nom != p.nom {
-            sortie.push((false, format!("« {} » s'appelle « {} » chez lui : emploie le même nom partout", p.nom, config.nom)));
+            sortie.push((false, f!("« {} » s'appelle « {} » chez lui : emploie le même nom partout", "“{}” calls itself “{}”: use the same name everywhere", p.nom, config.nom)));
         }
         let exclus: BTreeSet<&str> = mem.config.acces.iter().filter(|x| !config.acces.contains(x)).map(String::as_str).collect();
         if !config.acces.is_empty() && !exclus.is_empty() {
             let noms: Vec<&str> = exclus.into_iter().collect();
-            sortie.push((true, format!("{} lit cette couche sans avoir accès à {}", noms.join(", "), p.nom)));
+            sortie.push((true, f!("{} lit cette couche sans avoir accès à {}", "{} reads this layer without having access to {}", noms.join(", "), p.nom)));
         }
         if config.dehors && config.acces.is_empty() && !mem.config.acces.is_empty() {
-            sortie.push((false, format!("« {} » : lecteurs inconnus, donc tenu pour privé. Écris « acces » dans son bloc [[projets]]", p.nom)));
+            sortie.push((false, f!("« {} » : lecteurs inconnus, donc tenu pour privé. Écris « acces » dans son bloc [[projets]]", "“{}”: readers unknown, so treated as private. Write “acces” in its [[projets]] block", p.nom)));
         }
         if vus.insert(c.clone()) {
             file.extend(config.projets(&c));
@@ -194,7 +194,7 @@ impl Vocabulaire {
             for label in std::iter::once(nom).chain(&t.synonymes) {
                 let cle = termes(label);
                 match v.noms.iter().find(|x| x.0 == cle) {
-                    Some((_, autre)) if autre != nom => v.erreurs.push(format!("« {label} » désigne deux thèmes : {autre} et {nom}")),
+                    Some((_, autre)) if autre != nom => v.erreurs.push(f!("« {label} » désigne deux thèmes : {autre} et {nom}", "“{label}” names two themes: {autre} and {nom}")),
                     Some(_) => {}
                     None => v.noms.push((cle, nom.clone())),
                 }
@@ -203,12 +203,12 @@ impl Vocabulaire {
         for (nom, t) in &v.themes {
             for (lien, vers) in [("dans", &t.dans), ("remplace_par", &t.remplace_par)] {
                 if !vers.is_empty() && v.theme(vers).is_none() {
-                    v.erreurs.push(format!("thème {nom} : {lien} = « {vers} », qui n'existe pas"));
+                    v.erreurs.push(f!("thème {nom} : {lien} = « {vers} », qui n'existe pas", "theme {nom}: {lien} = “{vers}”, which does not exist"));
                 }
                 let (mut vus, mut x) = (HashSet::from([nom]), vers);
                 while let Some(suivant) = v.theme(x) {
                     if !vus.insert(x) {
-                        v.erreurs.push(format!("thème {nom} : boucle dans « {lien} »"));
+                        v.erreurs.push(f!("thème {nom} : boucle dans « {lien} »", "theme {nom}: loop in “{lien}”"));
                         break;
                     }
                     x = if lien == "dans" { &suivant.dans } else { &suivant.remplace_par };
@@ -319,15 +319,15 @@ pub fn trouver_theme(mem: &Memoire, noeuds: &Noeuds, demande: &str) -> Resultat<
     }
     let noms: Vec<String> = noeuds.keys().cloned().collect();
     let p = proches(&sans_accents(demande), &noms, 4, 0.5);
-    let aide = if p.is_empty() { String::new() } else { format!(" Proches : {}.", p.join(", ")) };
-    Err(format!("Thème « {demande} » inconnu.{aide} Liste : themes"))
+    let aide = if p.is_empty() { String::new() } else { f!(" Proches : {}.", " Proches: {}.", p.join(", ")) };
+    Err(f!("Thème « {demande} » inconnu.{aide} Liste : themes", "Theme “{demande}” unknown.{aide} List: themes"))
 }
 
 /// Les projets reliés qui portent ce thème, ou tous si le thème est vide.
 pub fn projets_du_theme<'a>(mem: &'a Memoire, theme: &str) -> Resultat<Vec<&'a Projet>> {
     let projets = mem.projets()?;
     if projets.is_empty() {
-        return Err("Aucun projet relié : cette commande s'utilise depuis l'arbre mère.".into());
+        return Err(t!("Aucun projet relié : cette commande s'utilise depuis l'arbre mère.", "No linked project: this command is used from the parent tree.").into());
     }
     if theme.is_empty() {
         return Ok(projets.iter().collect());

@@ -12,6 +12,17 @@ pub const STATUTS: [&str; 7] = ["propose", "valide", "remplace", "ouvert", "clos
 pub const RELATIONS: [&str; 4] = ["depend_de", "remplace", "contredit", "cite"];
 pub const CHAMPS: [&str; 15] = ["type", "titre", "resume", "statut", "maj", "verifie", "revoir_le", "doute", "sujets", "aliases", "id", "theme", "preuves", "valide_par", "decide_par"];
 
+/// Les mots d'un projet en anglais, compris et écrits sans réglage. Le premier de chaque sens est celui que l'outil écrit.
+const STATUTS_EN: [(&str, &str); 14] = [
+    ("proposed", "propose"), ("draft", "propose"), ("approved", "valide"), ("accepted", "valide"), ("valid", "valide"), ("implemented", "valide"), ("superseded", "remplace"), ("replaced", "remplace"),
+    ("open", "ouvert"), ("closed", "clos"), ("done", "clos"), ("rejected", "refuse"), ("refused", "refuse"), ("active", "actif"),
+];
+const RELATIONS_EN: [(&str, &str); 5] = [("depends_on", "depend_de"), ("replaces", "remplace"), ("supersedes", "remplace"), ("contradicts", "contredit"), ("cites", "cite")];
+const CHAMPS_EN: [(&str, &str); 12] = [
+    ("title", "titre"), ("summary", "resume"), ("status", "statut"), ("updated", "maj"), ("checked", "verifie"), ("review_on", "revoir_le"), ("doubt", "doute"), ("topics", "sujets"),
+    ("evidence", "preuves"), ("approved_by", "valide_par"), ("decided_by", "decide_par"), ("alias", "aliases"),
+];
+
 /// Un mot du projet et son sens. `genre` est vide si le mot vaut pour tous les types.
 struct Mot {
     genre: String,
@@ -24,6 +35,7 @@ pub struct Mots {
     statuts: Vec<Mot>,
     champs: Vec<Mot>,
     relations: Vec<Mot>,
+    anglais: bool,
 }
 
 /// Lit `mot = "sens"`, ou une simple liste de mots, qui prennent alors le sens `defaut`.
@@ -38,11 +50,11 @@ fn lire(v: Option<&toml::Value>, genre: &str, ou: &str, noyau: &[&str], defaut: 
         Some(toml::Value::Table(t)) => t.iter().map(|(m, s)| {
             let sens = s.as_str().unwrap_or("");
             if !defaut.is_empty() && sens != m && noyau.contains(&m.as_str()) {
-                return Err(format!("{ou} : « {m} » est un mot commun, son sens ne change pas. Prends un autre mot"));
+                return Err(f!("{ou} : « {m} » est un mot commun, son sens ne change pas. Prends un autre mot", "{ou}: “{m}” is a common word, its meaning does not change. Choose another word"));
             }
-            if noyau.contains(&sens) { Ok(mot(m, sens)) } else { Err(format!("{ou} : « {m} » a pour sens {s}, attendu {}", noyau.join(", "))) }
+            if noyau.contains(&sens) { Ok(mot(m, sens)) } else { Err(f!("{ou} : « {m} » a pour sens {s}, attendu {}", "{ou}: “{m}” has the meaning {s}, expected {}", noyau.join(", "))) }
         }).collect(),
-        Some(_) => Err(format!("{ou} : écris mot = \"sens\"")),
+        Some(_) => Err(f!("{ou} : écris mot = \"sens\"", "{ou}: write word = \"meaning\"")),
     }
 }
 
@@ -52,12 +64,29 @@ impl Mots {
             statuts: lire(table.get("statuts"), "", "[statuts]", &STATUTS, "actif")?,
             champs: lire(table.get("champs"), "", "[champs]", &CHAMPS, "")?,
             relations: lire(table.get("relations"), "", "[relations]", &RELATIONS, "cite")?,
+            anglais: false,
         };
         for (genre, t) in table.get("types").and_then(|t| t.as_table()).into_iter().flatten() {
             v.statuts.extend(lire(t.get("statuts"), genre, &format!("[types.{genre}] statuts"), &STATUTS, "actif")?);
             v.champs.extend(lire(t.get("champs"), genre, &format!("[types.{genre}] champs"), &CHAMPS, "")?);
         }
         Ok(v)
+    }
+
+    /// Ajoute les mots anglais, après ceux que le projet a déclarés : les siens l'emportent.
+    pub fn en_anglais(mut self) -> Mots {
+        let ajouter = |mots: &mut Vec<Mot>, noyau: &[(&str, &str)]| {
+            for (mot, sens) in noyau {
+                if !mots.iter().any(|m| m.genre.is_empty() && sans_accents(&m.mot) == *mot) {
+                    mots.push(Mot { genre: String::new(), mot: mot.to_string(), sens: sens.to_string() });
+                }
+            }
+        };
+        ajouter(&mut self.statuts, &STATUTS_EN);
+        ajouter(&mut self.champs, &CHAMPS_EN);
+        ajouter(&mut self.relations, &RELATIONS_EN);
+        self.anglais = true;
+        self
     }
 
     fn chercher<'a>(mots: &'a [Mot], genre: &str, mot: &str) -> Option<&'a str> {
@@ -109,6 +138,7 @@ impl Mots {
         if present(champ) {
             return champ;
         }
-        self.champs.iter().find(|m| m.sens == champ && present(&m.mot)).map_or(champ, |m| m.mot.as_str())
+        let siens = || self.champs.iter().filter(|m| m.sens == champ);
+        siens().find(|m| present(&m.mot)).or_else(|| siens().find(|m| self.anglais && m.genre.is_empty())).map_or(champ, |m| m.mot.as_str())
     }
 }

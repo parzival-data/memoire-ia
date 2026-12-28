@@ -1,0 +1,93 @@
+# The setting names are in French, their meaning is explained here in English.
+
+[projet]
+langue = "en"  # what the tool says and writes, and the words used in the notes
+nom = ""  # name of the project
+resume = ""  # one sentence, shown at the top of the index
+acces = []  # who reads this repository, for example ["ana", "luc"]; used to check the layers
+
+[verification]
+# econome: only proven problems are reported (changed text, missing evidence, date passed).
+# equilibre, sur: also report any note not checked for 90 or 30 days.
+# For a single topic that ages, keep econome and put "review_on" in the note or "fraicheur" on its type.
+niveau = "econome"
+validateurs = []  # who can approve, for example ["ana"]; empty = any human
+
+[dossiers]
+ignores = ["index", "node_modules"]  # folders never read
+journal = ["journal"]  # kept, but never proposed by default
+
+# The type of the notes of a folder that do not declare one, so that no file has to be edited:
+# [dossiers.types]
+# "docs/adr" = "decision"
+
+[budgets]  # in estimated tokens
+agents = 1200
+etat = 800
+page = 2000
+note = 4000
+resultats = 6  # number of results of a search
+demarrage = 8000  # above this, "examine" reports what the rules make an AI read in each conversation
+# reponse = 220  # short search answers, for a project where every token counts. "--max 6" gives the detail
+
+[controles]
+liens_casses = "erreur"  # broken links; or "avertissement" (warning), for an existing Obsidian vault
+# absentes = ["contract", "private/"]  # notes kept elsewhere on purpose: citing them is not an error
+
+# sens: the common type whose rules it follows. validation = "humain": the AI proposes, a human approves. "ia": the AI writes alone.
+# fraicheur: number of days before a new check, 0 = never.
+[types.rule]
+sens = "regle"
+dossier = "rules"
+validation = "humain"
+fraicheur = 0
+
+[types.decision]
+dossier = "decisions"
+validation = "humain"
+fraicheur = 0
+
+[types.question]
+dossier = "questions"
+validation = "ia"
+fraicheur = 0
+
+[types.note]
+dossier = "notes"
+validation = "ia"
+# chiffres = true  # research, finance: reports a number of the summary missing from its evidence. "erreur" blocks for those the note names: chiffres: [45]
+
+# Knowledge applied to a precise need, with the way to check the result.
+[types.method]
+sens = "methode"
+dossier = "methods"
+validation = "humain"
+fraicheur = 0
+
+# Words understood without any setting:
+#   status: proposed, approved, superseded, open, closed, rejected, active
+#   links:  depends_on (passes doubt on), replaces, contradicts, cites (no effect)
+#   fields: title, summary, updated, checked, review_on, doubt, topics, evidence, approved_by, decided_by
+# Your project has others? Attach each one to a common meaning. "memoire examine" prepares these blocks.
+# [statuts]     # propose, valide, remplace, ouvert, clos, refuse, actif (no effect)
+# failed = "refuse"
+# [relations]   # depend_de, remplace, contredit, cite
+# proves = "depend_de"
+# [champs]      # type, titre, resume, statut, maj, verifie, revoir_le, doute, sujets, aliases, id, theme, preuves, valide_par, decide_par
+# modified = "maj"
+
+# A table register: each row that starts with an identifier becomes an item, with its own status.
+# [[objets]]
+# type = "decision"
+# motif = "D-[0-9]+"  # pattern of the identifier
+# fichiers = ["register.md"]  # where the rows are defined; elsewhere, D-012 is a citation
+# titre = "Decision"  # column name; without it, the longest cell
+# statut = "Status"  # column name; without it, the first cell
+# statuts = { "✅" = "valide", "🟡" = "propose", "⏳" = "ouvert", "↩️" = "remplace" }
+
+# A journal in a single file: each title that starts with a date (2026-03-12, 12 March 2026) becomes an item.
+# [[objets]]
+# type = "decision"
+# forme = "journal"
+# fichiers = ["DECISIONS.md"]
+# defaut = "valide"  # the status of an entry without a "Status: …" line

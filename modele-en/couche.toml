@@ -1,0 +1,48 @@
+# To be placed in a PRIVATE repository: this catalogue names the projects it links, they do not know it exists.
+# The setting names are in French, their meaning is explained here in English.
+
+[projet]
+langue = "en"
+nom = ""  # name of this layer
+resume = ""  # one sentence
+acces = []  # who reads this layer; each one must also have access to everything linked below
+
+# One block per project, to copy. "nom": the name the project gives itself in its own memoire.toml, if it has one.
+# [[projets]]
+# nom = "garden"
+# resume = "Garden plan and sowing calendar."
+# themes = ["home"]  # what the whole project is about
+# mots = ["tomatoes", "sowing"]  # words you use to talk about it
+# chemin = "../garden"  # local copy, relative to this folder
+# depot = "https://github.com/example/garden"
+# If the project has no memoire.toml, nothing is written there. "memoire --project garden examine" proposes its settings:
+# reglages = "settings/garden.toml"
+# acces = ["ana"]  # without this line, a project without memoire.toml is treated as private
+
+# Shared themes are computed from the words of each project: this part is optional.
+# It serves to join two words, to put a theme inside another or to remove one.
+# [themes.budget]
+# definition = "What is planned or spent."
+# synonymes = ["expenses", "costs"]
+# dans = "money"  # inside
+# [themes.money]
+# [themes.finance]
+# remplace_par = "money"  # a removed theme keeps its entry: the old words still lead to the right place
+
+[budgets]
+agents = 1500  # the rules of a layer add to those of a project
+
+[vocabulaire]
+exclus = []  # words that are not themes, for example "misc"
+
+[verification]
+niveau = "econome"  # or "equilibre", "sur"
+validateurs = []
+
+[types.rule]
+sens = "regle"
+dossier = "rules"
+
+[types.method]
+sens = "methode"
+dossier = "methods"

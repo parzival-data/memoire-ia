@@ -223,7 +223,7 @@ fn registre(mem: &Memoire, genre: &str, membres: &[(String, usize)], fichier: &s
     let k: usize = membres.iter().map(|x| x.1).sum();
     let prefixes: Vec<&str> = membres.iter().map(|x| x.0.as_str()).collect();
     let motif = if let [seul] = prefixes[..] { seul.to_string() } else { format!("({})", prefixes.join("|")) };
-    let mut l = vec![format!("[[objets]]  # {k} lignes de tableau"), format!("type = {genre:?}  # à vérifier"), format!("motif = \"{motif}[0-9]+\""), format!("fichiers = [{fichier:?}]")];
+    let mut l = vec![f!("[[objets]]  # {k} lignes de tableau", "[[objets]]  # {k} table rows"), f!("type = {genre:?}  # à vérifier", "type = {genre:?}  # to check"), format!("motif = \"{motif}[0-9]+\""), format!("fichiers = [{fichier:?}]")];
     let note = mem.numero(fichier).map(|i| &mem.notes[i]);
     let mut m = Marques::default();
     for p in &prefixes {
@@ -240,15 +240,15 @@ fn registre(mem: &Memoire, genre: &str, membres: &[(String, usize)], fichier: &s
     }
     let Marques { colonne, connues: signes, inconnues: inconnus } = m;
     if signes.is_empty() {
-        l.push("# statut = \"nom de la colonne\"".into());
+        l.push(t!("# statut = \"nom de la colonne\"", "# statut = \"column name\"").into());
     } else {
         if !colonne.is_empty() {
             l.push(format!("statut = {:?}", espaces_simples(&sans_accents(&colonne))));
         }
         let paires: Vec<String> = signes.iter().map(|(s, sens)| format!("{s:?} = {sens:?}")).collect();
-        l.push(format!("statuts = {{ {} }}  # sens devinés, à vérifier", paires.join(", ")));
+        l.push(f!("statuts = {{ {} }}  # sens devinés, à vérifier", "statuts = {{ {} }}  # guessed meanings, to check", paires.join(", ")));
         if !inconnus.is_empty() {
-            l.push(format!("# signes sans sens connu : {}", inconnus.into_iter().take(8).collect::<Vec<_>>().join(", ")));
+            l.push(f!("# signes sans sens connu : {}", "# signs without a known meaning: {}", inconnus.into_iter().take(8).collect::<Vec<_>>().join(", ")));
         }
     }
     l.join("\n")
@@ -296,20 +296,20 @@ fn poids_au_depart(mem: &Memoire) -> Option<String> {
         l.sort_by_key(|x| std::cmp::Reverse(x.1));
         l.iter().take(4).map(|(n, k)| format!("{n} ~{k} tk")).collect::<Vec<_>>().join(", ")
     };
-    let suite = if peut_etre.is_empty() { String::new() } else { format!(" Les règles citent aussi, peut-être à lire en entier : {}.", noms(&mut peut_etre)) };
-    Some(format!("Au démarrage, une IA lit ~{total} tk de règles : {}.{suite} Sans gravité si le reste du travail lit peu. Sinon, garde l'essentiel dans les règles et mets le détail dans des notes lues à la demande.", noms(&mut surs)))
+    let suite = if peut_etre.is_empty() { String::new() } else { f!(" Les règles citent aussi, peut-être à lire en entier : {}.", " The rules also mention, maybe to be read in full: {}.", noms(&mut peut_etre)) };
+    Some(f!("Au démarrage, une IA lit ~{total} tk de règles : {}.{suite} Sans gravité si le reste du travail lit peu. Sinon, garde l'essentiel dans les règles et mets le détail dans des notes lues à la demande.", "At startup, an AI reads ~{total} tk of rules: {}.{suite} Harmless if the rest of the work reads little. Otherwise, keep the essentials in the rules and move the detail to notes read on demand.", noms(&mut surs)))
 }
 
 pub fn examiner(mem: &Memoire) -> String {
     let notes: Vec<&Note> = mem.notes.iter().filter(|n| !n.est_objet() && !mem.est_journal(n)).collect();
     let sans = |f: &dyn Fn(&Note) -> bool| notes.iter().filter(|n| f(n)).count();
     let mut l = vec![
-        format!("{} notes : {} sans type, {} sans résumé écrit, {} sans date maj.", notes.len(),
+        f!("{} notes : {} sans type, {} sans résumé écrit, {} sans date maj.", "{} notes: {} without type, {} without a written summary, {} without an update date.", notes.len(),
                 sans(&|n| n.champs.lire("type").is_none()), sans(&|n| !n.resume_ecrit), sans(&|n| n.champs.lire("maj").is_none())),
     ];
     let lourdes = sans(&|n| n.taille > mem.config.budget("note"));
     if lourdes > 0 {
-        l.push(format!("{lourdes} notes dépassent le budget de lecture : les découper aide plus que tout le reste."));
+        l.push(f!("{lourdes} notes dépassent le budget de lecture : les découper aide plus que tout le reste.", "{lourdes} notes exceed the reading budget: splitting them helps more than anything else."));
     }
     l.extend(poids_au_depart(mem));
     let mots = &mem.config.mots;
@@ -343,16 +343,16 @@ pub fn examiner(mem: &Memoire) -> String {
     }
     // Des cibles qui ne sont pas des notes donneraient autant d'erreurs : ce champ n'est pas une relation.
     relations.retain(|nom: &String, _: &mut usize| suivis.get(nom).is_none_or(|(bons, total)| {
-        if 2 * bons < *total { ecartes.push(format!("{nom} ({} cibles sur {total} introuvables)", total - bons)); }
+        if 2 * bons < *total { ecartes.push(f!("{nom} ({} cibles sur {total} introuvables)", "{nom} ({} targets out of {total} not found)", total - bons)); }
         2 * bons >= *total
     }));
     if !ecartes.is_empty() {
-        l.push(format!("Champs avec des liens qui ne mènent pas à une note, à laisser tels quels : {}.", ecartes.join(", ")));
+        l.push(f!("Champs avec des liens qui ne mènent pas à une note, à laisser tels quels : {}.", "Fields with links that do not lead to a note, to leave as they are: {}.", ecartes.join(", ")));
     }
     // Un doute porté par la plupart des notes ne distingue plus rien : l'alerte serait partout.
     let partout: Vec<String> = champs.iter().filter(|(m, k)| deviner(&CHAMPS_COURANTS, m, "") == "doute" && **k >= 5 && 2 * **k > notes.len()).map(|(m, _)| m.clone()).collect();
     for m in &partout {
-        l.push(format!("« {m} » est dans {} notes sur {} : le déclarer comme doute mettrait une alerte presque partout. À laisser tel quel.", champs[m], notes.len()));
+        l.push(f!("« {m} » est dans {} notes sur {} : le déclarer comme doute mettrait une alerte presque partout. À laisser tel quel.", "“{m}” is in {} notes out of {}: declaring it as a doubt would raise a warning almost everywhere. Leave it as it is.", champs[m], notes.len()));
     }
     let mut bloc = vec![];
     let mut table = |titre: &str, trouves: &BTreeMap<String, usize>, sens: &dyn Fn(&str) -> &'static str| {
@@ -367,17 +367,17 @@ pub fn examiner(mem: &Memoire) -> String {
     table("champs", &champs, &|m| if partout.iter().any(|x| x == m) { "" } else { deviner(&CHAMPS_COURANTS, m, "") });
     for (nom, siennes) in &types {
         let dossier = plus_frequent(siennes.iter().map(|n| crate::memoire::parent(&n.chemin).to_string()));
-        bloc.push(format!("[types.{}]  # {} note(s)\ndossier = {:?}\nvalidation = \"ia\"  # ou \"humain\", si toi seul peux valider", cle(nom), siennes.len(),
+        bloc.push(f!("[types.{}]  # {} note(s)\ndossier = {:?}\nvalidation = \"ia\"  # ou \"humain\", si toi seul peux valider", "[types.{}]  # {} note(s)\ndossier = {:?}\nvalidation = \"ia\"  # or \"humain\", if only you can approve", cle(nom), siennes.len(),
                           if dossier.is_empty() { "notes" } else { &dossier }));
     }
     let dossiers = dossiers_parlants(&notes);
     if !dossiers.is_empty() {
-        let lignes: Vec<String> = dossiers.iter().map(|((d, t), k)| format!("{d:?} = \"{t}\"  # {k} note(s) sans type")).collect();
+        let lignes: Vec<String> = dossiers.iter().map(|((d, t), k)| f!("{d:?} = \"{t}\"  # {k} note(s) sans type", "{d:?} = \"{t}\"  # {k} note(s) without type")).collect();
         bloc.push(format!("[dossiers.types]\n{}", lignes.join("\n")));
     }
     for (fichier, k) in journaux(mem) {
         let genre = type_probable(fichier, "");
-        bloc.push(format!("[[objets]]  # {k} entrées datées\ntype = {:?}  # à vérifier\nforme = \"journal\"\nfichiers = [{fichier:?}]\n{}defaut = \"valide\"  # le statut d'une entrée qui n'en dit rien", if genre.is_empty() { "note" } else { genre }, if genre == "decision" { "" } else { "# " }));
+        bloc.push(f!("[[objets]]  # {k} entrées datées\ntype = {:?}  # à vérifier\nforme = \"journal\"\nfichiers = [{fichier:?}]\n{}defaut = \"valide\"  # le statut d'une entrée qui n'en dit rien", "[[objets]]  # {k} dated entries\ntype = {:?}  # to check\nforme = \"journal\"\nfichiers = [{fichier:?}]\n{}defaut = \"valide\"  # the status of an entry that does not say it", if genre.is_empty() { "note" } else { genre }, if genre == "decision" { "" } else { "# " }));
     }
     let mut incertains = vec![];
     // Des préfixes sans sens connu, dans un même fichier : une famille, si d'autres notes en citent les lignes.
@@ -408,29 +408,29 @@ pub fn examiner(mem: &Memoire) -> String {
         incertains.extend(autres.iter().map(|(prefixe, k)| format!("{prefixe}1, {prefixe}2… ({k} lignes, {fichier})")));
     }
     if !incertains.is_empty() {
-        l.push(format!("Lignes numérotées de sens inconnu : {}. À déclarer dans [[objets]] seulement si on les cite ailleurs.", incertains.join(" ; ")));
+        l.push(f!("Lignes numérotées de sens inconnu : {}. À déclarer dans [[objets]] seulement si on les cite ailleurs.", "Numbered rows of unknown meaning: {}. Declare them in [[objets]] only if they are cited elsewhere.", incertains.join(" ; ")));
     }
     // Un résumé chiffré qui a des preuves : le contrôle existe, mais il ne se devine pas.
     let chiffrees = |g: &str| notes.iter().filter(|n| n.genre() == g && !nombres(&n.resume).is_empty() && !n.champs.liste("preuves").is_empty()).count();
     let types_chiffres: Vec<String> = mem.config.types.iter().filter(|t| t.chiffres.is_none()).map(|t| (t, chiffrees(&t.nom))).filter(|x| x.1 >= 3)
         .map(|(t, k)| format!("[types.{}] ({k} notes)", cle(&t.nom))).collect();
     if !types_chiffres.is_empty() {
-        l.push(format!("Des résumés donnent des chiffres et des preuves. Sous {}, « chiffres = true » signale un écart, « chiffres = \"erreur\" » bloque ceux que la note nomme dans « chiffres: [...] ».", types_chiffres.join(", ")));
+        l.push(f!("Des résumés donnent des chiffres et des preuves. Sous {}, « chiffres = true » signale un écart, « chiffres = \"erreur\" » bloque ceux que la note nomme dans « chiffres: [...] ».", "Some summaries give figures and evidence. Under {}, “chiffres = true” reports a mismatch, “chiffres = \"erreur\"” blocks those the note names in “chiffres: [...]”.", types_chiffres.join(", ")));
     }
     let autres: Vec<String> = champs.iter().filter(|x| deviner(&CHAMPS_COURANTS, x.0, "").is_empty()).map(|(c, k)| format!("{c} ({k})")).collect();
     if !autres.is_empty() {
-        l.push(format!("Champs propres au projet, gardés tels quels : {}. « afficher = [\"{}\"] » dans un type les montre.",
+        l.push(f!("Champs propres au projet, gardés tels quels : {}. « afficher = [\"{}\"] » dans un type les montre.", "Fields specific to this project, kept as they are: {}. “afficher = [\"{}\"]” in a type shows them.",
                        autres.join(", "), autres[0].split(' ').next().unwrap()));
     }
     let (bloc, rejetes) = essayer(mem, bloc);
     if !rejetes.is_empty() {
         let noms: Vec<String> = rejetes.iter().map(|(nom, k)| format!("{nom} (+{k})")).collect();
-        l.push(format!("Réglages écartés, car ils ajouteraient des erreurs : {}. Corrige d'abord les notes, ou laisse ces mots tels quels.", noms.join(", ")));
+        l.push(f!("Réglages écartés, car ils ajouteraient des erreurs : {}. Corrige d'abord les notes, ou laisse ces mots tels quels.", "Settings left out, because they would add errors: {}. Fix the notes first, or leave these words as they are.", noms.join(", ")));
     }
     if bloc.is_empty() {
-        l.push("Tous les mots du projet ont déjà un sens. Rien à déclarer.".into());
+        l.push(t!("Tous les mots du projet ont déjà un sens. Rien à déclarer.", "Every word of the project already has a meaning. Nothing to declare.").into());
     } else {
-        l.push(format!("\nÀ relire, puis à ajouter dans {}. Les sens sont devinés d'après les mots :\n\n{}", if mem.config.dehors { "le fichier « reglages » de ce projet, dans la couche" } else { "memoire.toml" }, bloc.join("\n\n")));
+        l.push(f!("\nÀ relire, puis à ajouter dans {}. Les sens sont devinés d'après les mots :\n\n{}", "\nTo read again, then to add to {}. The meanings are guessed from the words:\n\n{}", if mem.config.dehors { t!("le fichier « reglages » de ce projet, dans la couche", "the “reglages” file of this project, in the layer") } else { "memoire.toml" }, bloc.join("\n\n")));
     }
     l.join("\n") + "\n"
 }
