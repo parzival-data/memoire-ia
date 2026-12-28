@@ -117,7 +117,31 @@ titre = "Décision"
 statuts = { "✅" = "valide", "🟡" = "propose" }
 ```
 
-`chercher`, `fiche`, `lire`, `impact` et `liste` acceptent alors `D-012` comme une note. Une note peut dépendre d'une seule ligne, avec `depend_de: ["[[registre|D-012]]"]`. `memoire liste --type question --champ qui=luc` filtre sur une colonne. Le tableau reste tel quel, et un projet qui ne déclare rien n'est pas concerné.
+`chercher`, `fiche`, `lire`, `impact` et `liste` acceptent alors `D-012` comme une note. Une note peut dépendre d'une seule ligne, avec `depend_de: ["[[registre|D-012]]"]`. `memoire liste --type question --champ qui=luc` filtre sur une colonne. Le tableau reste tel quel, et un projet qui ne déclare rien n'est pas concerné. La même ligne rappelée sans statut dans un tableau récapitulatif compte comme une citation.
+
+### Un journal en un seul fichier
+
+Un projet qui note toutes ses décisions à la suite, sous des titres datés, garde son fichier. Chaque entrée devient un objet :
+
+```markdown
+## 12 mars 2026 · Inscription dès 16 ans
+
+Remplace : [[2 janvier 2026 · Inscription libre]]
+
+Il faut 16 ans pour s'inscrire.
+```
+
+```toml
+[[objets]]
+type = "decision"
+forme = "journal"
+fichiers = ["DECISIONS.md"]
+defaut = "valide"
+```
+
+L'entrée remplacée sort de la recherche, sans toucher à son texte. Écris `Remplace en partie :` si le reste tient encore : les deux entrées sont montrées, la plus récente d'abord. Une ligne `Statut : refusé` change le statut d'une seule entrée. Dates lues : `2026-03-12`, `12/03/2026`, `12 mars 2026`.
+
+Entre deux notes, `remplace: ["[[ancienne#Section]]"]` vise de même une seule section : `valider` laisse alors le reste de l'ancienne en vigueur.
 
 ### Garder les mots du projet
 
@@ -142,7 +166,7 @@ Un mot rattaché au mauvais sens fausserait les contrôles sans bruit. Les sens 
 
 ### Comparer les chiffres à leurs preuves
 
-Pour un projet de recherche ou de finance, ajoute `chiffres = true` à un type. Chaque nombre du résumé doit alors se trouver dans les `preuves` de la note, à l'arrondi près. Un nombre calculé se déclare : `calcules: [13]`.
+Pour un projet de recherche ou de finance, ajoute `chiffres = true` à un type, par exemple sous `[types.note]`, ou `chiffres = "erreur"` pour bloquer au lieu d'avertir. Chaque nombre du résumé doit alors se trouver dans les `preuves` de la note, à l'arrondi près. Un nombre calculé se déclare : `calcules: [13]`.
 
 **L'absence d'alerte ne veut pas dire que le chiffre est juste.** Le programme ne lit pas les unités, ne contrôle que le résumé, et ne sait pas si la preuve elle-même est fausse.
 
@@ -153,16 +177,16 @@ Pour un projet de recherche ou de finance, ajoute `chiffres = true` à un type. 
 Le programme, une fois par machine, sans rien compiler. Sous Windows, dans PowerShell :
 
 ```powershell
-irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.0/installer.ps1 | iex
+irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.1/installer.ps1 | iex
 ```
 
 Sous Mac et Linux :
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.0/installer.sh | sh
+curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.1/installer.sh | sh
 ```
 
-Les deux scripts prennent la version 0.5.0 et vérifient sa somme de contrôle. Avec [Rust](https://rustup.rs) 1.89 ou plus, tu peux aussi compiler : `cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.5.0`.
+Les deux scripts prennent la version 0.5.1 et vérifient sa somme de contrôle. Avec [Rust](https://rustup.rs) 1.89 ou plus, tu peux aussi compiler : `cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.5.1`.
 
 Puis dans chaque projet :
 

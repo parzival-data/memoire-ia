@@ -10,7 +10,7 @@ use crate::texte::sans_accents;
 pub const STATUTS: [&str; 7] = ["propose", "valide", "remplace", "ouvert", "clos", "refuse", "actif"];
 /// `depend_de` propage le doute, `cite` relie sans conséquence.
 pub const RELATIONS: [&str; 4] = ["depend_de", "remplace", "contredit", "cite"];
-pub const CHAMPS: [&str; 14] = ["type", "titre", "resume", "statut", "maj", "verifie", "revoir_le", "doute", "sujets", "aliases", "id", "theme", "preuves", "valide_par"];
+pub const CHAMPS: [&str; 15] = ["type", "titre", "resume", "statut", "maj", "verifie", "revoir_le", "doute", "sujets", "aliases", "id", "theme", "preuves", "valide_par", "decide_par"];
 
 /// Un mot du projet et son sens. `genre` est vide si le mot vaut pour tous les types.
 struct Mot {

@@ -530,6 +530,24 @@ pub fn slug(texte: &str) -> String {
     if s.is_empty() { "note".into() } else { s.into() }
 }
 
+/// La date par laquelle commence un titre, et le reste du titre : « 26 décembre 2026 · Sujet », « 2026-12-26 », « 26/12/2026 ».
+pub fn date_en_tete(titre: &str) -> Option<(NaiveDate, String)> {
+    static DEBUT: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| regex::Regex::new(
+        r"^\W*(?:(\d{4})-(\d{2})-(\d{2})|(\d{1,2})(?:er)?[ /.](\d{1,2}|[a-z]{3,9}\.?)[ /.](\d{4}))(?:\D|$)").unwrap());
+    let plat = espaces_simples(&sans_accents(titre));
+    let c = DEBUT.captures(&plat)?;
+    let nombre = |i: usize| c.get(i).and_then(|m| m.as_str().parse::<u32>().ok());
+    let (annee, mois, jour) = match nombre(1) {
+        Some(a) => (a, nombre(2)?, nombre(3)?),
+        None => (nombre(6)?, nombre(5).or_else(|| {
+            let mois = ["janv", "fevr", "mars", "avr", "mai", "juin", "juil", "aout", "sept", "oct", "nov", "dec"];
+            mois.iter().position(|m| c[5].starts_with(m)).map(|i| i as u32 + 1)
+        })?, nombre(4)?),
+    };
+    let fin = c.get(3).or(c.get(6))?.end();
+    Some((NaiveDate::from_ymd_opt(annee as i32, mois, jour)?, plat[fin..].to_string()))
+}
+
 pub fn lire_date(texte: &str) -> Option<NaiveDate> {
     let debut: String = texte.chars().take(10).collect();
     let o = debut.as_bytes();

@@ -514,9 +514,12 @@ fn lire(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     if let Some((note, ligne)) = d.mots[0].rsplit_once(':')
         && let Ok(ligne) = ligne.parse::<usize>()
     {
-        let n = mem.une(note)?;
+        let mut n = mem.une(note)?;
         for m in mem.alertes(n, date_du_jour())? {
             *s += &format!("⚠ {m}\n");
+        }
+        if let Some(i) = mem.numero(n.fichier()).filter(|_| n.est_objet()) {
+            n = &mem.notes[i]; // les lignes se comptent dans le fichier
         }
         *s += &format!("{}:{ligne}\n{}\n", n.chemin, n.autour(ligne, mem.config.budget("note")).ok_or(format!("{} n'a pas de ligne {ligne}", n.chemin))?);
         return Ok(());
@@ -659,12 +662,16 @@ fn liste(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 fn a_revoir(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let jour = date_du_jour();
     let mut risques: BTreeMap<&str, (f64, String)> = BTreeMap::new();
-    for c in mem.verifier(Some(jour), None)? {
+    for c in mem.verifier(Some(jour), None)?.into_iter().chain(pas_encore_commites(mem)) {
         let chemin = if mem.numero(&c.ou).is_some() { c.ou.as_str() } else { c.ou.rsplit_once(':').map_or(c.ou.as_str(), |x| x.0) };
-        let prouve = ["à revérifier", "date de péremption", "preuve", "s'appuie", "modifiée après", "chiffre"].iter().any(|p| c.message.starts_with(p));
+        let prouve = ["à revérifier", "date ", "preuve", "s'appuie", "modifiée après", "chiffre"].iter().any(|p| c.message.starts_with(p));
         if let Some(i) = mem.numero(chemin).filter(|_| prouve) {
             let n = &mem.notes[i];
-            risques.insert(&n.chemin, (1e6 + mem.entrants(n).len() as f64, c.message));
+            let base = if c.message.starts_with("date ") && !c.message.starts_with("date de") { 5e5 } else { 1e6 };
+            let poids = base + mem.entrants(n).len() as f64;
+            if risques.get(n.chemin.as_str()).is_none_or(|x| x.0 <= poids) {
+                risques.insert(&n.chemin, (poids, c.message));
+            }
         }
     }
     for n in mem.actives() {
@@ -685,7 +692,18 @@ fn a_revoir(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     if total > tri.len() {
         lignes.push(format!("({} autres)", total - tri.len()));
     }
-    lignes.push(if total == 0 { "Rien à revoir." } else { "Pour chacune : relis, corrige si besoin, sinon « revu <note> »." }.into());
+    // Une note sans date échappe aux contrôles d'âge : « rien à revoir » serait une fausse assurance.
+    let actives: Vec<&Note> = mem.actives().into_iter().filter(|n| !n.finie()).collect();
+    let sans_date = actives.iter().filter(|n| n.maj().is_none()).count();
+    lignes.push(match (total, sans_date) {
+        (0, 0) => "Rien à revoir.".into(),
+        (0, k) if k == actives.len() => "Aucune note n'a pu être jugée.".into(),
+        (0, _) => "Rien à revoir parmi les notes datées.".into(),
+        _ => "Pour chacune : relis, corrige si besoin, sinon « revu <note> ».".into(),
+    });
+    if sans_date > 0 {
+        lignes.push(format!("⚠ {sans_date} note(s) sur {} sans date « maj » : leur âge n'est pas contrôlé. « revu <note> » en pose une après relecture.", actives.len()));
+    }
     let donnees: Vec<Value> = tri.iter().map(|(c, x)| json!({"id": id(c), "chemin": c, "raison": x.1})).collect();
     montrer(s, d, json!(donnees), lignes.join("\n"));
     Ok(())
@@ -732,20 +750,42 @@ fn valider(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     if par.is_empty() {
         return Err("Indique qui valide : --par <nom>".into());
     }
-    let n = mem.une(&d.mots[0])?;
+    // Tout est contrôlé avant la première écriture.
+    let notes = d.mots.iter().map(|m| mem.une(m)).collect::<Resultat<Vec<_>>>()?;
+    for n in &notes {
+        a_validable(mem, n, par)?;
+    }
+    notes.into_iter().try_for_each(|n| valider_une(mem, n, par, s))
+}
+
+fn a_validable(mem: &Memoire, n: &Note, par: &str) -> Resultat<()> {
     refuser_objet(n)?;
     if !mem.config.validateurs.is_empty() && !mem.config.validateurs.iter().any(|v| v == par) {
         return Err(format!("« {par} » ne figure pas dans les validateurs de memoire.toml : {}", mem.config.validateurs.join(", ")));
     }
-    if let Some((_, i, ..)) = mem.entrants(n).iter().find(|e| e.0 == "remplace" && mem.notes[e.1].statut() == "valide") {
+    if let Some((_, i, ..)) = mem.entrants(n).iter().find(|e| e.0 == "remplace" && mem.notes[e.1].statut() == "valide")
+        && !mem.completee_par(n).iter().any(|x| x.0.chemin == mem.notes[*i].chemin)
+    {
         return Err(format!("{} est remplacée par {} : crée une nouvelle note plutôt que de la valider", n.id, mem.notes[*i].id));
     }
+    n.relation("remplace").filter(|x| !externe(x)).try_for_each(|x| mem.une(x.split('#').next().unwrap()).map(|_| ()))
+}
+
+fn valider_une(mem: &Memoire, n: &Note, par: &str, s: &mut String) -> Resultat<()> {
     // Valider ne change pas le texte : `maj` reste, pour ne pas faire douter les notes qui en dépendent.
-    let remplacees = n.relation("remplace").filter(|x| !externe(x)).map(|x| mem.une(x)).collect::<Resultat<Vec<_>>>()?;
+    let remplacees = n.relation("remplace").filter(|x| !externe(x)).map(|x| mem.une(x).map(|r| (x, r))).collect::<Resultat<Vec<_>>>()?;
     let jour = date_du_jour().to_string();
     modifier_entete(&mem.racine.join(&n.chemin), &mem.config.mots, &[("statut", mem.config.mots.mot_statut(&n.genre(), "valide")), ("valide_par", &note::citer(par)), ("verifie", &jour), ("texte_valide", &n.empreinte_validee())])?;
     *s += &format!("{} : valide, par {par}\n", n.id);
-    for r in remplacees {
+    for (nom, r) in remplacees {
+        if r.est_objet() {
+            *s += &format!("{} : change son statut dans {}\n", r.id, r.chemin);
+            continue;
+        }
+        if let Some((_, partie)) = nom.split_once('#') {
+            *s += &format!("{} : reste en vigueur, sauf « {partie} »\n", r.id);
+            continue;
+        }
         modifier_entete(&mem.racine.join(&r.chemin), &mem.config.mots, &[("statut", mem.config.mots.mot_statut(&r.genre(), "remplace")), ("verifie", &jour)])?;
         *s += &format!("{} : remplacée\n", r.id);
     }
@@ -757,7 +797,7 @@ fn revu(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     refuser_objet(n)?;
     let jour = date_du_jour().to_string();
     let connues: Vec<(String, String)> =
-        n.relation("depend_de").filter_map(|nom| mem.amont(n, nom).map(|a| (cle_relue(nom), version(nom, a))))
+        n.relation("depend_de").filter_map(|nom| mem.amont(n, nom).map(|a| (cle_relue(nom), version(n, nom, a))))
             .chain(mem.fonctions(n).into_iter().filter_map(|(nom, f)| Some((nom, f.ok()?)))).collect();
     let mut champs = vec![("verifie", jour)];
     if !connues.is_empty() {
@@ -771,7 +811,7 @@ fn revu(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 
 fn refuser_objet(n: &Note) -> Resultat<()> {
     if n.est_objet() {
-        return Err(format!("{} est une ligne de tableau : change son statut dans {}", n.id, n.chemin));
+        return Err(format!("{} est une {} : change son statut dans {}", n.id, if n.entree { "entrée de journal" } else { "ligne de tableau" }, n.chemin));
     }
     Ok(())
 }
@@ -802,6 +842,7 @@ fn noms_nouveaux(racine: &Path) -> Resultat<Vec<String>> {
 
 fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     let mut constats = mem.verifier(Some(date_du_jour()), None)?;
+    constats.extend(pas_encore_commites(mem));
     for (nom, manque) in installation::manques(&mem.racine) {
         constats.push(Constat { erreur: false, ou: nom.into(), message: format!("{manque}. « memoire installer . » affiche quoi ajouter") });
     }
@@ -815,6 +856,7 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
         constats.splice(0..0, nouveaux);
         (fins, changement) = (suite, donnees);
     }
+    constats.sort_by_key(Constat::rang);
     let erreurs = constats.iter().filter(|c| c.erreur).count();
     let max = d.max(40);
     // Une même cause sur beaucoup de notes tient en une ligne.
@@ -842,6 +884,25 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     Ok((erreurs > 0) as u8)
 }
 
+/// Les notes dont une dépendance a changé depuis le dernier commit, quand aucune empreinte ne permet encore de le dire.
+fn pas_encore_commites(mem: &Memoire) -> Vec<Constat> {
+    let (Ok(mut noms), Ok(prefixe)) = (noms_changes(&mem.racine, &["HEAD"]), git(&mem.racine, &["rev-parse", "--show-prefix"])) else { return vec![] };
+    noms.extend(noms_nouveaux(&mem.racine).unwrap_or_default());
+    let avant = Avant { mem, base: "HEAD".into(), prefixe: prefixe.trim().into() };
+    let mut sortie = vec![];
+    // Une note modifiée elle aussi tient compte du changement.
+    for n in mem.actives().into_iter().filter(|n| !n.finie() && !noms.contains(&n.chemin)) {
+        for nom in n.relation("depend_de").filter(|x| !externe(x) && !n.relu_avec().iter().any(|r| r.0 == cle_relue(x))) {
+            if let Some(amont) = mem.amont(n, nom).filter(|a| noms.iter().any(|x| x == a.fichier()) && a_change(n, nom, a).is_none())
+                && avant.amont(amont).is_some_and(|a| version(n, nom, &a) != version(n, nom, amont))
+            {
+                sortie.push(Constat { erreur: false, ou: n.chemin.clone(), message: format!("à revérifier : {} a changé depuis le dernier commit", amont.id) });
+            }
+        }
+    }
+    sortie
+}
+
 /// Les notes telles qu'elles étaient dans un commit.
 struct Avant<'a> {
     mem: &'a Memoire,
@@ -861,7 +922,7 @@ impl Avant<'_> {
         let texte = self.fichier(chemin)?;
         let texte = texte.strip_prefix('\u{feff}').unwrap_or(&texte).replace("\r\n", "\n");
         let mut n = Note::depuis(texte, chemin.into(), &self.mem.config.mots);
-        let objets = objet::extraire(&mut n, &self.mem.config.objets);
+        let objets = objet::extraire(&mut n, &self.mem.config.objets, &self.mem.config.mots);
         Some((n, objets))
     }
 
@@ -915,12 +976,17 @@ fn comparer(mem: &Memoire, reference: &str) -> Resultat<(Vec<Constat>, Vec<Strin
             a_valider.push(n.chemin.clone());
         }
         pilotage |= ["decision", "question"].contains(&mem.config.sens_genre(n).as_str());
-        // Une date ou un statut modifié ne rend pas faux ce qui en dépend.
-        let meme_texte = ancien.as_ref().is_some_and(|a| a.empreinte() == n.empreinte());
-        for (_, i, ..) in mem.entrants(n).iter().filter(|e| e.0 == "depend_de" && !meme_texte) {
-            let autre = &mem.notes[*i].chemin;
-            if !touchees.iter().any(|t| t.chemin == *autre) && !a_relire.iter().any(|(c, _)| c == autre) {
-                a_relire.push((autre.clone(), n.id.clone()));
+        // Une date ou un statut modifié ne rend pas faux ce qui en dépend, ni une autre ligne d'un registre.
+        let anciens = if n.objets.is_empty() { vec![] } else { avant.objets(&n.chemin) };
+        let siens = mem.objets().iter().filter(|o| o.fichier() == n.chemin).map(|o| (o, anciens.iter().find(|a| a.id == o.id)));
+        for (x, ancien) in std::iter::once((*n, ancien.as_ref())).chain(siens) {
+            for (_, i, ..) in mem.entrants(x).iter().filter(|e| e.0 == "depend_de") {
+                let autre = &mem.notes[*i];
+                let change = autre.relation("depend_de").filter(|nom| mem.amont(autre, nom).is_some_and(|a| a.chemin == x.chemin))
+                    .any(|nom| ancien.is_none_or(|a| version(autre, nom, a) != version(autre, nom, x)));
+                if change && !touchees.iter().any(|t| t.chemin == autre.fichier()) && !a_relire.iter().any(|(c, _)| *c == autre.chemin) {
+                    a_relire.push((autre.chemin.clone(), x.id.clone()));
+                }
             }
         }
     }
@@ -1116,7 +1182,7 @@ fn dire_doutes(mem: &Memoire, suivi: &mut Suivi, session: &str, concerne: impl F
     let mut douteuses = vec![];
     for n in mem.actives().into_iter().filter(|n| !n.finie()) {
         for (nom, amont) in mem.changes(n) {
-            if (externe(nom) || concerne(amont)) && suivi.premiere_fois(&format!("doute:{session}:{}:{nom}:{}", n.chemin, version(nom, amont))) {
+            if (externe(nom) || concerne(amont)) && suivi.premiere_fois(&format!("doute:{session}:{}:{nom}:{}", n.chemin, version(n, nom, amont))) {
                 douteuses.push(format!("- {} dépend de {nom}", n.id));
             }
         }
@@ -1226,7 +1292,7 @@ fn retenir_versions(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
             } else if let Some(amont) = mem.amont(n, nom).filter(|a| a_change(n, nom, a).is_none()) {
                 let ancienne = connu(n, amont.fichier()).filter(|_| !externe(nom))
                     .and_then(|v| v.amont(amont).or_else(|| dernier_commit.amont(amont)));
-                connues.push((cle_relue(nom), version(nom, ancienne.as_ref().unwrap_or(amont))));
+                connues.push((cle_relue(nom), version(n, nom, ancienne.as_ref().unwrap_or(amont))));
                 nouvelle = true;
             }
         }

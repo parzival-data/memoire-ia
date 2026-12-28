@@ -43,8 +43,17 @@ fn plus_frequent(valeurs: impl Iterator<Item = String>) -> String {
     comptes.into_iter().max_by_key(|x| x.1).map_or(String::new(), |x| x.0)
 }
 
+/// Le type que suggèrent le nom du fichier, puis le préfixe des identifiants. Rien si on ne peut pas le dire.
+fn type_probable(fichier: &str, prefixe: &str) -> &'static str {
+    let (fichier, prefixe) = (sans_accents(fichier), sans_accents(prefixe.trim_end_matches('-')));
+    let indices = [("decision", "decision", "d dec adr"), ("question", "question", "q"), ("regle", "regle", "r reg"), ("exigence", "regle", "ex exg req")];
+    indices.iter().find(|x| fichier.contains(x.0)).or_else(|| indices.iter().find(|x| x.2.split(' ').any(|p| p == prefixe))).map_or("", |x| x.1)
+}
+
 /// Des tableaux dont les lignes commencent par un identifiant : préfixe, nombre et fichier le plus fréquent.
+/// Une suite numérotée est un registre ; des numéros épars sont des références, comme un brevet ou une marque.
 fn registres(mem: &Memoire) -> Vec<(String, usize, String)> {
+    let mut numeros: BTreeMap<String, std::collections::BTreeSet<u64>> = BTreeMap::new();
     let mut trouves: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for n in mem.notes.iter().filter(|n| !n.est_objet()) {
         for l in n.cherchable().split('\n').filter(|l| l.trim_start().starts_with('|')) {
@@ -52,11 +61,21 @@ fn registres(mem: &Memoire) -> Vec<(String, usize, String)> {
             let id: String = debut.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
             let prefixe = id.trim_end_matches(|c: char| c.is_ascii_digit());
             if prefixe.len() < id.len() && !prefixe.is_empty() && prefixe.len() <= 12 && prefixe.chars().all(|c| c.is_ascii_uppercase() || c == '-') {
+                numeros.entry(prefixe.into()).or_default().insert(id[prefixe.len()..].parse().unwrap_or(u64::MAX));
                 trouves.entry(prefixe.into()).or_default().push(n.chemin.clone());
             }
         }
     }
-    trouves.into_iter().filter(|x| x.1.len() >= 3).map(|(p, f)| (p, f.len(), plus_frequent(f.into_iter()))).collect()
+    trouves.into_iter().filter(|x| {
+        let n = &numeros[&x.0];
+        n.len() >= 3 && *n.last().unwrap() <= 10 * n.len() as u64 + 20
+    }).map(|(p, f)| (p, f.len(), plus_frequent(f.into_iter()))).collect()
+}
+
+/// Les fichiers qui tiennent plusieurs entrées datées : un journal, dont chaque entrée peut compter à part.
+fn journaux(mem: &Memoire) -> Vec<(&str, usize)> {
+    mem.notes.iter().filter(|n| !n.est_objet() && n.objets.is_empty())
+        .map(|n| (n.chemin.as_str(), n.sections.iter().filter(|s| date_en_tete(&s.titre).is_some()).count())).filter(|x| x.1 >= 5).collect()
 }
 
 pub fn examiner(mem: &Memoire) -> String {
@@ -108,8 +127,26 @@ pub fn examiner(mem: &Memoire) -> String {
         bloc.push(format!("[types.{}]  # {} note(s)\ndossier = {:?}\nvalidation = \"ia\"  # ou \"humain\", si toi seul peux valider", cle(nom), siennes.len(),
                           if dossier.is_empty() { "notes" } else { &dossier }));
     }
+    for (fichier, k) in journaux(mem) {
+        let genre = type_probable(fichier, "");
+        bloc.push(format!("[[objets]]  # {k} entrées datées\ntype = {:?}  # à vérifier\nforme = \"journal\"\nfichiers = [{fichier:?}]\n# defaut = \"valide\"  # le statut d'une entrée qui n'en dit rien", if genre.is_empty() { "note" } else { genre }));
+    }
+    let mut incertains = vec![];
     for (prefixe, k, fichier) in registres(mem) {
-        bloc.push(format!("[[objets]]  # {k} lignes de tableau\ntype = \"decision\"  # à choisir\nmotif = \"{prefixe}[0-9]+\"\nfichiers = [{fichier:?}]\n# statut = \"nom de la colonne\""));
+        match type_probable(&fichier, &prefixe) {
+            "" => incertains.push(format!("{prefixe}1, {prefixe}2… ({k} lignes, {fichier})")),
+            genre => bloc.push(format!("[[objets]]  # {k} lignes de tableau\ntype = {genre:?}  # à vérifier\nmotif = \"{prefixe}[0-9]+\"\nfichiers = [{fichier:?}]\n# statut = \"nom de la colonne\"")),
+        }
+    }
+    if !incertains.is_empty() {
+        l.push(format!("Lignes numérotées de sens inconnu : {}. À déclarer dans [[objets]] seulement si on les cite ailleurs.", incertains.join(" ; ")));
+    }
+    // Un résumé chiffré qui a des preuves : le contrôle existe, mais il ne se devine pas.
+    let chiffrees = |g: &str| notes.iter().filter(|n| n.genre() == g && !nombres(&n.resume).is_empty() && !n.champs.liste("preuves").is_empty()).count();
+    let types_chiffres: Vec<String> = mem.config.types.iter().filter(|t| t.chiffres.is_none()).map(|t| (t, chiffrees(&t.nom))).filter(|x| x.1 >= 3)
+        .map(|(t, k)| format!("[types.{}] ({k} notes)", cle(&t.nom))).collect();
+    if !types_chiffres.is_empty() {
+        l.push(format!("Des résumés donnent des chiffres et des preuves. Sous {}, « chiffres = true » signale un écart, « chiffres = \"erreur\" » le bloque.", types_chiffres.join(", ")));
     }
     let autres: Vec<String> = champs.iter().filter(|x| deviner(&CHAMPS_COURANTS, x.0, "").is_empty()).map(|(c, k)| format!("{c} ({k})")).collect();
     if !autres.is_empty() {

@@ -334,7 +334,7 @@ fn controles(mem: &Memoire, actives: &[&Note]) -> Result<String, String> {
             let detail: Vec<String> = statuts.iter().map(|(s, c)| format!("{s} {c}")).collect();
             format!("- {genre} : {total} ({})", detail.join(", "))
         }).collect();
-        lignes.push(format!("## Objets des tableaux ({})\n\n{}", mem.objets().len(), l.join("\n")));
+        lignes.push(format!("## Objets des tableaux et des journaux ({})\n\n{}", mem.objets().len(), l.join("\n")));
     }
     let tous: Vec<&Note> = actives.iter().copied().chain(mem.objets()).collect();
     for (titre, statut) in [("Propositions à valider", "propose"), ("Questions ouvertes", "ouvert")] {

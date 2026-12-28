@@ -44,6 +44,7 @@ fraicheur = 0
 [types.note]
 dossier = "notes"
 validation = "ia"
+# chiffres = true  # recherche, finance : signale un nombre du résumé absent de ses preuves. "erreur" bloque au lieu d'avertir
 
 # Des connaissances appliquées à un besoin précis, avec le moyen de contrôler le résultat.
 [types.methode]
@@ -57,7 +58,7 @@ fraicheur = 0
 # echec = "refuse"
 # [relations]   # depend_de (propage le doute), remplace, contredit, cite (aucun effet)
 # demontre = "depend_de"
-# [champs]      # type, titre, resume, statut, maj, verifie, revoir_le, doute, sujets, aliases, id, theme, preuves, valide_par
+# [champs]      # type, titre, resume, statut, maj, verifie, revoir_le, doute, sujets, aliases, id, theme, preuves, valide_par, decide_par
 # modifie = "maj"
 #
 # Un type au nom du projet :
@@ -65,7 +66,6 @@ fraicheur = 0
 # sens = "note"               # le type commun dont il tient ses règles
 # dossier = "resultats"
 # afficher = ["fiabilite"]    # champs à montrer dans les listes et les fiches
-# chiffres = true             # signale un nombre du résumé absent de ses preuves ; un nombre calculé se déclare dans « calcules »
 
 # Un registre en tableau : chaque ligne qui commence par un identifiant devient un objet, avec son propre statut.
 # [[objets]]
@@ -75,6 +75,13 @@ fraicheur = 0
 # titre = "Décision"  # nom de colonne ; sans lui, la cellule la plus longue
 # statut = "État"  # nom de colonne ; sans lui, la première cellule
 # statuts = { "✅" = "valide", "🟡" = "propose", "⏳" = "ouvert", "↩️" = "remplace" }
+
+# Un journal en un seul fichier : chaque titre qui commence par une date (2026-03-12, 12/03/2026, 12 mars 2026) devient un objet.
+# [[objets]]
+# type = "decision"
+# forme = "journal"
+# fichiers = ["DECISIONS.md"]
+# defaut = "valide"  # le statut d'une entrée sans ligne « Statut : … »
 
 # Pour des cours, ajoute un type qui ne périme pas :
 # [types.cours]

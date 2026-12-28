@@ -228,7 +228,7 @@ fn analyser_entete(lignes: &[&str]) -> (Champs, usize, usize) {
 }
 
 /// Retire le gras, les liens et le code, sans toucher aux formules.
-fn sans_mise_en_forme(texte: &str) -> String {
+pub fn sans_mise_en_forme(texte: &str) -> String {
     let (mut sortie, mut fin) = (String::new(), 0);
     for m in HORS_TEXTE.find_iter(texte).filter(|m| m.as_str().starts_with('$')) {
         sortie += &MISE_EN_FORME.replace_all(&texte[fin..m.start()], "");
@@ -377,8 +377,12 @@ pub struct Note {
     pub taille: usize,
     /// Pour un objet, le numéro de sa ligne dans le fichier ; 0 pour une note.
     pub ligne: usize,
+    /// Vrai pour une entrée de journal : un titre et le texte qui le suit, au lieu d'une ligne de tableau.
+    pub entree: bool,
     /// Pour une note qui contient des objets, son texte sans leurs lignes.
     pub sans_objets: Option<String>,
+    /// Ses objets : identifiant, première et dernière ligne.
+    pub objets: Vec<(String, usize, usize)>,
 }
 
 impl Note {
@@ -441,7 +445,9 @@ impl Note {
             taille: tokens(texte),
             texte: texte.trim().into(),
             ligne,
+            entree: false,
             sans_objets: None,
+            objets: vec![],
         }
     }
 
@@ -465,7 +471,8 @@ impl Note {
         termes(&format!("{} {} {}", self.titre, self.id, self.aliases().join(" ")))
     }
     pub fn milieu(&self) -> Vec<String> {
-        let sections: Vec<&str> = self.sections.iter().map(|s| s.titre.as_str()).collect();
+        let ailleurs = |s: &Section| self.objets.iter().any(|o| (o.1..=o.2).contains(&s.ligne));
+        let sections: Vec<&str> = self.sections.iter().filter(|s| !ailleurs(s)).map(|s| s.titre.as_str()).collect();
         if self.est_objet() {
             return vec![]; // le titre dit déjà tout
         }
@@ -475,6 +482,19 @@ impl Note {
     /// Ce que dit la note, sans ses dates ni son statut : ce que lit une note qui en dépend.
     pub fn empreinte(&self) -> String {
         empreinte(&format!("{} {} {}", self.titre, self.resume, self.contenu(&self.texte)))
+    }
+
+    /// La même, vue par une note qui dépend de tout un registre : si elle en cite des lignes, les autres ne comptent pas.
+    pub fn empreinte_pour(&self, lecteur: &Note) -> String {
+        if self.objets.is_empty() {
+            return self.empreinte();
+        }
+        let plat = sans_accents(&lecteur.texte);
+        let cites: Vec<String> = self.objets.iter().filter(|o| citations(&plat, &sans_accents(&o.0)) > 0).map(|o| self.lignes(o.1, o.2)).collect();
+        if cites.is_empty() {
+            return self.empreinte();
+        }
+        empreinte(&format!("{} {} {} {}", self.titre, self.resume, self.contenu(self.cherchable()), cites.join(" ")))
     }
 
     /// Ce qu'un humain valide : le texte, plus ce sur quoi il s'appuie et ce qu'il remplace.
@@ -681,6 +701,6 @@ impl Note {
         let genre = ou("type", "type");
         let sens = mots.statut(if genre.is_empty() { "note" } else { &genre }, &statut).map_or(statut, str::to_string);
         let taille = tokens(&texte);
-        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, relations, sens, taille, texte, ligne: 0, sans_objets: None }
+        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, relations, sens, taille, texte, ligne: 0, entree: false, sans_objets: None, objets: vec![] }
     }
 }
