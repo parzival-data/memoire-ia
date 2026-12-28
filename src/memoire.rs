@@ -1626,6 +1626,20 @@ impl Memoire {
         self.entrants(n).iter().filter(|e| e.0 == "remplace" && !n.finie()).map(|e| &self.notes[e.1]).filter(|x| x.statut() == "propose")
     }
 
+    /// Celle qui remplace déjà cette note parce qu'un humain l'a dictée, même si elle n'est pas encore validée.
+    pub fn dictee_a_la_place<'a>(&'a self, n: &'a Note) -> Option<&'a Note> {
+        self.remplacantes_proposees(n).find(|x| !x.champs.texte("decide_par").is_empty())
+    }
+
+    /// Ce que le statut écrit ne dit pas, pour les pages de l'index : remplacée, ou déjà à appliquer.
+    pub fn precision(&self, n: &Note) -> String {
+        if let Some(x) = self.dictee_a_la_place(n) {
+            return f!(", remplacée par {}, selon {}", ", replaced by {}, according to {}", x.id, x.champs.texte("decide_par"));
+        }
+        let par = n.champs.texte("decide_par");
+        if n.statut() == "propose" && !par.is_empty() { f!(", décidée par {par}", ", decided by {par}") } else { String::new() }
+    }
+
     /// Une décision qui porte un statut d'avant cette mémoire, que personne n'a encore confirmé ici.
     fn reprise(&self, n: &Note) -> bool {
         n.statut() == "valide" && !n.est_objet() && n.champs.texte("valide_par").is_empty() && self.config.mots.est_maison(&n.mot_statut())
@@ -1746,10 +1760,12 @@ impl Memoire {
                 if relation == "depend_de" {
                     if cible.statut() == "remplace" {
                         dire(!cible.remplacee_dite, ici, f!("s'appuie sur {}, qui est remplacée", "relies on {}, which is replaced", cible.id));
-                    } else if let Some(nouvelle) = self.remplacantes_proposees(cible).find(|x| x.chemin != n.chemin) {
-                        dire(false, ici, f!("s'appuie sur {}, que {} propose de remplacer : sera-t-elle encore vraie ?", "relies on {}, which {} proposes to replace: will it still be true?", cible.id, nouvelle.id));
                     } else if en_remplacement {
                         // Elle va tomber : la relire ne servirait à rien.
+                    } else if let Some(nouvelle) = self.dictee_a_la_place(cible).filter(|x| x.chemin != n.chemin) {
+                        dire(false, ici, f!("s'appuie sur {}, remplacée par {} : est-elle encore vraie ?", "relies on {}, replaced by {}: is it still true?", cible.id, nouvelle.id));
+                    } else if let Some(nouvelle) = self.remplacantes_proposees(cible).find(|x| x.chemin != n.chemin) {
+                        dire(false, ici, f!("s'appuie sur {}, que {} propose de remplacer : sera-t-elle encore vraie ?", "relies on {}, which {} proposes to replace: will it still be true?", cible.id, nouvelle.id));
                     } else if let Some(quand) = a_change(n, nom, cible) {
                         changees.push(f!("{} a changé {quand}", "{} has changed {quand}", cible.id));
                     } else if let Some(amont) = self.doute(i) {
@@ -1802,7 +1818,20 @@ impl Memoire {
                 dire(true, &format!("{ici}:{}", i + 1), t!("ressemble à une clé d'accès : retire-la, et change-la si elle a été envoyée", "looks like an access key: remove it, and change it if it was sent").into());
             }
         }
+        // Une décision dictée s'applique tout de suite : celle qu'elle remplace n'a plus à suivre le code.
         if statut == "remplace" {
+            return Ok(());
+        }
+        if let Some(nouvelle) = self.dictee_a_la_place(n) {
+            // Son passage est encore dans le code : le changement décidé n'y est peut-être pas fait.
+            let siennes = nouvelle.champs.liste("preuves");
+            for preuve in n.champs.liste("preuves").into_iter().filter(|p| !siennes.contains(p)) {
+                if let Some((fichier, passage)) = preuve.split_once("::").map(|(f, p)| (f.trim(), p.trim()))
+                    && !passage.is_empty() && !fichier.ends_with(".md") && lire_texte(&self.racine.join(fichier)).is_ok_and(|t| contient_passage(&t, passage))
+                {
+                    dire(false, ici, f!("{fichier} applique encore cette règle, remplacée par {} : le changement est-il à faire ?", "{fichier} still applies this rule, replaced by {}: is the change to be made?", nouvelle.id));
+                }
+            }
             return Ok(());
         }
         let mut prouve = vec![];

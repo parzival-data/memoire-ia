@@ -256,9 +256,19 @@ Sous Windows, si une IA reçoit des accents illisibles par PowerShell, elle doit
 1. Relance la commande d'[installation](../README.fr.md#installer) : le programme est remplacé, une fois par machine.
 2. Dans chaque projet, lance `memoire mettre-a-jour`, puis `memoire verifier`.
 
-`mettre-a-jour` change le numéro de version contrôlé par GitHub, recalcule l'index et remplace les règles de la mémoire dans `AGENTS.md`. Si tu avais modifié ces règles, elles sont gardées, et l'IA reprend à la main ce qui leur manque. Sans les nouvelles règles, les IA ignorent les nouvelles commandes.
+`mettre-a-jour` change le numéro de version contrôlé par GitHub, recalcule l'index et remplace les règles de la mémoire dans `AGENTS.md`. Si tu avais modifié ces règles, elles sont gardées, et l'IA reprend à la main ce qui leur manque. `verifier` le rappelle tant que ce n'est pas fait : la ligne `<!-- règles de memoire 1.0.0 -->`, sous le titre, dit de quelle version elles viennent. Le plus simple est d'écrire tes propres règles dans une autre partie d'`AGENTS.md`, que l'outil ne touche pas. Sans les nouvelles règles, les IA ignorent les nouvelles commandes.
 
 Tu peux sauter des versions : le passage direct a été essayé depuis la 0.5.0, la 0.5.1, la 0.5.2, la 0.5.3, la 0.6.0 et la 0.8.0. Les notes et `memoire.toml` ne changent pas. Si leur format devait changer un jour, `format` dans `memoire.toml` le dirait, et un programme trop ancien refuserait de les lire au lieu de se tromper. Cette promesse vaut à partir de la 0.13.0 : un programme plus ancien prend une preuve orale, « dit par Ana le 2026-03-12 », pour un fichier introuvable. Mets donc à jour toutes tes machines. Un projet sans erreur en 0.5.0 le reste, ce qu'un test contrôle à chaque version ; de nouveaux avertissements peuvent apparaître. Dans l'autre sens, mets à jour tous les postes : une version antérieure à la 0.13.0 refuse une preuve comme `"dit par Ana le 2026-03-12"`. Depuis la 0.4 seulement, fais valider de nouveau tes décisions : `verifier` les liste.
+
+## Ce qui ne change pas en 1.x
+
+À partir de la 1.0, une version 1.x lit les notes et le `memoire.toml` des précédentes, sans conversion.
+
+**Noms réservés dans un en-tête :** `type`, `titre`, `resume`, `statut`, `maj`, `verifie`, `revoir_le`, `doute`, `sujets`, `aliases`, `id`, `theme`, `preuves`, `valide_par`, `decide_par`, `origine`, `depend_de`, `remplace`, `contredit`, `cite`, `remplacee_par`, `chiffres`, `calcules`, et ceux que l'outil remplit, `relu_avec`, `jamais_relu` et `texte_valide`. Dans un projet en anglais, leurs traductions le sont aussi, comme `status` ou `depends_on`. `a_partir_de` est gardé pour une version future. Tout autre champ est à toi : l'outil le conserve et ne lui donne aucun sens. Si une version devait en réserver un de plus, ses notes de publication le diraient, et un nom commençant par `x_` ne sera jamais pris.
+
+**Codes de sortie :** 0 si tout va bien, 1 si `verifier` ou `fin` trouve quelque chose à corriger, 2 si la demande est impossible (commande inconnue, note introuvable, réglage illisible).
+
+**Réponses `--json` de `chercher`, `fiche`, `liste`, `impact` et `verifier` :** un champ peut s'ajouter, aucun ne disparaît et aucun ne change de sens. Avec le code 2, il n'y a pas de JSON : le message est du texte, sur la sortie d'erreur. Le texte affiché sans `--json` s'adresse à un lecteur et peut changer. `memoire --version` donne la version.
 
 ## Ce qui est à l'essai
 
@@ -279,7 +289,7 @@ L'outil note alors chaque commande lancée : la date, les mots demandés, une es
 
 ## Toutes les commandes
 
-`memoire aide` les liste. `--json` donne une réponse pour un programme avec `chercher`, `fiche`, `impact`, `liste`, `a-revoir`, `verifier`, `ou`, `projets`, `themes`, `vue`, `code` et `usage`. Cette réponse peut encore changer d'une version à l'autre : ton programme doit accepter un champ de plus.
+`memoire aide` les liste. `--json` donne une réponse pour un programme avec `chercher`, `fiche`, `impact`, `liste`, `a-revoir`, `verifier`, `ou`, `projets`, `themes`, `vue`, `code` et `usage`. Pour cinq d'entre elles, [ce qui ne change pas](#ce-qui-ne-change-pas-en-1x) est promis.
 
 De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle reprend les cinq notes les plus risquées, au lieu d'un audit complet.
 

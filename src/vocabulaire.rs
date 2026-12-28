@@ -153,3 +153,15 @@ impl Mots {
         siens().find(|m| present(&m.mot)).or_else(|| siens().find(|m| self.anglais && m.genre.is_empty())).map_or(champ, |m| m.mot.as_str())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn le_guide_liste_les_noms_reserves() {
+        let guide = include_str!("../docs/guide.md");
+        let ligne = guide.lines().find(|l| l.starts_with("**Noms réservés dans un en-tête")).unwrap();
+        for nom in super::CHAMPS.iter().chain(&super::RELATIONS) {
+            assert!(ligne.contains(&format!("`{nom}`")), "à ajouter dans docs/guide.md : {nom}");
+        }
+    }
+}

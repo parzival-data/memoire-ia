@@ -77,6 +77,8 @@ S'il a un registre, un journal ou ses propres mots, garde ses réglages dans la 
 
 3. Contrôle avec `memoire --projet entreprise verifier`.
 
+Un projet relié qui ne remplit pas `acces` est signalé dès que la couche, elle, le remplit : sans cette ligne, rien ne contrôle qui voit ses notes.
+
 Dans `acces`, donne à chaque personne un seul nom, le même dans tous les projets, par exemple son nom d'utilisateur GitHub. L'outil compare ces noms lettre par lettre : « ana » et « ana-dupont » seraient deux personnes.
 
 Le projet reste en lecture seule : `revu`, `valider` et `fin` ne s'y appliquent pas. Si tu lui donnes plus tard son propre `memoire.toml`, même de deux lignes (`[projet]` et `nom`), c'est lui qui compte.

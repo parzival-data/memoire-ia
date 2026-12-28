@@ -107,7 +107,7 @@ fn calculer_index(mem: &Memoire) -> Result<Pages, String> {
         let mut siennes = directes.get(theme).cloned().unwrap_or_default();
         siennes.sort_by_key(|n| sans_accents(&n.titre));
         for n in siennes {
-            let etiquette = n.etiquette();
+            let etiquette = n.etiquette() + &mem.precision(n);
             let suite = if etiquette.is_empty() { etiquette } else { format!(" · *{etiquette}*") };
             let resume = if n.resume == n.titre { String::new() } else { f!(" : {}", ": {}", court(&n.resume, 160)) };
             let doute = if mem.en_doute(n) { a_verifier() } else { "" };
@@ -243,7 +243,7 @@ fn pages_communes(mem: &Memoire) -> Result<Option<Pages>, String> {
                     depot => format!("[{nom}]({depot}/blob/HEAD/{})", n.chemin.replace(' ', "%20")),
                 };
                 // Hors de son projet aussi, une proposition ou une note douteuse doit se voir.
-                let statut = if n.mot_statut().is_empty() { String::new() } else { format!(" · *{}*", n.mot_statut()) };
+                let statut = if n.mot_statut().is_empty() { String::new() } else { format!(" · *{}{}*", n.mot_statut(), chez.get(projet.as_str()).map_or(String::new(), |m| m.precision(n))) };
                 let doute = if chez.get(projet.as_str()).is_some_and(|m| m.en_doute(n)) { a_verifier() } else { "" };
                 f!("- {nom}{statut}{doute} : {}", "- {nom}{statut}{doute}: {}", court(&n.resume, 120))
             }).collect();

@@ -137,6 +137,9 @@ pub fn verifier_couche(mem: &Memoire, ici: bool) -> Resultat<Vec<(bool, String)>
         if config.dehors && config.acces.is_empty() && !mem.config.acces.is_empty() {
             sortie.push((false, f!("« {} » : lecteurs inconnus, donc tenu pour privé. Écris « acces » dans son bloc [[projets]]", "“{}”: readers unknown, so treated as private. Write “acces” in its [[projets]] block", p.nom)));
         }
+        if !config.dehors && config.acces.is_empty() && !mem.config.acces.is_empty() {
+            sortie.push((false, f!("« {} » ne dit pas qui peut le lire : écris « acces » dans son memoire.toml, sinon rien ne contrôle qui voit ses notes ici", "“{}” does not say who can read it: write “acces” in its memoire.toml, or nothing checks who sees its notes here", p.nom)));
+        }
         if vus.insert(c.clone()) {
             file.extend(config.projets(&c));
         }

@@ -48,6 +48,66 @@ pub fn modele(nom: &str) -> String {
     }
 }
 
+/// La ligne qui dit de quelle version viennent des règles. Elle reste quand un projet les adapte.
+fn marque(version: &str) -> String {
+    f!("<!-- règles de memoire {version} -->", "<!-- rules of memoire {version} -->")
+}
+
+/// La version écrite par `marque`, et le texte sans cette ligne.
+fn sans_marque(regles: &str) -> (Option<String>, String) {
+    let lue = |l: &str| ["<!-- règles de memoire ", "<!-- rules of memoire "].iter().find_map(|d| l.trim().strip_prefix(d)?.strip_suffix(" -->").map(str::to_string));
+    let version = regles.lines().find_map(lue);
+    (version, regles.split_inclusive('\n').filter(|l| lue(l).is_none()).collect())
+}
+
+/// Ajoute la marque de cette version sous le titre des règles.
+fn marquer(texte: &str, titre: &str) -> String {
+    let Some((debut, _)) = partie(texte, titre) else { return texte.into() };
+    let fin = debut + titre.len();
+    format!("{}\n{}{}", &texte[..fin], marque(env!("CARGO_PKG_VERSION")), &texte[fin..])
+}
+
+/// Les règles posées dans un `AGENTS.md`, si l'outil les a écrites : leur titre, leur langue, leur place, et celles de cette version.
+fn regles_posees(texte: &str) -> Vec<(&'static str, (usize, usize), &'static str)> {
+    let mut l = vec![];
+    for (titres, neuves) in [(["## Mémoire", "## Memory"], [MODELE[1].1, MODELE_ANGLAIS[0].1]), (TITRES_COUCHE, [REGLES_COUCHE, REGLES_COUCHE_ANGLAISES])] {
+        if let Some((i, place)) = titres.iter().enumerate().find_map(|(i, t)| Some((i, partie(texte, t)?))) {
+            let (a, b) = partie(neuves[i], titres[i]).unwrap_or((0, 0));
+            l.push((titres[i], place, neuves[i][a..b].trim_end()));
+        }
+    }
+    l
+}
+
+/// Vrai si une version de l'outil a posé ces règles telles quelles.
+fn deja_posees(regles: &str) -> bool {
+    REGLES_POSEES.lines().any(|l| l.ends_with(&empreinte(regles)))
+}
+
+/// Dit quand les règles que lisent les IA viennent d'une version plus ancienne : sans cela, rien ne le rappelle.
+pub fn regles_en_retard(racine: &Path) -> Vec<String> {
+    let texte = lire_texte(&racine.join("AGENTS.md")).unwrap_or_default();
+    let mut l = vec![];
+    for (titre, (debut, fin), neuve) in regles_posees(&texte) {
+        let (version, regles) = sans_marque(&texte[debut..fin]);
+        // Un titre « Mémoire » écrit par le projet pour autre chose n'est pas à nous.
+        if empreinte(&regles) == empreinte(neuve) || !regles.contains("memoire ") {
+            continue;
+        }
+        if deja_posees(&regles) {
+            l.push(f!("« {titre} » vient d'une version plus ancienne : « memoire mettre-a-jour » la remplace", "“{titre}” comes from an older version: “memoire upgrade” replaces it"));
+            continue;
+        }
+        // Les règles n'ont pas forcément changé depuis la version marquée.
+        let memes = version.is_some_and(|v| REGLES_POSEES.lines().any(|x| x.starts_with(&format!("{v} ")) && x.ends_with(&empreinte(neuve))));
+        if !memes {
+            let marque = marque(env!("CARGO_PKG_VERSION"));
+            l.push(f!("« {titre} » a été adapté et peut dater d'une version plus ancienne. Lance « memoire mettre-a-jour » pour voir les règles à jour, reprends ce qui manque, puis écris sous le titre : {marque}", "“{titre}” was adapted and may date from an older version. Run “memoire upgrade” to see the current rules, take what is missing, then write under the title: {marque}"));
+        }
+    }
+    l
+}
+
 pub fn installer(cible: &Path, couche: bool) -> Result<String, String> {
     let mut sortie = String::new();
     for (nom, _) in MODELE {
@@ -56,7 +116,7 @@ pub fn installer(cible: &Path, couche: bool) -> Result<String, String> {
             sortie += &f!("{nom} : gardé, déjà présent\n", "{nom}: kept, already there\n");
             continue;
         }
-        ecrire(&f, &if couche && nom == "memoire.toml" { t!(CONFIG_COUCHE, CONFIG_COUCHE_ANGLAISE).to_string() } else { modele(nom) })?;
+        ecrire(&f, &if couche && nom == "memoire.toml" { t!(CONFIG_COUCHE, CONFIG_COUCHE_ANGLAISE).to_string() } else if nom == "AGENTS.md" { marquer(&modele(nom), t!("## Mémoire", "## Memory")) } else { modele(nom) })?;
         sortie += &f!("{nom} : créé\n", "{nom}: created\n");
     }
     if couche {
@@ -65,7 +125,7 @@ pub fn installer(cible: &Path, couche: bool) -> Result<String, String> {
         if !TITRES_COUCHE.iter().any(|t| actuel.contains(t)) {
             let regles = t!(REGLES_COUCHE, REGLES_COUCHE_ANGLAISES);
             let debut = regles.find(t!(TITRES_COUCHE[0], TITRES_COUCHE[1])).unwrap_or(0);
-            ecrire(&f, &format!("{}\n\n{}", actuel.trim_end(), &regles[debut..]))?;
+            ecrire(&f, &format!("{}\n\n{}", actuel.trim_end(), marquer(&regles[debut..], t!(TITRES_COUCHE[0], TITRES_COUCHE[1]))))?;
             sortie += t!("AGENTS.md : règles d'une couche ajoutées\n", "AGENTS.md: rules of a layer added\n");
         }
     }
@@ -104,15 +164,17 @@ pub fn mettre_a_jour(racine: &Path) -> Result<Vec<String>, String> {
     let f = racine.join("AGENTS.md");
     let Ok(mut texte) = lire_texte(&f) else { return Ok(dit) };
     let mut change = false;
-    for (titres, neuves) in [(["## Mémoire", "## Memory"], [MODELE[1].1, MODELE_ANGLAIS[0].1]), (TITRES_COUCHE, [REGLES_COUCHE, REGLES_COUCHE_ANGLAISES])] {
-        let Some((langue, (debut, fin))) = titres.iter().enumerate().find_map(|(i, t)| Some((i, partie(&texte, t)?))) else { continue };
-        let (a, b) = partie(neuves[langue], titres[langue]).unwrap_or((0, 0));
-        let (ancienne, neuve) = (texte[debut..fin].to_string(), neuves[langue][a..b].trim_end());
-        let titre = titres[langue];
-        if empreinte(&ancienne) == empreinte(neuve) {
+    // De la fin vers le début : remplacer l'une ne déplace pas l'autre.
+    let mut posees = regles_posees(&texte);
+    posees.sort_by_key(|p| std::cmp::Reverse(p.1));
+    for (titre, (debut, fin), neuve) in posees {
+        let ancienne = texte[debut..fin].to_string();
+        let (_, regles) = sans_marque(&ancienne);
+        if empreinte(&regles) == empreinte(neuve) {
             continue;
         }
-        if REGLES_POSEES.lines().any(|l| l.ends_with(&empreinte(&ancienne))) {
+        let neuve = marquer(neuve, titre);
+        if deja_posees(&regles) {
             let suite = &ancienne[ancienne.trim_end().len()..];
             texte = format!("{}{neuve}{suite}{}", &texte[..debut], &texte[fin..]);
             change = true;

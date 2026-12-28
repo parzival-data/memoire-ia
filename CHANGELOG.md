@@ -12,6 +12,9 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - Search shows up to two lines of code or settings that give a value on the topic, since a note may hold an old one. Keys and passwords are never shown.
 - An optional usage log, off by default: searches without result, text read, corrections. It stays on your machine, out of Git, and nothing is sent. `memoire usage` sums it up.
 - `memoire vue` says how many notes wait for a human's approval.
+- `memoire verifier` reports rules in `AGENTS.md` that were adapted to the project and may date from an older version.
+- `memoire verifier` reports a linked project that does not say who can read it, when the layer does.
+- The guide says what will not change in 1.x: reserved names, exit codes and `--json` answers.
 
 ### Changed
 - The code map, the overview and short answers are marked on trial: they may change in a 1.x version.
@@ -20,6 +23,8 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - Files keep the line endings of Windows.
 
 ### Fixed
+- A decision replaced by a dictated one no longer blocks when the code follows the new one, `index/` says it is replaced, and `memoire verifier` says when the code still applies it.
+- An AI is told to fix plain notes right away when a rule changes, and to wait only for decisions and rules.
 - `memoire fin` no longer waits forever when launched by hand.
 - `memoire fin` is faster on a large project, also the first time.
 - “One note has all the requested words” no longer counts a word of the same family.

@@ -27,7 +27,7 @@ A `⚠` marks a doubt: check at the source before asserting anything.
 
 ### Decisions, rules and methods
 
-**The human sets a rule, makes a choice or reports one, even in passing?** Create the note right away, without asking, with `--decided-by <name>` and `--evidence "said by <name> on <date>"` (or its written source). It applies, they will confirm it. Never `decided_by` for your own idea. The tool lists the texts about the same topic: at the end, propose all at once the new text of those that became false.
+**The human sets a rule, makes a choice or reports one, even in passing?** Create the note right away, without asking, with `--decided-by <name>` and `--evidence "said by <name> on <date>"` (or its written source). It applies, they will confirm it. Never `decided_by` for your own idea. The tool lists the texts about the same topic: fix right away the plain notes that became false, and propose at the end the new text of decisions and rules.
 
 You write `status: proposed`, only a human approves: run `memoire approve` only if they have just asked you to for that note. A decision is not edited: create a new one with `replaces: ["[[old]]"]`, or `"[[old#Section]]"` if the rest still holds.
 

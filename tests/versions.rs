@@ -65,6 +65,58 @@ fn mettre_a_jour_passe_un_projet_a_cette_version_sans_toucher_au_reste() {
     assert_eq!(e.lire("p/.github/workflows/memoire.yml"), suivi);
 }
 
+/// Des règles adaptées sont gardées par `mettre-a-jour` : `verifier` le rappelle tant que personne n'a repris les nouvelles.
+#[test]
+fn des_regles_adaptees_puis_oubliees_sont_signalees() {
+    let e = Essai::nouveau("regles-adaptees");
+    std::fs::create_dir_all(e.chemin("p")).unwrap();
+    assert_eq!(e.lancer("p", &["installer", &format!("{}/p", e.racine())]).0, 0);
+    let marque = format!("<!-- règles de memoire {} -->", env!("CARGO_PKG_VERSION"));
+    let neuves = e.lire("p/AGENTS.md");
+    assert!(neuves.contains(&format!("## Mémoire\n{marque}\n")), "{neuves}");
+    let dit = |texte: &str| {
+        e.ecrire("p/AGENTS.md", texte);
+        e.lancer("p", &["verifier"]).1
+    };
+    assert!(!dit(&neuves).contains("version plus ancienne"));
+    // Adaptées depuis cette version : rien à reprendre.
+    let adaptees = neuves.replace(&marque, &format!("{marque}\n\nIci, demande avant d'écrire."));
+    assert!(!dit(&adaptees).contains("version plus ancienne"));
+    // Adaptées depuis une autre version, ou depuis une version inconnue.
+    for ancienne in [adaptees.replace(&marque, "<!-- règles de memoire 0.12.0 -->"), adaptees.replace(&marque, "")] {
+        let r = dit(&ancienne);
+        assert!(r.contains("a été adapté et peut dater d'une version plus ancienne") && r.contains(&marque) && r.contains(" 0 erreur(s)"), "{r}");
+    }
+    // Un titre « Mémoire » sans rapport avec l'outil.
+    assert!(!dit("# Projet\n\n## Mémoire\n\nLa mémoire vive du serveur : 8 Go.\n").contains("version plus ancienne"));
+    // Posées telles quelles par une version plus ancienne.
+    let r = dit(&std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/projet-0.5.0/AGENTS.md")).unwrap());
+    assert!(r.contains("« memoire mettre-a-jour » la remplace"), "{r}");
+}
+
+/// Une décision dictée s'applique tout de suite : celle qu'elle remplace ne bloque plus quand le code suit la nouvelle.
+#[test]
+fn une_decision_remplacee_par_une_decision_dictee_ne_suit_plus_le_code() {
+    let e = Essai::nouveau("dictee-code");
+    e.projet("p", &[], &[]);
+    e.ecrire("p/src/envoi.py", "MAX_ENVOI = 40\n");
+    e.ecrire("p/decisions/vieille.md", "---\ntype: decision\ntitre: Envoi par 25\nresume: On envoie 25 lettres à la fois.\nstatut: valide\nvalide_par: ana\nmaj: 2026-01-05\npreuves: [\"src/envoi.py :: MAX_ENVOI = 25\"]\n---\n\nOn envoie 25 lettres.\n");
+    let neuve = |par: &str| format!("---\ntype: decision\ntitre: Envoi par 40\nresume: On envoie 40 lettres à la fois.\nstatut: propose\n{par}maj: 2026-02-05\nremplace: [\"[[vieille]]\"]\n---\n\nOn envoie 40 lettres.\n");
+    e.ecrire("p/decisions/neuve.md", &neuve(""));
+    assert!(e.lancer("p", &["verifier"]).1.contains("preuve périmée"));
+    e.ecrire("p/decisions/neuve.md", &neuve("decide_par: ana\npreuves: [\"dit par ana le 2026-02-05\"]\n"));
+    let r = e.lancer("p", &["verifier"]).1;
+    assert!(!r.contains("preuve périmée") && !r.contains("applique encore") && r.contains(" 0 erreur(s)"), "{r}");
+    // L'index le dit aussi : sans terminal, c'est lui qu'on lit.
+    assert_eq!(e.lancer("p", &["construire"]).0, 0);
+    let page = e.lire("p/index/themes/decisions.md");
+    assert!(page.contains("*decision · valide, remplacée par neuve, selon ana*") && page.contains("*decision · propose, décidée par ana*"), "{page}");
+    // Le code n'a pas suivi : c'est à dire, sans bloquer.
+    e.ecrire("p/src/envoi.py", "MAX_ENVOI = 25\n");
+    let r = e.lancer("p", &["verifier"]).1;
+    assert!(r.contains("src/envoi.py applique encore cette règle, remplacée par neuve") && r.contains(" 0 erreur(s)"), "{r}");
+}
+
 /// Un dossier de décisions au format ADR, sans en-tête.
 fn adr(nom: &str) -> Essai {
     let e = Essai::nouveau(nom);

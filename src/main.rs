@@ -1548,6 +1548,9 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     for (nom, manque) in installation::manques(&mem.racine).into_iter().filter(|_| !mem.config.dehors) {
         constats.push(Constat { erreur: false, ou: nom.into(), message: f!("{manque}. « memoire installer . » affiche quoi ajouter", "{manque}. “memoire install .” shows what to add") });
     }
+    for message in installation::regles_en_retard(&mem.racine) {
+        constats.push(Constat { erreur: false, ou: "AGENTS.md".into(), message });
+    }
     if let Some(message) = installation::version_fixee(&mem.racine) {
         constats.push(Constat { erreur: false, ou: installation::CONTROLE_GITHUB.into(), message });
     }
@@ -1980,8 +1983,8 @@ fn dire_documents(mem: &Memoire, nouvelles: &[&Note], suivi: &mut Suivi, a_la_cr
     }
     let _ = suivi.enregistrer();
     if !l.is_empty() {
-        dire(f!("Ces textes parlent du même sujet et disent peut-être encore autre chose. Lis-les. Corrige ceux qui ne sont plus vrais ; pour ceux qui attendent l'accord, propose le nouveau texte à l'humain, tous en une fois, à la fin de ta réponse. Rien à changer : n'en parle pas. La liste est incomplète : cherche aussi, avec d'autres mots, ce qui dit encore le contraire.\n{}",
-                "These texts are about the same topic and may still say something else. Read them. Fix those that are no longer true; for those that need approval, propose the new text to the human, all at once, at the end of your answer. Nothing to change: do not mention it. The list is incomplete: also search, with other words, for what still says the opposite.\n{}", l.join("\n")));
+        dire(f!("Ces textes parlent du même sujet et disent peut-être encore autre chose. Lis-les. Si la règle vient d'un humain, corrige toi-même, maintenant, ceux qui ne sont plus vrais ; pour ceux marqués « attend l'accord » seulement, propose le nouveau texte à l'humain, tous en une fois, à la fin de ta réponse. Rien à changer : n'en parle pas. La liste est incomplète : cherche aussi, avec d'autres mots, ce qui dit encore le contraire.\n{}",
+                "These texts are about the same topic and may still say something else. Read them. If the rule comes from a human, fix yourself, now, those that are no longer true; only for those marked “needs approval”, propose the new text to the human, all at once, at the end of your answer. Nothing to change: do not mention it. The list is incomplete: also search, with other words, for what still says the opposite.\n{}", l.join("\n")));
     }
     if a_la_creation && !vides.is_empty() {
         dire(t!("Aucun texte du même sujet n'a été trouvé. Si cette règle change une habitude, cherche avec d'autres mots ce qui dit encore le contraire.", "No text about the same topic was found. If this rule changes a habit, search with other words for what still says the opposite.").into());
@@ -2083,7 +2086,11 @@ fn dire_ebranlees(mem: &Memoire, suivi: &mut Suivi, recente: impl Fn(&Note) -> b
             let touchees = mem.entrants(ancienne).iter().map(|e| (e.0 == "depend_de", &mem.notes[e.1])).filter(|(s, n)| *s || propager::engage(mem, n));
             for (sure, n) in touchees.filter(|(_, n)| !n.finie() && n.chemin != nouvelle.chemin) {
                 if suivi.premiere_fois(&format!("ebranlee:{}:{}:{}", n.chemin, ancienne.chemin, nouvelle.chemin)) {
-                    l.push(if sure {
+                    let dictee = !nouvelle.champs.texte("decide_par").is_empty();
+                    l.push(if dictee {
+                        let lien = if sure { t!("s'appuie sur", "relies on") } else { t!("cite", "mentions") };
+                        f!("- {} {lien} {}, remplacée par {}", "- {} {lien} {}, replaced by {}", n.id, ancienne.id, nouvelle.id)
+                    } else if sure {
                         f!("- {} s'appuie sur {}, que {} propose de remplacer", "- {} relies on {}, which {} proposes to replace", n.id, ancienne.id, nouvelle.id)
                     } else {
                         f!("- {} cite {}, que {} propose de remplacer", "- {} mentions {}, which {} proposes to replace", n.id, ancienne.id, nouvelle.id)
@@ -2092,7 +2099,7 @@ fn dire_ebranlees(mem: &Memoire, suivi: &mut Suivi, recente: impl Fn(&Note) -> b
             }
         }
     }
-    (!l.is_empty()).then(|| f!("Le fondement de ces notes va peut-être tomber. Relis-les, et dis à l'humain en une phrase ce qui ne tiendrait plus :\n{}", "The basis of these notes may be about to fall. Read them again, and tell the human in one sentence what would no longer hold:\n{}", quelques(&l)))
+    (!l.is_empty()).then(|| f!("Le fondement de ces notes tombe, ou va peut-être tomber. Relis-les. Si la nouvelle est décidée par un humain, corrige tout de suite les simples notes devenues fausses ; pour le reste, dis-lui en une phrase ce qui ne tiendrait plus :\n{}", "The basis of these notes falls, or may be about to. Read them again. If the new one was decided by a human, fix right away the plain notes that became false; for the rest, tell them in one sentence what would no longer hold:\n{}", quelques(&l)))
 }
 
 fn dire_validees(validees: &[String]) -> Option<String> {
