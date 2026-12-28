@@ -453,6 +453,11 @@ pub fn cle_relue(nom: &str) -> String {
     nom.replace('"', "'")
 }
 
+/// La fin d'une alerte venue d'un autre projet, où la relecture doit d'abord se faire.
+pub fn pas_relue_ailleurs() -> &'static str {
+    t!("Pas encore relue dans son projet", "Not read again yet in its project")
+}
+
 /// Dit quand `amont` a changé depuis que `n` a été relue. L'empreinte fait foi ; sans elle, on compare les dates.
 pub fn a_change(n: &Note, nom: &str, amont: &Note) -> Option<String> {
     let cle = cle_relue(nom);
@@ -862,6 +867,23 @@ impl Memoire {
         let connues = n.relu_avec();
         self.fonctions(n).into_iter().filter_map(|(nom, f)| Some((nom, f.ok()?)))
             .filter(|(nom, f)| connues.iter().any(|x| x.0 == *nom && x.1 != *f)).collect()
+    }
+
+    /// Une preuve déclarée qui ne tient plus : une fonction dont le code a changé, ou un passage qui n'est plus dans son fichier.
+    /// Un fichier entier ou seulement mentionné ne compte pas : il change trop souvent sans rendre la note fausse.
+    pub fn preuve_tombee(&self, n: &Note) -> Option<String> {
+        n.champs.liste("preuves").into_iter().find_map(|preuve| {
+            if let Some((fichier, nom)) = fonction::visee(&preuve) {
+                let cle = cle_relue(&format!("{fichier}#{nom}"));
+                let actuelle = lire_texte(&self.racine.join(fichier)).and_then(|t| fonction::trouver(fichier, &t, nom));
+                let tient = actuelle.is_ok_and(|f| n.relu_avec().iter().all(|x| x.0 != cle || x.1 == f.empreinte));
+                return (!tient).then(|| format!("{nom} ({fichier})"));
+            }
+            let (fichier, passage) = preuve.split_once("::").map(|(f, p)| (f.trim(), p.trim())).filter(|x| !x.1.is_empty() && !x.0.starts_with("http"))?;
+            let octets = fs::read(self.racine.join(fichier)).ok()?;
+            let lisible = !octets.starts_with(b"%PDF") && !octets.contains(&0);
+            (lisible && !sans_espaces(&String::from_utf8_lossy(&octets)).contains(&sans_espaces(passage))).then(|| fichier.to_string())
+        })
     }
 
     /// Nom de la note dont le changement met celle-ci en doute, de près ou de loin.
@@ -1582,6 +1604,9 @@ impl Memoire {
                 dire(true, &n.chemin, f!("s'appuie sur {nom}, qui est remplacée", "relies on {nom}, which is replaced"));
             } else if let Some(quand) = a_change(n, nom, cible) {
                 dire(false, &n.chemin, f!("à revérifier : {nom} a changé {quand}", "to recheck: {nom} has changed {quand}"));
+            } else if let Some(preuve) = autre.preuve_tombee(cible) {
+                // Un seul étage, et jamais une erreur : c'est au projet de cette note de dire si elle tient encore.
+                dire(false, &n.chemin, f!("s'appuie sur {nom}, dont la preuve a changé : {preuve}. {}", "relies on {nom}, whose evidence has changed: {preuve}. {}", pas_relue_ailleurs()));
             }
         }
         Ok(())

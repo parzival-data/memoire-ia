@@ -85,6 +85,11 @@ fn un_grand_registre_ne_tait_aucune_decision() {
     }
     let (_, vue) = e.lancer("p", &["vue"]);
     assert!(vue.contains("Q-2 : Quel vernis") && !vue.contains("Quelle colle"), "{vue}");
+    let (_, q) = e.lancer("p", &["fiche", "Q-1"]);
+    assert!(q.contains("question · clos") && q.contains("Quelle colle prendre ? : ✅ Sans objet"), "{q}");
+    e.ecrire("mere/memoire.toml", "[projet]\nnom = \"mere\"\n[[projets]]\nnom = \"r\"\nchemin = \"../p\"\n");
+    let (_, haut) = e.lancer("mere", &["vue"]);
+    assert!(haut.contains("autres : memoire --projet r vue)") && haut.len() < vue.len(), "{haut}");
 }
 
 #[test]

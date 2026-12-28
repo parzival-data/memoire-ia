@@ -138,6 +138,15 @@ flowchart LR
 
 Si le domaine évolue, la méthode est signalée « à revérifier ». Le projet ne bouge pas tant que personne ne l'a demandé.
 
+## Être prévenu d'un changement dans un autre projet
+
+Une note peut dépendre d'une note d'un projet relié : `depend_de: ["[[atelier:cafe-vert]]"]`. Deux alertes se suivent alors :
+
+1. **Dès que la preuve change.** Un prix est modifié dans `achats.csv`, que cite la note de l'atelier. Ta note affiche : « s'appuie sur atelier:cafe-vert, dont la preuve a changé ». C'est une information, jamais un blocage. Elle disparaît quand l'atelier a relu sa note ou corrigé sa preuve.
+2. **Quand la note change.** Ta note est « à revérifier », jusqu'à `memoire revu`.
+
+Pour éviter les alertes en chaîne, la première ne passe qu'un étage. Elle ne regarde que les preuves précises : une fonction (`src/prix.py#total`) ou un passage (`achats.csv :: ethiopie,7.80`), pas un fichier entier. Rien n'est écrit dans l'autre projet, qui n'apprend pas que tu dépends de lui. L'alerte se calcule à chaque commande, d'après les copies présentes sur ta machine.
+
 ## Ce qui est privé le reste
 
 1. Pour travailler sur un projet partagé, ouvre la conversation dans ce projet : l'IA n'y voit rien de privé.

@@ -47,8 +47,6 @@ fn sorte(mem: &Memoire, n: &Note) -> Option<Sorte> {
     let genre = mem.config.sens_genre(n);
     Some(match (genre.as_str(), n.statut()) {
         ("question", "clos" | "valide" | "refuse") => return None,
-        // Une question cochée ✅ dans son tableau est réglée, même si la colonne de son statut n'est pas déclarée.
-        ("question", "") if n.est_objet() && n.texte.contains('✅') => return None,
         (_, "refuse") => Sorte::Ecartee,
         ("note", "ouvert") | ("decision", "ouvert") => Sorte::Question,
         ("decision" | "regle" | "methode", "propose") => Sorte::Proposee,
@@ -171,13 +169,17 @@ fn bref(mem: &Memoire, projet: &str, n: &Note) -> String {
 /// Les lignes d'un paquet de notes déjà ordonnées. `franc` : combien par sorte sont résumées avant d'être seulement nommées.
 /// Une décision, une règle ou une question n'est jamais tue sans être au moins nommée, sauf dans un registre immense.
 fn detail(mem: &Memoire, projet: &str, notes: &[(Sorte, &Note)], franc: usize, taille: usize, notes_decrites: bool, l: &mut Vec<String>) {
+    // Vu de la couche, un projet se résume : sa propre vue nomme le reste.
+    let resume_projet = !projet.is_empty() && !notes_decrites;
     let sortes: BTreeSet<Sorte> = notes.iter().map(|x| x.0).collect();
     for s in sortes {
         let siennes: Vec<&Note> = notes.iter().filter(|x| x.0 == s).map(|x| x.1).collect();
         let resumees = if s == Sorte::Note && !notes_decrites { 0 } else { part(siennes.len(), franc) };
-        let nommees = resumees + part(siennes.len() - resumees, if s == Sorte::Note { 8 } else { 150 });
+        let nommees = resumees + part(siennes.len() - resumees, if s == Sorte::Note || resume_projet { 8 } else { 150 });
         let reste = siennes.len() - nommees;
-        let autres = if reste > 0 { f!(" (et {reste} autres : --max {})", " (and {reste} more: --max {})", siennes.len()) } else { String::new() };
+        let autres = if reste > 0 && resume_projet {
+            f!(" (et {reste} autres : memoire --projet {} vue)", " (and {reste} more: memoire --project {} overview)", projet.trim_end_matches(':'))
+        } else if reste > 0 { f!(" (et {reste} autres : --max {})", " (and {reste} more: --max {})", siennes.len()) } else { String::new() };
         let noms = siennes[resumees..nommees].iter().map(|n| bref(mem, projet, n)).collect::<Vec<_>>().join(" ; ");
         if resumees == 0 {
             l.push(f!("{} : {noms}{autres}", "{}: {noms}{autres}", s.nom()));

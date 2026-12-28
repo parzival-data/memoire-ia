@@ -825,6 +825,8 @@ fn a_revoir(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     for c in mem.verifier(Some(jour), None)?.into_iter().chain(pas_encore_commites(mem)) {
         let chemin = if mem.numero(&c.ou).is_some() { c.ou.as_str() } else { c.ou.rsplit_once(':').map_or(c.ou.as_str(), |x| x.0) };
         let prouve = ["à revérifier", "date ", "preuve", "s'appuie", "modifiée après", "chiffre", "to recheck", "expiry date", "evidence", "relies on", "modified after", "figure"].iter().any(|p| c.message.starts_with(p));
+        // Relire cette note-ci ne servirait à rien tant que l'autre projet n'a pas relu la sienne.
+        let prouve = prouve && !c.message.ends_with(pas_relue_ailleurs());
         if let Some(i) = mem.numero(chemin).filter(|_| prouve) {
             let n = &mem.notes[i];
             let base = if c.message.starts_with("date ") && !c.message.starts_with("date de") { 5e5 } else { 1e6 };

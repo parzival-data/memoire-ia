@@ -309,6 +309,8 @@ pub fn masquer(note: &mut Note) {
 /// Les colonnes qui disent de quoi parle une ligne, de la plus sûre à la moins sûre.
 const COLONNES_TITRE: [&str; 12] = ["titre", "title", "intitule", "libelle", "decision", "question", "regle", "rule", "exigence", "requirement", "sujet", "topic"];
 
+const COLONNES_SUITE: [&str; 8] = ["proposition", "proposal", "reponse", "answer", "action", "choix", "choice", "resultat"];
+
 /// Une cellule sans ses liens, pour juger de ce qu'elle dit elle-même.
 fn sans_liens(cellule: &str) -> String {
     static LIENS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[\[[^\]]*\]\]|\[[^\]]*\]\([^)]*\)").unwrap());
@@ -338,11 +340,20 @@ fn lignes_de_tableau(note: &mut Note, regles: &[&Regle]) -> Vec<Note> {
         };
         // Sans colonne déclarée pour le titre, celle dont le nom l'annonce, puis la cellule la plus longue, liens mis à part.
         let parlante = |k: usize| siennes.get(k).filter(|c| k > 0 && sans_liens(c).chars().count() >= 8);
-        let titre = noms.iter().position(|n| *n == regle.titre).and_then(|k| siennes.get(k))
+        let declare = noms.iter().position(|n| *n == regle.titre).and_then(|k| siennes.get(k));
+        let titre = declare
             .or_else(|| COLONNES_TITRE.iter().find_map(|t| parlante(noms.iter().position(|n| n == t)?)))
             .or_else(|| siennes.iter().skip(1).filter(|c| remplacante(c).is_none()).max_by_key(|c| sans_liens(c).chars().count())).cloned().unwrap_or_default();
-        let mut champs = vec![("type".to_string(), Valeur::Texte(regle.genre.clone())),
-                              ("statut".to_string(), Valeur::Texte(regle.lire_statut(noms, &siennes)))];
+        let mut statut = regle.lire_statut(noms, &siennes);
+        // Une question cochée dans sa réponse est réglée, même si aucune colonne ne porte son statut.
+        let cochee = siennes.iter().skip(1).find(|c| c.starts_with('✅')).filter(|_| regle.genre == "question" && regle.statuts.is_empty() && statut.is_empty());
+        if cochee.is_some() {
+            statut = "clos".into();
+        }
+        // Le titre dit de quoi il s'agit, cette colonne dit ce qu'on en fait.
+        let suite = cochee.or_else(|| COLONNES_SUITE.iter().find_map(|t| siennes.get(noms.iter().position(|n| n == t)?))).filter(|c| declare.is_none() && **c != titre && !sans_liens(c).is_empty());
+        let resume = suite.map(|c| court(&format!("{} : {}", sans_mise_en_forme(&titre).trim(), sans_mise_en_forme(c).trim()), 200));
+        let mut champs = vec![("type".to_string(), Valeur::Texte(regle.genre.clone())), ("statut".to_string(), Valeur::Texte(statut))];
         for (nom, c) in noms.iter().zip(&siennes).skip(1) {
             if !champs.iter().any(|x| x.0 == *nom) {
                 champs.push((nom.clone(), Valeur::Texte(c.clone())));
@@ -351,7 +362,11 @@ fn lignes_de_tableau(note: &mut Note, regles: &[&Regle]) -> Vec<Note> {
         if let Some(par) = siennes.iter().skip(1).find_map(|c| remplacante(c)).filter(|_| !champs.iter().any(|x| x.0 == "remplacee_par") && matches!(&champs[1].1, Valeur::Texte(s) if s == "remplace")) {
             champs.push(("remplacee_par".into(), Valeur::Texte(par)));
         }
-        sortie.push(Note::objet(id, &note.chemin, i + 1, ligne, titre, Champs(champs)));
+        let mut objet = Note::objet(id, &note.chemin, i + 1, ligne, titre, Champs(champs));
+        if let Some(r) = resume {
+            objet.resume = r;
+        }
+        sortie.push(objet);
     }
     note.objets.extend(sortie.iter().map(|o| (o.id.clone(), o.ligne, o.ligne)));
     sortie

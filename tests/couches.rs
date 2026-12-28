@@ -154,3 +154,44 @@ fn installer_ne_remplace_rien_et_donne_un_projet_sain() {
         assert_eq!(e.lancer(nom, &["construire"]).0, 0);
     }
 }
+
+#[test]
+fn une_preuve_qui_change_previent_un_etage_au_dessus() {
+    let e = Essai::nouveau("preuve-ailleurs");
+    let relie = |noms: &[&str]| noms.iter().map(|n| format!("[[projets]]\nnom = \"{n}\"\nchemin = \"../{n}\"\n")).collect::<String>();
+    e.ecrire("bas/memoire.toml", "[projet]\nnom = \"bas\"\n");
+    e.ecrire("bas/prix.csv", "bois,12\n");
+    e.ecrire("bas/prix.py", "def total(x):\n    return x * 2\n");
+    e.ecrire("bas/notes/bois.md", "---\nresume: \"Le bois coûte 12 euros.\"\nmaj: 2026-01-01\npreuves: [\"prix.csv :: bois,12\"]\n---\n# Bois\n");
+    e.ecrire("bas/notes/total.md", "---\nresume: \"Le total double.\"\nmaj: 2026-01-01\npreuves: [\"prix.py#total\"]\n---\n# Total\n");
+    e.ecrire("bas/notes/entier.md", "---\nresume: \"La liste des prix.\"\nmaj: 2026-01-01\npreuves: [\"prix.csv\"]\n---\n# Entier\n");
+    e.ecrire("haut/memoire.toml", &format!("[projet]\nnom = \"haut\"\n{}", relie(&["bas"])));
+    for n in ["bois", "total", "entier"] {
+        e.ecrire(&format!("haut/notes/sur-{n}.md"), &format!("---\nresume: \"Suit {n}.\"\nmaj: 2026-01-02\ndepend_de: [\"[[bas:{n}]]\"]\n---\n# Sur {n}\n"));
+        assert_eq!(e.lancer("bas", &["revu", n]).0, 0);
+        assert_eq!(e.lancer("haut", &["revu", &format!("sur-{n}")]).0, 0);
+    }
+    e.ecrire("sommet/memoire.toml", &format!("[projet]\nnom = \"sommet\"\n{}", relie(&["haut"])));
+    e.ecrire("sommet/notes/loin.md", "---\nresume: \"Suit de loin.\"\nmaj: 2026-01-02\ndepend_de: [\"[[haut:sur-bois]]\"]\n---\n# Loin\n");
+    let fiche = |projet: &str, n: &str| e.lancer(projet, &["fiche", n]).1;
+    assert!(!fiche("haut", "sur-bois").contains('⚠') && !fiche("haut", "sur-total").contains('⚠'));
+
+    e.ecrire("bas/prix.csv", "bois,15\n");
+    e.ecrire("bas/prix.py", "def total(x):\n    return x * 3\n");
+    assert!(fiche("haut", "sur-bois").contains("s'appuie sur bas:bois, dont la preuve a changé : prix.csv"), "{}", fiche("haut", "sur-bois"));
+    assert!(fiche("haut", "sur-total").contains("dont la preuve a changé : total (prix.py)"), "{}", fiche("haut", "sur-total"));
+    assert!(!fiche("haut", "sur-entier").contains('⚠'), "un fichier entier change trop souvent");
+    assert!(!fiche("sommet", "loin").contains('⚠'), "un seul étage");
+    let (code, dit) = e.lancer("haut", &["verifier"]);
+    assert!(code == 0 && dit.contains(" 0 erreur(s)"), "une information, pas une erreur : {dit}");
+    assert!(!e.lancer("haut", &["a-revoir"]).1.contains("sur-bois"));
+    assert!(!e.lancer("bas", &["verifier"]).1.contains("haut"), "le bas ignore le haut");
+
+    // Relue dans son projet, la note tient toujours : plus rien à dire au-dessus.
+    assert_eq!(e.lancer("bas", &["revu", "total"]).0, 0);
+    assert!(!fiche("haut", "sur-total").contains('⚠'), "{}", fiche("haut", "sur-total"));
+    // Corrigée, elle laisse la place à l'alerte habituelle.
+    let texte = e.lire("bas/notes/bois.md").replace("bois,12", "bois,15").replace("12 euros", "15 euros");
+    e.ecrire("bas/notes/bois.md", &texte);
+    assert!(fiche("haut", "sur-bois").contains("à revérifier : bas:bois a changé"), "{}", fiche("haut", "sur-bois"));
+}
