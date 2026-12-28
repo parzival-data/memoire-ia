@@ -124,7 +124,7 @@ impl Regle {
         let mut relations: Vec<Relation> = vec![];
         let mut dans_code = false;
         let (mut ancienne, mut nouvelle) = (String::new(), String::new());
-        let (mut premiere, mut depassee, mut actuelle) = (true, false, None);
+        let (mut premiere, mut depassee, mut actuelles, mut ancres) = (true, false, vec![], vec![]);
         for l in texte.split('\n').skip(1) {
             dans_code ^= l.trim_start().starts_with("```");
             if dans_code {
@@ -140,10 +140,10 @@ impl Regle {
                         ancienne = court(&sans_mise_en_forme(l), 120);
                     }
                 }
-                let ancres: Vec<(String, String)> = ANCRE.captures_iter(l).map(|c| (sans_accents(&c[1]), c[2].to_string())).collect();
-                let vigueur = ancres.iter().find(|a| ["actuel", "en vigueur", "nouvelle regle"].iter().any(|x| a.0.contains(x)));
-                if actuelle.is_none() {
-                    actuelle = vigueur.or(if depassee && ancres.len() == 1 { ancres.first() } else { None }).map(|a| (a.1.clone(), !depassee));
+                for c in ANCRE.captures_iter(l) {
+                    let nom = sans_accents(&c[1]);
+                    let vigueur = ["actuel", "en vigueur", "nouvelle regle"].iter().any(|x| nom.contains(x));
+                    if vigueur { &mut actuelles } else { &mut ancres }.push(c[2].to_string());
                 }
                 for phrase in l.split_inclusive(['.', ';', '!']).map(str::trim) {
                     if ancienne.is_empty() && ANCIENNE.is_match(&sans_accents(phrase)) {
@@ -185,13 +185,19 @@ impl Regle {
         }
         n.relations = relations;
         n.entree = true;
-        n.actuelle = actuelle.filter(|_| sans_statut);
+        if actuelles.is_empty() && depassee && ancres.len() == 1 {
+            actuelles = ancres;
+        }
+        if sans_statut {
+            n.actuelles = (actuelles, !depassee);
+        }
         if !ancienne.is_empty() && sans_statut {
             n.remplacement_dit = ancienne;
         } else if !nouvelle.is_empty() && !n.relations.iter().any(|r| r.sens == "remplace") {
             // Une date seule peut mener à la bonne entrée ; le remplacement est alors dit partiel, car on ne sait pas ce qui tient encore.
             n.relations.push(Relation { nom: "remplace".into(), sens: "remplace".into(), cibles: vec![format!("{nouvelle}#{EN_PARTIE}")] });
             n.remplacement_dit = nouvelle;
+            n.remplace_autre = true;
         }
         Some(n)
     }

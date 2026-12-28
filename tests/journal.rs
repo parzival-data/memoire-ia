@@ -167,9 +167,9 @@ fn une_phrase_de_remplacement_n_est_pas_ignoree() {
     let cadeau = dit(&["chercher", "cadeau", "bienvenue"]);
     assert!(cadeau.starts_with("2026-03-04-") && cadeau.contains("⚠ en partie remplacée par 2026-03-04-cadeau-de-bienvenue"), "{cadeau}");
     let montant = dit(&["chercher", "montant", "parrainage"]);
-    assert!(montant.starts_with("2026-03-03-") && montant.contains("2025-11-02-montant-parrainage [decision · valide]") && montant.contains("⚠ parle d'un remplacement"), "{montant}");
+    assert!(montant.starts_with("2026-03-03-") && montant.contains("2025-11-02-montant-parrainage [decision · valide]") && montant.contains("⚠ se dit remplacée"), "{montant}");
     let controle = dit(&["verifier"]);
-    assert!(controle.contains("parle d'un remplacement, mais l'autre entrée n'est pas reconnue") && controle.contains("0 erreur(s)"), "{controle}");
+    assert!(controle.contains("se dit remplacée, sans lien vers l'entrée en vigueur") && controle.contains("0 erreur(s)"), "{controle}");
 }
 
 #[test]
@@ -210,12 +210,31 @@ fn un_lien_vers_la_regle_actuelle_suffit() {
     assert!(tarif.starts_with("2026-03-04-tarif") && !tarif.contains("2026-03-03-tarif"), "{tarif}");
     assert!(dit(&["fiche", "2026-03-03-tarif-du-parc"]).contains("⚠ remplacée par 2026-03-04-tarif"));
     let seuil = dit(&["chercher", "seuil", "parc"]);
-    assert!(seuil.contains("2026-03-03-seuil-du-parc [decision]") && seuil.contains("⚠ parle d'un remplacement : « Seuil initial."), "{seuil}");
+    assert!(seuil.contains("2026-03-03-seuil-du-parc [decision]") && seuil.contains("⚠ se dit remplacée : « Seuil initial."), "{seuil}");
     let cles = dit(&["fiche", "2026-03-03-cles-du-parc"]);
     assert!(cles.contains("decision · valide") && cles.contains("⚠ en partie remplacée par 2026-03-04-tarif"), "{cles}");
     assert!(!dit(&["fiche", "2026-03-03-badges-du-parc"]).contains("⚠"));
     let controle = dit(&["verifier"]);
-    assert_eq!(controle.matches("parle d'un remplacement").count(), 2, "{controle}");
+    assert!(controle.matches("se dit remplacée").count() == 1 && controle.matches("non reliée").count() == 1, "{controle}");
+    // La nouvelle entrée est en vigueur : rien ne pousse à en chercher une autre.
+    let neuve = dit(&["fiche", "2026-03-04-tarif-d-acces-ete"]);
+    assert!(neuve.contains("⚠ remplace une entrée plus ancienne, non reliée") && !neuve.contains("Cherche l'entrée"), "{neuve}");
+    // Le titre exact d'une entrée remplacée ne mène pas à un silence.
+    let titre = dit(&["chercher", "tarif", "du", "parc", "3", "mars", "2026"]);
+    assert!(titre.contains("« 3 mars 2026 · Tarif du parc » (2026-03-03-tarif-du-parc) : remplacée par 2026-03-04-tarif"), "{titre}");
+}
+
+#[test]
+fn deux_regles_actuelles_sont_toutes_deux_montrees() {
+    let e = club("journal-deux-ancres");
+    e.ecrire("p/docs/CHOIX.md", "# Choix\n\n## 5 mars 2026 · Prix du stand\n\nLe stand coûte 9 euros.\n\n## 4 mars 2026 · Taille du stand\n\nLe stand mesure 3 mètres.\n\n\
+        ## 2 mars 2026 · Le stand\n\n**Règle initiale.** Un stand de 2 mètres à 5 euros. [Prix actuel](#5-mars-2026--prix-du-stand) · [Taille actuelle](#4-mars-2026--taille-du-stand)\n\n\
+        ## 1 mars 2026 · Horaires du stand\n\nLe stand ouvre à 9 h, au prix et à la taille annoncés. [Prix actuel](#5-mars-2026--prix-du-stand)\n[Taille actuelle](#4-mars-2026--taille-du-stand)\n");
+    let fiche = |id: &str| e.lancer("p", &["fiche", id]).1;
+    let ancienne = fiche("2026-03-02-le-stand");
+    assert!(ancienne.contains("⚠ remplacée par 2026-03-05-prix-du-stand, 2026-03-04-taille-du-stand"), "{ancienne}");
+    let horaires = fiche("2026-03-01-horaires-du-stand");
+    assert!(horaires.contains("en partie remplacée par 2026-03-05-prix-du-stand") && horaires.contains("en partie remplacée par 2026-03-04-taille-du-stand"), "{horaires}");
 }
 
 #[test]

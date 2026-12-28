@@ -305,6 +305,12 @@ fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Repons
     if !r.autre_type.is_empty() {
         lignes.push(format!("{AUTRE_TYPE}{} : seulement dans des notes d'un autre type", r.autre_type.join(", ")));
     }
+    let mut remplacees = vec![];
+    for n in r.remplacees.iter().map(|i| &mem.notes[*i]) {
+        let alerte = mem.alertes(n, date_du_jour())?.join(" ; ");
+        lignes.push(format!("{AVEC_TOUT}« {} » ({}) : {alerte}", court(&n.titre, 80), n.id));
+        remplacees.push(json!({"id": n.id, "alerte": alerte}));
+    }
     for x in &r.resultats {
         let n = &mem.notes[x.note];
         // Hors de son projet, un mot ne suffit pas : on ajoute son sens commun.
@@ -335,7 +341,7 @@ fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Repons
         lignes.push(format!("{SUJETS}{}", r.sujets.join(", ")));
     }
     let absents: serde_json::Map<String, Value> = r.absents.into_iter().map(|(k, v)| (k, json!(v))).collect();
-    Ok(json!({"demande": demande, "total": r.total, "absents": absents, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "resultats": donnees, "faible": r.faible, "sujets": r.sujets}))
+    Ok(json!({"demande": demande, "total": r.total, "absents": absents, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "remplacees": remplacees, "resultats": donnees, "faible": r.faible, "sujets": r.sujets}))
 }
 
 /// Le résumé, précédé du titre s'il n'a pas été écrit : une première phrase ne suffit pas à reconnaître la note.

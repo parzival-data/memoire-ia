@@ -310,6 +310,8 @@ pub struct Reponse {
     pub dehors: Vec<(String, &'static str)>,
     /// Mots présents seulement dans des notes d'un autre type que celui demandé.
     pub autre_type: Vec<String>,
+    /// Notes remplacées, donc non montrées, dont le titre contient toute la demande.
+    pub remplacees: Vec<usize>,
     pub resultats: Vec<Trouvaille>,
     /// Vrai si aucune note montrée ne réunit l'essentiel de la demande.
     pub faible: bool,
@@ -326,7 +328,7 @@ pub struct Constat {
 impl Constat {
     /// Le plus grave d'abord : erreurs, installation, ce qui peut rendre une réponse fausse, puis le reste.
     pub fn rang(&self) -> u8 {
-        let doute = ["à revérifier", "s'appuie", "contradiction", "chiffre", "date ", "preuve", "validée", "parle d'un remplacement", "[["];
+        let doute = ["à revérifier", "s'appuie", "contradiction", "chiffre", "date ", "preuve", "validée", "se dit remplacée", "non reliée", "[["];
         match () {
             _ if self.erreur && self.ou == "memoire.toml" => 0, // peut causer toutes les autres
             _ if self.erreur => 1,
@@ -488,14 +490,21 @@ impl Memoire {
             // « [Règle actuelle](#ancre) » : l'ancienne entrée désigne elle-même celle qui la remplace.
             let mut completees: Vec<(String, String)> = vec![];
             for o in objets.iter_mut() {
-                let Some((lien, en_partie)) = o.actuelle.clone() else { continue };
-                let Some(id) = connus.get(&ancre(&lien)).filter(|id| **id != o.id) else { continue };
-                o.remplacement_dit.clear();
-                if en_partie {
-                    completees.push((id.clone(), format!("{}#{}", o.id, objet::EN_PARTIE)));
+                let mut ids: Vec<String> = o.actuelles.0.iter().filter_map(|lien| connus.get(&ancre(lien))).filter(|id| **id != o.id).map(|id| id.to_string()).collect();
+                let mut vus = HashSet::new();
+                ids.retain(|id| vus.insert(id.clone()));
+                if ids.is_empty() {
+                    continue;
+                }
+                // « Remplace la règle du 3 mars » parle d'une autre entrée que celle vers qui mène le lien.
+                if !o.remplace_autre {
+                    o.remplacement_dit.clear();
+                }
+                if o.actuelles.1 {
+                    completees.extend(ids.into_iter().map(|id| (id, format!("{}#{}", o.id, objet::EN_PARTIE))));
                 } else {
                     o.sens = "remplace".into();
-                    o.champs.poser("remplacee_par", Valeur::Texte(id.clone()));
+                    o.champs.poser("remplacee_par", Valeur::Texte(ids.join(", ")));
                 }
             }
             for (id, cible) in completees {
@@ -881,6 +890,11 @@ impl Memoire {
         let resultats = scores.iter().take(limite)
             .filter(|x| x.2 > 0 || x.0 >= 0.25 * meilleur) // la queue faible coûte sans servir
             .map(|x| self.meilleur_passage(x.1, &voulus, &raretes, &identifiants)).collect();
+        let montrees: HashSet<&str> = notes.iter().map(|n| n.chemin.as_str()).collect();
+        let remplacees = self.notes.iter().enumerate()
+            .filter(|(_, n)| voulus.len() > 1 && n.statut() == "remplace" && !montrees.contains(n.chemin.as_str()) && self.config.est_du_type(n, genre))
+            .filter(|(_, n)| { let (tete, titre) = (n.tete(), sans_accents(&n.titre)); voulus.iter().all(|t| tete.contains(t) || identifiants.contains(t) && citations(&titre, t) > 0) })
+            .map(|x| x.0).take(3).collect();
         let (mut absents, mut ecartes, mut autre_type) = (vec![], vec![], vec![]);
         let (mut ou_ecartes, mut dehors) = (BTreeSet::new(), vec![]);
         if freq.contains(&0) {
@@ -911,7 +925,7 @@ impl Memoire {
                 }
             }
         }
-        Ok(Reponse { total: scores.len(), absents, ecartes, ou_ecartes, dehors, autre_type, resultats, faible, sujets })
+        Ok(Reponse { total: scores.len(), absents, ecartes, ou_ecartes, dehors, autre_type, remplacees, resultats, faible, sujets })
     }
 
     /// Les sujets et les thèmes du projet, ceux des notes les plus proches de la demande d'abord.
@@ -1103,7 +1117,11 @@ impl Memoire {
             }
         }
         for o in self.objets().iter().filter(|o| !o.remplacement_dit.is_empty()) {
-            dire(false, &o.chemin, "parle d'un remplacement, mais l'autre entrée n'est pas reconnue. Dans la plus récente, écris « Remplace : [[titre entier de l'ancienne]] »".into());
+            dire(false, &o.chemin, if o.remplace_autre {
+                "remplace une entrée plus ancienne, non reliée. Écris ici « Remplace : [[titre entier de l'ancienne]] »".into()
+            } else {
+                "se dit remplacée, sans lien vers l'entrée en vigueur. Dans celle-ci, écris « Remplace : [[titre entier de l'ancienne]] »".into()
+            });
         }
         let mut lieux: BTreeMap<String, Vec<&Note>> = BTreeMap::new();
         for o in self.objets() {
@@ -1384,8 +1402,9 @@ impl Memoire {
         if n.statut() == "refuse" {
             sortie.push("idée refusée : ne la repropose pas sans élément nouveau".into());
         }
-        if !n.remplacement_dit.is_empty() && !n.relations.iter().any(|r| r.sens == "remplace") {
-            sortie.push(format!("parle d'un remplacement : « {} ». Cherche l'entrée en vigueur", court(&n.remplacement_dit, 120)));
+        if !n.remplacement_dit.is_empty() {
+            let dit = court(&n.remplacement_dit, 120);
+            sortie.push(if n.remplace_autre { format!("remplace une entrée plus ancienne, non reliée : « {dit} »") } else { format!("se dit remplacée : « {dit} ». Cherche l'entrée en vigueur") });
         }
         for (autre, partie) in self.completee_par(n) {
             let partie = if partie == objet::EN_PARTIE { String::new() } else { format!(" ({partie})") };

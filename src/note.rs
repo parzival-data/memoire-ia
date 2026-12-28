@@ -381,8 +381,10 @@ pub struct Note {
     pub entree: bool,
     /// Pour une entrée, la phrase qui parle d'un remplacement sans lien reconnu. On la montre, on ne la devine pas.
     pub remplacement_dit: String,
-    /// Pour une entrée, le lien « [Règle actuelle](#...) » vers celle qui la remplace, et vrai si le reste de l'entrée tient encore.
-    pub actuelle: Option<(String, bool)>,
+    /// Vrai si cette phrase dit que l'entrée en remplace une autre : elle est alors en vigueur.
+    pub remplace_autre: bool,
+    /// Pour une entrée, les liens « [Règle actuelle](#...) » vers celles qui la remplacent, et vrai si le reste de l'entrée tient encore.
+    pub actuelles: (Vec<String>, bool),
     /// Pour une note qui contient des objets, son texte sans leurs lignes.
     pub sans_objets: Option<String>,
     /// Ses objets : identifiant, première et dernière ligne.
@@ -451,7 +453,8 @@ impl Note {
             ligne,
             entree: false,
             remplacement_dit: String::new(),
-            actuelle: None,
+            remplace_autre: false,
+            actuelles: (vec![], false),
             sans_objets: None,
             objets: vec![],
         }
@@ -713,6 +716,6 @@ impl Note {
         let genre = ou("type", "type");
         let sens = mots.statut(if genre.is_empty() { "note" } else { &genre }, &statut).map_or(statut, str::to_string);
         let taille = tokens(&texte);
-        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, relations, sens, taille, texte, ligne: 0, entree: false, remplacement_dit: String::new(), actuelle: None, sans_objets: None, objets: vec![] }
+        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, relations, sens, taille, texte, ligne: 0, entree: false, remplacement_dit: String::new(), remplace_autre: false, actuelles: (vec![], false), sans_objets: None, objets: vec![] }
     }
 }
