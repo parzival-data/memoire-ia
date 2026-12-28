@@ -146,3 +146,36 @@ fn les_liens_hors_memoire_ne_sont_pas_casses() {
     e.ecrire("p/src/tarif_atelier.py", "x\n");
     assert!(e.lancer("p", &["impact", "src/tarif_atelier.py"]).1.contains("liens (notes/liens.md) mentionne"));
 }
+
+/// Une note écrite à la main reçoit sa date. Un lot importé, un fichier déplacé ou un texte sans `type` n'est pas d'aujourd'hui.
+#[test]
+fn seule_une_note_neuve_recoit_sa_date() {
+    let e = projet("date-neuve");
+    e.commit("p");
+    e.fin("p");
+    let neuve = "---\ntype: note\nresume: \"Arroser le soir.\"\n---\n# Arrosage\n\nArroser le soir.\n";
+    let datee = |f: &str| e.lire(f).contains("maj: 2026-06-15");
+    e.ecrire("p/notes/arrosage.md", neuve);
+    e.ecrire("p/notes/brut.md", "# Brut\n\nUn texte sans en-tête.\n");
+    e.fin("p");
+    assert!(datee("p/notes/arrosage.md") && !datee("p/notes/brut.md"));
+
+    let e = projet("date-deplacee");
+    e.ecrire("p/notes/arrosage.md", neuve);
+    e.commit("p");
+    e.fin("p");
+    let texte = e.lire("p/notes/arrosage.md").lines().filter(|l| !l.starts_with("maj:")).map(|l| format!("{l}\n")).collect::<String>();
+    e.ecrire("p/notes/arrosage.md", &texte);
+    e.commit("p");
+    e.ecrire("p/archives/arrosage.md", &texte);
+    std::fs::remove_file(e.chemin("p/notes/arrosage.md")).unwrap();
+    e.fin("p");
+    assert!(!e.lire("p/archives/arrosage.md").contains("maj:"));
+
+    let e = projet("date-lot");
+    e.commit("p");
+    e.fin("p");
+    (0..35).for_each(|i| e.ecrire(&format!("p/notes/lot-{i}.md"), neuve));
+    e.fin("p");
+    assert!((0..35).all(|i| !e.lire(&format!("p/notes/lot-{i}.md")).contains("maj:")));
+}
