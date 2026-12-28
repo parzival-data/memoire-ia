@@ -110,6 +110,8 @@ pub struct Config {
     pub objets: Vec<objet::Regle>,
     /// Le type des notes d'un dossier qui n'en déclarent pas, le dossier le plus précis d'abord.
     pub dossiers_types: Vec<(String, String)>,
+    /// Vrai si le projet demande `langue = "en"`.
+    pub anglais: bool,
 }
 
 pub fn textes(v: Option<&toml::Value>) -> Vec<String> {
@@ -209,6 +211,7 @@ impl Config {
         let config = Config {
             source,
             dehors: false,
+            anglais,
             objets,
             dossiers_types,
             nom,
@@ -273,7 +276,11 @@ impl Config {
     }
 
     pub fn genre(&self, nom: &str) -> Option<&Genre> {
-        self.types.iter().find(|t| t.nom == nom)
+        // « regle » reste compris dans un projet en anglais, où ce type s'appelle « rule ».
+        self.types.iter().find(|t| t.nom == nom).or_else(|| {
+            let anglais = TYPES_ANGLAIS.iter().find(|x| self.anglais && x.0 == nom)?.1;
+            self.types.iter().find(|t| t.nom == anglais)
+        })
     }
 
     /// Vrai si cette note est de ce type, sous le nom du projet ou sous son nom commun.
@@ -720,6 +727,13 @@ impl Memoire {
     /// Comme Obsidian : nom de fichier, alias, ou fin de chemin si le nom est ambigu.
     pub fn resoudre(&self, nom: &str, depuis: Option<&Note>) -> Vec<usize> {
         let mut nom = nom.split('#').next().unwrap().trim();
+        // Un lien vers un dossier mène à sa page d'accueil.
+        if let (Some(dossier), Some(n)) = (nom.strip_suffix('/'), depuis) {
+            let accueil = |base: &str| ["_index.md", "index.md", "README.md"].iter().find_map(|f| self.numero(&normaliser(&format!("{base}{dossier}/{f}"))));
+            // Un site publié range souvent chaque page dans son propre dossier : le lien part alors d'un cran plus bas.
+            let ici = format!("{}/", parent(&n.chemin));
+            return accueil(&ici).or_else(|| accueil(&format!("{}/", n.chemin.trim_end_matches(".md")))).into_iter().collect();
+        }
         if let Some(court) = nom.strip_suffix(".md") {
             if let Some(n) = depuis
                 && let Some(i) = self.numero(&normaliser(&format!("{}/{nom}", parent(&n.chemin))))
@@ -1206,7 +1220,7 @@ impl Memoire {
             let incomprises: Vec<String> = self.notes.iter().filter(|n| n.incomprise > 0).map(|n| format!("{}:{}", n.chemin, n.incomprise)).collect();
             if !incomprises.is_empty() {
                 let noms: Vec<&str> = incomprises.iter().map(String::as_str).collect();
-                dire(false, "en-tête", f!("lignes non comprises, donc ignorées. Une liste s'écrit « depend_de: [\"[[a]]\", \"[[b]]\"] » : {}", "lines not understood, so ignored. A list is written “depends_on: [\"[[a]]\", \"[[b]]\"]”: {}", quelques_noms(&noms)));
+                dire(false, t!("en-tête", "header"), f!("lignes non comprises, donc ignorées. Une liste s'écrit « depend_de: [\"[[a]]\", \"[[b]]\"] » : {}", "lines not understood, so ignored. A list is written “depends_on: [\"[[a]]\", \"[[b]]\"]”: {}", quelques_noms(&noms)));
             }
             let mut inconnues: BTreeMap<&str, usize> = BTreeMap::new();
             let mut fautes: BTreeMap<(&str, String), usize> = BTreeMap::new();
@@ -1231,9 +1245,9 @@ impl Memoire {
                 dire(false, "relations", f!("champs avec des liens, mais sans sens déclaré dans [relations], donc non suivis : {}", "fields with links, but without a meaning declared in [relations], so not followed: {}", quelques_noms(&noms)));
             }
             if !fautes.is_empty() {
-                let noms: Vec<String> = fautes.iter().map(|((c, connu), k)| format!("{c} ({k}, pour {connu} ?)")).collect();
+                let noms: Vec<String> = fautes.iter().map(|((c, connu), k)| f!("{c} ({k}, pour {connu} ?)", "{c} ({k}, for {connu}?)")).collect();
                 let noms: Vec<&str> = noms.iter().map(String::as_str).collect();
-                dire(false, "en-tête", f!("champs inconnus, donc sans effet : {}", "unknown fields, so without effect: {}", quelques_noms(&noms)));
+                dire(false, t!("en-tête", "header"), f!("champs inconnus, donc sans effet : {}", "unknown fields, so without effect: {}", quelques_noms(&noms)));
             }
             let sans_date: Vec<&str> = self.actives().into_iter().filter(|n| n.maj().is_none() && !n.finie()).map(|n| n.id.as_str()).collect();
             if !sans_date.is_empty() {

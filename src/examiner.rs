@@ -172,6 +172,32 @@ fn dossiers_parlants<'a>(notes: &[&'a Note]) -> BTreeMap<(&'a str, &'static str)
     trouves
 }
 
+/// Les dossiers dont la plupart des notes annoncent un statut de fiche de décision, comme « Status: Accepted », quel que soit leur nom.
+fn dossiers_de_fiches<'a>(notes: &[&'a Note]) -> BTreeMap<&'a str, usize> {
+    static STATUT: LazyLock<Regex> = LazyLock::new(|| Regex::new(&format!(r"(?im)^[\s#>|*_-]*status[\s*_|]*:?[\s*_|]*({})\b", crate::objet::STATUTS_ANGLAIS.map(|x| x.0).join("|"))).unwrap());
+    let mut comptes: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
+    for n in notes.iter().filter(|n| n.champs.texte("type").is_empty() && n.objets.is_empty()) {
+        let debut = n.texte.char_indices().nth(3000).map_or(n.texte.as_str(), |(i, _)| &n.texte[..i]);
+        let fiche = STATUT.is_match(debut) as usize;
+        for (fin, _) in n.chemin.match_indices('/') {
+            let c = comptes.entry(&n.chemin[..fin]).or_default();
+            *c = (c.0 + fiche, c.1 + 1);
+        }
+    }
+    let assez: Vec<(&str, usize)> = comptes.into_iter().filter(|(_, (fiches, tout))| *fiches >= 5 && fiches * 2 >= *tout).map(|(d, c)| (d, c.1)).collect();
+    // Le dossier le plus haut suffit : son type vaut pour ce qu'il contient.
+    assez.iter().filter(|(d, _)| !assez.iter().any(|(x, _)| d.strip_prefix(x).is_some_and(|r| r.starts_with('/')))).copied().collect()
+}
+
+/// Vrai si les notes sont écrites en anglais, à leurs petits mots.
+fn en_anglais(notes: &[&Note]) -> bool {
+    let compter = |mots: &[&str]| notes.iter().take(200).map(|n| {
+        n.texte.split(|c: char| !c.is_alphabetic()).filter(|m| mots.contains(m)).count()
+    }).sum::<usize>();
+    let anglais = compter(&["the", "and", "of", "is", "this", "with"]);
+    anglais >= 30 && anglais > 5 * compter(&["le", "la", "les", "des", "et", "est", "une", "dans"])
+}
+
 /// Les fichiers qui tiennent plusieurs entrées datées : un journal, dont chaque entrée peut compter à part.
 fn journaux(mem: &Memoire) -> Vec<(&str, usize)> {
     mem.notes.iter().filter(|n| !n.est_objet() && n.objets.is_empty())
@@ -187,6 +213,10 @@ fn essayer(mem: &Memoire, blocs: Vec<String>) -> (Vec<String>, Vec<(String, usiz
         .map(|c| c.iter().filter(|c| c.erreur).count()).ok();
     let (mut gardes, mut rejetes): (Vec<String>, Vec<(String, usize)>) = (vec![], vec![]);
     let mut connues = erreurs(&[]).unwrap_or(0);
+    // Le plus souvent, tout convient : un seul essai suffit alors.
+    if erreurs(&blocs).is_some_and(|k| k <= connues) {
+        return (blocs, rejetes);
+    }
     for bloc in blocs {
         let mut essai = gardes.clone();
         essai.push(bloc.clone());
@@ -270,7 +300,7 @@ fn autres_formats(racine: &Path, ignores: &[String]) -> (&'static str, usize) {
             }
         }
     }
-    let mut comptes = [("rst", 0), ("adoc", 0), ("org", 0)];
+    let mut comptes = [("rst", 0), ("adoc", 0), ("org", 0), ("mdx", 0)];
     compter(racine, "", ignores, &mut comptes);
     comptes.into_iter().max_by_key(|c| c.1).unwrap()
 }
@@ -323,6 +353,24 @@ fn poids_au_depart(mem: &Memoire) -> Option<String> {
 
 pub fn examiner(mem: &Memoire) -> String {
     let notes: Vec<&Note> = mem.notes.iter().filter(|n| !n.est_objet() && !mem.est_journal(n)).collect();
+    // Des notes en anglais se relisent avec le réglage qui fait comprendre leurs mots : le reste des propositions en dépend.
+    if !mem.config.source.contains("langue") && en_anglais(&notes) {
+        const LANGUE: &str = "[projet]\nlangue = \"en\"";
+        let (deja, source) = match mem.config.source.contains("[projet]") {
+            true => (true, mem.config.source.replacen("[projet]", LANGUE, 1)),
+            false => (false, format!("{LANGUE}\n{}", mem.config.source)),
+        };
+        let relu = Config::lire(&mem.racine, source).and_then(|mut c| {
+            c.dehors = mem.config.dehors;
+            c.acces = mem.config.acces.clone();
+            Memoire::ouvrir_avec(&mem.racine, c)
+        });
+        if let Ok(relu) = relu {
+            let ou = if deja { t!("sous [projet]", "under [projet]") } else { t!("en tête, sous une ligne [projet]", "at the top, under a [projet] line") };
+            return f!("Les notes sont en anglais. Ajoute d'abord {ou} : langue = \"en\". Les propositions ci-dessous en tiennent compte.\n{}",
+                      "The notes are in English. First add {ou}: langue = \"en\". The proposals below take it into account.\n{}", examiner(&relu));
+        }
+    }
     let sans = |f: &dyn Fn(&Note) -> bool| notes.iter().filter(|n| f(n)).count();
     let mut l = vec![
         f!("{} notes : {} sans type, {} sans résumé écrit, {} sans date maj.", "{} notes: {} without type, {} without a written summary, {} without an update date.", notes.len(),
@@ -396,9 +444,16 @@ pub fn examiner(mem: &Memoire) -> String {
         bloc.push(f!("[types.{}]  # {} note(s)\ndossier = {:?}\nvalidation = \"ia\"  # ou \"humain\", si toi seul peux valider", "[types.{}]  # {} note(s)\ndossier = {:?}\nvalidation = \"ia\"  # or \"humain\", if only you can approve", cle(nom), siennes.len(),
                           if dossier.is_empty() { "notes" } else { &dossier }));
     }
-    let dossiers = dossiers_parlants(&notes);
+    let mut dossiers = dossiers_parlants(&notes);
+    for (d, k) in dossiers_de_fiches(&notes) {
+        let dedans = |x: &str| x == d || x.strip_prefix(d).is_some_and(|r| r.starts_with('/')) || d.strip_prefix(x).is_some_and(|r| r.starts_with('/'));
+        if !dossiers.keys().any(|x| dedans(x.0)) {
+            dossiers.insert((d, "decision"), k);
+        }
+    }
     if !dossiers.is_empty() {
-        let lignes: Vec<String> = dossiers.iter().map(|((d, t), k)| f!("{d:?} = \"{t}\"  # {k} note(s) sans type", "{d:?} = \"{t}\"  # {k} note(s) without type")).collect();
+        let nomme = |t: &str| mem.config.genre(t).map_or(t.to_string(), |g| g.nom.clone());
+        let lignes: Vec<String> = dossiers.iter().map(|((d, t), k)| (d, nomme(t), k)).map(|(d, t, k)| f!("{d:?} = \"{t}\"  # {k} note(s) sans type", "{d:?} = \"{t}\"  # {k} note(s) without type")).collect();
         bloc.push(format!("[dossiers.types]\n{}", lignes.join("\n")));
     }
     for (fichier, k) in journaux(mem) {
@@ -431,7 +486,7 @@ pub fn examiner(mem: &Memoire) -> String {
         if !cites.is_empty() {
             bloc.push(registre(mem, "note", &cites, &fichier));
         }
-        incertains.extend(autres.iter().map(|(prefixe, k)| format!("{prefixe}1, {prefixe}2… ({k} lignes, {fichier})")));
+        incertains.extend(autres.iter().map(|(prefixe, k)| f!("{prefixe}1, {prefixe}2… ({k} lignes, {fichier})", "{prefixe}1, {prefixe}2… ({k} rows, {fichier})")));
     }
     if !incertains.is_empty() {
         l.push(f!("Lignes numérotées de sens inconnu : {}. À déclarer dans [[objets]] seulement si on les cite ailleurs.", "Numbered rows of unknown meaning: {}. Declare them in [[objets]] only if they are cited elsewhere.", incertains.join(" ; ")));

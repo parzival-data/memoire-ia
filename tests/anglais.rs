@@ -104,3 +104,30 @@ fn des_fiches_venues_d_ailleurs() {
     }
     assert!(e.dit("p", &["examine"]).contains("mostly in .rst: 6 files"));
 }
+
+#[test]
+fn examiner_met_un_projet_anglais_en_route() {
+    let e = Essai::nouveau("examen-anglais");
+    let bois = "The frame of the door is made of oak and this is the reason for the price. ".repeat(4);
+    e.ecrire("p/memoire.toml", "[projet]\nnom = \"doors\"\n");
+    for i in 1..8 {
+        e.ecrire(&format!("p/design-proposals/{i}-door/README.md"), &format!("# Door {i}\n\n- **Status:** Accepted\n\n{bois}\n"));
+        e.ecrire(&format!("p/rules/r{i}.md"), &format!("---\nstatus: approved\n---\n# Rule {i}\n\n{bois}\n"));
+    }
+    e.ecrire("p/blog/lock/_index.md", &format!("# Lock\n\nSupersedes the previous [handle](../../blog/handle/).\n\n{bois}\n"));
+    e.ecrire("p/blog/handle/_index.md", &format!("# Handle\n\n{bois}\n"));
+    let dit = e.dit("p", &["examine"]);
+    for x in ["langue = \"en\"", "\"design-proposals\" = \"decision\"", "\"rules\" = \"rule\""] {
+        assert!(dit.contains(x), "« {x} » absent : {dit}");
+    }
+    // Ce qu'il propose se colle tel quel.
+    let types = dit[dit.find("[dossiers.types]").unwrap()..].to_string();
+    e.ecrire("p/memoire.toml", &format!("[projet]\nnom = \"doors\"\nlangue = \"en\"\n{types}"));
+    assert!(e.dit("p", &["check"]).contains(" 0 error(s)"));
+    assert!(e.dit("p", &["card", "design-proposals/1-door/README"]).contains("decision · approved"));
+    assert!(!e.dit("p", &["examine"]).contains("langue ="), "déjà réglé");
+    assert!(e.dit("p", &["card", "blog/handle/_index"]).contains("replaced by"), "{}", e.dit("p", &["card", "blog/handle/_index"]));
+    // L'ancien nom commun reste compris.
+    e.ecrire("p/memoire.toml", "[projet]\nlangue = \"en\"\n[dossiers.types]\n\"rules\" = \"regle\"\n");
+    assert!(e.dit("p", &["check"]).contains(" 0 error(s)"));
+}
