@@ -60,7 +60,7 @@ fn installer_ecrire_et_controler_en_anglais() {
     let fin = e.fin("p");
     assert!(fin.contains("two-coats depends on door-size") && fin.contains("memoire reviewed"), "{fin}");
     sans_francais(&fin);
-    for mots in [&["check"][..], &["search", "paint", "coats"], &["search", "zebra"], &["card", "two-coats"], &["stale"], &["list"], &["impact", "door-size"], &["examine"], &["build"], &["help"]] {
+    for mots in [&["check"][..], &["search", "paint", "coats"], &["search", "zebra"], &["card", "two-coats"], &["stale"], &["list"], &["overview"], &["impact", "door-size"], &["examine"], &["build"], &["help"]] {
         sans_francais(&e.dit("p", mots));
     }
     for page in ["accueil", "controles", "lexique", "sans-terminal"] {

@@ -42,6 +42,8 @@ Une couche est une mémoire comme les autres, avec ses notes et ses règles. Ell
    memoire projets --etat                  # tous les projets et leur état
    memoire chercher tarifs --projets       # chercher partout
    memoire themes budget                   # les notes de budget, projet par projet
+   memoire vue                             # chaque projet : sujets, décisions, questions ouvertes
+   memoire vue budget                      # le budget dans tous les projets, avec les résumés
    ```
 
 Rien n'est recopié : la couche lit les projets là où ils sont. Elle peut elle-même être reliée par une autre, autant de fois qu'il le faut. L'arbre mère voit alors aussi les projets des étages du dessous.

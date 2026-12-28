@@ -272,6 +272,11 @@ impl Config {
         self.table["budgets"].get(nom).and_then(|v| v.as_integer()).unwrap_or(0) as usize
     }
 
+    /// Les dossiers où `nouveau` range chaque type de note, comme `decisions`.
+    pub fn dossiers_de_type(&self) -> impl Iterator<Item = &str> {
+        self.types.iter().map(|t| t.dossier.as_str()).chain(self.dossiers_types.iter().map(|x| x.0.as_str())).filter(|d| !d.is_empty())
+    }
+
     pub fn genre(&self, nom: &str) -> Option<&Genre> {
         self.types.iter().find(|t| t.nom == nom)
     }

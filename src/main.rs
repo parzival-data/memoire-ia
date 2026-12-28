@@ -16,6 +16,7 @@ mod objet;
 mod renommage;
 mod texte;
 mod vocabulaire;
+mod vue;
 
 use couche::*;
 use memoire::*;
@@ -41,6 +42,7 @@ memoire [--racine DOSSIER] [--projet NOM] <commande>
   lire <note>[#section]    lire une note, ou une section (--tout)
   impact <note ou fichier> ce qui est à relire si cette note, ou ce fichier de code, change (--json)
   liste                    notes par type, statut ou champ (--type, --statut, --champ qui=ana, --max, --json)
+  vue [sujet]              vue d'ensemble du projet, ou d'un sujet : décisions, règles, questions (--max, --json)
   nouveau <type> <titre>   créer une note (--resume, --dossier)
   a-revoir                 les quelques notes les plus risquées à recontrôler (--max, --json)
   fin                      contrôle automatique de fin de réponse (appelé par les hooks)
@@ -70,6 +72,7 @@ memoire [--root FOLDER] [--project NAME] <command>
   read <note>[#section]    read a note, or one section (--all)
   impact <note or file>    what to read again if this note, or this code file, changes (--json)
   list                     notes by type, status or field (--type, --status, --field who=ana, --max, --json)
+  overview [topic]         the whole project, or one topic: decisions, rules, questions (--max, --json)
   new <type> <title>       create a note (--summary, --folder)
   stale                    the few riskiest notes to check again (--max, --json)
   done                     automatic check at the end of an answer (called by the hooks)
@@ -92,8 +95,8 @@ From a layer or the parent tree:
 The French names work too: memoire aide.";
 
 /// Le nom anglais de chaque commande et de chaque option.
-const COMMANDES_ANGLAISES: [(&str, &str); 16] = [
-    ("search", "chercher"), ("which", "ou"), ("projects", "projets"), ("card", "fiche"), ("read", "lire"), ("list", "liste"), ("new", "nouveau"),
+const COMMANDES_ANGLAISES: [(&str, &str); 17] = [
+    ("search", "chercher"), ("which", "ou"), ("projects", "projets"), ("card", "fiche"), ("read", "lire"), ("list", "liste"), ("overview", "vue"), ("new", "nouveau"),
     ("stale", "a-revoir"), ("done", "fin"), ("reviewed", "revu"), ("approve", "valider"), ("check", "verifier"), ("build", "construire"),
     ("examine", "examiner"), ("install", "installer"), ("help", "aide"),
 ];
@@ -107,7 +110,7 @@ fn en_francais<'a>(noms: &[(&str, &'a str)], nom: &'a str) -> &'a str {
 }
 
 /// Commande, options à valeur, options simples, mots attendus au moins.
-const COMMANDES: [(&str, &[&str], &[&str], usize); 17] = [
+const COMMANDES: [(&str, &[&str], &[&str], usize); 18] = [
     ("chercher", &["max", "type", "theme"], &["tout", "projets", "json"], 1),
     ("ou", &[], &["json"], 1),
     ("themes", &["max"], &["json"], 0),
@@ -116,6 +119,7 @@ const COMMANDES: [(&str, &[&str], &[&str], usize); 17] = [
     ("lire", &[], &["tout"], 1),
     ("impact", &[], &["json"], 1),
     ("liste", &["type", "statut", "champ", "max"], &["json"], 0),
+    ("vue", &["max"], &["json"], 0),
     ("nouveau", &["resume", "dossier"], &[], 2),
     ("a-revoir", &["max"], &["json"], 0),
     ("fin", &[], &[], 0),
@@ -267,6 +271,7 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
                 "lire" => lire(mem, d, s)?,
                 "impact" => impact(mem, d, s)?,
                 "liste" => liste(mem, d, s)?,
+                "vue" => vue::vue(mem, d, s)?,
                 "nouveau" => nouveau(mem, d, s)?,
                 "a-revoir" => a_revoir(mem, d, s)?,
                 "revu" => revu(mem, d, s)?,

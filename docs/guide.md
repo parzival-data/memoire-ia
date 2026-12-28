@@ -214,9 +214,24 @@ Les notes et `memoire.toml` ne changent pas. Un projet sans erreur en 0.5.0 le r
 
 ## Toutes les commandes
 
-`memoire aide` les liste. `--json` donne une réponse pour un programme avec `chercher`, `fiche`, `impact`, `liste`, `a-revoir`, `verifier`, `ou`, `projets` et `themes`.
+`memoire aide` les liste. `--json` donne une réponse pour un programme avec `chercher`, `fiche`, `impact`, `liste`, `a-revoir`, `verifier`, `ou`, `projets`, `themes` et `vue`.
 
 De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle reprend les cinq notes les plus risquées, au lieu d'un audit complet.
+
+## Voir le projet entier
+
+Une recherche répond à une question précise. Pour un bilan, des priorités ou une stratégie, l'IA peut oublier un sujet qu'elle n'a pas pensé à chercher. Quatre niveaux, du plus court au plus long :
+
+1. `ETAT.md`, lu au début de chaque conversation.
+2. `memoire vue <sujet>` : un sujet, un dossier ou un registre, avec le résumé de chaque note.
+3. `memoire vue` : le but, chaque grand sujet avec ses décisions, ses règles, ses questions ouvertes et ce qui a été écarté, puis ce qui est à revérifier.
+4. `memoire vue --max 1000` : la même chose sans abréger, pour un audit.
+
+Rien n'est écrit à la main ni enregistré : la vue se calcule à partir des notes. Sa taille suit le nombre de sujets et de décisions en vigueur, pas le nombre de notes. Jusqu'à 40 décisions, règles, méthodes et questions, aucune n'est tue. Au-delà, chaque sujet montre les plus citées et dit combien il en reste. La première ligne donne la taille en tokens, et chaque sujet annonce la sienne avant que tu l'ouvres.
+
+La vue range les notes par `sujets`, puis par dossier, puis par registre. Des notes sans sujet, toutes dans `decisions/`, finissent sous « Sans sujet » : quelques mots dans `sujets` suffisent à les ranger.
+
+Depuis une couche ou l'arbre mère, `memoire vue` résume chaque projet relié, et `memoire vue <thème>` réunit ce thème dans tous les projets. `memoire --projet <nom> vue` ouvre un seul projet, même sans fichier ajouté chez lui.
 
 ## Limites connues
 

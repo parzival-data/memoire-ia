@@ -7,7 +7,8 @@ This repository holds the memory of the project: Markdown notes, one per topic. 
 1. At the start: `ETAT.md` (the current state), nothing else.
 2. To find: `memoire search <2 to 4 keywords>`, not a full sentence. "Weak result" or nothing useful? Rephrase with other words (synonym, technical term, a topic it shows) before concluding.
 3. To read: `memoire card <note>` (status, links, outline), then `memoire read <note>#<section>`, or `<note>:<line>` for a single passage.
-4. Without the `memoire` command: open `index/accueil.md`. Before writing, read `index/sans-terminal.md`.
+4. Broad question (review, strategy): `memoire overview [topic]`.
+5. Without the `memoire` command: open `index/accueil.md`. Before writing, read `index/sans-terminal.md`.
 
 A `⚠` marks a doubtful note. Check it at the source before asserting anything.
 

@@ -83,6 +83,7 @@ memoire themes budget                          # les dépenses, projet par proje
 memoire ou "livraison d'une commande du site"  # de quel projet parle-t-on ?
 memoire chercher prix paquet --projets         # chercher partout
 memoire projets --etat                         # où en est chaque projet
+memoire vue                                    # la vue d'ensemble : décisions, règles, questions ouvertes
 ```
 
 [Relier des projets](docs/relier-des-projets.md) montre comment faire la même chose avec les tiens, [sans rien écrire chez eux](docs/relier-des-projets.md#lire-un-projet-sans-rien-y-écrire) si tu préfères.
@@ -92,13 +93,13 @@ memoire projets --etat                         # où en est chaque projet
 Une fois par machine, sans rien compiler. Sous Windows, dans PowerShell :
 
 ```powershell
-irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.9.0/installer.ps1 | iex
+irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.10.0/installer.ps1 | iex
 ```
 
 Sous Mac et Linux :
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.9.0/installer.sh | sh
+curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.10.0/installer.sh | sh
 ```
 
 Puis dans chaque projet :
@@ -120,7 +121,7 @@ Aucun fichier existant n'est remplacé. **Pour un projet en anglais**, commence 
 Les deux scripts vérifient la somme de contrôle du programme. Avec [Rust](https://rustup.rs) 1.89 ou plus, tu peux aussi compiler :
 
 ```sh
-cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.9.0
+cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.10.0
 ```
 
 Pour un projet qui a déjà une mémoire : [passer à une version plus récente](docs/guide.md#passer-un-projet-à-une-version-plus-récente).

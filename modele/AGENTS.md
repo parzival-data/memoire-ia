@@ -7,7 +7,8 @@ Ce dépôt contient la mémoire du projet : des notes Markdown, une par sujet. N
 1. Au début : `ETAT.md`, rien d'autre.
 2. Pour trouver : `memoire chercher <2 à 4 mots-clés>`, pas une phrase entière. « Résultat faible » ou rien d'utile ? Reformule avec d'autres mots (synonyme, terme technique, sujet affiché) avant de conclure.
 3. Pour lire : `memoire fiche <note>` (statut, liens, plan), puis `memoire lire <note>#<section>`, ou `<note>:<ligne>` pour un seul passage.
-4. Sans la commande `memoire` : ouvre `index/accueil.md`. Avant d'écrire, lis `index/sans-terminal.md`.
+4. Question large (bilan, stratégie) : `memoire vue [sujet]`.
+5. Sans la commande `memoire` : ouvre `index/accueil.md`. Avant d'écrire, lis `index/sans-terminal.md`.
 
 Accents illisibles sous PowerShell : lance d'abord `[Console]::OutputEncoding = [Text.Encoding]::UTF8`.
 
@@ -16,7 +17,7 @@ Un `⚠` signale une note douteuse. Vérifie-la à la source avant d'affirmer qu
 ### Écrire
 
 - **Pendant le travail**, dès qu'une décision, un fait durable ou un piège apparaît. Pas en bloc à la fin.
-- **À garder** : ce qui resservira et ne se retrouve pas dans le code. Dans le doute, demande en une phrase.
+- **À garder** : ce qui resservira et ne se retrouve pas dans le code. Dans le doute, demande.
 - **Un fait, un seul endroit.** Cherche d'abord. Complète la note existante, ailleurs mets un lien `[[note]]`.
 - **Avant de fusionner deux notes proches**, vérifie que l'une ne corrige pas l'autre. Si c'est le cas, garde la plus récente et dis-le.
 - **Une source ne compte qu'une fois.** Plusieurs textes qui citent la même étude forment une seule preuve : cite l'étude.

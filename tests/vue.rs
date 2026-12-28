@@ -1,0 +1,67 @@
+//! La vue d'ensemble : elle couvre chaque sujet, sans grandir avec le nombre de notes.
+
+mod outils;
+use outils::Essai;
+
+fn note(genre: &str, statut: &str, sujet: &str, resume: &str) -> String {
+    format!("---\ntype: {genre}\nresume: \"{resume}\"\nstatut: {statut}\nsujets: [{sujet}]\n---\n# {resume}\n")
+}
+
+fn projet(nom: &str) -> Essai {
+    let e = Essai::nouveau(nom);
+    e.ecrire("p/memoire.toml", "[projet]\nnom = \"jardin\"\n");
+    e.ecrire("p/ETAT.md", "# État\n\n## But\n\nCultiver un jardin partagé.\n\n## En cours\n\n- Semer.\n");
+    e.ecrire("p/decisions/puits.md", &note("decision", "valide", "eau", "On arrose avec le puits"));
+    e.ecrire("p/decisions/tuyau.md", &note("decision", "refuse", "eau", "Un tuyau enterré coûte trop cher"));
+    e.ecrire("p/decisions/ancien.md", &note("decision", "remplace", "eau", "On arrose au robinet"));
+    e.ecrire("p/questions/citerne.md", &note("question", "ouvert", "eau", "Faut-il une citerne"));
+    e.ecrire("p/questions/close.md", &note("question", "clos", "eau", "Le puits est-il potable"));
+    e.ecrire("p/regles/outils.md", &note("regle", "propose", "outils", "Ranger les outils le soir"));
+    e
+}
+
+#[test]
+fn chaque_sujet_avec_ses_decisions_et_ce_qui_est_tu() {
+    let e = projet("vue-sujets");
+    let (code, vue) = e.lancer("p", &["vue"]);
+    assert_eq!(code, 0, "{vue}");
+    for dit in ["tokens", "But : Cultiver un jardin partagé.", "## eau", "## outils", "- puits : On arrose", "Écarté, à ne pas refaire", "- tuyau", "- citerne", "- outils : [propose]", "1 remplacée(s)", "1 question(s) réglée(s)"] {
+        assert!(vue.contains(dit), "« {dit} » absent :\n{vue}");
+    }
+    assert!(!vue.contains("robinet") && !vue.contains("potable") && !vue.contains("Semer"), "{vue}");
+    let (_, eau) = e.lancer("p", &["vue", "Eau"]);
+    assert!(eau.contains("- puits") && !eau.contains("outils"), "{eau}");
+    let (code, rien) = e.lancer("p", &["vue", "volcan"]);
+    assert!(code == 2 && rien.contains("eau") && rien.contains("outils"), "{rien}");
+}
+
+#[test]
+fn elle_grandit_avec_les_sujets_et_non_avec_les_notes() {
+    let e = projet("vue-taille");
+    let remplir = |de: usize, a: usize| for i in de..a {
+        e.ecrire(&format!("p/notes/n{i}.md"), &note("note", "", if i % 2 == 0 { "semis" } else { "sol" }, &format!("Observation numéro {i} du jardin")));
+    };
+    remplir(0, 40);
+    let petite = e.lancer("p", &["vue"]).1.len();
+    remplir(40, 400);
+    let (_, vue) = e.lancer("p", &["vue"]);
+    assert!(vue.len() < petite * 2, "{petite} puis {} :\n{vue}", vue.len());
+    assert!(vue.contains("- puits") && vue.contains("- citerne") && vue.contains("autres)"), "{vue}");
+}
+
+#[test]
+fn depuis_l_arbre_mere_sans_rien_ecrire_chez_les_autres() {
+    let e = projet("vue-couche");
+    e.ecrire("nu/notes/pompe.md", "---\nsujets: [eau]\n---\n# Pompe\n\nLa pompe se loue.\n");
+    e.ecrire("mere/memoire.toml", "[projet]\nnom = \"mere\"\n\n[[projets]]\nnom = \"jardin\"\nchemin = \"../p\"\n\n[[projets]]\nnom = \"nu\"\nchemin = \"../nu\"\n\n[[projets]]\nnom = \"loin\"\nchemin = \"../absent\"\n");
+    let (code, vue) = e.lancer("mere", &["vue"]);
+    assert_eq!(code, 0, "{vue}");
+    for dit in ["## jardin", "- jardin:puits", "## nu (1 note(s)) · privé", "## loin : pas de copie locale", "Thèmes communs : eau (jardin, nu)"] {
+        assert!(vue.contains(dit), "« {dit} » absent :\n{vue}");
+    }
+    let (_, eau) = e.lancer("mere", &["vue", "eau"]);
+    assert!(eau.contains("- jardin:puits") && eau.contains("- nu:pompe"), "{eau}");
+    let (_, un) = e.lancer("mere", &["--projet", "nu", "vue"]);
+    assert!(un.contains("pompe"), "{un}");
+    assert!(!e.chemin("nu/memoire.toml").exists());
+}

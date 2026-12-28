@@ -86,6 +86,7 @@ memoire themes budget                          # expenses, project by project
 memoire ou "livraison d'une commande du site"  # which project is this about?
 memoire chercher prix paquet --projets         # search everywhere
 memoire projets --etat                         # where each project stands
+memoire vue                                    # the overview: decisions, rules, open questions
 ```
 
 [Connecting projects](docs/relier-des-projets.md) (in French) shows how to do the same with yours, [without writing anything in them](docs/relier-des-projets.md#lire-un-projet-sans-rien-y-écrire) if you prefer.
@@ -95,13 +96,13 @@ memoire projets --etat                         # where each project stands
 Once per machine, nothing to compile. On Windows, in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.9.0/installer.ps1 | iex
+irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.10.0/installer.ps1 | iex
 ```
 
 On Mac and Linux:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.9.0/installer.sh | sh
+curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.10.0/installer.sh | sh
 ```
 
 Then in each project:
@@ -123,7 +124,7 @@ Replace `mon-projet` with your project's folder. **For a project in English**, s
 Both scripts verify the program's checksum. With [Rust](https://rustup.rs) 1.89 or later, you can also compile it:
 
 ```sh
-cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.9.0
+cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.10.0
 ```
 
 For a project that already has a memory: [move to a newer version](docs/guide.md#passer-un-projet-à-une-version-plus-récente) (in French).

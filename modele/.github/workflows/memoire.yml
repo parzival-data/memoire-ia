@@ -18,7 +18,7 @@ jobs:
           fetch-depth: 0
       - name: Installer l'outil
         run: |
-          curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.9.0/installer.sh | sh
+          curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.10.0/installer.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Vérifier la mémoire
         env:
@@ -37,7 +37,7 @@ jobs:
           ref: main
       - name: Installer l'outil
         run: |
-          curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.9.0/installer.sh | sh
+          curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.10.0/installer.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Recalculer l'index
         run: |
