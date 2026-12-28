@@ -46,4 +46,4 @@ Go on with the safest assumption, then report it at the end of the answer with b
 
 ### Before delivering
 
-`memoire check` must finish without errors. Never edit `index/`: it is computed, on `main` by GitHub, elsewhere by `memoire build`.
+`memoire check` must finish without errors. Never edit `index/`: GitHub rebuilds it on `main`. Without GitHub: `memoire build`.

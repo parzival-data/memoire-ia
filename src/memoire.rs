@@ -97,6 +97,8 @@ pub struct Config {
     table: toml::Table,
     /// Le texte lu, pour y essayer un réglage sans l'écrire.
     pub source: String,
+    /// Les noms que l'outil ne lit pas, avec le plus proche de ceux qu'il connaît.
+    reglages_inconnus: Vec<String>,
     /// Vrai si les réglages viennent de la couche qui lit ce projet : lui n'a pas de `memoire.toml`.
     pub dehors: bool,
     pub nom: String,
@@ -224,6 +226,7 @@ impl Config {
             .map(|(d, t)| (normaliser(&d.replace('\\', "/")), t.as_str().unwrap_or("").to_string())).collect();
         dossiers_types.sort_by_key(|x| std::cmp::Reverse(x.0.len()));
         let config = Config {
+            reglages_inconnus: reglages_inconnus(&table),
             source,
             dehors: false,
             anglais,
@@ -335,6 +338,55 @@ impl Config {
     pub fn section(&self, nom: &str) -> impl Iterator<Item = (&String, &toml::Value)> {
         self.table.get(nom).and_then(|v| v.as_table()).into_iter().flatten()
     }
+}
+
+/// Les réglages lus par l'outil, bloc par bloc. Un bloc sans liste reçoit les mots du projet.
+const REGLAGES: [(&str, &[&str]); 15] = [
+    ("", &["format", "projet", "dossiers", "budgets", "controles", "vocabulaire", "verification", "types", "objets", "projets", "themes", "statuts", "relations", "champs"]),
+    ("projet", &["nom", "resume", "langue", "acces"]),
+    ("dossiers", &["ignores", "journal", "types"]),
+    ("budgets", &["agents", "etat", "page", "note", "demarrage", "resultats", "reponse"]),
+    ("controles", &["liens_casses", "documents", "absentes"]),
+    ("vocabulaire", &["exclus"]),
+    ("verification", &["niveau", "validateurs"]),
+    ("types", &["sens", "dossier", "validation", "fraicheur", "chiffres", "afficher", "statuts", "champs"]),
+    ("projets", &["nom", "resume", "depot", "themes", "mots", "chemin", "reglages", "acces"]),
+    ("themes", &["definition", "synonymes", "dans", "remplace_par"]),
+    // Contrôlé par objet::Regle, qui refuse un nom inconnu.
+    ("objets", &[]),
+    ("statuts", &[]),
+    ("relations", &[]),
+    ("champs", &[]),
+    ("format", &[]),
+];
+
+fn reglages_inconnus(table: &toml::Table) -> Vec<String> {
+    let connus = |bloc: &str| REGLAGES.iter().find(|r| r.0 == bloc).map_or(&[][..], |r| r.1);
+    let mut l: Vec<String> = vec![];
+    let mut controler = |bloc: &str, ou: &str, t: &toml::Table| {
+        for cle in t.keys().filter(|c| !connus(bloc).is_empty() && !connus(bloc).contains(&c.as_str())) {
+            let choix: Vec<String> = connus(bloc).iter().map(|x| x.to_string()).collect();
+            let aide = proches(cle, &choix, 1, 0.7).first().map_or(String::new(), |p| f!(" (pour {p} ?)", " (for {p}?)"));
+            let nom = if ou.is_empty() { cle.clone() } else { format!("[{ou}] {cle}") };
+            if !l.contains(&format!("{nom}{aide}")) {
+                l.push(format!("{nom}{aide}"));
+            }
+        }
+    };
+    controler("", "", table);
+    for (bloc, valeur) in table {
+        match (bloc.as_str(), valeur) {
+            ("types" | "themes", toml::Value::Table(t)) => t.iter().for_each(|(nom, x)| {
+                if let Some(x) = x.as_table() {
+                    controler(bloc, &format!("{bloc}.{nom}"), x);
+                }
+            }),
+            (_, toml::Value::Table(t)) => controler(bloc, bloc, t),
+            (_, toml::Value::Array(l)) => l.iter().filter_map(|x| x.as_table()).for_each(|x| controler(bloc, bloc, x)),
+            _ => {}
+        }
+    }
+    l
 }
 
 pub fn trouver_racine(depart: &Path) -> Resultat<PathBuf> {
@@ -1409,6 +1461,10 @@ impl Memoire {
                     _ => {}
                 }
             }
+            // Ignoré sans rien dire, « validateur » au lieu de « validateurs » laisserait valider n'importe qui.
+            if !self.config.reglages_inconnus.is_empty() {
+                dire(false, "memoire.toml", f!("réglages inconnus, donc sans effet : {}", "unknown settings, so without effect: {}", self.config.reglages_inconnus.join(", ")));
+            }
             for (erreur, message) in verifier_couche(self, jour.is_some())? {
                 dire(erreur, "memoire.toml", message);
             }
@@ -1438,7 +1494,7 @@ impl Memoire {
                     {
                         *inconnues.entry(cle).or_default() += 1;
                     } else if self.config.mots.relation(cle).is_none() && self.config.mots.champ(&n.genre(), cle).is_none()
-                        && let [connu] = &proches(cle, &connus, 1, 0.83)[..]
+                        && let Some(connu) = connus.iter().find(|c| **c == sans_accents(cle)).or(proches(cle, &connus, 1, 0.83).first())
                         && n.champs.lire(connu).is_none()
                     {
                         *fautes.entry((cle, connu.clone())).or_default() += 1;

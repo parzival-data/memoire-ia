@@ -328,8 +328,17 @@ fn verrouiller(chemin: &Path) -> Option<fs::File> {
     Some(f)
 }
 
+/// Un fichier déjà écrit à la façon de Windows le reste : changer chaque fin de ligne noierait dans Git la seule ligne modifiée.
+fn sous_la_forme(chemin: &Path, texte: &str) -> String {
+    let ancien = patienter(|| fs::read(chemin)).unwrap_or_default();
+    let premiere = ancien.iter().position(|o| *o == b'\n');
+    let texte = if premiere.is_some_and(|i| i > 0 && ancien[i - 1] == b'\r') { texte.replace("\r\n", "\n").replace('\n', "\r\n") } else { texte.to_string() };
+    if ancien.starts_with("\u{feff}".as_bytes()) && !texte.starts_with('\u{feff}') { format!("\u{feff}{texte}") } else { texte }
+}
+
 /// Remplace un fichier d'un seul coup : un lecteur voit l'ancien texte ou le nouveau, jamais un fichier vide.
 fn remplacer(chemin: &Path, texte: &str) -> Resultat<()> {
+    let texte = &sous_la_forme(chemin, texte);
     let faire = || {
         let but = vrai_chemin(chemin);
         let dossier = but.parent().unwrap();

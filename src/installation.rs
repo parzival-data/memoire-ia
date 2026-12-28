@@ -144,6 +144,12 @@ fn autre_version(racine: &Path) -> Option<String> {
     fixees.find(|v| nombres_de(v) != nombres_de(env!("CARGO_PKG_VERSION"))).map(str::to_string)
 }
 
+/// Vrai si GitHub recalcule `index/` sur `main` et que le travail se fait ailleurs : y toucher ici créerait des conflits de fusion.
+pub fn index_laisse_a_github(racine: &Path) -> bool {
+    lire_texte(&racine.join(CONTROLE_GITHUB)).is_ok_and(|t| t.contains("memoire construire") || t.contains("memoire build"))
+        && crate::git(racine, &["symbolic-ref", "--short", "-q", "HEAD"]).map_or_else(|_| crate::git(racine, &["rev-parse", "HEAD"]).is_ok(), |b| b.trim() != "main")
+}
+
 pub const CONTROLE_GITHUB: &str = ".github/workflows/memoire.yml";
 
 /// Dit quand GitHub contrôle ce projet avec une autre version que ce programme.

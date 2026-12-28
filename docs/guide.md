@@ -44,6 +44,8 @@ Texte, avec des liens [[autre-note]].
 | `doute` | La note porte une alerte partout où elle apparaît |
 | `sujets` | La note rejoint un thème, y compris entre projets |
 
+L'outil lit aussi `type`, `titre`, `statut`, `maj`, `verifie`, `aliases`, `id`, `theme`, `valide_par`, `decide_par`, `origine`, `cite`, `chiffres`, `calcules`, et écrit `relu_avec` et `texte_valide`. **Tout autre champ est à toi** : il est gardé tel quel et n'a aucun effet. Un champ ajouté dans une version future n'agira que pour les valeurs qu'elle définit : aujourd'hui, `origine: client` ne fait rien.
+
 Seul `resume` est vraiment utile partout. Des notes Obsidian marchent sans conversion.
 
 **Un changement se propage.** Ici, l'étude des prix vient d'être corrigée. L'outil signale ce qui en dépend, et l'IA ne revérifie que cela. Il compare le texte, pas les dates : un changement du même jour, ou une date oubliée, se voit aussi.
@@ -233,7 +235,7 @@ Pour un projet de recherche ou de finance, ajoute `chiffres = true` à un type, 
 
 ## Dans un projet existant
 
-Aucun fichier existant n'est remplacé : `installer` affiche ce qu'il manque dans les fichiers que tu avais déjà. À plusieurs, chacun peut recalculer `index/` sur sa branche : le fichier `.gitattributes` évite les conflits, et `memoire construire` remet l'index en ordre après la fusion.
+Aucun fichier existant n'est remplacé : `installer` affiche ce qu'il manque dans les fichiers que tu avais déjà. À plusieurs, laisse GitHub recalculer `index/` sur `main` : deux branches qui le recalculent chacune se gênent à la fusion. Sur une branche, `memoire verifier` ne réclame donc plus de pages à jour, et `verifier --depuis origin/main` signale celles que la branche contient. Sans GitHub, le fichier `.gitattributes` évite le conflit, et `memoire construire` remet l'index en ordre après la fusion.
 
 **Sans rien installer** : un `memoire.toml` de deux lignes, `[projet]` et `nom = "…"`, suffit pour `chercher`, `verifier` et le reste. `memoire examiner` propose la suite, dont le sens des marques d'un registre (✅, 🟡…). Pour ne rien ajouter du tout au projet, [lis-le depuis une couche](relier-des-projets.md#lire-un-projet-sans-rien-y-écrire).
 
@@ -254,7 +256,7 @@ Tu peux sauter des versions : le passage direct a été essayé depuis la 0.5.0,
 
 ## Toutes les commandes
 
-`memoire aide` les liste. `--json` donne une réponse pour un programme avec `chercher`, `fiche`, `impact`, `liste`, `a-revoir`, `verifier`, `ou`, `projets`, `themes`, `vue` et `code`.
+`memoire aide` les liste. `--json` donne une réponse pour un programme avec `chercher`, `fiche`, `impact`, `liste`, `a-revoir`, `verifier`, `ou`, `projets`, `themes`, `vue` et `code`. Cette réponse peut encore changer d'une version à l'autre : ton programme doit accepter un champ de plus.
 
 De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle reprend les cinq notes les plus risquées, au lieu d'un audit complet.
 

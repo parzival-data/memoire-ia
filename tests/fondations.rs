@@ -204,3 +204,45 @@ fn une_regle_generale_dit_combien_de_cas_restent() {
     let r = dit(&e, &["nouveau", "regle", "Réservation des ateliers", "--resume", "La réservation de chaque atelier ferme trois heures avant."]);
     assert!(r.contains("et 4 autres textes proches"), "{r}");
 }
+
+#[test]
+fn un_reglage_mal_ecrit_se_voit() {
+    let e = projet("reglages");
+    e.ecrire("p/memoire.toml", "[projet]\nnom = \"p\"\n[verifcation]\nniveau = \"sur\"\n[verification]\nvalidateur = [\"ana\"]\n[types.note]\nfraicheurs = 3\n[[projets]]\nnom = \"q\"\nchemins = \"../q\"\n");
+    e.note("p/notes/tarif", "Doute: oui\n", "Prix : 12.");
+    let (code, r) = e.lancer("p", &["verifier"]);
+    for x in ["verifcation (pour verification ?)", "[verification] validateur (pour validateurs ?)", "[types.note] fraicheurs (pour fraicheur ?)", "[projets] chemins (pour chemin ?)", "pour doute ?"] {
+        assert!(r.contains(x), "{x} : {r}");
+    }
+    assert_eq!(code, 0, "un projet qui passait passe encore : {r}");
+}
+
+#[test]
+fn l_index_se_recalcule_sur_main_seulement() {
+    let e = projet("index-branche");
+    e.ecrire("p/.github/workflows/memoire.yml", "run: memoire construire\n");
+    e.note("p/notes/tarif", "", "Prix : 12.");
+    dit(&e, &["construire"]);
+    e.commit("p");
+    e.note("p/notes/devis", "", "Devis.");
+    assert!(dit(&e, &["verifier"]).contains("page(s) en retard"), "sur main, l'index se tient à jour");
+    git(&e, "p", &["switch", "-qc", "travail"]);
+    assert!(!dit(&e, &["verifier"]).contains("page(s) en retard"));
+    e.commit("p");
+    assert!(!dit(&e, &["verifier", "--depuis", "main"]).contains("dans cette branche"));
+    dit(&e, &["construire"]);
+    e.commit("p");
+    let (code, r) = e.lancer("p", &["verifier", "--depuis", "main"]);
+    assert!(code == 0 && r.contains("dans cette branche") && r.contains("git checkout main -- index"), "{r}");
+}
+
+#[test]
+fn un_fichier_de_windows_garde_sa_forme() {
+    let e = projet("windows");
+    e.note("p/notes/tarif", "", "Prix : 12.");
+    e.ecrire("p/notes/budget.md", "\u{feff}---\r\nresume: Budget.\r\nmaj: 2026-06-01\r\ndepend_de: [\"[[tarif]]\"]\r\n---\r\n# Budget\r\n");
+    dit(&e, &["revu", "budget"]);
+    let t = e.lire("p/notes/budget.md");
+    assert!(t.contains("relu_avec") && t.starts_with('\u{feff}'), "{t:?}");
+    assert_eq!(t.matches('\n').count(), t.matches("\r\n").count(), "{t:?}");
+}

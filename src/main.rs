@@ -1408,7 +1408,8 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     if let Some(message) = installation::version_fixee(&mem.racine) {
         constats.push(Constat { erreur: false, ou: installation::CONTROLE_GITHUB.into(), message });
     }
-    let retard = index::en_retard(mem)?;
+    let ailleurs = installation::index_laisse_a_github(&mem.racine);
+    let retard = if ailleurs { 0 } else { index::en_retard(mem)? };
     if retard > 0 {
         constats.push(Constat { erreur: false, ou: "index/".into(), message: f!("{retard} page(s) en retard sur les notes : « memoire construire », ou laisse GitHub le faire sur main", "{retard} page(s) behind the notes: “memoire build”, or let GitHub do it on main") });
     }
@@ -1473,6 +1474,10 @@ fn fichiers_changes(mem: &Memoire, reference: &str) -> Vec<Constat> {
         };
         avis(format!("{}:{}", c.chemin, c.ligne), c.dire() + aide)
     }).collect();
+    let pages = noms.iter().filter(|n| n.starts_with("index/")).count();
+    if pages > 0 && !reference.is_empty() && installation::index_laisse_a_github(&mem.racine) {
+        sortie.push(avis("index/".into(), f!("{pages} page(s) calculée(s) dans cette branche : deux branches se gêneraient à la fusion. GitHub les refait sur main, retire-les : « git checkout {depuis} -- index »", "{pages} computed page(s) in this branch: two branches would get in each other's way when merging. GitHub rebuilds them on main, take them out: “git checkout {depuis} -- index”")));
+    }
     sortie.extend(preuves_modifiees(&avant, &noms).into_iter().map(|(n, p)| avis(n, f!("à revérifier : sa preuve {p} a changé", "to recheck: its evidence {p} has changed"))));
     sortie
 }
@@ -1640,7 +1645,7 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
         return fin_sans_git(d, mem, &session, s);
     };
     let en_cours: Vec<String> = noms_changes(&d.racine, &["HEAD"]).unwrap_or_default();
-    let index_a_jour = d.racine.join("index/accueil.md").is_file() && index::en_retard(&mem)? == 0;
+    let index_a_jour = d.racine.join("index/accueil.md").is_file() && !installation::index_laisse_a_github(&d.racine) && index::en_retard(&mem)? == 0;
     if retenir_versions(&Avant { mem: &mem, base: base.clone(), prefixe: prefixe.clone() }, &noms)? {
         mem = Memoire::ouvrir(&d.racine)?;
     }

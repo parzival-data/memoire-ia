@@ -48,4 +48,4 @@ Continue avec l'hypothèse la plus sûre, puis signale-la en fin de réponse ave
 
 ### Avant de livrer
 
-`memoire verifier` doit finir sans erreur. Ne modifie jamais `index/` : il est calculé, sur `main` par GitHub, ailleurs par `memoire construire`.
+`memoire verifier` doit finir sans erreur. Ne modifie jamais `index/` : GitHub le recalcule sur `main`. Sans GitHub : `memoire construire`.
