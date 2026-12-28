@@ -531,6 +531,9 @@ fn chercher_partout(mem: &Memoire, relies: Vec<&Projet>, d: &Demande, demande: &
     if !loin.is_empty() {
         lignes.push(f!("Non consultés, sans copie locale : {}", "Not searched, no local copy: {}", loin.join(", ")));
     }
+    if let Some((_, projet, autre, r)) = ordre.first().map(|x| &reponses[x.0]) {
+        lignes.extend(rappel(autre, &projet.map_or(String::new(), |p| format!("{p}:")), r));
+    }
     let mut paquets: serde_json::Map<String, Value> = illisibles.iter().chain(&loin).map(|nom| (nom.to_string(), Value::Null)).collect();
     for (((nom, _, autre, r), remplacees), donnees) in reponses.into_iter().zip(remplacees).zip(montrees) {
         paquets.insert(nom.into(), paquet(autre, demande, r, remplacees, donnees));
@@ -632,6 +635,12 @@ fn dire_journal(mem: &Memoire, tete: &str, r: &Reponse, max: usize) -> Vec<Strin
         f!("- {tete}{}:{} ({}) : {dit}", "- {tete}{}:{} ({}): {dit}", n.id, x.ligne, ou_rien(n.maj(), t!("sans date", "no date")))
     }));
     l
+}
+
+/// Le dernier mot de la réponse : une IA qui s'arrête à la première note oublie ce qui a été annoncé au-dessus.
+fn rappel(mem: &Memoire, tete: &str, r: &Reponse) -> Option<String> {
+    let n = &mem.notes[r.plus_recentes.first()?.note];
+    Some(f!("Avant de répondre, relis la question. Puis dis si {tete}{}, plus récent, change la réponse ou la met en doute.", "Before answering, reread the question. Then say whether {tete}{}, more recent, changes the answer or casts doubt on it.", n.id))
 }
 
 /// Les valeurs que le code donne sur le sujet : une note peut en porter une ancienne.
@@ -746,6 +755,7 @@ fn montrer_reponse(mem: &Memoire, demande: &str, r: Reponse, bref: usize, lignes
     if !r.sujets.is_empty() && bref == 0 {
         lignes.push(format!("{}{}", sujets(), r.sujets.join(", ")));
     }
+    lignes.extend(rappel(mem, "", &r));
     Ok(paquet(mem, demande, r, remplacees, donnees))
 }
 

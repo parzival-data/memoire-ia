@@ -159,7 +159,7 @@ fn une_regle_redite_ne_cache_pas_ce_qui_la_change() {
     }
     jour("nadia", "2026-05-20", "Nadia surveille désormais jusqu'à 20 heures.");
     let r = e.lancer("p", &["chercher", "fermeture", "serre", "heures"]).1;
-    assert!(r.contains("- nadia:") && r.contains("Nadia surveille désormais"), "{r}");
+    assert!(r.contains("- nadia:") && r.contains("Nadia surveille désormais") && r.trim_end().ends_with("plus récent, change la réponse ou la met en doute."), "{r}");
 }
 
 /// La note dit 40, le code dit 60 : la recherche montre les deux. Jamais une clé, un test ni une phrase.
