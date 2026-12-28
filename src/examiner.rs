@@ -156,7 +156,7 @@ fn marques_du_registre(note: &Note, prefixe: &str) -> Marques {
 
 /// Les dossiers dont le nom dit ce qu'ils contiennent, avec leurs notes sans type.
 fn dossiers_parlants<'a>(notes: &[&'a Note]) -> BTreeMap<(&'a str, &'static str), usize> {
-    const NOMS: [(&str, &str); 4] = [("decision", "decision decisions adr adrs"), ("question", "question questions"), ("regle", "regle regles rule rules"), ("methode", "methode methodes")];
+    const NOMS: [(&str, &str); 4] = [("decision", "decision decisions adr adrs rfc rfcs kep keps sep seps design-proposals design-documents design-docs"), ("question", "question questions"), ("regle", "regle regles rule rules"), ("methode", "methode methodes")];
     let mut trouves = BTreeMap::new();
     for n in notes.iter().filter(|n| n.champs.texte("type").is_empty() && n.objets.is_empty()) {
         for (fin, _) in n.chemin.match_indices('/') {
@@ -352,6 +352,11 @@ fn poids_au_depart(mem: &Memoire) -> Option<String> {
 }
 
 pub fn examiner(mem: &Memoire) -> String {
+    rapport(mem, "")
+}
+
+/// `tete` : ce qui précède les réglages proposés, pour qu'ils se collent ensemble.
+fn rapport(mem: &Memoire, tete: &str) -> String {
     let notes: Vec<&Note> = mem.notes.iter().filter(|n| !n.est_objet() && !mem.est_journal(n)).collect();
     // Des notes en anglais se relisent avec le réglage qui fait comprendre leurs mots : le reste des propositions en dépend.
     if !mem.config.source.contains("langue") && en_anglais(&notes) {
@@ -366,9 +371,11 @@ pub fn examiner(mem: &Memoire) -> String {
             Memoire::ouvrir_avec(&mem.racine, c)
         });
         if let Ok(relu) = relu {
-            let ou = if deja { t!("sous [projet]", "under [projet]") } else { t!("en tête, sous une ligne [projet]", "at the top, under a [projet] line") };
-            return f!("Les notes sont en anglais. Ajoute d'abord {ou} : langue = \"en\". Les propositions ci-dessous en tiennent compte.\n{}",
-                      "The notes are in English. First add {ou}: langue = \"en\". The proposals below take it into account.\n{}", examiner(&relu));
+            if deja {
+                return f!("Les notes sont en anglais. Ajoute d'abord sous [projet] : langue = \"en\". Les propositions ci-dessous en dépendent.\n{}",
+                          "The notes are in English. First add under [projet]: langue = \"en\". The proposals below depend on it.\n{}", rapport(&relu, ""));
+            }
+            return f!("Les notes sont en anglais, d'où langue = \"en\" dans les propositions.\n{}", "The notes are in English, hence langue = \"en\" in the proposals.\n{}", rapport(&relu, LANGUE));
         }
     }
     let sans = |f: &dyn Fn(&Note) -> bool| notes.iter().filter(|n| f(n)).count();
@@ -503,7 +510,10 @@ pub fn examiner(mem: &Memoire) -> String {
         l.push(f!("Champs propres au projet, gardés tels quels : {}. « afficher = [\"{}\"] » dans un type les montre.", "Fields specific to this project, kept as they are: {}. “afficher = [\"{}\"]” in a type shows them.",
                        autres.join(", "), autres[0].split(' ').next().unwrap()));
     }
-    let (bloc, rejetes) = essayer(mem, bloc);
+    let (mut bloc, rejetes) = essayer(mem, bloc);
+    if !tete.is_empty() {
+        bloc.insert(0, tete.into());
+    }
     if !rejetes.is_empty() {
         let noms: Vec<String> = rejetes.iter().map(|(nom, k)| format!("{nom} (+{k})")).collect();
         l.push(f!("Réglages écartés, car ils ajouteraient des erreurs : {}. Corrige d'abord les notes, ou laisse ces mots tels quels.", "Settings left out, because they would add errors: {}. Fix the notes first, or leave these words as they are.", noms.join(", ")));

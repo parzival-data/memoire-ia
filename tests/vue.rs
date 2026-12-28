@@ -25,7 +25,7 @@ fn chaque_sujet_avec_ses_decisions_et_ce_qui_est_tu() {
     let e = projet("vue-sujets");
     let (code, vue) = e.lancer("p", &["vue"]);
     assert_eq!(code, 0, "{vue}");
-    for dit in ["tokens", "But : Cultiver un jardin partagé.", "## eau", "## outils", "- puits : On arrose", "Écarté, à ne pas refaire", "- tuyau", "- citerne", "- outils : [propose]", "1 remplacée(s)", "1 question(s) réglée(s)"] {
+    for dit in ["tokens", "But : Cultiver un jardin partagé.", "## eau", "## outils", "- puits : On arrose", "Écarté, à ne pas refaire", "- tuyau", "- citerne", "Proposé, pas encore décidé :\n- outils : Ranger", "Reste à trancher :\n- citerne", "1 remplacée(s)", "1 question(s) réglée(s)"] {
         assert!(vue.contains(dit), "« {dit} » absent :\n{vue}");
     }
     assert!(!vue.contains("robinet") && !vue.contains("potable") && !vue.contains("Semer"), "{vue}");
@@ -46,7 +46,7 @@ fn elle_grandit_avec_les_sujets_et_non_avec_les_notes() {
     remplir(40, 400);
     let (_, vue) = e.lancer("p", &["vue"]);
     assert!(vue.len() < petite * 2, "{petite} puis {} :\n{vue}", vue.len());
-    assert!(vue.contains("- puits") && vue.contains("- citerne") && vue.contains("autres)"), "{vue}");
+    assert!(vue.contains("- puits") && vue.contains("- citerne") && vue.contains("autres : --max 200)"), "{vue}");
 }
 
 #[test]
@@ -64,4 +64,34 @@ fn depuis_l_arbre_mere_sans_rien_ecrire_chez_les_autres() {
     let (_, un) = e.lancer("mere", &["--projet", "nu", "vue"]);
     assert!(un.contains("pompe"), "{un}");
     assert!(!e.chemin("nu/memoire.toml").exists());
+}
+
+#[test]
+fn un_grand_registre_ne_tait_aucune_decision() {
+    let e = Essai::nouveau("vue-registre");
+    e.ecrire("p/memoire.toml", "[projet]\nnom = \"r\"\n[[objets]]\ntype = \"decision\"\nmotif = \"D-[0-9]+\"\nfichiers = [\"registre.md\"]\nstatut = \"etat\"\nstatuts = { \"✅\" = \"valide\", \"🟡\" = \"propose\", \"❓\" = \"ouvert\" }\n[[objets]]\ntype = \"question\"\nmotif = \"Q-[0-9]+\"\nfichiers = [\"questions.md\"]\n");
+    let ligne = |i: usize| format!("| D-{i} | Choix du bois {i} | {} | {} |\n", ["✅", "✅", "🟡", "❓", "?"][i % 5], "parce que c'est la raison la plus longue de toutes".repeat(2));
+    e.ecrire("p/registre.md", &format!("# Registre\n\n| ID | Décision | État | Raison |\n|---|---|---|---|\n{}", (1..=100).map(ligne).collect::<String>()));
+    e.ecrire("p/questions.md", "# Questions\n\n| ID | Question | Réponse |\n|---|---|---|\n| Q-1 | Quelle colle prendre ? | ✅ Sans objet |\n| Q-2 | Quel vernis prendre ? | [[registre]], [[registre]], [[registre]], [[registre]] |\n");
+    for mots in [&["vue"][..], &["vue", "registre"]] {
+        let (_, vue) = e.lancer("p", mots);
+        for i in 1..=100 {
+            assert!([":", " "].iter().any(|s| vue.contains(&format!("D-{i} {}Choix du bois {i}", if *s == ":" { ": " } else { "" }))), "D-{i} absente de {mots:?} :\n{vue}");
+        }
+        for dit in ["Décisions :", "Proposé, pas encore décidé :", "Reste à trancher :", "Décisions sans statut lisible :"] {
+            assert!(vue.contains(dit), "« {dit} » absent :\n{vue}");
+        }
+        assert!(!vue.contains("raison la plus longue"), "{vue}");
+    }
+    let (_, vue) = e.lancer("p", &["vue"]);
+    assert!(vue.contains("Q-2 : Quel vernis") && !vue.contains("Quelle colle"), "{vue}");
+}
+
+#[test]
+fn deux_notes_du_meme_nom_se_distinguent() {
+    let e = projet("vue-homonymes");
+    e.ecrire("p/semis/PROTOCOLE.md", "# Protocole\n\nSemer en mars.\n");
+    e.ecrire("p/taille/PROTOCOLE.md", "# Protocole\n\nTailler en hiver.\n");
+    let (_, vue) = e.lancer("p", &["vue"]);
+    assert!(vue.contains("semis/PROTOCOLE") && vue.contains("taille/PROTOCOLE"), "{vue}");
 }

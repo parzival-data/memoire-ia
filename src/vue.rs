@@ -18,6 +18,8 @@ enum Sorte {
     Regle,
     Methode,
     Question,
+    Proposee,
+    SansStatut,
     Ecartee,
     Note,
 }
@@ -28,13 +30,15 @@ impl Sorte {
             Sorte::Decision => t!("Décisions", "Decisions"),
             Sorte::Regle => t!("Règles", "Rules"),
             Sorte::Methode => t!("Méthodes", "Methods"),
-            Sorte::Question => t!("Questions ouvertes", "Open questions"),
+            Sorte::Question => t!("Reste à trancher", "Still open"),
+            Sorte::Proposee => t!("Proposé, pas encore décidé", "Proposed, not decided yet"),
+            Sorte::SansStatut => t!("Décisions sans statut lisible", "Decisions without a readable status"),
             Sorte::Ecartee => t!("Écarté, à ne pas refaire", "Rejected, not to be tried again"),
             Sorte::Note => "Notes",
         }
     }
     fn cle(self) -> &'static str {
-        ["decisions", "regles", "methodes", "questions", "ecartees", "notes"][self as usize]
+        ["decisions", "regles", "methodes", "ouvertes", "proposees", "sans_statut", "ecartees", "notes"][self as usize]
     }
 }
 
@@ -43,7 +47,12 @@ fn sorte(mem: &Memoire, n: &Note) -> Option<Sorte> {
     let genre = mem.config.sens_genre(n);
     Some(match (genre.as_str(), n.statut()) {
         ("question", "clos" | "valide" | "refuse") => return None,
+        // Une question cochée ✅ dans son tableau est réglée, même si la colonne de son statut n'est pas déclarée.
+        ("question", "") if n.est_objet() && n.texte.contains('✅') => return None,
         (_, "refuse") => Sorte::Ecartee,
+        ("note", "ouvert") | ("decision", "ouvert") => Sorte::Question,
+        ("decision" | "regle" | "methode", "propose") => Sorte::Proposee,
+        ("decision", "") => Sorte::SansStatut,
         ("decision", _) => Sorte::Decision,
         ("regle", _) => Sorte::Regle,
         ("methode", _) => Sorte::Methode,
@@ -132,30 +141,54 @@ fn ordonner(mem: &Memoire, notes: &mut [(Sorte, &Note)]) {
 
 fn ligne(mem: &Memoire, projet: &str, n: &Note, taille: usize) -> String {
     let doute = if mem.en_doute(n) { "⚠ " } else { "" };
-    // Une décision en vigueur n'a pas à le redire à chaque ligne.
-    let statut = if ["", "valide", "actif", "ouvert", "refuse"].contains(&n.statut()) { String::new() } else { format!("[{}] ", n.mot_statut()) };
-    f!("- {doute}{projet}{} : {statut}{}", "- {doute}{projet}{}: {statut}{}", n.id, presentation(n, taille))
+    // Le titre du paquet dit déjà le statut.
+    let statut = if ["", "valide", "actif", "ouvert", "refuse", "propose"].contains(&n.statut()) { String::new() } else { format!("[{}] ", n.mot_statut()) };
+    // Une longue note traite plusieurs points : ses titres les nomment.
+    let titres: Vec<String> = if n.est_objet() || n.taille < 600 { vec![] } else {
+        let haut = n.sections.iter().map(|s| s.niveau).filter(|k| *k > 1).min().unwrap_or(2);
+        n.sections.iter().filter(|s| s.niveau == haut).map(|s| court(&s.titre, 40)).collect()
+    };
+    let montres = part(titres.len(), 6);
+    let reste = if titres.len() > montres { format!(" (+{})", titres.len() - montres) } else { String::new() };
+    let plan = if titres.is_empty() { String::new() } else { format!(" § {}{reste}", titres[..montres].join(" ; ")) };
+    f!("- {doute}{projet}{} : {statut}{}{plan}", "- {doute}{projet}{}: {statut}{}{plan}", nom(mem, n), presentation(n, taille))
 }
 
-/// Les lignes d'un paquet de notes déjà ordonnées. `franc` : combien par sorte avant d'abréger.
-fn detail(mem: &Memoire, projet: &str, notes: &[(Sorte, &Note)], franc: usize, taille: usize, notes_decrites: bool, l: &mut Vec<String>) -> usize {
-    let mut tues = 0;
+/// L'identifiant d'une note, avec son dossier si une autre porte le même.
+fn nom(mem: &Memoire, n: &Note) -> String {
+    if mem.resoudre(&n.id, None).len() > 1 { n.chemin.trim_end_matches(".md").to_string() } else { n.id.clone() }
+}
+
+/// Une note abrégée : son nom, et son titre s'il en dit plus.
+fn bref(mem: &Memoire, projet: &str, n: &Note) -> String {
+    let doute = if mem.en_doute(n) { "⚠ " } else { "" };
+    let nom = nom(mem, n);
+    let dit = cle(&nom.replace(['-', '_', '/'], " "));
+    let titre = if cle(&n.titre).split(' ').all(|m| dit.split(' ').any(|x| x == m)) { String::new() } else { format!(" {}", court(&n.titre, 50)) };
+    format!("{doute}{projet}{nom}{titre}")
+}
+
+/// Les lignes d'un paquet de notes déjà ordonnées. `franc` : combien par sorte sont résumées avant d'être seulement nommées.
+/// Une décision, une règle ou une question n'est jamais tue sans être au moins nommée, sauf dans un registre immense.
+fn detail(mem: &Memoire, projet: &str, notes: &[(Sorte, &Note)], franc: usize, taille: usize, notes_decrites: bool, l: &mut Vec<String>) {
     let sortes: BTreeSet<Sorte> = notes.iter().map(|x| x.0).collect();
     for s in sortes {
         let siennes: Vec<&Note> = notes.iter().filter(|x| x.0 == s).map(|x| x.1).collect();
-        let montrees = part(siennes.len(), if s == Sorte::Note && !notes_decrites { 3 } else { franc });
-        let reste = siennes.len() - montrees;
-        tues += reste;
-        let autres = if reste > 0 { f!(" (et {reste} autres)", " (and {reste} more)") } else { String::new() };
-        if s == Sorte::Note && !notes_decrites {
-            let noms: Vec<String> = siennes[..montrees].iter().map(|n| format!("{}{projet}{}", if mem.en_doute(n) { "⚠ " } else { "" }, n.id)).collect();
-            l.push(f!("Notes : {}{autres}", "Notes: {}{autres}", noms.join(", ")));
+        let resumees = if s == Sorte::Note && !notes_decrites { 0 } else { part(siennes.len(), franc) };
+        let nommees = resumees + part(siennes.len() - resumees, if s == Sorte::Note { 8 } else { 150 });
+        let reste = siennes.len() - nommees;
+        let autres = if reste > 0 { f!(" (et {reste} autres : --max {})", " (and {reste} more: --max {})", siennes.len()) } else { String::new() };
+        let noms = siennes[resumees..nommees].iter().map(|n| bref(mem, projet, n)).collect::<Vec<_>>().join(" ; ");
+        if resumees == 0 {
+            l.push(f!("{} : {noms}{autres}", "{}: {noms}{autres}", s.nom()));
             continue;
         }
-        l.push(f!("{}{autres} :", "{}{autres}:", s.nom()));
-        l.extend(siennes[..montrees].iter().map(|n| ligne(mem, projet, n, taille)));
+        l.push(f!("{} :", "{}:", s.nom()));
+        l.extend(siennes[..resumees].iter().map(|n| ligne(mem, projet, n, taille)));
+        if !noms.is_empty() {
+            l.push(f!("- Aussi : {noms}{autres}", "- Also: {noms}{autres}"));
+        }
     }
-    tues
 }
 
 /// Le but écrit dans `ETAT.md`, sinon le résumé du projet.
@@ -196,8 +229,8 @@ fn par_sujet(mem: &Memoire, notes: &[(Sorte, &Note)], sans: &str, max: Option<us
     let place: HashMap<&str, usize> = groupes.iter().enumerate().flat_map(|(i, g)| g.notes.iter().map(move |x| (x.1.chemin.as_str(), i))).collect();
     // Passé douze sujets, celui d'une seule note sans décision est nommé, pas ouvert.
     let ouverts = if groupes.len() <= 12 { groupes.len() } else { part(groupes.iter().filter(|g| g.essentielles() > 0 || g.notes.len() > 1).count(), 12) };
-    // Tant qu'il y a peu de décisions, de règles et de questions, aucune n'est tue.
-    let franc = max.unwrap_or(if groupes.iter().map(Groupe::essentielles).sum::<usize>() <= 40 { 40 } else { 5 });
+    // Tant qu'il y a peu de décisions, de règles et de questions, toutes sont résumées.
+    let franc = max.unwrap_or(if groupes.iter().map(Groupe::essentielles).sum::<usize>() <= 60 { 60 } else { (60 / groupes.len()).max(5) });
     let mut json = vec![];
     for (i, g) in groupes.iter().enumerate().take(ouverts) {
         let plein: usize = g.notes.iter().map(|x| ligne(mem, "", x.1, 160).chars().count() + 1).sum();
@@ -215,7 +248,9 @@ fn par_sujet(mem: &Memoire, notes: &[(Sorte, &Note)], sans: &str, max: Option<us
         if !lies.is_empty() {
             l.push(f!("Sert à : {}", "Used by: {}", lies.join(", ")));
         }
-        detail(mem, "", &g.notes, franc, 110, false, l);
+        // Un sujet sans décision ne parle que par ses notes : les premières sont alors résumées.
+        let muet = g.essentielles() == 0;
+        detail(mem, "", &g.notes, if muet { max.unwrap_or((60 / groupes.len()).clamp(2, 8)) } else { franc }, 110, muet || max.is_some(), l);
         json.push(json!({"sujet": g.nom, "sert_a": lies, "notes": donnees(&g.notes)}));
     }
     let petits = &groupes[ouverts..];
@@ -291,13 +326,15 @@ fn un_sujet(mem: &Memoire, demande: &str, max: Option<usize>, l: &mut Vec<String
         seules.contains(n.chemin.as_str()) || theme == chemin || theme.starts_with(&format!("{chemin}/")) || sujets_de(mem, n).iter().any(|s| cle(s) == voulu)
     }).copied().collect();
     let mut sortie = serde_json::Map::new();
-    if notes.len() > 60 && max.is_none() {
+    // Un sujet qui se partage bien en sujets voisins se lit par eux ; un registre d'un seul tenant se lit en entier.
+    let partage = notes.len() > 60 && max.is_none() && grouper(mem, &notes, &voulu).first().is_some_and(|g| g.nom != sans_sujet() && g.notes.len() * 2 < notes.len());
+    if partage {
         l.push(f!("{} : {} notes, rangées par sujet voisin", "{}: {} notes, grouped by neighbouring topic", demande, notes.len()));
         sortie.insert(mem.config.nom.clone(), par_sujet(mem, &notes, &voulu, max, l));
     } else if !notes.is_empty() {
         ordonner(mem, &mut notes);
         l.push(f!("{} : {} note(s)", "{}: {} note(s)", demande, notes.len()));
-        detail(mem, "", &notes, max.unwrap_or(40), 160, true, l);
+        detail(mem, "", &notes, max.unwrap_or(150), 160, true, l);
         sortie.insert(mem.config.nom.clone(), donnees(&notes));
     }
     if !mem.projets()?.is_empty() {

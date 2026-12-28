@@ -306,6 +306,15 @@ pub fn masquer(note: &mut Note) {
     }
 }
 
+/// Les colonnes qui disent de quoi parle une ligne, de la plus sûre à la moins sûre.
+const COLONNES_TITRE: [&str; 12] = ["titre", "title", "intitule", "libelle", "decision", "question", "regle", "rule", "exigence", "requirement", "sujet", "topic"];
+
+/// Une cellule sans ses liens, pour juger de ce qu'elle dit elle-même.
+fn sans_liens(cellule: &str) -> String {
+    static LIENS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[\[[^\]]*\]\]|\[[^\]]*\]\([^)]*\)").unwrap());
+    LIENS.replace_all(cellule, "").trim().to_string()
+}
+
 fn lignes_de_tableau(note: &mut Note, regles: &[&Regle]) -> Vec<Note> {
     let lignes: Vec<&str> = note.texte.split('\n').collect();
     let mut sortie = vec![];
@@ -327,9 +336,11 @@ fn lignes_de_tableau(note: &mut Note, regles: &[&Regle]) -> Vec<Note> {
         let Some((regle, id)) = siennes.first().and_then(|c| regles.iter().find_map(|r| r.defini(c).map(|id| (r, id)))) else {
             continue;
         };
-        // Sans colonne déclarée pour le titre, la cellule la plus longue est la plus parlante.
+        // Sans colonne déclarée pour le titre, celle dont le nom l'annonce, puis la cellule la plus longue, liens mis à part.
+        let parlante = |k: usize| siennes.get(k).filter(|c| k > 0 && sans_liens(c).chars().count() >= 8);
         let titre = noms.iter().position(|n| *n == regle.titre).and_then(|k| siennes.get(k))
-            .or_else(|| siennes.iter().skip(1).filter(|c| remplacante(c).is_none()).max_by_key(|c| c.chars().count())).cloned().unwrap_or_default();
+            .or_else(|| COLONNES_TITRE.iter().find_map(|t| parlante(noms.iter().position(|n| n == t)?)))
+            .or_else(|| siennes.iter().skip(1).filter(|c| remplacante(c).is_none()).max_by_key(|c| sans_liens(c).chars().count())).cloned().unwrap_or_default();
         let mut champs = vec![("type".to_string(), Valeur::Texte(regle.genre.clone())),
                               ("statut".to_string(), Valeur::Texte(regle.lire_statut(noms, &siennes)))];
         for (nom, c) in noms.iter().zip(&siennes).skip(1) {

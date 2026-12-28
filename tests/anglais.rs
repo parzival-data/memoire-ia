@@ -120,6 +120,12 @@ fn examiner_met_un_projet_anglais_en_route() {
     for x in ["langue = \"en\"", "\"design-proposals\" = \"decision\"", "\"rules\" = \"rule\""] {
         assert!(dit.contains(x), "« {x} » absent : {dit}");
     }
+    // Sans réglages, la langue est dans le bloc à coller.
+    let reglages = e.lire("p/memoire.toml");
+    e.ecrire("p/memoire.toml", "");
+    let nu = e.dit("p", &["examine"]);
+    assert!(nu.contains("\n\n[projet]\nlangue = \"en\"\n"), "{nu}");
+    e.ecrire("p/memoire.toml", &reglages);
     // Ce qu'il propose se colle tel quel.
     let types = dit[dit.find("[dossiers.types]").unwrap()..].to_string();
     e.ecrire("p/memoire.toml", &format!("[projet]\nnom = \"doors\"\nlangue = \"en\"\n{types}"));

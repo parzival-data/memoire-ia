@@ -224,10 +224,10 @@ Une recherche répond à une question précise. Pour un bilan, des priorités ou
 
 1. `ETAT.md`, lu au début de chaque conversation.
 2. `memoire vue <sujet>` : un sujet, un dossier ou un registre, avec le résumé de chaque note.
-3. `memoire vue` : le but, chaque grand sujet avec ses décisions, ses règles, ses questions ouvertes et ce qui a été écarté, puis ce qui est à revérifier.
+3. `memoire vue` : le but, puis chaque grand sujet, en séparant ce qui est décidé, proposé, à trancher et écarté, et enfin ce qui est à revérifier.
 4. `memoire vue --max 1000` : la même chose sans abréger, pour un audit.
 
-Rien n'est écrit à la main ni enregistré : la vue se calcule à partir des notes. Sa taille suit le nombre de sujets et de décisions en vigueur, pas le nombre de notes. Jusqu'à 40 décisions, règles, méthodes et questions, aucune n'est tue. Au-delà, chaque sujet montre les plus citées et dit combien il en reste. La première ligne donne la taille en tokens, et chaque sujet annonce la sienne avant que tu l'ouvres.
+Rien n'est écrit à la main ni enregistré : la vue se calcule à partir des notes. Sa taille suit le nombre de sujets et de décisions en vigueur, pas le nombre de notes. Jusqu'à 60 décisions, règles, méthodes et questions, toutes sont résumées. Au-delà, chaque sujet résume les plus citées et nomme les autres. Dans un registre de plusieurs centaines de lignes, elle dit combien il en reste et comment les voir. La première ligne donne la taille en tokens, et chaque sujet annonce la sienne avant que tu l'ouvres.
 
 La vue range les notes par `sujets`, puis par dossier, puis par registre. Des notes sans sujet, toutes dans `decisions/`, finissent sous « Sans sujet » : quelques mots dans `sujets` suffisent à les ranger.
 
