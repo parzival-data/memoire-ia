@@ -7,4 +7,4 @@
 
 ## shop
 
-- shop:2026-11-18-free-delivery: Delivery is free from 45 euros.
+- shop:2026-11-18-free-delivery · *proposed*: Delivery is free from 45 euros.

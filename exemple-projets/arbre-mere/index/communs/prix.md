@@ -3,7 +3,7 @@
 
 ## boutique
 
-- boutique:2026-11-18-livraison-offerte : La livraison est offerte à partir de 45 euros.
+- boutique:2026-11-18-livraison-offerte · *propose* : La livraison est offerte à partir de 45 euros.
 
 ## gerance
 
