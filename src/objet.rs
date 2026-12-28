@@ -235,7 +235,7 @@ impl Regle {
 }
 
 /// Cellules d'une ligne de tableau. Un `|` échappé, dans un lien `[[a|b]]`, une formule `$|x|$` ou du code ne sépare rien.
-fn cellules(ligne: &str) -> Vec<String> {
+pub fn cellules(ligne: &str) -> Vec<String> {
     let interieur = ligne.trim().trim_start_matches('|');
     let (mut sortie, mut courante) = (vec![], String::new());
     let (mut lien, mut code, mut formule, mut echappe) = (false, false, false, false);

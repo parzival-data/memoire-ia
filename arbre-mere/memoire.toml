@@ -5,7 +5,7 @@ nom = ""
 resume = ""
 acces = []  # qui lit cette couche ; chacun doit aussi avoir accès à tout ce qui est relié ci-dessous
 
-# Un bloc par projet, à recopier. « nom » : celui que le projet se donne dans son propre memoire.toml.
+# Un bloc par projet, à recopier. « nom » : celui que le projet se donne dans son propre memoire.toml, s'il en a un.
 # [[projets]]
 # nom = "potager"
 # resume = "Plan du potager et calendrier des semis."
@@ -13,6 +13,9 @@ acces = []  # qui lit cette couche ; chacun doit aussi avoir accès à tout ce q
 # mots = ["tomates", "semis"]  # mots que tu emploies pour en parler
 # chemin = "../potager"  # copie locale, relative à ce dossier
 # depot = "https://github.com/exemple/potager"
+# Si le projet n'a pas de memoire.toml, rien n'est écrit chez lui. « memoire --projet potager examiner » propose ses réglages :
+# reglages = "reglages/potager.toml"
+# acces = ["ana"]  # sans cette ligne, un projet sans memoire.toml est tenu pour privé
 
 # Les thèmes communs sont calculés à partir des mots de chaque projet : cette partie est facultative.
 # Elle sert à réunir deux mots, à ranger un thème dans un autre ou à en retirer un.

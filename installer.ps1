@@ -1,6 +1,6 @@
 # Installe le programme « memoire » sous Windows, sans rien compiler. La somme de contrôle est vérifiée avant.
 $ErrorActionPreference = "Stop"
-$version = if ($env:MEMOIRE_VERSION) { $env:MEMOIRE_VERSION } else { "0.5.3" }
+$version = if ($env:MEMOIRE_VERSION) { $env:MEMOIRE_VERSION } else { "0.6.0" }
 $source = if ($env:MEMOIRE_SOURCE) { $env:MEMOIRE_SOURCE } else { "https://github.com/parzival-data/memoire-ia/releases/download/v$version" }
 $dossier = if ($env:MEMOIRE_DOSSIER) { $env:MEMOIRE_DOSSIER } else { Join-Path $env:LOCALAPPDATA "Programs\memoire" }
 $fichier = "memoire-windows-x86_64.zip"

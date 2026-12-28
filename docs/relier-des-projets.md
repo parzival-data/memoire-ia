@@ -1,6 +1,6 @@
 # Relier des projets
 
-Cette page suppose un projet qui a déjà sa mémoire. Pour cela, vois la [présentation](../README.fr.md) et le [guide](guide.md).
+Tes projets n'ont pas besoin d'avoir installé l'outil : une couche sait [lire un projet tel qu'il est](#lire-un-projet-sans-rien-y-écrire). Pour donner sa propre mémoire à un projet, vois la [présentation](../README.fr.md) et le [guide](guide.md).
 
 ## Pourquoi
 
@@ -46,7 +46,30 @@ Une couche est une mémoire comme les autres, avec ses notes et ses règles. Ell
 
 Rien n'est recopié : la couche lit les projets là où ils sont. Elle peut elle-même être reliée par une autre, autant de fois qu'il le faut. L'arbre mère voit alors aussi les projets des étages du dessous.
 
+Pour lire ou contrôler un seul de ces projets sans quitter la couche : `memoire lire entreprise:tarifs`, ou `memoire --projet entreprise verifier`.
+
 **Quand ajouter une couche ?** Quand les lecteurs changent. Pour un simple sujet, un dossier suffit.
+
+## Lire un projet sans rien y écrire
+
+Un projet partagé, ou qui a déjà sa façon de faire, se relie sans aucun fichier ajouté chez lui. Son bloc `[[projets]]` suffit : ses fichiers Markdown sont ses notes.
+
+S'il a un registre, un journal ou ses propres mots, garde ses réglages dans la couche :
+
+1. Lance `memoire --projet entreprise examiner`. Il propose des réglages : registres, sens des marques comme ✅ ou 🟡, journal, mots du projet.
+2. Relis-les, car les sens sont devinés, puis enregistre-les dans la couche et indique leur fichier :
+
+   ```toml
+   [[projets]]
+   nom = "entreprise"
+   chemin = "../entreprise"
+   reglages = "reglages/entreprise.toml"  # même contenu qu'un memoire.toml
+   acces = ["ana", "luc"]                  # sans cette ligne, le projet est tenu pour privé
+   ```
+
+3. Contrôle avec `memoire --projet entreprise verifier`.
+
+Le projet reste en lecture seule : `revu`, `valider` et `fin` ne s'y appliquent pas. Si tu lui donnes plus tard son propre `memoire.toml`, même de deux lignes (`[projet]` et `nom`), c'est lui qui compte.
 
 ## Insérer une brique entre deux autres
 

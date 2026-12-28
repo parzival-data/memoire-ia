@@ -78,7 +78,7 @@ fn un_projet_illisible_ne_bloque_pas_les_autres() {
     e.commit("mere");
     e.ecrire("casse/memoire.toml", "[projet\n");
     let texte = e.lancer("mere", &["chercher", "moyenne", "--projets"]).1;
-    assert!(texte.contains("p:suites") && texte.contains("illisible : casse") && texte.contains("copie locale : parti"), "{texte}");
+    assert!(texte.contains("p:suites") && texte.contains("réglages illisibles : casse") && texte.contains("copie locale : parti"), "{texte}");
     for commande in [&["themes"][..], &["ou", "moyenne"], &["projets"], &["construire"]] {
         assert_eq!(e.lancer("mere", commande).0, 0, "{commande:?}");
     }

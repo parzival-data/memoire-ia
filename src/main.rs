@@ -29,7 +29,7 @@ type Resultat<T> = Result<T, String>;
 const AIDE: &str = "\
 Mémoire de projet en Markdown pour les IA et les humains.
 
-memoire [--racine DOSSIER] <commande>
+memoire [--racine DOSSIER] [--projet NOM] <commande>
 
   chercher <mots>          trouver où lire (--max, --type, --tout, --json)
   fiche <note>             statut, liens et plan d'une note, sans son texte (--json)
@@ -51,7 +51,9 @@ Depuis une couche ou l'arbre mère :
   ou <phrase>              de quel projet parle-t-on ? (--json)
   projets                  le catalogue (--theme, --etat, --json)
   themes [nom]             les thèmes communs, ou les notes d'un thème (--max, --json)
-  chercher <mots>          ajoute --projets, ou --theme <thème>";
+  chercher <mots>          ajoute --projets, ou --theme <thème>
+  lire <projet>:<note>     de même pour fiche et impact
+  --projet NOM <commande>  lire un projet relié sans y aller : chercher, liste, verifier, examiner…";
 
 /// Commande, options à valeur, options simples, mots attendus au moins.
 const COMMANDES: [(&str, &[&str], &[&str], usize); 17] = [
@@ -77,6 +79,7 @@ const COMMANDES: [(&str, &[&str], &[&str], usize); 17] = [
 #[derive(Default)]
 struct Demande {
     racine: PathBuf,
+    projet: String,
     mots: Vec<String>,
     options: BTreeMap<String, String>,
 }
@@ -130,6 +133,7 @@ fn lire_demande() -> Resultat<(String, Demande)> {
         match commande {
             _ if nom.is_empty() => libre = true,
             None if nom == "racine" => racine = Some(PathBuf::from(valeur_de()?)),
+            None if nom == "projet" => d.projet = valeur_de()?,
             None if nom == "version" || nom == "help" => return Ok((nom.into(), d)),
             Some(c) if c.1.contains(&nom) => {
                 d.options.insert(nom.into(), valeur_de()?);
@@ -166,32 +170,64 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
         "aide" | "help" => *s = format!("{AIDE}\n"),
         "version" => *s = format!("{}\n", env!("CARGO_PKG_VERSION")),
         "fin" => fin(d, s)?,
+        _ if !d.projet.is_empty() && ["nouveau", "revu", "valider", "construire", "fin", "installer"].contains(&commande) => {
+            return Err(format!("« {commande} » écrit : lance-la dans le dossier de {}, avec l'accord de l'humain", d.projet));
+        }
         "installer" => *s = installation::installer(Path::new(&d.mots[0]), d.a("couche"))?,
         _ => {
-            let mem = Memoire::ouvrir(&d.racine)?;
+            let depart = Memoire::ouvrir(&d.racine)?;
+            let (projet, note) = vise_ailleurs(&depart, commande, d)?;
+            let ailleurs = Demande { mots: note.into_iter().chain(d.mots.iter().skip(1).cloned()).collect(), options: d.options.clone(), ..Demande::default() };
+            let (mem, d) = match projet {
+                Some(p) => (p.local()?.ok_or_else(|| format!("{} : pas de copie locale", p.nom))?, if ailleurs.mots.is_empty() { d } else { &ailleurs }),
+                None => (&depart, d),
+            };
+            if let Some(p) = projet.filter(|_| !d.a("json")) {
+                let acces = if mem.config.dehors && mem.config.acces.is_empty() { PRIVE.into() } else { mem.config.acces.join(", ") };
+                *s = format!("[{}] {}{}\n", p.nom, p.ou(), if acces.is_empty() { acces } else { format!(" · {acces}") });
+            }
             match commande {
-                "chercher" => chercher(&mem, d, s)?,
-                "ou" => ou(&mem, d, s)?,
-                "themes" => themes(&mem, d, s)?,
-                "projets" => projets(&mem, d, s)?,
-                "fiche" => fiche(&mem, d, s)?,
-                "lire" => lire(&mem, d, s)?,
-                "impact" => impact(&mem, d, s)?,
-                "liste" => liste(&mem, d, s)?,
-                "nouveau" => nouveau(&mem, d, s)?,
-                "a-revoir" => a_revoir(&mem, d, s)?,
-                "revu" => revu(&mem, d, s)?,
-                "valider" => valider(&mem, d, s)?,
-                "examiner" => *s = examiner::examiner(&mem),
-                "verifier" => return verifier(&mem, d, s),
+                "chercher" => chercher(mem, d, s)?,
+                "ou" => ou(mem, d, s)?,
+                "themes" => themes(mem, d, s)?,
+                "projets" => projets(mem, d, s)?,
+                "fiche" => fiche(mem, d, s)?,
+                "lire" => lire(mem, d, s)?,
+                "impact" => impact(mem, d, s)?,
+                "liste" => liste(mem, d, s)?,
+                "nouveau" => nouveau(mem, d, s)?,
+                "a-revoir" => a_revoir(mem, d, s)?,
+                "revu" => revu(mem, d, s)?,
+                "valider" => valider(mem, d, s)?,
+                "examiner" => *s += &examiner::examiner(mem),
+                "verifier" => return verifier(mem, d, s),
                 _ => {
-                    let (total, changees) = index::construire(&mem)?;
+                    let (total, changees) = index::construire(mem)?;
                     *s = format!("Index : {total} pages, {changees} mises à jour\n");
                 }
             }
         }
     }
     Ok(0)
+}
+
+/// Le projet relié que vise la demande, par `--projet` ou par `projet:note`, et le nom de la note chez lui.
+fn vise_ailleurs<'a>(mem: &'a Memoire, commande: &str, d: &Demande) -> Resultat<(Option<&'a Projet>, Option<String>)> {
+    let trouver = |nom: &str| Ok::<_, String>(mem.projets()?.iter().find(|p| p.nom == nom));
+    if !d.projet.is_empty() {
+        let p = trouver(&d.projet)?.ok_or_else(|| {
+            let connus: Vec<&str> = mem.projets().unwrap_or_default().iter().map(|p| p.nom.as_str()).collect();
+            format!("Projet « {} » non relié ici. Projets : {}", d.projet, connus.join(", "))
+        })?;
+        return Ok((Some(p), d.mots.first().cloned()));
+    }
+    if ["lire", "fiche", "impact"].contains(&commande)
+        && let Some((nom, note)) = d.mots[0].split_once(':')
+        && let Some(p) = trouver(nom)?
+    {
+        return Ok((Some(p), Some(note.into())));
+    }
+    Ok((None, None))
 }
 
 fn montrer(s: &mut String, d: &Demande, donnees: Value, texte: String) {
@@ -256,6 +292,8 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
                 } else {
                     if projet.is_some() && !autre.config.acces.is_empty() {
                         lignes.push(format!("[{nom}] réservé à {}", autre.config.acces.join(", ")));
+                    } else if autre.config.dehors {
+                        lignes.push(format!("[{nom}] {PRIVE}"));
                     }
                     lignes.extend(siennes.into_iter().filter(|l| !["« ", FAIBLE, SUJETS].iter().any(|d| l.starts_with(d))));
                 }
@@ -271,7 +309,7 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         lignes.push(format!("Rien dans : {}", vides.join(", ")));
     }
     if !illisibles.is_empty() {
-        lignes.push(format!("⚠ Non consultés, memoire.toml illisible : {}", illisibles.join(", ")));
+        lignes.push(format!("⚠ Non consultés, réglages illisibles : {}", illisibles.join(", ")));
     }
     if !loin.is_empty() {
         lignes.push(format!("Non consultés, sans copie locale : {}", loin.join(", ")));
@@ -280,6 +318,7 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     Ok(())
 }
 
+const PRIVE: &str = "privé, lecteurs non déclarés";
 const AVEC_TOUT: &str = "Ajoute --tout pour ";
 const AUTRE_TYPE: &str = "Retire --type pour ";
 const DEHORS: &str = "Lis ";
@@ -854,7 +893,7 @@ fn noms_nouveaux(racine: &Path) -> Resultat<Vec<String>> {
 fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     let mut constats = mem.verifier(Some(date_du_jour()), None)?;
     constats.extend(pas_encore_commites(mem));
-    for (nom, manque) in installation::manques(&mem.racine) {
+    for (nom, manque) in installation::manques(&mem.racine).into_iter().filter(|_| !mem.config.dehors) {
         constats.push(Constat { erreur: false, ou: nom.into(), message: format!("{manque}. « memoire installer . » affiche quoi ajouter") });
     }
     if let Some(message) = installation::version_fixee(&mem.racine) {
@@ -1371,8 +1410,8 @@ fn ecritures_plus_bas(mem: &Memoire) -> Resultat<Vec<String>> {
     let ouvert_a_d_autres = |c: &Config| c.acces.is_empty() || c.acces.iter().any(|x| !mem.config.acces.contains(x));
     let mut sortie = vec![];
     for p in mem.projets()? {
-        if let Some(c) = p.chemin.as_deref().filter(|c| c.join("memoire.toml").exists())
-            && Config::charger(c, "").map_or(true, |x| ouvert_a_d_autres(&x))
+        if let Some(c) = p.present()
+            && p.config(c).map_or(true, |x| ouvert_a_d_autres(&x))
             && git(c, &["status", "--porcelain", "--", "."]).is_ok_and(|x| !x.trim().is_empty())
         {
             sortie.push(p.nom.clone());

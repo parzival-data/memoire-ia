@@ -1,6 +1,6 @@
 //! Regarde comment un projet existant écrit ses notes, et propose de quoi compléter `memoire.toml`. N'écrit rien.
 
-use crate::memoire::Memoire;
+use crate::memoire::{Config, Memoire};
 use crate::note::Note;
 use crate::texte::*;
 use crate::vocabulaire::RELATIONS;
@@ -72,6 +72,70 @@ fn registres(mem: &Memoire) -> Vec<(String, usize, String)> {
     }).map(|(p, f)| (p, f.len(), plus_frequent(f.into_iter()))).collect()
 }
 
+/// Le sens qu'une marque a d'habitude, à défaut de légende dans le fichier.
+const MARQUES: [(&str, &str); 6] = [("valide", "✅ ☑ ✔ 🟢"), ("propose", "🟡 🟠 📝"), ("ouvert", "⏳ 🔄 🚧 ❓ 🔴"), ("remplace", "↩ ♻ 🔁"), ("refuse", "❌ 🚫 ✖ ⛔"), ("clos", "🏁 📦 🗄")];
+
+fn est_marque(c: char) -> bool {
+    matches!(c as u32, 0x2190..=0x21FF | 0x2300..=0x23FF | 0x25A0..=0x27BF | 0x2B00..=0x2BFF | 0x1F000..=0x1FAFF)
+}
+
+#[derive(Default)]
+struct Marques {
+    colonne: String,
+    connues: Vec<(String, &'static str)>,
+    inconnues: Vec<String>,
+}
+
+/// Les marques et les mots de statut d'un registre, avec leur sens.
+fn marques_du_registre(note: &Note, prefixe: &str) -> Marques {
+    let lignes: Vec<Vec<String>> = note.cherchable().split('\n').filter(|l| l.trim_start().starts_with('|')).map(crate::objet::cellules).collect();
+    let mut colonne = None;
+    let mut comptes: BTreeMap<String, usize> = BTreeMap::new();
+    let mut entete: &[String] = &[];
+    for c in &lignes {
+        let premiere = c.first().map_or("", |x| x.trim_start_matches(|c: char| !c.is_alphanumeric()));
+        if !premiere.starts_with(prefixe) || !premiere[prefixe.len()..].starts_with(|c: char| c.is_ascii_digit()) {
+            if !c.iter().all(|x| x.chars().all(|c| "-: ".contains(c))) {
+                entete = c;
+            }
+            continue;
+        }
+        let k = entete.iter().position(|x| ["statut", "etat", "status", "state"].contains(&sans_accents(x).trim_matches(['*', ' '])));
+        if let Some(k) = k {
+            colonne = Some(entete[k].clone());
+        }
+        let Some(cellule) = c.get(k.unwrap_or(0)) else { continue };
+        if let Some(m) = cellule.chars().find(|c| est_marque(*c)) {
+            *comptes.entry(m.to_string()).or_default() += 1;
+        } else if k.is_some() && !cellule.is_empty() && cellule.chars().count() <= 25 {
+            *comptes.entry(cellule.clone()).or_default() += 1;
+        }
+    }
+    let sens = |signe: &str| {
+        let mot = signe.trim_matches(['*', '_', ' ', '.']);
+        if !signe.chars().all(est_marque) {
+            return deviner(&STATUTS_COURANTS, mot, "");
+        }
+        // « ✅ validée · 🟡 à confirmer » : la légende du fichier l'emporte sur l'habitude.
+        let legende = note.texte.split('\n').filter(|l| !l.trim_start().starts_with('|') || !l.contains(prefixe)).find_map(|l| {
+            let suite = l.split_once(signe)?.1.trim_start_matches(|c: char| !c.is_alphanumeric());
+            let mot: String = suite.chars().take_while(|c| c.is_alphanumeric() || *c == '-').collect();
+            Some(deviner(&STATUTS_COURANTS, &mot, "")).filter(|s| !s.is_empty())
+        });
+        legende.unwrap_or_else(|| MARQUES.iter().find(|x| x.1.contains(signe)).map_or("", |x| x.0))
+    };
+    let (mut connus, mut inconnus) = (vec![], vec![]);
+    for (signe, k) in comptes {
+        match sens(&signe) {
+            "" => inconnus.push(format!("{signe} ({k})")),
+            s => connus.push((signe, s)),
+        }
+    }
+    // « non validé » contient « validé » : le plus long se lit d'abord.
+    connus.sort_by_key(|x| (std::cmp::Reverse(x.0.len()), x.0.clone()));
+    Marques { colonne: colonne.unwrap_or_default(), connues: connus, inconnues: inconnus }
+}
+
 /// Les dossiers dont le nom dit ce qu'ils contiennent, avec leurs notes sans type.
 fn dossiers_parlants<'a>(notes: &[&'a Note]) -> BTreeMap<(&'a str, &'static str), usize> {
     const NOMS: [(&str, &str); 4] = [("decision", "decision decisions adr adrs"), ("question", "question questions"), ("regle", "regle regles rule rules"), ("methode", "methode methodes")];
@@ -100,7 +164,8 @@ fn journaux(mem: &Memoire) -> Vec<(&str, usize)> {
 /// Rend aussi ceux qui en ajouteraient, avec leur nombre.
 fn essayer(mem: &Memoire, blocs: Vec<String>) -> (Vec<String>, Vec<(String, usize)>) {
     // Un bloc déjà présent dans le fichier ne se répète pas : son essai est illisible, et on le laisse à relire.
-    let erreurs = |gardes: &[String]| Memoire::ouvrir_avec(&mem.racine, &gardes.join("\n\n")).and_then(|m| m.verifier(None, None))
+    let erreurs = |gardes: &[String]| Config::lire(&mem.racine, format!("{}\n{}", mem.config.source, gardes.join("\n\n")))
+        .and_then(|mut c| { c.dehors = mem.config.dehors; Memoire::ouvrir_avec(&mem.racine, c) }).and_then(|m| m.verifier(None, None))
         .map(|c| c.iter().filter(|c| c.erreur).count()).ok();
     let (mut gardes, mut rejetes): (Vec<String>, Vec<(String, usize)>) = (vec![], vec![]);
     let mut connues = erreurs(&[]).unwrap_or(0);
@@ -121,7 +186,8 @@ fn essayer(mem: &Memoire, blocs: Vec<String>) -> (Vec<String>, Vec<(String, usiz
                     }
                 }
                 if !table {
-                    rejetes.push((bloc.lines().take(2).map(|l| l.split("  #").next().unwrap()).collect::<Vec<_>>().join(" "), k - connues));
+                    let utiles = bloc.lines().filter(|l| ["[", "type", "motif", "fichiers"].iter().any(|d| l.starts_with(d)));
+                    rejetes.push((utiles.map(|l| l.split("  #").next().unwrap()).collect::<Vec<_>>().join(" "), k - connues));
                 } else if bonnes.contains('\n') {
                     gardes.push(bonnes);
                 }
@@ -133,6 +199,42 @@ fn essayer(mem: &Memoire, blocs: Vec<String>) -> (Vec<String>, Vec<(String, usiz
         }
     }
     (gardes, rejetes)
+}
+
+/// Le bloc à écrire pour un registre en tableau, avec le sens de ses marques.
+fn registre(mem: &Memoire, genre: &str, membres: &[(String, usize)], fichier: &str) -> String {
+    let k: usize = membres.iter().map(|x| x.1).sum();
+    let prefixes: Vec<&str> = membres.iter().map(|x| x.0.as_str()).collect();
+    let motif = if let [seul] = prefixes[..] { seul.to_string() } else { format!("({})", prefixes.join("|")) };
+    let mut l = vec![format!("[[objets]]  # {k} lignes de tableau"), format!("type = {genre:?}  # à vérifier"), format!("motif = \"{motif}[0-9]+\""), format!("fichiers = [{fichier:?}]")];
+    let note = mem.numero(fichier).map(|i| &mem.notes[i]);
+    let mut m = Marques::default();
+    for p in &prefixes {
+        let x = note.map(|n| marques_du_registre(n, p)).unwrap_or_default();
+        if m.colonne.is_empty() {
+            m.colonne = x.colonne;
+        }
+        for c in x.connues {
+            if !m.connues.contains(&c) {
+                m.connues.push(c);
+            }
+        }
+        m.inconnues.extend(x.inconnues);
+    }
+    let Marques { colonne, connues: signes, inconnues: inconnus } = m;
+    if signes.is_empty() {
+        l.push("# statut = \"nom de la colonne\"".into());
+    } else {
+        if !colonne.is_empty() {
+            l.push(format!("statut = {:?}", espaces_simples(&sans_accents(&colonne))));
+        }
+        let paires: Vec<String> = signes.iter().map(|(s, sens)| format!("{s:?} = {sens:?}")).collect();
+        l.push(format!("statuts = {{ {} }}  # sens devinés, à vérifier", paires.join(", ")));
+        if !inconnus.is_empty() {
+            l.push(format!("# signes sans sens connu : {}", inconnus.into_iter().take(8).collect::<Vec<_>>().join(", ")));
+        }
+    }
+    l.join("\n")
 }
 
 pub fn examiner(mem: &Memoire) -> String {
@@ -211,14 +313,26 @@ pub fn examiner(mem: &Memoire) -> String {
     }
     for (fichier, k) in journaux(mem) {
         let genre = type_probable(fichier, "");
-        bloc.push(format!("[[objets]]  # {k} entrées datées\ntype = {:?}  # à vérifier\nforme = \"journal\"\nfichiers = [{fichier:?}]\n# defaut = \"valide\"  # le statut d'une entrée qui n'en dit rien", if genre.is_empty() { "note" } else { genre }));
+        bloc.push(format!("[[objets]]  # {k} entrées datées\ntype = {:?}  # à vérifier\nforme = \"journal\"\nfichiers = [{fichier:?}]\n{}defaut = \"valide\"  # le statut d'une entrée qui n'en dit rien", if genre.is_empty() { "note" } else { genre }, if genre == "decision" { "" } else { "# " }));
     }
     let mut incertains = vec![];
+    // Des préfixes sans sens connu, dans un même fichier : une famille, si d'autres notes en citent les lignes.
+    let mut familles: BTreeMap<String, Vec<(String, usize)>> = BTreeMap::new();
     for (prefixe, k, fichier) in registres(mem) {
         match type_probable(&fichier, &prefixe) {
-            "" => incertains.push(format!("{prefixe}1, {prefixe}2… ({k} lignes, {fichier})")),
-            genre => bloc.push(format!("[[objets]]  # {k} lignes de tableau\ntype = {genre:?}  # à vérifier\nmotif = \"{prefixe}[0-9]+\"\nfichiers = [{fichier:?}]\n# statut = \"nom de la colonne\"")),
+            "" => familles.entry(fichier).or_default().push((prefixe, k)),
+            genre => bloc.push(registre(mem, genre, &[(prefixe, k)], &fichier)),
         }
+    }
+    for (fichier, membres) in familles {
+        let citee = |p: &str| mem.notes.iter().filter(|n| n.chemin != fichier).any(|n| {
+            n.texte.match_indices(p).any(|(i, _)| n.texte[i + p.len()..].starts_with(|c: char| c.is_ascii_digit()) && !n.texte[..i].ends_with(|c: char| c.is_alphanumeric() || c == '-'))
+        });
+        let (cites, autres): (Vec<_>, Vec<_>) = membres.into_iter().partition(|x| x.0.trim_end_matches('-').len() > 1 && citee(&x.0));
+        if !cites.is_empty() {
+            bloc.push(registre(mem, "note", &cites, &fichier));
+        }
+        incertains.extend(autres.iter().map(|(prefixe, k)| format!("{prefixe}1, {prefixe}2… ({k} lignes, {fichier})")));
     }
     if !incertains.is_empty() {
         l.push(format!("Lignes numérotées de sens inconnu : {}. À déclarer dans [[objets]] seulement si on les cite ailleurs.", incertains.join(" ; ")));
@@ -243,7 +357,7 @@ pub fn examiner(mem: &Memoire) -> String {
     if bloc.is_empty() {
         l.push("Tous les mots du projet ont déjà un sens. Rien à déclarer.".into());
     } else {
-        l.push(format!("\nÀ relire, puis à ajouter dans memoire.toml. Les sens sont devinés d'après les mots :\n\n{}", bloc.join("\n\n")));
+        l.push(format!("\nÀ relire, puis à ajouter dans {}. Les sens sont devinés d'après les mots :\n\n{}", if mem.config.dehors { "le fichier « reglages » de ce projet, dans la couche" } else { "memoire.toml" }, bloc.join("\n\n")));
     }
     l.join("\n") + "\n"
 }

@@ -27,6 +27,7 @@ resultats = 6  # nombre de résultats d'une recherche
 
 [controles]
 liens_casses = "erreur"  # ou "avertissement", pour un coffre Obsidian existant
+# absentes = ["contrat", "prive/"]  # notes gardées ailleurs exprès : les citer n'est pas une erreur
 
 # validation = "humain" : l'IA propose, un humain valide. "ia" : l'IA écrit seule.
 # fraicheur : nombre de jours avant recontrôle, 0 = jamais. Sans cette ligne : selon le niveau ci-dessus.

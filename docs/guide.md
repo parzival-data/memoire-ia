@@ -172,6 +172,10 @@ Pour un projet de recherche ou de finance, ajoute `chiffres = true` à un type, 
 
 Aucun fichier existant n'est remplacé : `installer` affiche ce qu'il manque dans les fichiers que tu avais déjà. À plusieurs, chacun peut recalculer `index/` sur sa branche : le fichier `.gitattributes` évite les conflits, et `memoire construire` remet l'index en ordre après la fusion.
 
+**Sans rien installer** : un `memoire.toml` de deux lignes, `[projet]` et `nom = "…"`, suffit pour `chercher`, `verifier` et le reste. `memoire examiner` propose la suite, dont le sens des marques d'un registre (✅, 🟡…). Pour ne rien ajouter du tout au projet, [lis-le depuis une couche](relier-des-projets.md#lire-un-projet-sans-rien-y-écrire).
+
+**Des notes gardées ailleurs exprès** ne sont pas des liens cassés : `absentes = ["contrat", "prive/"]` sous `[controles]`.
+
 Dans Codex, accepte une fois le contrôle automatique avec `/hooks`.
 
 Sous Windows, si une IA reçoit des accents illisibles par PowerShell, elle doit lancer d'abord `[Console]::OutputEncoding = [Text.Encoding]::UTF8`. La règle est dans le modèle.

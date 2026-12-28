@@ -16,13 +16,16 @@ pub struct Projet {
     pub themes: Vec<String>,
     pub mots: Vec<String>,
     pub chemin: Option<PathBuf>,
+    /// Les réglages tenus par cette couche, pour un projet qui n'a pas de `memoire.toml`.
+    pub reglages: Option<PathBuf>,
+    acces: Vec<String>,
     ouvert: OnceLock<Resultat<Option<Memoire>>>,
 }
 
 impl Projet {
     pub fn lire(t: &toml::Value, base: &Path) -> Projet {
         let texte = |cle: &str| t.get(cle).and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let chemin = texte("chemin");
+        let (chemin, reglages) = (texte("chemin"), texte("reglages"));
         Projet {
             nom: texte("nom"),
             resume: texte("resume"),
@@ -30,17 +33,38 @@ impl Projet {
             themes: textes(t.get("themes")),
             mots: textes(t.get("mots")),
             chemin: (!chemin.is_empty()).then(|| absolu(&base.join(chemin))),
+            reglages: (!reglages.is_empty()).then(|| absolu(&base.join(reglages))),
+            acces: textes(t.get("acces")),
             ouvert: OnceLock::new(),
         }
     }
 
     /// La mémoire du projet, si une copie se trouve sur cette machine.
     pub fn local(&self) -> Resultat<Option<&Memoire>> {
-        let ouvrir = || match &self.chemin {
-            Some(c) if c.join("memoire.toml").exists() => Memoire::ouvrir(c).map(Some),
-            _ => Ok(None),
-        };
+        let ouvrir = || self.present().map(|c| Memoire::ouvrir_avec(c, self.config(c)?)).transpose();
         self.ouvert.get_or_init(ouvrir).as_ref().map(Option::as_ref).map_err(Clone::clone)
+    }
+
+    /// Son dossier, s'il est sur cette machine.
+    pub fn present(&self) -> Option<&Path> {
+        self.chemin.as_deref().filter(|c| c.is_dir())
+    }
+
+    /// Ses réglages : les siens s'il en a, sinon ceux que tient cette couche. Rien n'est écrit chez lui.
+    pub fn config(&self, racine: &Path) -> Resultat<Config> {
+        if racine.join("memoire.toml").exists() {
+            return Config::charger(racine);
+        }
+        let mut c = match &self.reglages {
+            None => Config::lire(racine, String::new())?,
+            Some(f) => Config::lire(racine, crate::note::lire_texte(f)?).map_err(|e| e.replacen("memoire.toml", &affiche(f), 1))?,
+        };
+        c.nom = self.nom.clone();
+        c.dehors = true;
+        if c.acces.is_empty() {
+            c.acces = self.acces.clone();
+        }
+        Ok(c)
     }
 
     pub fn ou(&self) -> String {
@@ -69,7 +93,7 @@ pub fn affiche(chemin: &Path) -> String {
 
 /// Un projet relié est introuvable ici : des projets situés sous lui peuvent donc nous échapper.
 pub fn vue_partielle(projets: &[Projet]) -> bool {
-    projets.iter().any(|p| !p.chemin.as_ref().is_some_and(|c| c.join("memoire.toml").exists()))
+    projets.iter().any(|p| p.present().is_none())
 }
 
 /// Ce qui rendrait un lien `projet:note` trompeur ou montrerait une couche à quelqu'un qui n'a pas accès au dessous.
@@ -79,7 +103,7 @@ pub fn verifier_couche(mem: &Memoire, ici: bool) -> Resultat<Vec<(bool, String)>
     let mut chemins: HashMap<String, PathBuf> = HashMap::new();
     let (mut file, mut vus) = (VecDeque::from(mem.config.projets(&mem.racine)), HashSet::from([mem.racine.clone()]));
     while let Some(p) = file.pop_front() {
-        let Some(c) = p.chemin.clone().filter(|c| c.join("memoire.toml").exists()) else {
+        let Some(c) = p.present().map(Path::to_path_buf) else {
             if ici && p.chemin.is_some() {
                 sortie.push((false, format!("« {} » introuvable dans {} : déplacé, ou absent de cette machine ?", p.nom, p.ou())));
             }
@@ -88,7 +112,10 @@ pub fn verifier_couche(mem: &Memoire, ici: bool) -> Resultat<Vec<(bool, String)>
         if let Some(autre) = chemins.insert(p.nom.clone(), c.clone()).filter(|a| *a != c) {
             sortie.push((true, format!("« {} » désigne deux dossiers : {} et {}", p.nom, affiche(&autre), affiche(&c))));
         }
-        let config = match Config::charger(&c, "") {
+        if p.reglages.is_some() && c.join("memoire.toml").exists() {
+            sortie.push((false, format!("« {} » a maintenant son propre memoire.toml : « reglages » est sans effet, retire-le", p.nom)));
+        }
+        let config = match p.config(&c) {
             Ok(config) => config,
             Err(e) => {
                 sortie.push((true, format!("« {} » est ignoré : {}", p.nom, e.lines().next().unwrap_or(""))));
@@ -102,6 +129,9 @@ pub fn verifier_couche(mem: &Memoire, ici: bool) -> Resultat<Vec<(bool, String)>
         if !config.acces.is_empty() && !exclus.is_empty() {
             let noms: Vec<&str> = exclus.into_iter().collect();
             sortie.push((true, format!("{} lit cette couche sans avoir accès à {}", noms.join(", "), p.nom)));
+        }
+        if config.dehors && config.acces.is_empty() && !mem.config.acces.is_empty() {
+            sortie.push((false, format!("« {} » : lecteurs inconnus, donc tenu pour privé. Écris « acces » dans son bloc [[projets]]", p.nom)));
         }
         if vus.insert(c.clone()) {
             file.extend(config.projets(&c));
@@ -122,9 +152,9 @@ pub fn relies(racine: &Path, config: &Config) -> Resultat<Vec<Projet>> {
         }
         if let Some(c) = &p.chemin {
             vus.insert(c.clone());
-            if c.join("memoire.toml").exists() {
+            if c.is_dir() {
                 // Un projet illisible ne doit pas bloquer les autres : verifier_couche le signale.
-                file.extend(Config::charger(c, "").map(|x| x.projets(c)).unwrap_or_default());
+                file.extend(p.config(c).map(|x| x.projets(c)).unwrap_or_default());
             }
         }
         sortie.push(p);

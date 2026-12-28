@@ -87,6 +87,10 @@ pub struct Genre {
 
 pub struct Config {
     table: toml::Table,
+    /// Le texte lu, pour y essayer un réglage sans l'écrire.
+    pub source: String,
+    /// Vrai si les réglages viennent de la couche qui lit ce projet : lui n'a pas de `memoire.toml`.
+    pub dehors: bool,
     pub nom: String,
     pub resume: String,
     pub ignores: Vec<String>,
@@ -95,6 +99,8 @@ pub struct Config {
     pub types: Vec<Genre>,
     pub validateurs: Vec<String>,
     pub liens_casses: String,
+    /// Des notes gardées ailleurs exprès : les citer n'est pas une erreur.
+    pub absentes: Vec<String>,
     pub acces: Vec<String>,
     pub exclus: Vec<String>,
     pub jours: i64,
@@ -108,12 +114,15 @@ pub fn textes(v: Option<&toml::Value>) -> Vec<String> {
 }
 
 impl Config {
-    /// `ajout` complète le fichier sans l'écrire, pour essayer un réglage.
-    pub fn charger(racine: &Path, ajout: &str) -> Resultat<Config> {
-        let mut table: toml::Table = DEFAUTS.parse().unwrap();
+    pub fn charger(racine: &Path) -> Resultat<Config> {
         let fichier = racine.join("memoire.toml");
-        if fichier.exists() {
-            let lu: toml::Table = format!("{}\n{ajout}", lire_texte(&fichier)?).parse().map_err(|e| format!("memoire.toml est illisible : {e}"))?;
+        Self::lire(racine, if fichier.exists() { lire_texte(&fichier)? } else { String::new() })
+    }
+
+    pub fn lire(racine: &Path, source: String) -> Resultat<Config> {
+        let mut table: toml::Table = DEFAUTS.parse().unwrap();
+        {
+            let lu: toml::Table = source.parse().map_err(|e| format!("memoire.toml est illisible : {e}"))?;
             for (cle, valeur) in lu {
                 match (table.get_mut(&cle), valeur) {
                     (Some(toml::Value::Table(t)), toml::Value::Table(v)) => {
@@ -178,6 +187,8 @@ impl Config {
             .map(|(d, t)| (normaliser(&d.replace('\\', "/")), t.as_str().unwrap_or("").to_string())).collect();
         dossiers_types.sort_by_key(|x| std::cmp::Reverse(x.0.len()));
         let config = Config {
+            source,
+            dehors: false,
             objets,
             dossiers_types,
             nom,
@@ -188,6 +199,7 @@ impl Config {
             types: table["types"].as_table().into_iter().flatten().map(genre).collect(),
             validateurs: textes(champ("verification", "validateurs")),
             liens_casses: texte("controles", "liens_casses"),
+            absentes: textes(champ("controles", "absentes")),
             jours,
             acces: textes(champ("projet", "acces")),
             exclus: textes(champ("vocabulaire", "exclus")),
@@ -452,12 +464,12 @@ fn quelques_noms(noms: &[&str]) -> String {
 
 impl Memoire {
     pub fn ouvrir(racine: &Path) -> Resultat<Memoire> {
-        Self::ouvrir_avec(racine, "")
+        let racine = absolu(racine);
+        Self::ouvrir_avec(&racine, Config::charger(&racine)?)
     }
 
-    pub fn ouvrir_avec(racine: &Path, ajout: &str) -> Resultat<Memoire> {
+    pub fn ouvrir_avec(racine: &Path, config: Config) -> Resultat<Memoire> {
         let racine = absolu(racine);
-        let config = Config::charger(&racine, ajout)?;
         let mut chemins = vec![];
         fichiers(&racine, "", &config.ignores, &mut chemins)?;
         let lus = en_parallele(&chemins, |c| {
@@ -471,7 +483,18 @@ impl Memoire {
         if !objets.is_empty() {
             // La même ligne rappelée sans statut dans un tableau récapitulatif est une citation, pas une définition.
             let avec_statut: HashSet<String> = objets.iter().filter(|o| !o.statut().is_empty()).map(|o| sans_accents(&o.id)).collect();
-            let (gardes, rappels): (Vec<Note>, Vec<Note>) = objets.into_iter().partition(|o| !o.statut().is_empty() || !avec_statut.contains(&sans_accents(&o.id)));
+            // Sans aucun statut, la ligne la plus complète d'un même fichier est la définition.
+            let mut pleines: HashMap<(String, String), (usize, usize)> = HashMap::new();
+            for o in objets.iter().filter(|o| !o.entree) {
+                let x = pleines.entry((o.fichier().to_string(), sans_accents(&o.id))).or_default();
+                if o.texte.len() > x.0 {
+                    *x = (o.texte.len(), o.ligne);
+                }
+            }
+            let (gardes, rappels): (Vec<Note>, Vec<Note>) = objets.into_iter().partition(|o| {
+                let id = sans_accents(&o.id);
+                !o.statut().is_empty() || !avec_statut.contains(&id) && (o.entree || pleines[&(o.fichier().to_string(), id)].1 == o.ligne)
+            });
             objets = gardes;
             for n in notes.iter_mut().filter(|n| rappels.iter().any(|r| r.fichier() == n.chemin)) {
                 n.objets.retain(|o| !rappels.iter().any(|r| r.fichier() == n.chemin && r.ligne == o.1));
@@ -868,7 +891,17 @@ impl Memoire {
             .collect()
     }
 
+    /// Une note que le projet dit tenue ailleurs : `[controles] absentes = ["contrat", "prive/"]`.
+    fn absente(&self, nom: &str) -> bool {
+        let plat = |x: &str| sans_accents(x.trim_end_matches(".md"));
+        let nom = plat(nom.split('#').next().unwrap());
+        self.config.absentes.iter().map(|a| plat(a)).any(|a| if a.ends_with('/') { nom.contains(&a) } else { nom == a || nom.rsplit('/').next() == Some(&a) })
+    }
+
     fn casse(&self, nom: &str, n: &Note) -> bool {
+        if self.absente(nom) {
+            return false;
+        }
         self.resoudre(nom, Some(n)).is_empty() && (!nom.contains('.') || nom.ends_with(".md")) && !self.hors_memoire(nom, &n.chemin)
     }
 
@@ -1101,8 +1134,11 @@ impl Memoire {
         let mut constats: Vec<Constat> = vec![];
         let mut dire = |erreur: bool, ou: &str, message: String| constats.push(Constat { erreur, ou: ou.into(), message });
         if seules.is_none() {
-            for (nom, cle) in [("AGENTS.md", "agents"), ("ETAT.md", "etat")] {
+            // Un projet relié de l'extérieur garde ses propres fichiers, sans rien devoir à l'outil.
+            let siens = if self.config.dehors { &[][..] } else { &[("AGENTS.md", "agents"), ("ETAT.md", "etat")][..] };
+            for &(nom, cle) in siens {
                 match lire_texte(&self.racine.join(nom)) {
+                    Err(_) if !crate::installation::installee(&self.racine) => {} // un memoire.toml seul suffit
                     Err(_) => dire(true, nom, "fichier absent".into()),
                     Ok(t) if tokens(&t) > self.config.budget(cle) => {
                         dire(false, nom, format!("environ {} tokens, budget {}", tokens(&t), self.config.budget(cle)))
@@ -1307,6 +1343,9 @@ impl Memoire {
                 }
                 let trouves = self.resoudre(nom, Some(n));
                 let [i] = trouves[..] else {
+                    if trouves.is_empty() && self.absente(nom) {
+                        continue;
+                    }
                     if relation == "cite" && trouves.is_empty() {
                         if self.casse(nom, n) {
                             dire(self.config.liens_casses == "erreur", ici, format!("{mot} : lien cassé [[{nom}]]"));

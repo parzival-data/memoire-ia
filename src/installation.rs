@@ -71,6 +71,13 @@ pub fn version_fixee(racine: &Path) -> Option<String> {
     })
 }
 
+/// Vrai si l'outil a été installé ici, et pas seulement réglé par un `memoire.toml`.
+pub fn installee(racine: &Path) -> bool {
+    let dit = |nom: &str, mot: &str| lire_texte(&racine.join(nom)).is_ok_and(|t| t.contains(mot));
+    racine.join("index/accueil.md").exists() || dit("AGENTS.md", "memoire chercher")
+        || [".claude/settings.json", ".claude/settings.local.json", ".codex/hooks.json"].iter().any(|f| dit(f, "memoire fin"))
+}
+
 /// Ce qui empêche la mémoire de servir dans un projet qui avait déjà ses fichiers.
 pub fn manques(racine: &Path) -> Vec<(&'static str, &'static str)> {
     let sans = |nom: &str, mot: &str| lire_texte(&racine.join(nom)).is_ok_and(|t| !t.contains(mot));
