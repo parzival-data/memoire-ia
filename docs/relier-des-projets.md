@@ -1,0 +1,122 @@
+# Relier des projets
+
+Cette page suppose un projet qui a déjà sa mémoire. Pour cela, vois la [présentation](../README.md) et le [guide](guide.md).
+
+## Pourquoi
+
+Un projet isolé ne répond pas à « où en sont tous mes budgets ? », et ne profite pas de ce que tu as appris ailleurs. Une mémoire unique le ferait, mais elle mélangerait tout : trop de sujets pour l'IA, et des informations visibles par les mauvaises personnes.
+
+Ici, chaque projet reste complet et utilisable seul. Ce qui les relie se trouve au-dessus, dans un dépôt appelé **couche**. La couche la plus haute est l'**arbre mère**. Elle permet de :
+
+- savoir de quel projet on parle, puis y aller directement ;
+- chercher dans plusieurs projets à la fois, ou les comparer ;
+- suivre un thème présent dans plusieurs projets ;
+- garder à part ce que les autres lecteurs n'ont pas à voir ;
+- réutiliser dans un projet ce qu'on a appris dans un autre.
+
+## Construire un dépôt au-dessus d'autres
+
+Une couche est une mémoire comme les autres, avec ses notes et ses règles. Elle a en plus une liste de projets.
+
+1. Place les dépôts côte à côte sur ta machine, puis crée la couche :
+
+   ```sh
+   memoire installer arbre-mere --couche
+   ```
+
+2. Déclare chaque projet dans `arbre-mere/memoire.toml` :
+
+   ```toml
+   [[projets]]
+   nom = "entreprise"       # le nom qu'il se donne dans son propre memoire.toml
+   resume = "Un logiciel de réservation."
+   themes = ["travail"]
+   chemin = "../entreprise"
+   ```
+
+3. Vérifie, puis sers-t'en :
+
+   ```sh
+   memoire verifier
+   memoire ou regarde les réservations     # de quel projet parle-t-on ?
+   memoire projets --etat                  # tous les projets et leur état
+   memoire chercher tarifs --projets       # chercher partout
+   memoire themes budget                   # les notes de budget, projet par projet
+   ```
+
+Rien n'est recopié : la couche lit les projets là où ils sont. Elle peut elle-même être reliée par une autre, autant de fois qu'il le faut. L'arbre mère voit alors aussi les projets des étages du dessous.
+
+**Quand ajouter une couche ?** Quand les lecteurs changent. Pour un simple sujet, un dossier suffit.
+
+## Insérer une brique entre deux autres
+
+```mermaid
+flowchart LR
+    subgraph Avant
+        direction TB
+        M1["Arbre mère"] --> E1["Entreprise"]
+    end
+    subgraph Après
+        direction TB
+        M2["Arbre mère"] --> P2["Pôle"] --> E2["Entreprise"]
+    end
+    Avant ~~~ Après
+```
+
+1. Crée `pole` avec `--couche` et relie-lui `entreprise`.
+2. Dans l'arbre mère, relie `pole`. Tu peux retirer `entreprise` ou le garder : il ne sera compté qu'une fois.
+3. Lance `memoire verifier` dans l'arbre mère.
+
+Aucune note ne change, car un lien `[[entreprise:note]]` suit le nom du projet, pas sa place. Un projet doit donc porter le même nom partout.
+
+## Les thèmes communs
+
+Chaque projet est un arbre de dossiers et de notes. Un thème est un nœud posé au-dessus, qui relie les notes de plusieurs arbres :
+
+```mermaid
+flowchart TD
+    T(["thème : budget"])
+    subgraph Entreprise
+        A["Dépenses de l'année"]
+    end
+    subgraph Association
+        B["Coûts du festival"]
+    end
+    subgraph Maison
+        C["Budget des travaux"]
+    end
+    T --- A
+    T --- B
+    T --- C
+```
+
+Il est calculé à partir des sujets, des dossiers et des titres : un mot présent dans deux projets suffit. Les projets gardent leurs mots. C'est l'arbre mère qui sait que « dépenses » et « coûts » mènent à `budget`, dans son [`memoire.toml`](../arbre-mere/memoire.toml). C'est aussi là qu'un thème se renomme, se range dans un autre ou se retire.
+
+## Réutiliser ses connaissances : domaines et méthodes
+
+```mermaid
+flowchart LR
+    subgraph prive["Privé"]
+        D["Domaine<br/>le graphisme"]
+        M["Méthode<br/>faire la charte"]
+    end
+    subgraph partage["Projet partagé"]
+        R["Résultat<br/>la charte graphique"]
+    end
+    M -- depend_de --> D
+    M -- "produit, après accord" --> R
+```
+
+- Un **domaine** est une base de connaissances dans son propre dépôt.
+- Une **méthode** l'applique à un besoin précis. C'est une note de la couche privée.
+- Le **résultat** seul entre dans le projet partagé, et se comprend sans le reste.
+
+Si le domaine évolue, la méthode est signalée « à revérifier ». Le projet ne bouge pas tant que personne ne l'a demandé.
+
+## Ce qui est privé le reste
+
+1. Pour travailler sur un projet partagé, ouvre la conversation dans ce projet : l'IA n'y voit rien de privé.
+2. Depuis une couche privée, l'IA demande un accord avant d'écrire plus bas, et dit ce qui est privé à l'origine. `memoire fin` le rappelle.
+3. Un lien vers une couche située au-dessus est une erreur, et `verifier` signale un lecteur qui n'a pas accès à tout ce que sa couche relie.
+
+Le programme ne reconnaît pas une information privée reformulée : relis avant d'envoyer.
