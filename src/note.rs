@@ -302,9 +302,24 @@ fn patienter<T>(faire: impl Fn() -> std::io::Result<T>) -> std::io::Result<T> {
     }
 }
 
+/// Le fichier à écrire : un lien symbolique reste un lien, c'est sa cible qui change.
+/// `canonicalize` ne suit que le dossier : sur un fichier qu'un autre programme remplace au même instant,
+/// Windows donne le chemin de l'ancien, déjà rangé parmi les fichiers supprimés, où rien ne s'écrit.
+fn vrai_chemin(chemin: &Path) -> std::path::PathBuf {
+    let mut c = chemin.to_path_buf();
+    for _ in 0..16 {
+        let Ok(cible) = fs::read_link(&c) else { break };
+        c = c.parent().map(|d| d.join(&cible)).unwrap_or(cible);
+    }
+    match (c.parent().map(|d| patienter(|| fs::canonicalize(d))), c.file_name()) {
+        (Some(Ok(dossier)), Some(nom)) => dossier.join(nom),
+        _ => c,
+    }
+}
+
 /// Un seul programme à la fois modifie ce fichier. Le verrou, hors du projet, tombe tout seul à la fin du programme.
 fn verrouiller(chemin: &Path) -> Option<fs::File> {
-    let nom = format!("memoire-{}.verrou", empreinte(&patienter(|| fs::canonicalize(chemin)).unwrap_or(chemin.into()).to_string_lossy()));
+    let nom = format!("memoire-{}.verrou", empreinte(&vrai_chemin(chemin).to_string_lossy()));
     let f = patienter(|| fs::File::options().create(true).append(true).open(std::env::temp_dir().join(&nom))).ok()?;
     f.lock().ok()?;
     Some(f)
@@ -313,7 +328,7 @@ fn verrouiller(chemin: &Path) -> Option<fs::File> {
 /// Remplace un fichier d'un seul coup : un lecteur voit l'ancien texte ou le nouveau, jamais un fichier vide.
 fn remplacer(chemin: &Path, texte: &str) -> Resultat<()> {
     let faire = || {
-        let but = patienter(|| fs::canonicalize(chemin)).unwrap_or(chemin.into()); // un lien symbolique reste un lien
+        let but = vrai_chemin(chemin);
         let dossier = but.parent().unwrap();
         fs::create_dir_all(dossier)?;
         let provisoire = dossier.join(format!(".memoire-{}.tmp", std::process::id()));
