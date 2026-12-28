@@ -566,8 +566,34 @@ pub fn espaces_simples(texte: &str) -> String {
 }
 
 /// Pour comparer un passage cité à son fichier : une remise en forme n'est pas un changement.
-pub fn sans_espaces(texte: &str) -> String {
+fn sans_espaces(texte: &str) -> String {
     texte.split_whitespace().collect()
+}
+
+/// Vrai si le passage se trouve dans le texte, aux espaces près. Un nombre se compare en entier : « 12 » n'est ni dans
+/// « 120 », ni dans « 12,5 », ni dans « -12 ».
+pub fn contient_passage(texte: &str, passage: &str) -> bool {
+    let passage = sans_espaces(passage);
+    // La même longueur que `sans_espaces`, et pour chaque caractère sa place dans le texte d'origine.
+    let (mut serre, mut places) = (String::new(), vec![]);
+    for (i, c) in texte.char_indices().filter(|x| !x.1.is_whitespace()) {
+        serre.push(c);
+        places.extend(std::iter::repeat_n(i, c.len_utf8()));
+    }
+    let chiffre = |c: Option<char>| c.is_some_and(|c| c.is_ascii_digit());
+    // Dans « bois,12 », la virgule sépare des colonnes : elle ne dit plus rien d'un nombre à virgule.
+    let colonnes = passage.contains(',');
+    let decimale = |c: Option<char>| c == Some('.') || (c == Some(',') && !colonnes);
+    serre.match_indices(&passage).any(|(i, _)| {
+        let Some(fin) = passage.chars().next_back() else { return true };
+        let mut avant = texte[..places[i]].chars().rev();
+        let mut apres = texte[places[i + passage.len() - 1] + fin.len_utf8()..].chars();
+        let (a, b) = (avant.next(), avant.next());
+        let coupe_avant = chiffre(passage.chars().next())
+            && (chiffre(a) || (decimale(a) && chiffre(b)) || (matches!(a, Some('-' | '−')) && !b.is_some_and(char::is_alphanumeric)));
+        let (a, b) = (apres.next(), apres.next());
+        !coupe_avant && !(chiffre(Some(fin)) && (chiffre(a) || (decimale(a) && chiffre(b))))
+    })
 }
 
 pub fn court(texte: &str, n: usize) -> String {

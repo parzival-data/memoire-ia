@@ -8,7 +8,7 @@
 <p align="center"><a href="README.md">English</a> · <b>Français</b></p>
 
 <p align="center">
-  Chaque projet garde ses notes, dans son dépôt. Un arbre mère les relie entre eux sans rien recopier :<br>
+  Chaque projet garde ses notes, dans son dépôt. Un arbre mère les relie entre eux sans déplacer leurs notes :<br>
   ton IA répond sur l'ensemble, et voit quand un changement ici fausse un calcul là-bas.
 </p>
 

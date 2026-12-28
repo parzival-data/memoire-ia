@@ -8,7 +8,7 @@
 <p align="center"><b>English</b> · <a href="README.fr.md">Français</a></p>
 
 <p align="center">
-  Each project keeps its notes in its own repository. A mother tree connects them without copying anything:<br>
+  Each project keeps its notes in its own repository. A mother tree connects them without moving their notes:<br>
   your AI answers across all of them, and sees when a change here breaks a calculation there.
 </p>
 

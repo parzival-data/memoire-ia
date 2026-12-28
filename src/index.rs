@@ -56,6 +56,14 @@ fn nom_page(theme: &str) -> String {
 }
 
 pub fn pages_index(mem: &Memoire) -> Result<Pages, String> {
+    // L'index est partagé par Git : le résumé d'un brouillon que Git ignore n'a rien à y faire.
+    match mem.sans_ignores()? {
+        Some(partagee) => calculer_index(&partagee),
+        None => calculer_index(mem),
+    }
+}
+
+fn calculer_index(mem: &Memoire) -> Result<Pages, String> {
     let utile = mem.config.budget("page").saturating_sub(150); // place pour le titre et la navigation
     let actives = mem.actives();
     let couche = !mem.config.projets(&mem.racine).is_empty();
@@ -102,7 +110,7 @@ pub fn pages_index(mem: &Memoire) -> Result<Pages, String> {
             let etiquette = n.etiquette();
             let suite = if etiquette.is_empty() { etiquette } else { format!(" · *{etiquette}*") };
             let resume = if n.resume == n.titre { String::new() } else { f!(" : {}", ": {}", court(&n.resume, 160)) };
-            let doute = if mem.en_doute(n) { t!(" · ⚠ à vérifier", " · ⚠ to check") } else { "" };
+            let doute = if mem.en_doute(n) { a_verifier() } else { "" };
             entrees.push(format!("- [{}]({}){suite}{doute}{resume}", n.titre, lien(&page, &n.chemin)));
         }
         let lots = paginer(entrees, utile);
@@ -205,15 +213,21 @@ fn catalogue(mem: &Memoire) -> String {
     f!("{ENTETE}# Projets reliés\n\nPour citer une note d'un autre projet : `projet:nom-de-la-note`.\n\n{}\n", "{ENTETE_EN}# Linked projects\n\nTo cite a note of another project: `project:note-name`.\n\n{}\n", lignes.join("\n"))
 }
 
+fn a_verifier() -> &'static str {
+    t!(" · ⚠ à vérifier", " · ⚠ to check")
+}
+
 /// Une page par thème présent dans plusieurs projets. Rien s'il manque la copie d'un projet.
 fn pages_communes(mem: &Memoire) -> Result<Option<Pages>, String> {
-    let (noeuds, absents) = themes_communs(mem)?;
+    let (noeuds, absents) = themes_communs(mem, true)?;
     if !absents.is_empty() {
         return Ok(None); // mieux vaut garder les pages précédentes que les remplacer par des pages incomplètes
     }
     let mut depots: HashMap<&str, &str> = HashMap::new();
+    let mut chez: HashMap<&str, &Memoire> = HashMap::new();
     for p in mem.projets()? {
         depots.insert(&p.nom, p.depot.strip_suffix(".git").unwrap_or(&p.depot).trim_end_matches('/'));
+        chez.extend(p.local()?.map(|m| (p.nom.as_str(), m)));
     }
     let (mut pages, mut sommaire) = (Pages::new(), vec![]);
     for (theme, projets) in noeuds.iter().filter(|x| x.1.len() > 1) {
@@ -228,7 +242,10 @@ fn pages_communes(mem: &Memoire) -> Result<Option<Pages>, String> {
                     "" => nom,
                     depot => format!("[{nom}]({depot}/blob/HEAD/{})", n.chemin.replace(' ', "%20")),
                 };
-                f!("- {nom} : {}", "- {nom}: {}", court(&n.resume, 120))
+                // Hors de son projet aussi, une proposition ou une note douteuse doit se voir.
+                let statut = if n.mot_statut().is_empty() { String::new() } else { format!(" · *{}*", n.mot_statut()) };
+                let doute = if chez.get(projet.as_str()).is_some_and(|m| m.en_doute(n)) { a_verifier() } else { "" };
+                f!("- {nom}{statut}{doute} : {}", "- {nom}{statut}{doute}: {}", court(&n.resume, 120))
             }).collect();
             if notes.len() > 8 {
                 l.push(f!("- … {} de plus", "- … {} more", notes.len() - 8));
@@ -414,10 +431,18 @@ pub fn en_retard(mem: &Memoire) -> Result<usize, String> {
     if !dossier.join("accueil.md").is_file() {
         return Ok(0);
     }
-    let pages = pages_index(mem)?;
+    let mut pages = pages_index(mem)?;
+    // Sans la copie d'un projet, les pages communes ne peuvent pas être jugées d'ici.
+    let mut communes = false;
+    if dossier.join("communs.md").is_file()
+        && let Some(p) = pages_communes(mem)?
+    {
+        communes = true;
+        pages.extend(p);
+    }
     let mut presentes = vec![];
     pages_presentes(&dossier, "index", &mut presentes);
-    let perimees = presentes.iter().filter(|p| !p.starts_with("index/communs") && !pages.contains_key(*p)).count();
+    let perimees = presentes.iter().filter(|p| (communes || !p.starts_with("index/communs")) && !pages.contains_key(*p)).count();
     Ok(perimees + pages.iter().filter(|(nom, texte)| lire_texte(&mem.racine.join(nom)).ok().as_ref() != Some(texte)).count())
 }
 

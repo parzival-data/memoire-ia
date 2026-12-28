@@ -270,7 +270,8 @@ impl Vocabulaire {
 pub type Noeuds<'a> = BTreeMap<String, BTreeMap<String, Vec<&'a Note>>>;
 
 /// Les thèmes de tous les projets reliés, et la liste des projets sans copie locale.
-pub fn themes_communs(mem: &Memoire) -> Resultat<(Noeuds<'_>, Vec<String>)> {
+/// `partages` écarte les notes que Git ignore dans leur projet, pour ce qui sera publié.
+pub fn themes_communs(mem: &Memoire, partages: bool) -> Resultat<(Noeuds<'_>, Vec<String>)> {
     let voc = Vocabulaire::lire(&mem.config);
     let mut noeuds = Noeuds::new();
     let mut absents = vec![];
@@ -297,7 +298,7 @@ pub fn themes_communs(mem: &Memoire) -> Resultat<(Noeuds<'_>, Vec<String>)> {
             absents.push(p.nom.clone());
             continue;
         };
-        for n in autre.actives() {
+        for n in autre.actives().into_iter().filter(|n| !partages || !autre.ignores_par_git().contains(n.fichier())) {
             let mut labels = n.sujets();
             labels.extend(n.theme.split('/').map(str::to_string));
             let titres: Vec<Vec<String>> = std::iter::once(&n.titre).chain(&n.aliases()).map(|x| termes(x)).collect();
@@ -333,7 +334,7 @@ pub fn projets_du_theme<'a>(mem: &'a Memoire, theme: &str) -> Resultat<Vec<&'a P
     if theme.is_empty() {
         return Ok(projets.iter().collect());
     }
-    let (noeuds, _) = themes_communs(mem)?;
+    let (noeuds, _) = themes_communs(mem, false)?;
     let porteurs = &noeuds[&trouver_theme(mem, &noeuds, theme)?];
     Ok(projets.iter().filter(|p| porteurs.contains_key(&p.nom)).collect())
 }
@@ -365,7 +366,7 @@ pub fn aiguiller<'a>(mem: &'a Memoire, demande: &str) -> Resultat<(Vec<(usize, &
     }
     trouves.retain(|x| x.0 > 0);
     if trouves.is_empty() {
-        let (noeuds, _) = themes_communs(mem)?; // un thème commun est-il nommé ?
+        let (noeuds, _) = themes_communs(mem, false)?; // un thème commun est-il nommé ?
         let nomme = |t: &String| voc.mots(std::slice::from_ref(t)).iter().map(|m| termes(m)).any(|c| !c.is_empty() && c.iter().all(|x| voulus.contains(x)));
         let nommes: Vec<_> = noeuds.iter().filter(|(t, _)| nomme(t)).map(|x| x.1).collect();
         for p in &projets {

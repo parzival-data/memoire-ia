@@ -367,7 +367,7 @@
         "a-revoir",
         {
           "code": 0,
-          "sortie": "pompe (notes/pompe.md) : à revérifier : moteur a changé le 2026-06-10\nreseau (notes/reseau.md) : à revérifier après pompe, elle-même en doute depuis que moteur a changé\nperimee (notes/perimee.md) : preuve périmée : « 80 N.m » n'est plus dans preuve.txt\nvanne (notes/vanne.md) : à revérifier après reseau, elle-même en doute depuis que moteur a changé\nchoix-c (decisions/choix-c.md) : date maj illisible, attendu AAAA-MM-JJ\n(3 autres)\nPour chacune : relis, corrige si besoin, sinon « revu <note> ».\n⚠ 3 note(s) sur 57 sans date « maj » : leur âge n'est pas contrôlé. « revu <note> » en pose une après relecture.\n",
+          "sortie": "pompe (notes/pompe.md) : à revérifier : moteur a changé le 2026-06-10\nreseau (notes/reseau.md) : à revérifier après pompe, elle-même en doute depuis que moteur a changé\nperimee (notes/perimee.md) : preuve périmée : « 80 N.m » n'est plus dans preuve.txt\nvanne (notes/vanne.md) : à revérifier après reseau, elle-même en doute depuis que moteur a changé\nchoix-c (decisions/choix-c.md) : date maj illisible, attendu AAAA-MM-JJ\n(3 autres)\nPour chacune : relis, corrige si besoin, sinon « revu <note> ».\n⚠ 3 note(s) sur 57 sans date : leur âge n'est pas contrôlé. « revu <note> » en pose une après relecture.\n",
           "erreur": ""
         }
       ],

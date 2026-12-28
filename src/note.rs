@@ -536,6 +536,11 @@ impl Note {
     pub fn vue(&self) -> Option<NaiveDate> {
         self.maj().max(self.champs.date("verifie"))
     }
+    /// Vrai si la note se dit elle-même incertaine, par son champ `doute`.
+    pub fn marquee_incertaine(&self) -> bool {
+        let doute = self.champs.texte("doute");
+        !doute.is_empty() && !["non", "no", "false", "faux", "0"].contains(&sans_accents(&doute).as_str())
+    }
     pub fn etiquette(&self) -> String {
         let genre = self.genre();
         let mut x = vec![if genre == "note" { String::new() } else { genre }, self.mot_statut()];

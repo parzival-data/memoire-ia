@@ -195,6 +195,24 @@ fn compacter(lignes: &[&str], nues: &[String], l: Langage) -> String {
     sortie
 }
 
+/// Les espaces écrits dans les chaînes de caractères, que `compacter` ne voit pas : « 1 000 » et « 1000 » s'affichent autrement.
+/// Vide si aucune chaîne n'en contient. Le retrait d'une chaîne sur plusieurs lignes ne compte pas.
+fn chaines(lignes: &[&str], nues: &[String]) -> String {
+    let mut sortie = String::new();
+    for (x, nue) in lignes.iter().zip(nues) {
+        let dedans: String = x.chars().zip(nue.chars()).filter(|c| ['_', LONGUE].contains(&c.1)).map(|c| c.0).collect();
+        let suite = nue.starts_with(['_', LONGUE]) && x.starts_with(char::is_whitespace);
+        sortie += if suite { dedans.trim_start() } else { &dedans };
+    }
+    // `empreinte` réduit les suites d'espaces : ici, chacun compte.
+    if sortie.contains(char::is_whitespace) { sortie.replace(char::is_whitespace, "\u{1}") } else { String::new() }
+}
+
+/// Vrai si le code n'a pas changé depuis cette empreinte. Celles d'avant la 0.11.0 n'ont pas la partie sur les chaînes.
+pub fn meme_code(connue: &str, actuelle: &str) -> bool {
+    connue == actuelle || (!connue.contains('.') && actuelle.split('.').next() == Some(connue))
+}
+
 pub struct Fonction {
     pub texte: String,
     /// Ne change pas quand seuls les espaces changent.
@@ -224,7 +242,11 @@ pub fn trouver(fichier: &str, texte: &str, nom: &str) -> Result<Fonction, String
     trouvees.retain(|x| !larges.iter().any(|y| y != x && y.0 <= x.0 && y.1 >= x.1));
     match trouvees[..] {
         [] => Err(f!("fonction introuvable : {nom} n'est pas dans {fichier}", "function not found: {nom} is not in {fichier}")),
-        [(a, b)] => Ok(Fonction { texte: lignes[a..=b].join("\n"), empreinte: empreinte(&compacter(&lignes[a..=b], &nues[a..=b], l)) }),
+        [(a, b)] => {
+            let (code, dedans) = (empreinte(&compacter(&lignes[a..=b], &nues[a..=b], l)), chaines(&lignes[a..=b], &nues[a..=b]));
+            let empreinte = if dedans.is_empty() { code } else { format!("{code}.{}", empreinte(&dedans)) };
+            Ok(Fonction { texte: lignes[a..=b].join("\n"), empreinte })
+        }
         _ => {
             let l: Vec<String> = trouvees.iter().map(|x| (x.0 + 1).to_string()).collect();
             Err(f!("fonction ambiguë : {nom} est défini {} fois dans {fichier}, lignes {}. Précise « Classe.{nom} », ou cite un passage avec « :: »", "ambiguous function: {nom} is defined {} times in {fichier}, lines {}. Write “Class.{nom}”, or quote a passage with “::”", l.len(), l.join(", ")))
@@ -508,6 +530,20 @@ mod tests {
         assert_ne!(base, e("a.py", &seul.replace("    return 0", "        return 0"), "total"));
         assert_ne!(base, e("a.py", &seul.replace("a+b", "a-b"), "total"));
         assert_ne!(base, e("a.py", &seul.replace("b=(1, 2)", "b=(1, 3)"), "total"));
+    }
+
+    #[test]
+    fn les_espaces_d_un_texte_comptent() {
+        let t = "def dire(a):\n    # deux  mots\n    x_y = a+1\n    return \"prix : 1 000 euros\"\n";
+        let base = e("a.py", t, "dire");
+        assert_ne!(base, e("a.py", &t.replace("1 000", "1000"), "dire"));
+        assert_ne!(base, e("a.py", &t.replace("prix : ", "prix :  "), "dire"));
+        assert_eq!(base, e("a.py", &t.replace("a+1", "a + 1").replace("deux  mots", "deux mots").replace("    ", "  "), "dire"));
+        // Une empreinte écrite par une version plus ancienne reste valable, et voit toujours un changement du code.
+        let ancienne = base.split('.').next().unwrap();
+        assert!(ancienne != base && meme_code(ancienne, &base) && meme_code(&base, &base));
+        assert!(!meme_code(ancienne, &e("a.py", &t.replace("a+1", "a+2"), "dire")));
+        assert!(!meme_code(&base, &e("a.py", &t.replace("1 000", "1000"), "dire")));
     }
 
     #[test]

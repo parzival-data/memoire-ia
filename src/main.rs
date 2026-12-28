@@ -503,7 +503,7 @@ fn deja_ailleurs(mem: &Memoire, sauf: &str, d: &Demande, demande: &str) -> Resul
             };
             let siens = termes(&format!("{} {}", n.titre, n.resume));
             let precise = voulus.iter().filter(|t| siens.contains(t)).count();
-            trouvees.push((precise, format!("- {}:{}{lecteurs} : {}", p.nom, n.id, presentation(n, 100))));
+            trouvees.push((precise, format!("- {}:{}{lecteurs} : {}", p.nom, n.id, presentation(n, 100)), autre, n));
         }
     }
     if trouvees.is_empty() {
@@ -511,7 +511,12 @@ fn deja_ailleurs(mem: &Memoire, sauf: &str, d: &Demande, demande: &str) -> Resul
     }
     trouvees.sort_by_key(|x| std::cmp::Reverse(x.0));
     let titre = t!("Dans d'autres projets (tout voir : --projets) :", "In other projects (see all: --projects):").to_string();
-    Ok([titre].into_iter().chain(trouvees.into_iter().take(3).map(|x| x.1)).collect())
+    let mut lignes = vec![titre];
+    for (_, ligne, autre, n) in trouvees.into_iter().take(3) {
+        lignes.push(ligne);
+        lignes.extend(autre.alertes(n, date_du_jour())?.into_iter().map(|m| format!("  ⚠ {m}")));
+    }
+    Ok(lignes)
 }
 
 fn prive() -> &'static str {
@@ -664,7 +669,7 @@ fn ou(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 /// Les nœuds partagés par plusieurs projets, calculés à partir des notes.
 fn themes(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let projets = projets_du_theme(mem, "")?;
-    let (noeuds, absents) = themes_communs(mem)?;
+    let (noeuds, absents) = themes_communs(mem, false)?;
     let mut l = vec![];
     if !absents.is_empty() {
         l.push(f!("Sans copie lisible, donc non comptés : {}", "No readable copy, so not counted: {}", absents.join(", ")));
@@ -993,7 +998,7 @@ fn a_revoir(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         if age > 0 && !risques.contains_key(n.chemin.as_str()) {
             let poids = age as f64 * (1 + mem.entrants(n).len()) as f64;
             risques.insert(&n.chemin, (poids, f!("vérifiée il y a {age} jours", "checked {age} days ago")));
-        } else if n.maj().is_none() && mem.date_utile(n) && !risques.contains_key(n.chemin.as_str()) {
+        } else if n.vue().is_none() && mem.date_utile(n) && !risques.contains_key(n.chemin.as_str()) {
             risques.insert(&n.chemin, (90.0 * (1 + mem.entrants(n).len()) as f64, t!("sans date, donc d'âge inconnu", "no date, so of unknown age").into()));
         }
     }
@@ -1008,7 +1013,7 @@ fn a_revoir(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     }
     // Une note sans date échappe aux contrôles d'âge : « rien à revoir » serait une fausse assurance.
     let actives: Vec<&Note> = mem.actives().into_iter().filter(|n| !n.finie()).collect();
-    let sans_date = actives.iter().filter(|n| n.maj().is_none()).count();
+    let sans_date = actives.iter().filter(|n| n.vue().is_none()).count();
     lignes.push(match (total, sans_date) {
         (0, 0) => t!("Rien à revoir.", "Nothing to review.").into(),
         (0, k) if k == actives.len() => t!("Aucune note n'a pu être jugée.", "No note could be assessed.").into(),
@@ -1016,7 +1021,7 @@ fn a_revoir(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         _ => t!("Pour chacune : relis, corrige si besoin, sinon « revu <note> ».", "For each one: read it again, fix it if needed, otherwise “reviewed <note>”.").into(),
     });
     if sans_date > 0 {
-        lignes.push(f!("⚠ {sans_date} note(s) sur {} sans date « maj » : leur âge n'est pas contrôlé. « revu <note> » en pose une après relecture.", "⚠ {sans_date} note(s) out of {} without an update date: their age is not checked. “reviewed <note>” sets one after reading.", actives.len()));
+        lignes.push(f!("⚠ {sans_date} note(s) sur {} sans date : leur âge n'est pas contrôlé. « revu <note> » en pose une après relecture.", "⚠ {sans_date} note(s) out of {} without a date: their age is not checked. “reviewed <note>” sets one after reading.", actives.len()));
     }
     let donnees: Vec<Value> = tri.iter().map(|(c, x)| json!({"id": id(c), "chemin": c, "raison": x.1})).collect();
     montrer(s, d, json!(donnees), lignes.join("\n"));
@@ -1058,7 +1063,7 @@ fn nouveau(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         champs += &format!("{}: [{}]\n", mots_du_projet.nom_ecrit(champ, |_| false), valeurs.join(", "));
     };
     ajouter("sujets", morceaux("sujets").iter().map(|x| note::citer(x)).collect());
-    ajouter("preuves", morceaux("preuves").iter().map(|x| note::citer(x)).collect());
+    ajouter("preuves", preuves_ecrites(&mem.racine, d.option("preuves")).iter().map(|x| note::citer(x)).collect());
     for relation in ["depend_de", "remplace"] {
         let mut liens = vec![];
         for x in morceaux(relation) {
@@ -1102,6 +1107,21 @@ fn nouveau(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 }
 
 /// Réservé à l'humain : passe une note en « valide » et marque celles qu'elle remplace.
+/// Les preuves données en une ligne, séparées par des virgules. Dans « fichier :: passage », une virgule appartient au
+/// passage, sauf si une autre preuve commence juste après.
+fn preuves_ecrites(racine: &Path, texte: &str) -> Vec<String> {
+    let mut sortie: Vec<String> = vec![];
+    for x in texte.split(',') {
+        let net = x.trim();
+        let commence = net.contains("::") || net.starts_with("http") || fonction::visee(net).is_some() || (!net.is_empty() && racine.join(net).exists());
+        match sortie.last_mut().filter(|p| p.contains("::") && !commence) {
+            Some(p) => *p += &format!(",{x}"),
+            None => sortie.push(x.to_string()),
+        }
+    }
+    sortie.iter().map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect()
+}
+
 fn valider(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let par = d.option("par");
     if par.is_empty() {
@@ -1157,21 +1177,40 @@ fn revu(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 }
 
 /// Ce que sa note connaît aujourd'hui de chaque texte et de chaque fonction dont elle dépend.
+/// Ce qui est illisible d'ici garde la version connue : l'oublier ferait passer un changement inaperçu.
 fn versions_lues(mem: &Memoire, n: &Note) -> Vec<(String, String)> {
-    n.relation("depend_de").filter_map(|nom| mem.amont(n, nom).map(|a| (cle_relue(nom), version(n, nom, a))))
-        .chain(mem.fonctions(n).into_iter().filter_map(|(nom, f)| Some((nom, f.ok()?)))).collect()
+    let connues = n.relu_avec();
+    let ancienne = |cle: &str| connues.iter().find(|x| x.0 == cle).map(|x| x.1.clone());
+    n.relation("depend_de").filter_map(|nom| {
+        let cle = cle_relue(nom);
+        let v = mem.amont(n, nom).map(|a| version(n, nom, a)).or_else(|| ancienne(&cle))?;
+        Some((cle, v))
+    }).chain(mem.fonctions(n).into_iter().filter_map(|(nom, f)| {
+        let v = f.ok().or_else(|| ancienne(&nom))?;
+        Some((nom, v))
+    })).collect()
 }
 
 fn revu_une(mem: &Memoire, n: &Note, s: &mut String) -> Resultat<()> {
     let jour = date_du_jour().to_string();
     let connues = versions_lues(mem, n);
-    let mut champs = vec![("verifie", jour)];
+    let caches: Vec<&str> = mem.hors_de_vue(n).map(String::as_str).collect();
+    // Sans version connue, seule la date dira un jour que l'autre note a changé : elle ne doit pas avancer.
+    let sans_repere = caches.iter().any(|x| !connues.iter().any(|c| c.0 == cle_relue(x)));
+    let mut champs = if sans_repere { vec![] } else { vec![("verifie", jour)] };
     if !connues.is_empty() {
         champs.push(("relu_avec", liste_relu(&connues)));
     }
     let champs: Vec<(&str, &str)> = champs.iter().map(|(c, v)| (*c, v.as_str())).collect();
     modifier_entete(&mem.racine.join(&n.chemin), &mem.config.mots, &champs)?;
-    *s += &f!("{} : relue, toujours vraie\n", "{}: read again, still true\n", n.id);
+    if caches.is_empty() {
+        *s += &f!("{} : relue, toujours vraie\n", "{}: read again, still true\n", n.id);
+        return Ok(());
+    }
+    *s += &f!("{} : relue en partie. Impossible de lire d'ici {} : ce qu'on en savait est gardé\n", "{}: read again in part. Cannot be read from here: {}. What was known of it is kept\n", n.id, caches.join(", "));
+    if sans_repere {
+        *s += t!("  Sa date de relecture ne change pas. « verifier » dit ce qui manque, puis recommence.\n", "  Its review date does not change. “check” says what is missing, then do it again.\n");
+    }
     Ok(())
 }
 
@@ -1416,8 +1455,15 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
         return Ok(()); // déjà relancée une fois, ou pas de mémoire ici : on ne gêne pas le travail
     }
     let session = entree["session_id"].as_str().unwrap_or("").to_string();
-    let Ok(mut mem) = Memoire::ouvrir(&d.racine) else {
-        return Ok(());
+    let mut mem = match Memoire::ouvrir(&d.racine) {
+        Ok(mem) => mem,
+        // Se taire laisserait croire que tout va bien.
+        Err(e) => {
+            let mut suivi = Suivi::lire(std::env::temp_dir().join(format!("memoire-{}.json", empreinte(&affiche(&d.racine)))));
+            let neuve = suivi.premiere_fois(&format!("{session}:{e}"));
+            let raison = f!("La mémoire du projet ne s'ouvre pas, aucun contrôle n'a eu lieu : {e}", "The project memory cannot be opened, no check was made: {e}");
+            return conclure(&suivi, if neuve { std::slice::from_ref(&raison) } else { &[] }, s);
+        }
     };
     let Ok((noms, base, prefixe, mut suivi)) = depuis_la_derniere_fois(&mem) else {
         return fin_sans_git(d, mem, &session, s);

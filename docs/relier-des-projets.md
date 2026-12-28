@@ -46,7 +46,7 @@ Une couche est une mémoire comme les autres, avec ses notes et ses règles. Ell
    memoire vue budget                      # le budget dans tous les projets, avec les résumés
    ```
 
-Rien n'est recopié : la couche lit les projets là où ils sont. Elle peut elle-même être reliée par une autre, autant de fois qu'il le faut. L'arbre mère voit alors aussi les projets des étages du dessous.
+Aucune note n'est déplacée ni copiée : la couche lit les projets là où ils sont. Seules les pages [`index/communs/`](#les-thèmes-communs) reprennent des résumés. Elle peut elle-même être reliée par une autre, autant de fois qu'il le faut. L'arbre mère voit alors aussi les projets des étages du dessous.
 
 Pour lire ou contrôler un seul de ces projets sans quitter la couche : `memoire lire entreprise:tarifs`, ou `memoire --projet entreprise verifier`.
 
@@ -121,6 +121,8 @@ flowchart TD
 
 Il est calculé à partir des sujets, des dossiers et des titres : un mot présent dans deux projets suffit. Les projets gardent leurs mots. C'est l'arbre mère qui sait que « dépenses » et « coûts » mènent à `budget`, dans son [`memoire.toml`](../arbre-mere/memoire.toml). C'est aussi là qu'un thème se renomme, se range dans un autre ou se retire.
 
+`memoire construire` écrit dans `index/communs/` une page par thème commun, avec le résumé d'une ligne des notes de chaque projet, leur statut et un `⚠` si l'une est douteuse. **Ces résumés sont des copies** : qui lit le dépôt de la couche les lit, même sans accès aux projets. Garde donc ce dépôt aussi privé que le plus privé des projets qu'il relie.
+
 ## Réutiliser ses connaissances : domaines et méthodes
 
 ```mermaid
@@ -149,12 +151,14 @@ Une note peut dépendre d'une note d'un projet relié : `depend_de: ["[[atelier:
 1. **Dès que la preuve change.** Un prix est modifié dans `achats.csv`, que cite la note de l'atelier. Ta note affiche : « s'appuie sur atelier:cafe-vert, dont la preuve a changé ». C'est une information, jamais un blocage. Elle disparaît quand l'atelier a relu sa note ou corrigé sa preuve.
 2. **Quand la note change.** Ta note est « à revérifier », jusqu'à `memoire revu`.
 
-Pour éviter les alertes en chaîne, la première ne passe qu'un étage. Elle ne regarde que les preuves précises : une fonction (`src/prix.py#total`) ou un passage (`achats.csv :: ethiopie,7.80`), pas un fichier entier. Rien n'est écrit dans l'autre projet, qui n'apprend pas que tu dépends de lui. L'alerte se calcule à chaque commande, d'après les copies présentes sur ta machine.
+Pour éviter les alertes en chaîne, la première ne passe qu'un étage. Elle ne regarde que les preuves précises : une fonction (`src/prix.py#total`) ou un passage (`achats.csv :: ethiopie,7.80`), pas un fichier entier. Si l'autre projet n'est pas sur ta machine, la note le dit, et `memoire revu` garde ce qu'il en savait. Rien n'est écrit dans l'autre projet, qui n'apprend pas que tu dépends de lui. L'alerte se calcule à chaque commande, d'après les copies présentes sur ta machine.
 
 ## Ce qui est privé le reste
 
 1. Pour travailler sur un projet partagé, ouvre la conversation dans ce projet : l'IA n'y voit rien de privé.
 2. Depuis une couche privée, l'IA demande un accord avant d'écrire plus bas, et dit ce qui est privé à l'origine. `memoire fin` le rappelle.
 3. Un lien vers une couche située au-dessus est une erreur, et `verifier` signale un lecteur qui n'a pas accès à tout ce que sa couche relie.
+
+Une note que Git ignore se cherche sur ta machine, mais n'entre ni dans `index/`, ni dans les pages communes.
 
 Le programme ne reconnaît pas une information privée reformulée : relis avant d'envoyer.

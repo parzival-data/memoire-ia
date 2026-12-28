@@ -39,7 +39,7 @@ Texte, avec des liens [[autre-note]].
 | `depend_de` | Si l'autre note change, celle-ci est signalée « à revérifier », ainsi que celles qui en dépendent |
 | `remplace` | L'ancienne note sort de la recherche, mais reste dans le dépôt |
 | `contredit` | La contradiction reste visible jusqu'à ce qu'elle soit tranchée |
-| `preuves` | `"fichier :: passage"` : une erreur si le passage n'y est plus. `"src/prix.py#total"` : à revérifier si la fonction change |
+| `preuves` | `"fichier :: passage"` : une erreur si le passage n'y est plus. Les espaces ne comptent pas, et un nombre se compare en entier : 12 n'est pas dans 120. `"src/prix.py#total"` : à revérifier si la fonction change |
 | `revoir_le` | La note est signalée une fois la date passée |
 | `doute` | La note porte une alerte partout où elle apparaît |
 | `sujets` | La note rejoint un thème, y compris entre projets |
@@ -57,7 +57,7 @@ flowchart RL
 
 Une note peut dépendre d'un seul passage : `depend_de: ["[[suites#Théorème 2.4]]"]` ne réagit qu'à ce théorème. Un passage est un titre, un paragraphe qui commence en gras, ou un encadré Obsidian. `memoire lire suites#Cesàro` le lit seul.
 
-**Une preuve peut viser une fonction du code**, `"src/prix.py#total"` ou `"src/prix.py#Panier.total"`. Changer des espaces ou une autre fonction ne déclenche rien. Le programme suit Python, R, JavaScript et TypeScript, Rust, C, Java et OCaml. En Python, Rust, JavaScript et TypeScript, elle peut aussi viser une constante, et un type là où le langage en a. Pour les autres fichiers, cite un passage.
+**Une preuve peut viser une fonction du code**, `"src/prix.py#total"` ou `"src/prix.py#Panier.total"`. Changer des espaces hors d'un texte entre guillemets, ou une autre fonction, ne déclenche rien. Le programme suit Python, R, JavaScript et TypeScript, Rust, C, Java et OCaml. En Python, Rust, JavaScript et TypeScript, elle peut aussi viser une constante, et un type là où le langage en a. Pour les autres fichiers, cite un passage.
 
 Une fois la note relue, `memoire revu <note>` retient la version vérifiée. `revu` et `impact` acceptent plusieurs notes à la fois. Dans l'autre sens, `memoire impact src/prix.py` donne les notes à relire avant de toucher à un fichier de code cité dans des `preuves`, et ce qui se sert de ce fichier dans le code.
 
@@ -248,6 +248,8 @@ Tu peux sauter des versions : le passage direct a été essayé depuis la 0.5.0,
 
 De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle reprend les cinq notes les plus risquées, au lieu d'un audit complet.
 
+**Celles qui écrivent des fichiers :** `installer`, `nouveau`, `valider`, `revu`, `construire`, `mettre-a-jour`, et `fin`, qui complète des en-têtes et corrige les chemins renommés. Les autres ne font que lire.
+
 ## Un nom mal écrit par la dictée
 
 « mem zéro » pour `mem0`, « torréfaxion » pour `torrefaction` : l'outil compare aussi les sons, et propose le nom proche, d'une note, d'un sujet ou d'un projet. Il ne remplace rien en silence, et il n'y a rien à enregistrer. Un surnom sans ressemblance ne se devine pas : ajoute-le dans `mots`, sous le bloc `[[projets]]` de l'arbre mère.
@@ -272,7 +274,7 @@ Depuis une couche ou l'arbre mère, `memoire vue` résume chaque projet relié, 
 - L'outil ne lit comme notes que le Markdown, pas les pages HTML. `memoire examiner` le dit si la documentation est surtout écrite autrement (`.rst`, `.adoc`, `.org`).
 - La recherche porte sur les mots, pas sur le sens : « TVA » ne trouve pas « taxes ». Donne les deux, « TVA ou taxes », et l'un suffit. Les mots d'une même famille se rapprochent seuls, comme « livrer » et « livraison », mais pas toujours. Ce rapprochement ne suffit jamais à présenter un résultat comme sûr. Quand aucune note ne réunit l'essentiel de la demande, l'outil le dit et montre les sujets du projet, pour que l'IA reformule.
 - Une clé d'accès n'est reconnue que si elle a une forme connue (OpenAI, GitHub, AWS, Google, Slack, clé privée).
-- Sans Git, `memoire fin` ne sait pas ce qui vient de changer : il dit chaque anomalie une fois par conversation.
+- Sans Git, `memoire fin` ne sait pas ce qui vient de changer : il dit chaque anomalie une fois par conversation. Il ne suit pas non plus les fichiers renommés, et ne peut pas écarter de l'index les notes que Git ignore.
 - Deux notes qui donnent des chiffres contraires ne sont pas repérées sans `depend_de` ni `contredit`.
 - Une phrase fausse sans preuve ni dépendance n'est pas détectée.
 - Si une IA écrit une dépendance et change la note visée dans la même réponse, ce changement-là passe inaperçu.

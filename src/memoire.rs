@@ -118,6 +118,10 @@ pub struct Config {
 }
 
 pub fn textes(v: Option<&toml::Value>) -> Vec<String> {
+    // Un seul nom écrit sans crochets compte aussi : ignoré, `validateurs = "ana"` laisserait tout le monde valider.
+    if let Some(seul) = v.and_then(|v| v.as_str()) {
+        return Some(seul.to_string()).filter(|x| !x.trim().is_empty()).into_iter().collect();
+    }
     v.and_then(|v| v.as_array()).into_iter().flatten().filter_map(|x| x.as_str().map(str::to_string)).collect()
 }
 
@@ -336,7 +340,7 @@ fn fichiers(dossier: &Path, prefixe: &str, ignores: &[String], sortie: &mut Vec<
         lus.flatten().filter_map(|e| e.file_name().into_string().ok().map(|n| (n, e))).collect();
     entrees.sort_by(|a, b| a.0.cmp(&b.0));
     for (nom, e) in &entrees {
-        if nom.ends_with(".md") && !(prefixe.is_empty() && HORS_NOTES.contains(&nom.as_str())) && e.path().is_file() {
+        if nom.ends_with(".md") && !ignores.contains(&format!("{prefixe}{nom}")) && !(prefixe.is_empty() && HORS_NOTES.contains(&nom.as_str())) && e.path().is_file() {
             sortie.push(format!("{prefixe}{nom}"));
         }
     }
@@ -376,6 +380,7 @@ pub struct Memoire {
     entrants: OnceLock<Vec<Vec<Entrant>>>,
     projets: OnceLock<Resultat<Vec<Projet>>>,
     doutes: OnceLock<Vec<Option<String>>>,
+    ignores_par_git: OnceLock<BTreeSet<String>>,
     /// Noms des Markdown présents dans le projet, mais hors de la mémoire.
     hors_memoire: OnceLock<HashSet<String>>,
 }
@@ -677,7 +682,7 @@ impl Memoire {
             }
         }
         let par_chemin = notes.iter().enumerate().map(|(i, n)| (n.chemin.clone(), i)).collect();
-        let mut mem = Memoire { racine, config, notes, premier_objet, dites: vec![], par_chemin, par_nom, noms, entrants: OnceLock::new(), projets: OnceLock::new(), doutes: OnceLock::new(), hors_memoire: OnceLock::new() };
+        let mut mem = Memoire { racine, config, notes, premier_objet, dites: vec![], par_chemin, par_nom, noms, entrants: OnceLock::new(), projets: OnceLock::new(), doutes: OnceLock::new(), ignores_par_git: OnceLock::new(), hors_memoire: OnceLock::new() };
         mem.lire_remplacements();
         Ok(mem)
     }
@@ -864,7 +869,21 @@ impl Memoire {
         }
         let (projet, note) = nom.split_once(':')?;
         let autre = self.projets().ok()?.iter().find(|p| p.nom == projet)?.local().ok()??;
-        autre.resoudre(note, None).first().map(|i| &autre.notes[*i])
+        autre.seule(note).ok()?
+    }
+
+    /// La note de ce nom, rien si elle n'existe pas, une erreur si plusieurs notes portent ce nom.
+    fn seule(&self, nom: &str) -> Resultat<Option<&Note>> {
+        match self.resoudre(nom, None)[..] {
+            [] => Ok(None),
+            [i] => Ok(Some(&self.notes[i])),
+            _ => self.une(nom).map(Some),
+        }
+    }
+
+    /// Les notes d'autres projets dont celle-ci dépend et qu'on ne peut pas lire d'ici.
+    pub fn hors_de_vue<'a>(&'a self, n: &'a Note) -> impl Iterator<Item = &'a String> {
+        n.relation("depend_de").filter(|nom| externe(nom) && self.amont(n, nom).is_none())
     }
 
     /// Les notes dont celle-ci dépend directement et qui ont changé depuis sa dernière relecture.
@@ -887,7 +906,7 @@ impl Memoire {
     pub fn fonctions_changees(&self, n: &Note) -> Vec<(String, String)> {
         let connues = if self.remplacantes_proposees(n).next().is_some() { vec![] } else { n.relu_avec() };
         self.fonctions(n).into_iter().filter_map(|(nom, f)| Some((nom, f.ok()?)))
-            .filter(|(nom, f)| connues.iter().any(|x| x.0 == *nom && x.1 != *f)).collect()
+            .filter(|(nom, f)| connues.iter().any(|x| x.0 == *nom && !fonction::meme_code(&x.1, f))).collect()
     }
 
     /// Une preuve déclarée qui ne tient plus : une fonction dont le code a changé, ou un passage qui n'est plus dans son fichier.
@@ -897,13 +916,13 @@ impl Memoire {
             if let Some((fichier, nom)) = fonction::visee(&preuve) {
                 let cle = cle_relue(&format!("{fichier}#{nom}"));
                 let actuelle = lire_texte(&self.racine.join(fichier)).and_then(|t| fonction::trouver(fichier, &t, nom));
-                let tient = actuelle.is_ok_and(|f| n.relu_avec().iter().all(|x| x.0 != cle || x.1 == f.empreinte));
+                let tient = actuelle.is_ok_and(|f| n.relu_avec().iter().all(|x| x.0 != cle || fonction::meme_code(&x.1, &f.empreinte)));
                 return (!tient).then(|| format!("{nom} ({fichier})"));
             }
             let (fichier, passage) = preuve.split_once("::").map(|(f, p)| (f.trim(), p.trim())).filter(|x| !x.1.is_empty() && !x.0.starts_with("http"))?;
-            let octets = fs::read(self.racine.join(fichier)).ok()?;
+            let Ok(octets) = fs::read(self.racine.join(fichier)) else { return Some(f!("{fichier}, introuvable", "{fichier}, not found")) };
             let lisible = !octets.starts_with(b"%PDF") && !octets.contains(&0);
-            (lisible && !sans_espaces(&String::from_utf8_lossy(&octets)).contains(&sans_espaces(passage))).then(|| fichier.to_string())
+            (lisible && !contient_passage(&String::from_utf8_lossy(&octets), passage)).then(|| fichier.to_string())
         })
     }
 
@@ -929,7 +948,7 @@ impl Memoire {
 
     /// Vrai si une note est à revérifier ou contredite, sans tenir compte de la date du jour.
     pub fn en_doute(&self, n: &Note) -> bool {
-        self.doute(self.par_chemin[&n.chemin]).is_some() || n.relation("contredit").next().is_some() || self.entrants(n).iter().any(|e| e.0 == "contredit")
+        n.marquee_incertaine() || self.doute(self.par_chemin[&n.chemin]).is_some() || n.relation("contredit").next().is_some() || self.entrants(n).iter().any(|e| e.0 == "contredit")
     }
 
     /// Les notes actives dont une preuve se trouve dans l'un de ces fichiers.
@@ -939,6 +958,28 @@ impl Memoire {
             fichiers.contains(&normaliser(fichier.trim()))
         };
         self.actives().into_iter().filter(|n| n.champs.liste("preuves").iter().any(cite)).collect()
+    }
+
+    /// Les fichiers Markdown que Git ignore. Leurs notes se cherchent ici, mais n'entrent pas dans des pages partagées par Git.
+    /// Vide sans Git, ou si `index/` est lui-même ignoré : il ne quitte alors pas cette machine.
+    pub fn ignores_par_git(&self) -> &BTreeSet<String> {
+        self.ignores_par_git.get_or_init(|| {
+            if crate::git(&self.racine, &["check-ignore", "-q", "index/accueil.md"]).is_ok() {
+                return BTreeSet::new();
+            }
+            crate::git(&self.racine, &["ls-files", "-oi", "--exclude-standard", "--", "*.md"]).unwrap_or_default().lines().map(str::to_string).collect()
+        })
+    }
+
+    /// Cette mémoire sans les notes que Git ignore, s'il y en a.
+    pub fn sans_ignores(&self) -> Resultat<Option<Memoire>> {
+        let ignores = self.ignores_par_git();
+        if !self.notes.iter().any(|n| ignores.contains(n.fichier())) {
+            return Ok(None);
+        }
+        let mut config = Config::charger(&self.racine)?;
+        config.ignores.extend(ignores.iter().cloned());
+        Self::ouvrir_avec(&self.racine, config).map(Some)
     }
 
     pub fn compte(&self) -> String {
@@ -1595,7 +1636,7 @@ impl Memoire {
             }
             if !f.is_file() {
                 dire(true, ici, f!("preuve introuvable : {fichier}", "evidence not found: {fichier}"));
-            } else if !passage.is_empty() && !sans_espaces(&lire_texte(&f)?).contains(&sans_espaces(passage)) {
+            } else if !passage.is_empty() && !contient_passage(&lire_texte(&f)?, passage) {
                 let octets = fs::read(&f).unwrap_or_default();
                 if octets.starts_with(b"%PDF") || octets.contains(&0) {
                     dire(false, ici, f!("passage non contrôlable : {fichier} n'est pas du texte", "passage cannot be checked: {fichier} is not text"));
@@ -1655,9 +1696,20 @@ impl Memoire {
         let Ok(Some(autre)) = p.local() else {
             return Ok(());
         };
-        let Some(cible) = autre.resoudre(note, None).first().map(|i| &autre.notes[*i]) else {
-            dire(true, &n.chemin, f!("« {note} » introuvable dans le projet {projet}", "“{note}” not found in project {projet}"));
-            return Ok(());
+        let cible = match autre.seule(note) {
+            Ok(Some(cible)) => cible,
+            Ok(None) => {
+                dire(true, &n.chemin, f!("« {note} » introuvable dans le projet {projet}", "“{note}” not found in project {projet}"));
+                return Ok(());
+            }
+            Err(_) if relation == "depend_de" => {
+                dire(false, &n.chemin, f!("s'appuie sur {nom}, mais plusieurs notes de {projet} portent ce nom : précise le dossier", "relies on {nom}, but several notes of {projet} have this name: add the folder"));
+                return Ok(());
+            }
+            Err(_) => {
+                dire(false, &n.chemin, f!("lien ambigu [[{nom}]] : précise le dossier", "ambiguous link [[{nom}]]: add the folder"));
+                return Ok(());
+            }
         };
         if relation == "depend_de" && !n.finie() {
             if cible.statut() == "remplace" {
@@ -1699,8 +1751,16 @@ impl Memoire {
                 sortie.push(texte);
             }
         }
-        let doute = n.champs.texte("doute");
-        if !doute.is_empty() && !["non", "no", "false", "faux", "0"].contains(&sans_accents(&doute).as_str()) {
+        // `verifier` dit déjà une fois quels projets manquent ici. Qui lit la note doit savoir qu'elle en dépend.
+        if !n.finie() {
+            for nom in self.hors_de_vue(n) {
+                let projet = nom.split(':').next().unwrap_or("");
+                if self.projets()?.iter().any(|p| p.nom == projet && !matches!(p.local(), Ok(Some(_)))) {
+                    sortie.push(f!("s'appuie sur {nom}, illisible d'ici : impossible de dire si elle a changé", "relies on {nom}, unreadable from here: no way to tell if it has changed"));
+                }
+            }
+        }
+        if n.marquee_incertaine() {
             sortie.push(t!("marquée incertaine dans la note : vérifie à la source", "marked as uncertain in the note: check at the source").into());
         }
         if n.statut() == "refuse" {

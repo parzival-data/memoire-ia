@@ -296,7 +296,7 @@ fn projets(mem: &Memoire, max: Option<usize>, l: &mut Vec<String>) -> Resultat<V
         detail(autre, &format!("{}:", p.nom), &notes, max.unwrap_or(3), 110, false, l);
         json.push(json!({"projet": p.nom, "resume": p.resume, "sujets": groupes.iter().map(|g| &g.nom).collect::<Vec<_>>(), "notes": donnees(&notes)}));
     }
-    let (noeuds, _) = themes_communs(mem)?;
+    let (noeuds, _) = themes_communs(mem, false)?;
     let mut communs: Vec<_> = noeuds.iter().filter(|x| x.1.len() > 1).collect();
     communs.sort_by_key(|x| std::cmp::Reverse(x.1.len()));
     if !communs.is_empty() {
@@ -343,7 +343,7 @@ fn un_sujet(mem: &Memoire, demande: &str, max: Option<usize>, l: &mut Vec<String
         sortie.insert(mem.config.nom.clone(), donnees(&notes));
     }
     if !mem.projets()?.is_empty() {
-        let (noeuds, _) = themes_communs(mem)?;
+        let (noeuds, _) = themes_communs(mem, false)?;
         match trouver_theme(mem, &noeuds, demande) {
             Ok(theme) => for (nom, siennes) in &noeuds[&theme] {
                 let Some(Ok(Some(autre))) = mem.projets()?.iter().find(|p| p.nom == *nom).map(|p| p.local()) else { continue };
