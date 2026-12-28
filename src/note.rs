@@ -707,7 +707,7 @@ impl Note {
         Some(Section { titre: titre(lignes[debut])?, ligne: debut + 1, fin, niveau: 7 })
     }
 
-    fn contenu(&self, texte: &str) -> String {
+    pub fn contenu(&self, texte: &str) -> String {
         texte.split('\n').skip(self.corps).collect::<Vec<_>>().join("\n")
     }
 
