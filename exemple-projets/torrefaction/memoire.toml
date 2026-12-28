@@ -15,3 +15,12 @@ fraicheur = 0
 [types.note]
 dossier = "notes"
 validation = "ia"
+
+# Un lien direct vers un autre projet : ses lecteurs doivent aussi avoir accès à celui-là.
+[[projets]]
+nom = "boutique"
+resume = "Le site de vente en ligne."
+chemin = "../boutique"
+
+[budgets]
+agents = 1500

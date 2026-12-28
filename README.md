@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  Chaque projet garde ses notes, dans son dépôt. Un arbre mère les relie sans rien recopier :<br>
+  Chaque projet garde ses notes, dans son dépôt. Un arbre mère les relie entre eux sans rien recopier :<br>
   ton IA répond sur l'ensemble, et voit quand un changement ici fausse un calcul là-bas.
 </p>
 
@@ -21,7 +21,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/demo-sombre.gif">
-    <img src="docs/images/demo-clair.gif" width="90%" alt="memoire themes budget rassemble les dépenses de trois projets. Le prix du café change dans l'un d'eux. memoire a-revoir désigne alors le prix du paquet, calculé dans l'arbre mère.">
+    <img src="docs/images/demo-clair.gif" width="90%" alt="memoire themes budget rassemble les dépenses de trois projets. Le prix du café change dans l'un d'eux. Une recherche avertit alors que le prix du paquet, calculé dans un dépôt privé au-dessus, est à revérifier.">
   </picture>
 </p>
 
@@ -32,34 +32,26 @@
 - **Une question, tous tes projets.** « Où part l'argent ? » trouve les dépenses de l'atelier, les coûts du site et le budget de la fête, même si chaque projet a ses propres mots.
 - **Savoir ce qui ne tient plus, même ailleurs.** Une note dit de quoi elle dépend et ce qui la prouve, y compris dans un autre projet. Quand cela change, elle est signalée.
 - **Réutiliser ce que tu as appris.** Tes règles de graphisme vivent à un seul endroit et servent partout.
-- **Chacun ne voit que son projet.** Un dépôt ne sait pas qu'un autre le relie. Ton arbre mère reste privé.
+- **Travailler à plusieurs sans tout montrer.** Un dépôt privé peut se placer entre ton arbre mère et le projet du groupe. Un projet ne sait pas ce qui se trouve au-dessus de lui.
 - **Lire moins.** Quelques mots-clés mènent à la section utile, au lieu de tout le dossier.
 - **Garder la main.** L'IA propose les décisions, un humain les valide. Tout reste en Markdown dans tes dépôts Git, sans base de données ni service en ligne.
 
 Conçu pour Claude Code et Codex. Une IA sans terminal lit les mêmes notes, à partir d'un index prêt à parcourir. Tu peux commencer par un seul projet.
 
-## Un exemple : cinq mémoires, une personne
+## Un exemple : six mémoires reliées
 
-Ana torréfie du café, le vend en ligne et aide à la fête de son quartier. Chaque projet a ses lecteurs, elle seule voit l'ensemble.
+Ana torréfie du café, le vend en ligne et aide à la fête de son quartier.
 
-```mermaid
-flowchart TD
-    M["<b>arbre-mere</b><br/>Ana seule<br/>le prix du paquet, le stand à la fête"]
-    A["<b>torrefaction</b><br/>Ana et Luc<br/>achats, production"]
-    B["<b>boutique</b><br/>Ana et Nadia<br/>code, livraison"]
-    F["<b>fete-du-quartier</b><br/>les voisins<br/>lieu, matériel"]
-    G["<b>graphisme</b><br/>Ana seule<br/>ce qu'elle a appris"]
-    M --> A
-    M --> B
-    M --> F
-    M --> G
-    classDef mere fill:#1B1913,stroke:#FFD447,stroke-width:2px,color:#FFF9E6
-    classDef projet fill:#FFD447,stroke:#1B1913,color:#1B1913
-    class M mere
-    class A,B,F,G projet
-```
+| Étage | Dépôt | Qui le lit | Ce qu'il contient |
+| --- | --- | --- | --- |
+| Tout en haut | `arbre-mere` | Ana | Ce qui croise plusieurs projets |
+| Entre les deux | `gerance` | Ana et Luc, associés | Prix et marges |
+| Projets | `torrefaction` | Ana et Luc | Achats, production, dépenses |
+| | `boutique` | Ana, Luc et Nadia | Code, livraison, coûts du site |
+| | `fete-du-quartier` | Les voisins | Lieu, matériel, budget |
+| | `graphisme` | Ana | Ce qu'elle a appris, pour tous ses projets |
 
-Le prix du paquet dépend d'un achat de l'atelier et d'une décision de la boutique. Aucun des deux projets ne connaît ce calcul, il vit dans l'arbre mère :
+Le prix du paquet dépend d'un achat de l'atelier et d'une décision de la boutique. Nadia tient le site sans voir ce calcul, qui reste entre associés dans `gerance` :
 
 ```markdown
 ---
@@ -69,14 +61,17 @@ depend_de: ["[[torrefaction:cafe-vert]]", "[[boutique:2026-11-18-livraison-offer
 # Prix du paquet
 ```
 
-Luc note un nouveau prix du café vert. Une fois la copie d'Ana à jour, son IA est prévenue dès la recherche suivante (réponse abrégée) :
+Luc note un nouveau prix du café vert. Une fois sa copie à jour, l'IA d'Ana est prévenue, même en cherchant depuis l'arbre mère (réponse abrégée) :
 
 ```console
-$ memoire chercher prix paquet
-prix-du-paquet notes/prix-du-paquet.md:9 (~167 tk)
+$ memoire chercher prix paquet --projets
+[gerance] réservé à ana, luc
+gerance:prix-du-paquet
   12 euros le paquet de 250 g, dont 2,32 de café vert.
   ⚠ à revérifier : torrefaction:cafe-vert a changé depuis sa dernière relecture
 ```
+
+Deux projets peuvent aussi se citer directement, si leurs lecteurs ont accès aux deux : les dépenses de l'atelier dépendent de `[[boutique:couts]]`. Sinon, c'est l'arbre mère qui fait le lien, avec un thème comme `budget`.
 
 Essaie sans rien préparer, depuis une copie de ce dépôt :
 
@@ -84,7 +79,7 @@ Essaie sans rien préparer, depuis une copie de ce dépôt :
 cd exemple-projets/arbre-mere
 memoire themes budget                          # les dépenses, projet par projet
 memoire ou "livraison d'une commande du site"  # de quel projet parle-t-on ?
-memoire chercher livraison prix --projets      # chercher partout
+memoire chercher prix paquet --projets         # chercher partout
 memoire projets --etat                         # où en est chaque projet
 ```
 

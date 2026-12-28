@@ -2,9 +2,9 @@
 
 <p align="center"><img src="images/charte.png" width="100%" alt="Le logo sur fond jaune et sur fond encre, les trois couleurs, les deux polices et le motif du lien."></p>
 
-**Le logo** est un m qui se lit comme un arbre : la première tige est l'arbre mère, chaque arche est un lien, chaque pied est un projet. Le pied détaché est la note à relire. Fichier : [`logo.svg`](images/logo.svg).
+**Le logo** est un M à étages : l'arbre mère en haut, deux couches, trois projets. Le projet du milieu tient aux deux couches, car un projet a rarement un seul lien. Le carré rouge est la note à relire. Fichier : [`logo.svg`](images/logo.svg).
 
-**Le lien** prolonge le m : une arche de plus par projet. Il sert de motif aux images, avec le nom des projets sous les pieds.
+**L'étage et le lien** : des traits droits pour les étages, des courbes sous les projets pour ce qui les relie entre eux, comme leurs budgets. Ne jamais aligner l'arbre mère avec les projets.
 
 | Couleur | Clair | Sombre | Son seul rôle |
 | --- | --- | --- | --- |

@@ -1,7 +1,7 @@
 <!-- Page calculée par memoire : ne pas modifier à la main. -->
 # Contrôles
 
-3 notes actives, environ 461 tokens au total. decision : 1, methode : 1, note : 1.
+2 notes actives, environ 294 tokens au total. decision : 1, methode : 1.
 
 ## Propositions à valider (2)
 

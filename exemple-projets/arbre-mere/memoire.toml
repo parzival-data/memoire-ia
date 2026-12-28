@@ -8,7 +8,7 @@ niveau = "econome"
 validateurs = ["ana"]
 
 [budgets]
-agents = 1500  # les règles d'une couche s'ajoutent à celles d'un projet
+agents = 1500
 
 [types.decision]
 dossier = "decisions"
@@ -25,18 +25,11 @@ dossier = "notes"
 validation = "ia"
 
 [[projets]]
-nom = "torrefaction"
-resume = "L'atelier : achats de café vert, torréfaction, clients."
+nom = "gerance"
+resume = "Prix et marges, entre associés."
 themes = ["travail"]
-mots = ["atelier", "café"]
-chemin = "../torrefaction"
-
-[[projets]]
-nom = "boutique"
-resume = "Le site de vente en ligne : code, livraison, hébergement."
-themes = ["travail"]
-mots = ["site", "commande"]
-chemin = "../boutique"
+mots = ["marge", "associés"]
+chemin = "../gerance"
 
 [[projets]]
 nom = "fete-du-quartier"

@@ -1,7 +1,7 @@
 [projet]
 nom = "boutique"
 resume = "Le site de vente en ligne : code, livraison, hébergement."
-acces = ["ana", "nadia"]
+acces = ["ana", "luc", "nadia"]
 
 [verification]
 niveau = "econome"

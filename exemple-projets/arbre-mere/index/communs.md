@@ -2,4 +2,5 @@
 # Thèmes communs à plusieurs projets
 
 - [budget](communs/budget.md) : boutique, fete-du-quartier, torrefaction
-- [travail](communs/travail.md) : boutique, torrefaction
+- [prix](communs/prix.md) : boutique, gerance
+- [travail](communs/travail.md) : boutique, gerance, torrefaction

@@ -14,4 +14,4 @@ Ce qui est prévu ou dépensé.
 
 ## torrefaction
 
-- torrefaction:depenses : 2 150 euros par mois : loyer, énergie et entretien.
+- torrefaction:depenses : 2 150 euros par mois : loyer, énergie, entretien et site.

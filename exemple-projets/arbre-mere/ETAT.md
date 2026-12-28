@@ -6,7 +6,7 @@ Voir ensemble l'atelier, la boutique, la fête et ce qui resservira.
 
 ## En cours
 
-- Fixer le prix du paquet : voir [[prix-du-paquet]].
+- Préparer le stand de la fête.
 
 ## Prochaine étape
 

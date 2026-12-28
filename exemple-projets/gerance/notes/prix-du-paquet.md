@@ -10,4 +10,4 @@ relu_avec: ["torrefaction:cafe-vert = 93bc9a07d7", "boutique:2026-11-18-livraiso
 
 Le café d'Éthiopie coûte 7,80 euros le kilo à l'atelier. Avec la perte à la torréfaction, un paquet en demande 298 g, soit 2,32 euros.
 
-À 12 euros, il faut quatre paquets pour la livraison offerte. L'atelier et la boutique ne voient pas ce calcul.
+À 12 euros, il faut quatre paquets pour la livraison offerte. Nadia, qui tient le site, ne voit pas ce calcul : il reste entre associés.
