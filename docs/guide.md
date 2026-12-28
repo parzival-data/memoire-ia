@@ -2,7 +2,7 @@
 
 Tout ce que `memoire` sait faire dans un projet. Pour une première visite, commence par la [présentation](../README.fr.md). Pour relier plusieurs projets, vois [Relier des projets](relier-des-projets.md).
 
-**Sommaire :** [les notes](#les-notes) · [registres en tableau](#les-registres-en-tableau) · [journal en un fichier](#un-journal-en-un-seul-fichier) · [fiches de décision](#des-fiches-de-décision-déjà-écrites) · [remplacements](#un-remplacement-écrit-dans-une-note) · [typer un dossier](#dire-ce-que-contient-un-dossier) · [ses mots](#garder-les-mots-du-projet) · [réponses courtes](#des-réponses-plus-courtes) · [chiffres et preuves](#comparer-les-chiffres-à-leurs-preuves) · [projet existant](#dans-un-projet-existant) · [changer de version](#passer-un-projet-à-une-version-plus-récente) · [commandes](#toutes-les-commandes) · [limites](#limites-connues)
+**Sommaire :** [les notes](#les-notes) · [registres en tableau](#les-registres-en-tableau) · [journal en un fichier](#un-journal-en-un-seul-fichier) · [fiches de décision](#des-fiches-de-décision-déjà-écrites) · [remplacements](#un-remplacement-écrit-dans-une-note) · [typer un dossier](#dire-ce-que-contient-un-dossier) · [ses mots](#garder-les-mots-du-projet) · [réponses courtes](#des-réponses-plus-courtes) · [chiffres et preuves](#comparer-les-chiffres-à-leurs-preuves) · [projet existant](#dans-un-projet-existant) · [carte du code](#la-carte-du-code) · [vue d'ensemble](#voir-le-projet-entier) · [changer de version](#passer-un-projet-à-une-version-plus-récente) · [commandes](#toutes-les-commandes) · [limites](#limites-connues)
 
 ## Les notes
 
@@ -59,7 +59,7 @@ Une note peut dépendre d'un seul passage : `depend_de: ["[[suites#Théorème 2.
 
 **Une preuve peut viser une fonction du code**, `"src/prix.py#total"` ou `"src/prix.py#Panier.total"`. Changer des espaces ou une autre fonction ne déclenche rien. Le programme suit Python, R, JavaScript et TypeScript, Rust, C, Java et OCaml. En Python, Rust, JavaScript et TypeScript, elle peut aussi viser une constante, et un type là où le langage en a. Pour les autres fichiers, cite un passage.
 
-Une fois la note relue, `memoire revu <note>` retient la version vérifiée. Dans l'autre sens, `memoire impact src/prix.py` donne les notes à relire avant de toucher à un fichier de code cité dans des `preuves`.
+Une fois la note relue, `memoire revu <note>` retient la version vérifiée. `revu` et `impact` acceptent plusieurs notes à la fois. Dans l'autre sens, `memoire impact src/prix.py` donne les notes à relire avant de toucher à un fichier de code cité dans des `preuves`, et ce qui se sert de ce fichier dans le code.
 
 **Un fichier renommé est suivi dans les notes.** Quand Git retrouve le même contenu à un seul nouvel endroit, `memoire fin` corrige le chemin dans les notes et dans `ETAT.md`, puis le dit. S'il y a un doute, ou si le fichier a disparu, il le signale sans rien écrire. Il ne touche pas aux passages d'historique, ni à `AGENTS.md`, `CLAUDE.md` et `README.md`. Il ne réécrit pas non plus une ligne qui raconte le déplacement, ni un fichier marqué « ne pas modifier ». Si la note change elle-même de dossier, ses liens relatifs sont refaits. Une note où seul un chemin a changé garde sa date. Seul un chemin écrit en entier est suivi, comme `src/prix.py`. `memoire verifier` montre la même chose sans rien corriger.
 
@@ -75,6 +75,16 @@ Une preuve qui cite un fichier entier, `"src/prix.py"`, fait relire la note chaq
 | Lire | `memoire lire <note>#<section>` | la note |
 
 **Elle écrit pendant le travail.** À la fin de chaque réponse, `memoire fin` contrôle les notes modifiées et celles qui en dépendent. Il ne dit rien si tout va bien, donc il ne coûte aucun token.
+
+**Une note se crée en une commande**, avec son texte et ses liens :
+
+```sh
+memoire nouveau regle "Arrondir au centime" --resume "Tout prix est arrondi au centime." --sujets prix --texte "Le reste du texte."
+```
+
+`--depend-de`, `--remplace`, `--preuves` et `--decide-par` remplissent les autres champs. Rien n'est obligatoire après le titre.
+
+**Une règle nouvelle met les autres textes à jour.** Quand tu fixes une règle ou une décision, même au passage, l'IA crée la note. L'outil lui montre alors jusqu'à cinq textes du même sujet, `README.md` compris, et elle propose en une seule fois la correction de ceux qui deviennent faux. Un texte que tu as validé attend ton accord. Le rappel vient une fois par version de la règle. Pour l'éteindre : `documents = false` sous `[controles]`. Les textes proches se trouvent par leurs mots : un document qui en emploie d'autres peut manquer.
 
 **L'humain tranche.** L'IA propose les décisions et les règles, une personne les valide : `memoire valider <note> --par <nom>`. Le fichier `memoire.toml` dit, type par type, ce qui demande une validation, et le niveau de vérification : `econome`, `equilibre` ou `sur`.
 
@@ -180,6 +190,23 @@ L'outil répond, écrit et calcule l'index en anglais. Les mots anglais des note
 
 Restent en français les noms des réglages de `memoire.toml`, expliqués en anglais dans le fichier, ceux d'`ETAT.md` et des pages d'`index/`, et la réponse `--json`. Sans cette ligne, rien ne change. Et `memoire approve` est refusé dans un projet en français, où seule `memoire valider` fait demander ton accord.
 
+## La carte du code
+
+`memoire code` montre comment le code tient ensemble, et quelles notes parlent de chaque endroit :
+
+| Commande | Ce qu'elle montre |
+| --- | --- |
+| `memoire code` | Chaque dossier : fichiers, définitions, notes liées |
+| `memoire code src` | Les fichiers d'un dossier |
+| `memoire code src/prix.py` | Ce que le fichier définit, ce qui s'en sert, ses tests et ses notes |
+| `memoire code total` | Une fonction ou une classe, et où elle est utilisée |
+
+La carte se calcule à chaque demande, en moins d'une seconde sur quelques centaines de fichiers. Rien n'est enregistré, et un projet sans code n'en voit rien. Elle lit les langages que suivent les preuves : Python, R, JavaScript et TypeScript, Rust, C, Java et OCaml.
+
+Un lien est donné comme sûr quand un import ou le même fichier le montre. Sinon il est rangé sous « Peut-être utilisé par » : seul le nom est le même, et l'IA doit vérifier. Comparée à une analyse exacte sur un projet réel, elle a trouvé plus de 99 % des appels en Python et 94 % en TypeScript, et 2 à 3 % des liens dits sûrs n'ont pas été confirmés. Les autres langages n'ont pas été mesurés.
+
+**« Aucune utilisation trouvée » ne prouve pas qu'une fonction est inutile** : un appel construit pendant l'exécution, ou fait par un autre programme, ne se voit pas.
+
 ## Des réponses plus courtes
 
 Une recherche rend jusqu'à 6 résultats avec un extrait. Pour un projet où chaque token compte, écris `reponse = 220` sous `[budgets]` de `memoire.toml` : la recherche s'arrête à ce nombre de tokens estimés. Le premier résultat et les alertes de ceux qui sont montrés restent entiers. `--max 6` redonne le détail. Garde la réponse normale pour un projet sérieux : l'IA y voit plus de notes d'un coup.
@@ -207,14 +234,15 @@ Sous Windows, si une IA reçoit des accents illisibles par PowerShell, elle doit
 ## Passer un projet à une version plus récente
 
 1. Relance la commande d'[installation](../README.fr.md#installer) : le programme est remplacé, une fois par machine.
-2. Dans chaque projet, lance `memoire verifier`. S'il signale que GitHub contrôle le projet avec une ancienne version, l'IA remplace ce numéro dans `.github/workflows/memoire.yml`.
-3. Lance `memoire construire`, puis `memoire verifier`. Une page d'index « en retard » après un changement de version est normale : cette commande la remet à jour.
+2. Dans chaque projet, lance `memoire mettre-a-jour`, puis `memoire verifier`.
 
-Les notes et `memoire.toml` ne changent pas. Un projet sans erreur en 0.5.0 le reste, ce qu'un test contrôle à chaque version ; de nouveaux avertissements peuvent apparaître. Depuis la 0.4 seulement, fais valider de nouveau tes décisions : `verifier` les liste.
+`mettre-a-jour` change le numéro de version contrôlé par GitHub, recalcule l'index et remplace les règles de la mémoire dans `AGENTS.md`. Si tu avais modifié ces règles, elles sont gardées, et l'IA reprend à la main ce qui leur manque. Sans les nouvelles règles, les IA ignorent les nouvelles commandes.
+
+Tu peux sauter des versions : le passage direct a été essayé depuis la 0.5.0, la 0.5.1, la 0.5.2, la 0.5.3, la 0.6.0 et la 0.8.0. Les notes et `memoire.toml` ne changent pas. Un projet sans erreur en 0.5.0 le reste, ce qu'un test contrôle à chaque version ; de nouveaux avertissements peuvent apparaître. Depuis la 0.4 seulement, fais valider de nouveau tes décisions : `verifier` les liste.
 
 ## Toutes les commandes
 
-`memoire aide` les liste. `--json` donne une réponse pour un programme avec `chercher`, `fiche`, `impact`, `liste`, `a-revoir`, `verifier`, `ou`, `projets`, `themes` et `vue`.
+`memoire aide` les liste. `--json` donne une réponse pour un programme avec `chercher`, `fiche`, `impact`, `liste`, `a-revoir`, `verifier`, `ou`, `projets`, `themes`, `vue` et `code`.
 
 De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle reprend les cinq notes les plus risquées, au lieu d'un audit complet.
 
@@ -239,7 +267,7 @@ Depuis une couche ou l'arbre mère, `memoire vue` résume chaque projet relié, 
 
 ## Limites connues
 
-- L'outil ne lit que le Markdown. `memoire examiner` le dit si la documentation est surtout écrite autrement (`.rst`, `.adoc`, `.org`).
+- L'outil ne lit comme notes que le Markdown, pas les pages HTML. `memoire examiner` le dit si la documentation est surtout écrite autrement (`.rst`, `.adoc`, `.org`).
 - La recherche porte sur les mots, pas sur le sens : « TVA » ne trouve pas « taxes ». Quand aucune note ne réunit l'essentiel de la demande, l'outil le dit et montre les sujets du projet, pour que l'IA reformule.
 - Une clé d'accès n'est reconnue que si elle a une forme connue (OpenAI, GitHub, AWS, Google, Slack, clé privée).
 - Sans Git, `memoire fin` ne sait pas ce qui vient de changer : il dit chaque anomalie une fois par conversation.

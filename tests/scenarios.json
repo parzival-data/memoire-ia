@@ -729,7 +729,7 @@
         "FIN {\"session_id\": \"s1\"}",
         {
           "code": 0,
-          "sortie": "{\"decision\":\"block\",\"reason\":\"La mémoire a des erreurs dans les notes que tu as modifiées, ou à cause d'un fichier que tu as modifié. Corrige-les :\\n- notes/pompe.md:12 : lien cassé [[nulle-part]]\"}\n",
+          "sortie": "{\"decision\":\"block\",\"reason\":\"La mémoire a des erreurs dans les notes que tu as modifiées, ou à cause d'un fichier que tu as modifié. Corrige-les :\\n- notes/pompe.md:12 : lien cassé [[nulle-part]]\\n\\nL'outil a complété l'en-tête de ces notes : enregistre-les aussi dans Git, avec le reste.\\n- notes/pompe.md\"}\n",
           "erreur": ""
         }
       ],

@@ -158,16 +158,20 @@ You talk to your AI as usual. It runs the commands:
 | See a note's status and links | `memoire fiche prix-du-paquet` |
 | Read a note, or a single section | `memoire lire couts` |
 | Know what to reread after a change | `memoire impact src/livraison.js` |
+| See what uses a function, and the decisions behind it | `memoire code fraisDeLivraison` |
+| Think about the whole project | `memoire vue` |
 | Check what was just written | `memoire fin`, automatic after each answer |
+
+**You set a rule in passing?** The AI writes it down, then suggests in one go how to correct the documents it makes wrong.
 
 **Your project already has its habits?** Keep them. The tool also reads a [register kept as a table](docs/guide.md#les-registres-en-tableau), a [decision log in a single file](docs/guide.md#un-journal-en-un-seul-fichier), an [ADR folder](docs/guide.md#un-remplacement-écrit-dans-une-note) and [the project's own words](docs/guide.md#garder-les-mots-du-projet). `memoire examiner` suggests the settings without writing anything.
 
 ## What it does not do
 
 - It searches for words, not meaning: "VAT" does not find "taxes". When a result is weak, it says so and suggests topics from the project to rephrase with.
-- `impact` stops at the project you are in. From one project to another, the warning comes once the note has changed, not before.
+- From one project to another, the warning goes one level up when a precise piece of evidence changes, and further only once the note has changed. It is worked out from the copies on your machine.
 - It checks consistency, not truth: a false sentence, with no evidence or dependency, goes unnoticed.
-- It is still being tested. In a first comparison, nine questions on a small memory, the AI answered just as accurately with and without it, while reading about half as much.
+- It does not make the AI more accurate by itself. In one trial across several connected projects, the mother tree gave as many right answers as opening every folder, and far more than opening a single one. For one small project, a plain notes file does just as well with fewer commands. The automatic check has not been tried over long real use yet.
 
 The [full list of limits](docs/guide.md#limites-connues) is in the guide (in French).
 

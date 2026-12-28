@@ -15,6 +15,7 @@ mod memoire;
 mod note;
 mod objet;
 mod oreille;
+mod propager;
 mod renommage;
 mod texte;
 mod vocabulaire;
@@ -42,17 +43,19 @@ memoire [--racine DOSSIER] [--projet NOM] <commande>
   chercher <mots>          trouver où lire (--max, --type, --tout, --json)
   fiche <note>             statut, liens et plan d'une note, sans son texte (--json)
   lire <note>[#section]    lire une note, ou une section (--tout)
-  impact <note ou fichier> ce qui est à relire si cette note, ou ce fichier de code, change (--json)
+  impact <note ou fichier> ce qui est à relire si cette note ou ce fichier change, et qui en parle ; plusieurs à la fois (--json)
   liste                    notes par type, statut ou champ (--type, --statut, --champ qui=ana, --max, --json)
   vue [sujet]              vue d'ensemble du projet, ou d'un sujet : décisions, règles, questions (--max, --json)
   code [zone]              carte du code : un dossier, un fichier ou une fonction, ce qui s'en sert et ses notes (--json)
-  nouveau <type> <titre>   créer une note (--resume, --dossier)
+  nouveau <type> <titre>   créer une note, complète en une fois (--resume, --texte, --sujets a,b, --depend-de, --remplace, --preuves,
+                           --decide-par, --dossier)
   a-revoir                 les quelques notes les plus risquées à recontrôler (--max, --json)
   fin                      contrôle automatique de fin de réponse (appelé par les hooks)
-  revu <note>              noter qu'une note relue est toujours vraie
+  revu <note…>             noter que des notes relues sont toujours vraies
   valider <note> --par X   réservé à l'humain : valider une décision ou une règle
   verifier                 chercher les incohérences (--depuis, --max, --json)
   construire               recalculer index/
+  mettre-a-jour            passer ce projet à la version du programme : règles, contrôle sur GitHub, index
   examiner                 pour un projet existant : ses mots, et de quoi compléter memoire.toml
   installer <dossier>      poser les règles et la configuration, sans rien remplacer (--couche)
 
@@ -73,17 +76,19 @@ memoire [--root FOLDER] [--project NAME] <command>
   search <words>           find where to read (--max, --type, --all, --json)
   card <note>              status, links and outline of a note, without its text (--json)
   read <note>[#section]    read a note, or one section (--all)
-  impact <note or file>    what to read again if this note, or this code file, changes (--json)
+  impact <note or file>    what to read again if this note or this file changes, and what mentions it; several at once (--json)
   list                     notes by type, status or field (--type, --status, --field who=ana, --max, --json)
   overview [topic]         the whole project, or one topic: decisions, rules, questions (--max, --json)
   code [area]              code map: a folder, a file or a function, what uses it and its notes (--json)
-  new <type> <title>       create a note (--summary, --folder)
+  new <type> <title>       create a note, complete in one go (--summary, --text, --topics a,b, --depends-on, --replaces, --evidence,
+                           --decided-by, --folder)
   stale                    the few riskiest notes to check again (--max, --json)
   done                     automatic check at the end of an answer (called by the hooks)
-  reviewed <note>          record that a note was read again and is still true
+  reviewed <note…>         record that notes were read again and are still true
   approve <note> --by X    for the human only: approve a decision or a rule
   check                    look for inconsistencies (--since, --max, --json)
   build                    recompute index/
+  upgrade                  move this project to the version of the program: rules, GitHub check, index
   examine                  for an existing project: its words, and how to complete memoire.toml
   install <folder>         add the rules and the settings, without replacing anything (--layer, --language en|fr)
 
@@ -99,14 +104,15 @@ From a layer or the parent tree:
 The French names work too: memoire aide.";
 
 /// Le nom anglais de chaque commande et de chaque option.
-const COMMANDES_ANGLAISES: [(&str, &str); 17] = [
+const COMMANDES_ANGLAISES: [(&str, &str); 18] = [
     ("search", "chercher"), ("which", "ou"), ("projects", "projets"), ("card", "fiche"), ("read", "lire"), ("list", "liste"), ("overview", "vue"), ("new", "nouveau"),
     ("stale", "a-revoir"), ("done", "fin"), ("reviewed", "revu"), ("approve", "valider"), ("check", "verifier"), ("build", "construire"),
-    ("examine", "examiner"), ("install", "installer"), ("help", "aide"),
+    ("examine", "examiner"), ("upgrade", "mettre-a-jour"), ("install", "installer"), ("help", "aide"),
 ];
-const OPTIONS_ANGLAISES: [(&str, &str); 13] = [
+const OPTIONS_ANGLAISES: [(&str, &str); 21] = [
     ("root", "racine"), ("project", "projet"), ("all", "tout"), ("projects", "projets"), ("status", "statut"), ("field", "champ"), ("summary", "resume"),
     ("folder", "dossier"), ("by", "par"), ("since", "depuis"), ("layer", "couche"), ("language", "langue"), ("state", "etat"),
+    ("topics", "sujets"), ("text", "texte"), ("depends-on", "depend_de"), ("depend-de", "depend_de"), ("replaces", "remplace"), ("evidence", "preuves"), ("decided-by", "decide_par"), ("decide-par", "decide_par"),
 ];
 
 fn en_francais<'a>(noms: &[(&str, &'a str)], nom: &'a str) -> &'a str {
@@ -114,7 +120,7 @@ fn en_francais<'a>(noms: &[(&str, &'a str)], nom: &'a str) -> &'a str {
 }
 
 /// Commande, options à valeur, options simples, mots attendus au moins.
-const COMMANDES: [(&str, &[&str], &[&str], usize); 19] = [
+const COMMANDES: [(&str, &[&str], &[&str], usize); 20] = [
     ("chercher", &["max", "type", "theme"], &["tout", "projets", "json"], 1),
     ("ou", &[], &["json"], 1),
     ("themes", &["max"], &["json"], 0),
@@ -125,13 +131,14 @@ const COMMANDES: [(&str, &[&str], &[&str], usize); 19] = [
     ("liste", &["type", "statut", "champ", "max"], &["json"], 0),
     ("vue", &["max"], &["json"], 0),
     ("code", &[], &["json"], 0),
-    ("nouveau", &["resume", "dossier"], &[], 2),
+    ("nouveau", &["resume", "dossier", "sujets", "texte", "depend_de", "remplace", "preuves", "decide_par"], &[], 2),
     ("a-revoir", &["max"], &["json"], 0),
     ("fin", &[], &[], 0),
     ("revu", &[], &[], 1),
     ("valider", &["par"], &[], 1),
     ("verifier", &["depuis", "max"], &["json"], 0),
     ("construire", &[], &[], 0),
+    ("mettre-a-jour", &[], &[], 0),
     ("examiner", &[], &[], 0),
     ("installer", &["langue"], &["couche"], 1),
 ];
@@ -265,7 +272,7 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
         "aide" if !d.mots.is_empty() => *s = aide_de(&d.mots[0]),
         "aide" => *s = format!("{}\n", t!(AIDE, AIDE_EN)),
         "version" => *s = format!("{}\n", env!("CARGO_PKG_VERSION")),
-        _ if !d.projet.is_empty() && ["nouveau", "revu", "valider", "construire", "fin", "installer"].contains(&commande) => {
+        _ if !d.projet.is_empty() && ["nouveau", "revu", "valider", "construire", "mettre-a-jour", "fin", "installer"].contains(&commande) => {
             return Err(refus(commande, &d.projet));
         }
         "fin" if !d.mots.is_empty() => return Err(t!("« fin » contrôle tout le projet où elle est lancée, pas une note. Rien n'a été fait", "“done” checks the whole project where it is run, not one note. Nothing was done").into()),
@@ -300,6 +307,13 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
                 "valider" => valider(mem, d, s)?,
                 "examiner" => *s += &examiner::examiner(mem),
                 "verifier" => return verifier(mem, d, s),
+                "mettre-a-jour" => {
+                    for ligne in installation::mettre_a_jour(&mem.racine)? {
+                        *s += &format!("{ligne}\n");
+                    }
+                    let (total, changees) = index::construire(&Memoire::ouvrir(&mem.racine)?)?;
+                    *s += &f!("Index : {total} pages, {changees} mises à jour\nEnsuite : lance « memoire verifier », puis enregistre ces changements dans Git.\n", "Index: {total} pages, {changees} updated\nNext: run “memoire check”, then commit these changes.\n");
+                }
                 _ => {
                     let (total, changees) = index::construire(mem)?;
                     *s = f!("Index : {total} pages, {changees} mises à jour\n", "Index: {total} pages, {changees} updated\n");
@@ -781,15 +795,29 @@ fn lire(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 
 /// Qui faut-il relire si cette note change ? Suit depend_de à l'envers.
 fn impact(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
-    let fichier = d.mots[0].replace('\\', "/");
+    let (mut tout, mut donnees) = (vec![], vec![]);
+    for demande in &d.mots {
+        let (lignes, siennes) = impact_de(mem, demande)?;
+        if d.mots.len() > 1 {
+            tout.push(format!("== {demande}"));
+        }
+        tout.extend(lignes);
+        donnees.extend(siennes);
+    }
+    montrer(s, d, json!(donnees), tout.join("\n"));
+    Ok(())
+}
+
+fn impact_de(mem: &Memoire, demande: &str) -> Resultat<(Vec<String>, Vec<Value>)> {
+    let fichier = demande.replace('\\', "/");
     let fichier = normaliser(fichier.strip_prefix(&format!("{}/", affiche(&mem.racine))).unwrap_or(&fichier));
     if let Some((f, nom)) = fonction::visee(&fichier) && mem.racine.join(f).is_file() {
-        return carte::impact_fonction(mem, d, (f, nom), s);
+        return carte::impact_fonction(mem, (f, nom));
     }
     let temoins = mem.temoins(&BTreeSet::from([fichier.clone()]));
     let (mut lignes, mut donnees) = (vec![], vec![]);
     let (mut vues, mut file) = (BTreeSet::new(), VecDeque::new());
-    let est_note = !mem.resoudre(&d.mots[0], None).is_empty();
+    let est_note = !mem.resoudre(demande, None).is_empty();
     if !est_note && !mem.racine.join(&fichier).is_dir() && (!temoins.is_empty() || mem.racine.join(&fichier).is_file()) {
         for n in temoins {
             vues.insert(&n.chemin);
@@ -805,7 +833,7 @@ fn impact(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
             }
         }
     } else {
-        let depart = mem.une(&d.mots[0])?;
+        let depart = mem.une(demande)?;
         vues.insert(&depart.chemin);
         file.push_back((depart, 0));
     }
@@ -830,7 +858,7 @@ fn impact(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     }
     if total == 0 {
         lignes.push(if est_note {
-            let n = mem.une(&d.mots[0])?;
+            let n = mem.une(demande)?;
             let citee = mem.entrants(n).len();
             let suite = if citee > 0 { f!(" {citee} la cite(nt) : fiche {}", " {citee} cite it: card {}", n.id) } else { String::new() };
             f!("Aucune note ne dépend de {}.{suite}", "No note depends on {}.{suite}", n.id)
@@ -839,8 +867,15 @@ fn impact(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     if !est_note {
         carte::dire_impact(mem, &fichier, &mut lignes);
     }
-    montrer(s, d, json!(donnees), lignes.join("\n"));
-    Ok(())
+    if est_note {
+        let n = mem.une(demande)?;
+        let passages = if propager::engage(mem, n) { propager::parlent_aussi(mem, n) } else { vec![] };
+        if !passages.is_empty() {
+            lignes.push(t!("Parlent du même sujet, à relire si le fond change :", "About the same topic, to read again if the substance changes:").into());
+            lignes.extend(propager::dire(&passages));
+        }
+    }
+    Ok((lignes, donnees))
 }
 
 fn liste(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
@@ -963,10 +998,44 @@ fn nouveau(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     if Path::new(dossier).is_absolute() || dossier.contains(':') || dossier.split('/').any(|p| p == "..") {
         return Err(t!("Le dossier doit être dans le projet.", "The folder must be inside the project.").into());
     }
+    let morceaux = |nom: &str| -> Vec<String> { d.option(nom).split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect() };
+    let mut champs = String::new();
+    let mut ajouter = |champ: &str, valeurs: Vec<String>| if !valeurs.is_empty() {
+        champs += &format!("{}: [{}]\n", mots_du_projet.nom_ecrit(champ, |_| false), valeurs.join(", "));
+    };
+    ajouter("sujets", morceaux("sujets").iter().map(|x| note::citer(x)).collect());
+    ajouter("preuves", morceaux("preuves").iter().map(|x| note::citer(x)).collect());
+    for relation in ["depend_de", "remplace"] {
+        let mut liens = vec![];
+        for x in morceaux(relation) {
+            let x = x.trim_matches(['[', ']']).to_string();
+            // Un lien vers une note qui n'existe pas serait une erreur dès sa naissance.
+            if !externe(&x) {
+                mem.une(&x)?;
+            }
+            liens.push(format!("\"[[{x}]]\""));
+        }
+        ajouter(relation, liens);
+    }
+    if d.a("decide_par") {
+        champs += &format!("decide_par: {}\n", note::citer(d.option("decide_par")));
+    }
+    let texte = d.option("texte").trim();
     let chemin = format!("{dossier}/{nom}.md");
     note::creer(&mem.racine.join(&chemin),
-                &format!("---\ntype: {}\n{statut}{}: {resume}\n{}: {jour}\n---\n# {titre}\n\n", genre.nom, mots_du_projet.nom_ecrit("resume", |_| false), mots_du_projet.nom_ecrit("maj", |_| false)))?;
+                &format!("---\ntype: {}\n{statut}{}: {resume}\n{champs}{}: {jour}\n---\n# {titre}\n\n{texte}{}", genre.nom, mots_du_projet.nom_ecrit("resume", |_| false), mots_du_projet.nom_ecrit("maj", |_| false), if texte.is_empty() { "" } else { "\n" }))?;
     *s += &format!("{chemin}\n");
+    if ["decision", "regle"].contains(&genre.sens.as_str()) || !champs.is_empty() {
+        let mem = Memoire::ouvrir(&mem.racine)?;
+        if let Some(i) = mem.numero(&chemin) {
+            // Retenu dès maintenant, pour ne rien écrire dans la note après son enregistrement dans Git.
+            let connues = versions_lues(&mem, &mem.notes[i]);
+            if !connues.is_empty() {
+                modifier_entete(&mem.racine.join(&chemin), &mem.config.mots, &[("relu_avec", &liste_relu(&connues))])?;
+            }
+            dire_documents(&mem, &[&mem.notes[i]], &mut Suivi::du_projet(&mem), |l| *s += &format!("{l}\n"));
+        }
+    }
     if !proches.is_empty() {
         *s += &f!("Déjà proche, à compléter plutôt que dupliquer ? {}\n", "Already close, complete it rather than duplicate? {}\n", proches.join(", "));
     }
@@ -1022,12 +1091,21 @@ fn valider_une(mem: &Memoire, n: &Note, par: &str, s: &mut String) -> Resultat<(
 }
 
 fn revu(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
-    let n = mem.une(&d.mots[0])?;
-    refuser_objet(n)?;
+    // Toutes sont trouvées avant la première écriture.
+    let notes = d.mots.iter().map(|m| mem.une(m)).collect::<Resultat<Vec<_>>>()?;
+    notes.iter().try_for_each(|n| refuser_objet(n))?;
+    notes.into_iter().try_for_each(|n| revu_une(mem, n, s))
+}
+
+/// Ce que sa note connaît aujourd'hui de chaque texte et de chaque fonction dont elle dépend.
+fn versions_lues(mem: &Memoire, n: &Note) -> Vec<(String, String)> {
+    n.relation("depend_de").filter_map(|nom| mem.amont(n, nom).map(|a| (cle_relue(nom), version(n, nom, a))))
+        .chain(mem.fonctions(n).into_iter().filter_map(|(nom, f)| Some((nom, f.ok()?)))).collect()
+}
+
+fn revu_une(mem: &Memoire, n: &Note, s: &mut String) -> Resultat<()> {
     let jour = date_du_jour().to_string();
-    let connues: Vec<(String, String)> =
-        n.relation("depend_de").filter_map(|nom| mem.amont(n, nom).map(|a| (cle_relue(nom), version(n, nom, a))))
-            .chain(mem.fonctions(n).into_iter().filter_map(|(nom, f)| Some((nom, f.ok()?)))).collect();
+    let connues = versions_lues(mem, n);
     let mut champs = vec![("verifie", jour)];
     if !connues.is_empty() {
         champs.push(("relu_avec", liste_relu(&connues)));
@@ -1144,7 +1222,7 @@ fn pas_encore_commites(mem: &Memoire) -> Vec<Constat> {
     let avant = Avant { mem, base: "HEAD".into(), prefixe: prefixe.trim().into() };
     let mut sortie = vec![];
     // Une note modifiée elle aussi tient compte du changement.
-    for n in mem.actives().into_iter().filter(|n| !n.finie() && !noms.contains(&n.chemin)) {
+    for n in mem.actives().into_iter().filter(|n| !n.finie() && !noms.contains(&n.chemin) && mem.remplacantes_proposees(n).next().is_none()) {
         for nom in n.relation("depend_de").filter(|x| !externe(x) && !n.relu_avec().iter().any(|r| r.0 == cle_relue(x))) {
             if let Some(amont) = mem.amont(n, nom).filter(|a| noms.iter().any(|x| x == a.fichier()) && a_change(n, nom, a).is_none())
                 && avant.amont(amont).is_some_and(|a| version(n, nom, &a) != version(n, nom, amont))
@@ -1285,6 +1363,7 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
     let Ok((noms, base, prefixe, mut suivi)) = depuis_la_derniere_fois(&mem) else {
         return fin_sans_git(d, mem, &session, s);
     };
+    let en_cours: Vec<String> = noms_changes(&d.racine, &["HEAD"]).unwrap_or_default();
     if retenir_versions(&Avant { mem: &mem, base: base.clone(), prefixe: prefixe.clone() }, &noms)? {
         mem = Memoire::ouvrir(&d.racine)?;
     }
@@ -1359,6 +1438,14 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
     }
     raisons.extend(dire_doutes(&mem, &mut suivi, &session, |amont| notes.contains(amont.fichier())));
     raisons.extend(dire_ebranlees(&mem, &mut suivi, |nouvelle| notes.contains(&nouvelle.chemin)));
+    let nouvelles: Vec<&Note> = modifiees.iter().copied().chain(mem.objets().iter().filter(|o| notes.contains(o.fichier())))
+        .filter(|n| propager::engage(&mem, n) && avant.amont(n).is_none_or(|a| (&a.titre, &a.resume) != (&n.titre, &n.resume))).take(5).collect();
+    dire_documents(&mem, &nouvelles, &mut suivi, |l| raisons.push(l));
+    let appuis: Vec<String> = modifiees.iter().filter(|n| !n.finie()).flat_map(|n| propager::dependances_ecrites(&mem, n).into_iter().map(|x| (n.id.clone(), x)))
+        .filter(|(n, x)| suivi.premiere_fois(&format!("appui:{n}:{x}"))).map(|(n, x)| f!("- {n} s'appuie sur [[{x}]]", "- {n} relies on [[{x}]]")).collect();
+    if !appuis.is_empty() {
+        raisons.push(f!("Ces textes disent dépendre d'une note, sans la déclarer. Si c'est vrai, ajoute-la à « depend_de », pour être prévenu quand elle changera :\n{}", "These texts say they depend on a note, without declaring it. If so, add it to “depend_de”, to be told when it changes:\n{}", quelques(&appuis)));
+    }
     raisons.extend(dire_validees(&validees));
     if noms.contains("memoire.toml") {
         raisons.extend(dire_reglages(&avant, &mut suivi));
@@ -1375,6 +1462,11 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
     {
         raisons.push(t!("Des fichiers ont changé, pas la mémoire. Une décision, un fait durable ou un piège est-il apparu ? \
                       Si oui, note-le maintenant. Sinon, termine sans rien ajouter.", "Files changed, but not the memory. Did a decision, a lasting fact or a pitfall come up? If so, write it down now. Otherwise, finish without adding anything.").into());
+    }
+    // Le programme vient d'écrire dans des notes déjà enregistrées : sans cette ligne, ces changements resteraient en suspens.
+    let ecrites_ici: Vec<String> = noms_changes(&d.racine, &["HEAD"]).unwrap_or_default().into_iter().filter(|n| !en_cours.contains(n)).collect();
+    if !raisons.is_empty() && !ecrites_ici.is_empty() {
+        raisons.push(f!("L'outil a complété l'en-tête de ces notes : enregistre-les aussi dans Git, avec le reste.\n{}", "The tool completed the header of these notes: commit them too, with the rest.\n{}", quelques(&ecrites_ici.iter().map(|n| format!("- {n}")).collect::<Vec<_>>())));
     }
     conclure(&suivi, &raisons, s)
 }
@@ -1403,6 +1495,25 @@ fn fin_sans_git(d: &Demande, mut mem: Memoire, session: &str, s: &mut String) ->
     raisons.extend(dire_ebranlees(&mem, &mut suivi, |_| true));
     raisons.extend(dire_validees(&validees));
     conclure(&suivi, &raisons, s)
+}
+
+/// Les textes qui parlent du sujet de ces règles et décisions nouvelles. Chaque version d'une note n'est dite qu'une fois.
+fn dire_documents(mem: &Memoire, nouvelles: &[&Note], suivi: &mut Suivi, mut dire: impl FnMut(String)) {
+    let mut l = vec![];
+    for n in nouvelles.iter().filter(|n| propager::engage(mem, n)) {
+        if suivi.premiere_fois(&format!("documents:{}:{}", n.id, empreinte(&sans_accents(&format!("{} {}", n.titre, n.resume))))) {
+            let passages = propager::parlent_aussi(mem, n);
+            if !passages.is_empty() {
+                l.push(f!("« {} » :", "“{}”:", n.titre));
+                l.extend(propager::dire(&passages));
+            }
+        }
+    }
+    let _ = suivi.enregistrer();
+    if !l.is_empty() {
+        dire(f!("Ces textes parlent du même sujet et disent peut-être encore autre chose. Lis-les. Corrige ceux qui ne sont plus vrais ; pour ceux qui attendent l'accord, propose le nouveau texte à l'humain, tous en une fois, à la fin de ta réponse. Rien à changer : n'en parle pas.\n{}",
+                "These texts are about the same topic and may still say something else. Read them. Fix those that are no longer true; for those that need approval, propose the new text to the human, all at once, at the end of your answer. Nothing to change: do not mention it.\n{}", l.join("\n")));
+    }
 }
 
 fn conclure(suivi: &Suivi, raisons: &[String], s: &mut String) -> Resultat<()> {
@@ -1716,6 +1827,12 @@ impl Suivi {
     fn lire(fichier: PathBuf) -> Suivi {
         let cles = std::fs::read_to_string(&fichier).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
         Suivi { fichier, cles }
+    }
+
+    /// Celui du projet, gardé dans son dossier Git. Sans Git, rien n'est retenu ici.
+    fn du_projet(mem: &Memoire) -> Suivi {
+        let dossier = git(&mem.racine, &["rev-parse", "--absolute-git-dir"]).map(|x| x.trim().to_string());
+        Suivi::lire(dossier.map_or(PathBuf::new(), |d| Path::new(&d).join("memoire-rappels.json")))
     }
 
     /// Vrai la première fois qu'on voit cette clé.

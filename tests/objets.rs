@@ -59,7 +59,7 @@ fn seule_la_ligne_modifiee_compte() {
     // Une ligne ajoutée au-dessus déplace les autres sans les changer.
     e.ecrire("p/pilotage/registre.md", &registre.replace("| D-007", "| D-001 🟡 | Avant. | Luc |\n| D-007").replace("rouge", "bleu").replace("D-045 🟡", "D-045 ✅"));
     let dit = e.fin("p");
-    assert!(dit.contains("- affiche dépend de D-007") && !dit.contains("guide"), "{dit}");
+    assert!(dit.contains("- affiche dépend de D-007") && !dit.contains("- guide dépend"), "{dit}");
     assert!(dit.contains("- D-007 : déjà validée, texte modifié") && dit.contains("- D-045 : marquée valide") && !dit.contains("- D-012"), "{dit}");
     let texte = e.lancer("p", &["verifier"]).1;
     assert!(texte.contains("affiche.md : à revérifier : D-007") && !texte.contains("guide"), "{texte}");

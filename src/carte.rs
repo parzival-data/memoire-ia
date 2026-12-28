@@ -671,14 +671,13 @@ pub fn dire_impact(mem: &Memoire, fichier: &str, l: &mut Vec<String>) {
 }
 
 /// `memoire impact src/prix.py#total` : les notes qui parlent de cette fonction, puis le code qui s'en sert.
-pub fn impact_fonction(mem: &Memoire, d: &Demande, (fichier, nom): (&str, &str), s: &mut String) -> Resultat<()> {
+pub fn impact_fonction(mem: &Memoire, (fichier, nom): (&str, &str)) -> Resultat<(Vec<String>, Vec<Value>)> {
     let c = Carte::lire(mem);
     let i = c.numero(fichier).ok_or_else(|| f!("« {fichier} » n'est pas dans le code suivi.", "“{fichier}” is not in the code followed."))?;
     let k = c.chercher(i, nom)?;
     let mut l = vec![];
     let json = une_definition(mem, &c, (i, k), &mut l);
-    montrer(s, d, json, l.join("\n"));
-    Ok(())
+    Ok((l, vec![json]))
 }
 
 /// Dans la vue d'ensemble : une ligne, et seulement s'il y a du code.

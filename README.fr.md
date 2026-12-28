@@ -155,16 +155,20 @@ Tu parles à ton IA comme d'habitude. C'est elle qui lance les commandes :
 | Voir le statut et les liens d'une note | `memoire fiche prix-du-paquet` |
 | Lire une note, ou une seule section | `memoire lire couts` |
 | Savoir quoi relire après un changement | `memoire impact src/livraison.js` |
+| Voir ce qui se sert d'une fonction, et les décisions derrière | `memoire code fraisDeLivraison` |
+| Réfléchir au projet entier | `memoire vue` |
 | Contrôler ce qui vient d'être écrit | `memoire fin`, automatique à chaque réponse |
+
+**Tu fixes une règle au passage ?** L'IA la note, puis propose en une fois de corriger les documents qu'elle rend faux.
 
 **Ton projet a déjà ses habitudes ?** Garde-les. L'outil lit aussi un [registre en tableau](docs/guide.md#les-registres-en-tableau), un [journal de décisions en un seul fichier](docs/guide.md#un-journal-en-un-seul-fichier), un [dossier d'ADR](docs/guide.md#un-remplacement-écrit-dans-une-note) et [les mots du projet](docs/guide.md#garder-les-mots-du-projet). `memoire examiner` propose les réglages, sans rien écrire.
 
 ## Ce qu'il ne fait pas
 
 - Il cherche des mots, pas du sens : « TVA » ne trouve pas « taxes ». Quand le résultat est faible, il le dit et propose des sujets du projet pour reformuler.
-- `impact` s'arrête au projet où tu es. D'un projet à l'autre, l'alerte vient une fois la note changée, pas avant.
+- D'un projet à l'autre, l'alerte monte d'un étage quand une preuve précise change, et plus haut seulement une fois la note changée. Elle se calcule d'après les copies présentes sur ta machine.
 - Il contrôle la cohérence, pas la vérité : une phrase fausse, sans preuve ni dépendance, passe inaperçue.
-- Il est encore à l'essai. Dans une première comparaison, neuf questions sur une petite mémoire, l'IA a répondu aussi juste avec et sans lui, en lisant environ moitié moins.
+- Il ne rend pas l'IA plus juste à lui seul. Dans un essai sur plusieurs projets reliés, l'arbre mère a donné autant de bonnes réponses que l'ouverture de tous les dossiers, et bien plus que celle d'un seul. Pour un petit projet isolé, un simple fichier de notes fait aussi bien, avec moins de commandes. Le contrôle automatique n'a pas encore été essayé dans un long usage réel.
 
 La [liste complète des limites](docs/guide.md#limites-connues) est dans le guide.
 

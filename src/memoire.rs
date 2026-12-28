@@ -97,6 +97,8 @@ pub struct Config {
     pub dehors: bool,
     pub nom: String,
     pub resume: String,
+    /// Après une règle ou une décision, montrer les textes qui parlent du même sujet.
+    pub documents: bool,
     pub ignores: Vec<String>,
     pub journal: Vec<String>,
     pub mots: Mots,
@@ -223,6 +225,7 @@ impl Config {
             types: table["types"].as_table().into_iter().flatten().map(genre).collect(),
             validateurs: textes(champ("verification", "validateurs")),
             liens_casses: texte("controles", "liens_casses"),
+            documents: champ("controles", "documents").and_then(|v| v.as_bool()) != Some(false),
             absentes: textes(champ("controles", "absentes")),
             jours,
             acces: textes(champ("projet", "acces")),
@@ -535,6 +538,10 @@ impl Memoire {
         let racine = absolu(racine);
         let mut chemins = vec![];
         fichiers(&racine, "", &config.ignores, &mut chemins)?;
+        // Un projet lu du dehors qui n'a que sa présentation : elle est sa seule note.
+        if config.dehors && chemins.is_empty() && racine.join("README.md").is_file() {
+            chemins.push("README.md".into());
+        }
         let lus = en_parallele(&chemins, |c| {
             let mut n = Note::analyser(&racine, c.clone(), &config.mots)?;
             config.ranger(&mut n);
@@ -861,8 +868,9 @@ impl Memoire {
     }
 
     /// Les notes dont celle-ci dépend directement et qui ont changé depuis sa dernière relecture.
+    /// Une note en cours de remplacement ne demande plus rien : la dire « toujours vraie » serait faux.
     pub fn changes<'a>(&'a self, n: &'a Note) -> impl Iterator<Item = (&'a str, &'a Note)> {
-        n.relation("depend_de").filter_map(|nom| {
+        n.relation("depend_de").filter(|_| self.remplacantes_proposees(n).next().is_none()).filter_map(|nom| {
             self.amont(n, nom).filter(|amont| a_change(n, nom, amont).is_some()).map(|amont| (nom.as_str(), amont))
         })
     }
@@ -877,7 +885,7 @@ impl Memoire {
 
     /// Celles dont le code a changé depuis la dernière relecture de la note.
     pub fn fonctions_changees(&self, n: &Note) -> Vec<(String, String)> {
-        let connues = n.relu_avec();
+        let connues = if self.remplacantes_proposees(n).next().is_some() { vec![] } else { n.relu_avec() };
         self.fonctions(n).into_iter().filter_map(|(nom, f)| Some((nom, f.ok()?)))
             .filter(|(nom, f)| connues.iter().any(|x| x.0 == *nom && x.1 != *f)).collect()
     }
@@ -1397,6 +1405,7 @@ impl Memoire {
             return Ok(()); // sa ligne n'a ni date, ni relation, ni preuve : voir verifier_objets
         }
         let ici = n.chemin.as_str();
+        let en_remplacement = self.remplacantes_proposees(n).next().is_some();
         let (genre, statut) = (n.genre(), n.statut());
         let connu = self.config.genre(&genre);
         if connu.is_none() {
@@ -1495,6 +1504,8 @@ impl Memoire {
                         dire(!cible.remplacee_dite, ici, f!("s'appuie sur {}, qui est remplacée", "relies on {}, which is replaced", cible.id));
                     } else if let Some(nouvelle) = self.remplacantes_proposees(cible).find(|x| x.chemin != n.chemin) {
                         dire(false, ici, f!("s'appuie sur {}, que {} propose de remplacer : sera-t-elle encore vraie ?", "relies on {}, which {} proposes to replace: will it still be true?", cible.id, nouvelle.id));
+                    } else if en_remplacement {
+                        // Elle va tomber : la relire ne servirait à rien.
                     } else if let Some(quand) = a_change(n, nom, cible) {
                         changees.push(f!("{} a changé {quand}", "{} has changed {quand}", cible.id));
                     } else if let Some(amont) = self.doute(i) {
@@ -1566,6 +1577,9 @@ impl Memoire {
                 continue; // une source en ligne se cite, mais ne se contrôle pas d'ici
             }
             let f = self.racine.join(fichier);
+            if passage.is_empty() && f.is_dir() {
+                continue; // un dossier entier se cite, son contenu ne se compare pas
+            }
             if !f.is_file() {
                 dire(true, ici, f!("preuve introuvable : {fichier}", "evidence not found: {fichier}"));
             } else if !passage.is_empty() && !sans_espaces(&lire_texte(&f)?).contains(&sans_espaces(passage)) {
@@ -1635,7 +1649,7 @@ impl Memoire {
         if relation == "depend_de" && !n.finie() {
             if cible.statut() == "remplace" {
                 dire(true, &n.chemin, f!("s'appuie sur {nom}, qui est remplacée", "relies on {nom}, which is replaced"));
-            } else if let Some(quand) = a_change(n, nom, cible) {
+            } else if let Some(quand) = a_change(n, nom, cible).filter(|_| self.remplacantes_proposees(n).next().is_none()) {
                 dire(false, &n.chemin, f!("à revérifier : {nom} a changé {quand}", "to recheck: {nom} has changed {quand}"));
             } else if let Some(preuve) = autre.preuve_tombee(cible) {
                 // Un seul étage, et jamais une erreur : c'est au projet de cette note de dire si elle tient encore.

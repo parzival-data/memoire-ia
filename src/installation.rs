@@ -1,6 +1,7 @@
 //! Pose le modèle dans un projet. Les fichiers sont dans le programme : rien à télécharger.
 
 use crate::note::{ecrire, lire_texte};
+use crate::texte::empreinte;
 use std::path::Path;
 
 macro_rules! modele {
@@ -83,17 +84,74 @@ pub fn installer(cible: &Path, couche: bool) -> Result<String, String> {
     Ok(sortie)
 }
 
+/// Les règles telles que les versions passées les ont posées. Reconnues mot pour mot, elles se remplacent sans rien perdre.
+/// Un test exige les empreintes de la version en cours : garde celles des versions publiées.
+const REGLES_POSEES: &str = include_str!("regles-posees.txt");
+
+/// Passe un projet à la version de ce programme : le numéro contrôlé par GitHub, et les règles posées par l'outil si
+/// personne ne les a modifiées. Les notes, `memoire.toml` et les autres réglages ne changent pas.
+pub fn mettre_a_jour(racine: &Path) -> Result<Vec<String>, String> {
+    let ici = env!("CARGO_PKG_VERSION");
+    let mut dit = vec![];
+    let controle = racine.join(CONTROLE_GITHUB);
+    if let Some(autre) = autre_version(racine) {
+        if nombres_de(&autre) > nombres_de(ici) {
+            return Err(f!("Ce projet suit la version {autre}, plus récente que ce programme ({ici}). Réinstalle d'abord le programme.", "This project follows version {autre}, newer than this program ({ici}). Install the program again first."));
+        }
+        ecrire(&controle, &lire_texte(&controle)?.replace(&format!("/memoire-ia/v{autre}/"), &format!("/memoire-ia/v{ici}/")))?;
+        dit.push(f!("{CONTROLE_GITHUB} : version {autre} remplacée par {ici}", "{CONTROLE_GITHUB}: version {autre} replaced by {ici}"));
+    }
+    let f = racine.join("AGENTS.md");
+    let Ok(mut texte) = lire_texte(&f) else { return Ok(dit) };
+    let mut change = false;
+    for (titres, neuves) in [(["## Mémoire", "## Memory"], [MODELE[1].1, MODELE_ANGLAIS[0].1]), (TITRES_COUCHE, [REGLES_COUCHE, REGLES_COUCHE_ANGLAISES])] {
+        let Some((langue, (debut, fin))) = titres.iter().enumerate().find_map(|(i, t)| Some((i, partie(&texte, t)?))) else { continue };
+        let (a, b) = partie(neuves[langue], titres[langue]).unwrap_or((0, 0));
+        let (ancienne, neuve) = (texte[debut..fin].to_string(), neuves[langue][a..b].trim_end());
+        let titre = titres[langue];
+        if empreinte(&ancienne) == empreinte(neuve) {
+            continue;
+        }
+        if REGLES_POSEES.lines().any(|l| l.ends_with(&empreinte(&ancienne))) {
+            let suite = &ancienne[ancienne.trim_end().len()..];
+            texte = format!("{}{neuve}{suite}{}", &texte[..debut], &texte[fin..]);
+            change = true;
+            dit.push(f!("AGENTS.md : « {titre} » remplacé par les règles de cette version", "AGENTS.md: “{titre}” replaced with the rules of this version"));
+        } else {
+            dit.push(f!("AGENTS.md : « {titre} » a été adapté à ce projet, il est gardé. Reprends à la main ce qui lui manque dans les règles de cette version :\n\n{neuve}\n", "AGENTS.md: “{titre}” was adapted to this project, it is kept. Take by hand what it lacks from the rules of this version:\n\n{neuve}\n"));
+        }
+    }
+    if change {
+        ecrire(&f, &texte)?;
+    }
+    Ok(dit)
+}
+
+/// D'un titre de niveau 2 au suivant.
+fn partie(texte: &str, titre: &str) -> Option<(usize, usize)> {
+    let debut = texte.match_indices(titre).map(|x| x.0).find(|i| (*i == 0 || texte[..*i].ends_with('\n')) && texte[i + titre.len()..].starts_with(['\n', '\r']))?;
+    Some((debut, texte[debut..].find("\n## ").map_or(texte.len(), |k| debut + k)))
+}
+
+fn nombres_de(v: &str) -> Vec<u32> {
+    v.split('.').map(|x| x.parse().unwrap_or(0)).collect()
+}
+
+/// La version, autre que celle de ce programme, avec laquelle GitHub contrôle ce projet.
+fn autre_version(racine: &Path) -> Option<String> {
+    let texte = lire_texte(&racine.join(CONTROLE_GITHUB)).ok()?;
+    let mut fixees = texte.split("/memoire-ia/v").skip(1).filter_map(|x| x.split('/').next()).filter(|v| v.split('.').count() == 3 && v.chars().all(|c| c.is_ascii_digit() || c == '.'));
+    fixees.find(|v| nombres_de(v) != nombres_de(env!("CARGO_PKG_VERSION"))).map(str::to_string)
+}
+
 pub const CONTROLE_GITHUB: &str = ".github/workflows/memoire.yml";
 
 /// Dit quand GitHub contrôle ce projet avec une autre version que ce programme.
 pub fn version_fixee(racine: &Path) -> Option<String> {
     let ici = env!("CARGO_PKG_VERSION");
-    let nombres = |v: &str| v.split('.').map(|x| x.parse().unwrap_or(0)).collect::<Vec<u32>>();
-    let texte = lire_texte(&racine.join(CONTROLE_GITHUB)).ok()?;
-    let fixees = texte.split("/memoire-ia/v").skip(1).filter_map(|x| x.split('/').next()).filter(|v| v.split('.').count() == 3 && v.chars().all(|c| c.is_ascii_digit() || c == '.'));
-    let autre = fixees.into_iter().find(|v| nombres(v) != nombres(ici))?;
-    Some(if nombres(autre) < nombres(ici) {
-        f!("GitHub contrôle ce projet avec la version {autre}, et ce programme est la {ici}. Remplace v{autre} par v{ici} partout dans ce fichier", "GitHub checks this project with version {autre}, and this program is {ici}. Replace v{autre} with v{ici} everywhere in this file")
+    let autre = autre_version(racine)?;
+    Some(if nombres_de(&autre) < nombres_de(ici) {
+        f!("GitHub contrôle ce projet avec la version {autre}, et ce programme est la {ici}. Lance « memoire mettre-a-jour »", "GitHub checks this project with version {autre}, and this program is {ici}. Run “memoire upgrade”")
     } else {
         f!("ce projet suit la version {autre}, et ce programme est la {ici}, plus ancienne : réinstalle-le", "this project follows version {autre}, and this program is {ici}, older: install it again")
     })
@@ -124,4 +182,19 @@ pub fn manques(racine: &Path) -> Vec<(&'static str, &'static str)> {
         sortie.push((".codex/hooks.json", t!("le contrôle de fin de réponse n'est pas branché", "the end-of-answer check is not connected")));
     }
     sortie
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn les_regles_de_cette_version_seront_reconnues_par_les_suivantes() {
+        let regles = [("fr", MODELE[1].1, "## Mémoire"), ("en", MODELE_ANGLAIS[0].1, "## Memory"), ("fr-couche", REGLES_COUCHE, TITRES_COUCHE[0]), ("en-couche", REGLES_COUCHE_ANGLAISES, TITRES_COUCHE[1])];
+        for (nom, texte, titre) in regles {
+            let (a, b) = partie(texte, titre).unwrap();
+            let ligne = format!("{} {nom} {}", env!("CARGO_PKG_VERSION"), empreinte(&texte[a..b]));
+            assert!(REGLES_POSEES.lines().any(|l| l == ligne), "à mettre dans src/regles-posees.txt, à la place de la ligne de la même version : {ligne}");
+        }
+    }
 }

@@ -32,6 +32,7 @@ demarrage = 8000  # above this, "examine" reports what the rules make an AI read
 
 [controles]
 liens_casses = "erreur"  # broken links; or "avertissement" (warning), for an existing Obsidian vault
+# documents = false  # stop listing the related texts after a new rule or decision
 # absentes = ["contract", "private/"]  # notes kept elsewhere on purpose: citing them is not an error
 
 # sens: the common type whose rules it follows. validation = "humain": the AI proposes, a human approves. "ia": the AI writes alone.
