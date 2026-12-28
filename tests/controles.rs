@@ -246,7 +246,7 @@ fn structure(readme: &str) -> Vec<String> {
             let mut liens: Vec<String> = ligne.split("](").skip(1).filter_map(|l| l.split(')').next())
                 .chain(ligne.split("href=\"").skip(1).filter_map(|l| l.split('"').next()))
                 .filter(|l| !l.starts_with('#') && !l.starts_with("README"))
-                .map(|l| l.replace("feedback.md", "retour.md").replace("CONTRIBUTING.fr.md", "CONTRIBUTING.md").replace("deed.en", "deed.fr")).collect();
+                .map(|l| l.replace("feedback.md", "retour.md").replace("CONTRIBUTING.fr.md", "CONTRIBUTING.md").replace("mesures/README.fr.md", "mesures/README.md").replace("deed.en", "deed.fr")).collect();
             liens.sort();
             sortie.extend(liens);
         }
