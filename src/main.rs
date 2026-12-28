@@ -291,7 +291,7 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
                 *s = format!("[{}] {}{}\n", p.nom, p.ou(), if acces.is_empty() { acces } else { format!(" · {acces}") });
             }
             match commande {
-                "chercher" => chercher(mem, d, s)?,
+                "chercher" => chercher(mem, projet.map(|p| (&depart, p.nom.as_str())), d, s)?,
                 "ou" => ou(mem, d, s)?,
                 "themes" => themes(mem, d, s)?,
                 "projets" => projets(mem, d, s)?,
@@ -370,7 +370,8 @@ fn ou_rien(date: Option<chrono::NaiveDate>, sinon: &str) -> String {
     date.map_or(sinon.into(), |x| x.to_string())
 }
 
-fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
+/// `depuis` : la couche d'où l'on cherche dans un seul de ses projets, et le nom de ce projet.
+fn chercher(mem: &Memoire, depuis: Option<(&Memoire, &str)>, d: &Demande, s: &mut String) -> Resultat<()> {
     let demande = d.mots.join(" ");
     let limite = d.max(mem.config.budget("resultats"));
     let ici = mem.chercher(&demande, limite, d.a("tout"), d.option("type"))?;
@@ -389,10 +390,21 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     if relies.is_empty() {
         type_connu(mem, d)?;
         let mut lignes = nommes;
+        let (vide, faible) = (ici.total == 0 && ici.entendues.is_empty(), ici.faible || ici.total == 0);
         let paquet = montrer_reponse(mem, None, &demande, ici, bref, &mut lignes)?;
-        if !d.a("json") {
-            lignes.extend(deja_ailleurs(mem, d, &demande)?);
+        // Dans un seul projet choisi exprès, les autres n'aident que si lui ne répond pas.
+        let ailleurs = match depuis {
+            _ if d.a("json") => vec![],
+            Some((couche, nom)) if faible => deja_ailleurs(couche, nom, d, &demande)?,
+            Some(_) => vec![],
+            None => deja_ailleurs(mem, "", d, &demande)?,
+        };
+        if vide && !ailleurs.is_empty() {
+            // Un autre projet répond : « n'existe nulle part » serait faux, et ferait croire à un échec.
+            lignes.retain(|l| [avec_tout(), autre_type(), dehors()].iter().any(|x| l.starts_with(x)));
+            lignes.push(t!("Rien dans ce projet.", "Nothing in this project.").into());
         }
+        lignes.extend(ailleurs);
         montrer(s, d, json!({ mem.config.nom.as_str(): paquet }), lignes.join("\n"));
         return Ok(());
     }
@@ -468,13 +480,13 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 
 /// Depuis une couche, le même sujet est peut-être déjà réglé dans un projet relié : on le dit sans attendre `--projets`.
 /// La meilleure note de trois projets au plus, et seulement si elle réunit l'essentiel de la demande.
-fn deja_ailleurs(mem: &Memoire, d: &Demande, demande: &str) -> Resultat<Vec<String>> {
+fn deja_ailleurs(mem: &Memoire, sauf: &str, d: &Demande, demande: &str) -> Resultat<Vec<String>> {
     if mem.projets()?.is_empty() {
         return Ok(vec![]);
     }
     let voulus = termes(demande);
     let mut trouvees = vec![];
-    for p in projets_du_theme(mem, "")? {
+    for p in projets_du_theme(mem, "")?.into_iter().filter(|p| p.nom != sauf) {
         // Un projet illisible ou sans copie locale est annoncé par `--projets` et par `verifier`.
         let Ok(Some(autre)) = p.local() else { continue };
         let r = autre.chercher(demande, 1, false, d.option("type"))?;

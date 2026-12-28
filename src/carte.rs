@@ -28,6 +28,8 @@ struct Entree {
     fichiers: BTreeSet<usize>,
     /// Imports qui visent ce projet, mais dont le fichier n'a pas été retrouvé.
     perdus: BTreeSet<String>,
+    /// Dossiers des paquets que visent ces imports perdus.
+    paquets_perdus: BTreeSet<String>,
     /// Lignes d'import : un nom qui s'y trouve n'est pas encore employé.
     lignes: BTreeSet<usize>,
 }
@@ -369,6 +371,7 @@ fn entrees(racine: &Path, a: &Annuaire, f: &Fichier) -> Entree {
             e.fichiers.extend(JS.captures_iter(texte).filter_map(|c| js(&c[2])));
             e.fichiers.extend(JS_NU.captures_iter(texte).filter_map(|c| js(&c[1])));
             e.perdus.extend(JS.captures_iter(texte).map(|c| c[2].to_string()).chain(JS_NU.captures_iter(texte).map(|c| c[1].to_string())).filter(|x| perdu(x)));
+            e.paquets_perdus = e.perdus.iter().filter_map(|x| a.paquets.iter().find(|p| p.derriere(x).is_some())).map(|p| p.dossier.clone()).collect();
         }
         Some(Langage::Rust) => {
             for c in RS_MOD.captures_iter(texte) {
@@ -626,7 +629,14 @@ impl Carte {
         if surs.is_empty() && doutes.is_empty() {
             l.push(t!("Aucune utilisation trouvée. Un appel construit pendant l'exécution ne se voit pas.", "No use found. A call built at run time cannot be seen.").into());
         }
-        let perdus: BTreeSet<&str> = self.entrees.iter().flat_map(|e| &e.perdus).map(String::as_str).collect();
+        // Seulement ceux qui pourraient viser ce fichier : son nom, son dossier, ou son paquet.
+        let chemin = &self.fichiers[i].chemin;
+        let racine = |x: &str| x.rsplit('/').next().unwrap().split('.').next().unwrap().to_string();
+        let noms = [racine(chemin), racine(parent(chemin))];
+        let perdus: BTreeSet<&str> = self.entrees.iter().flat_map(|e| {
+            let paquet = e.paquets_perdus.iter().any(|d| chemin.starts_with(&format!("{d}/")));
+            e.perdus.iter().filter(move |x| paquet && !x.starts_with('.')).chain(e.perdus.iter().filter(|x| noms.contains(&racine(x))))
+        }).map(String::as_str).collect();
         if self.fichiers[i].langage == Some(Langage::JavaScript) && !perdus.is_empty() {
             l.push(f!("⚠ Liste peut-être incomplète : {} imports du projet n'ont pas été retrouvés, dont {}.", "⚠ The list may be incomplete: {} imports of the project were not found, such as {}.", perdus.len(), perdus.iter().take(3).copied().collect::<Vec<_>>().join(", ")));
         }

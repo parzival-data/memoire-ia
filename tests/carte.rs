@@ -118,6 +118,7 @@ fn les_paquets_d_un_meme_depot() {
     dit(&e, &["code", "vide"], &["apps/site/ecran.tsx (Ecran)"], &[]);
     e.ecrire("p/apps/site/autre.ts", "import { x } from \"@atelier/prix/absent\";\nimport { y } from \"react\";\nimport { z } from \"@radix/menu\";\nx(y, z);\n");
     dit(&e, &["code", "TAUX"], &["1 imports du projet n'ont pas été retrouvés, dont @atelier/prix/absent"], &[]);
+    dit(&e, &["code", "vide"], &[], &["incomplète"]);
 }
 
 #[test]

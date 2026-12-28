@@ -203,6 +203,10 @@ fn une_recherche_dans_la_couche_dit_ce_qui_est_deja_regle_ailleurs() {
     e.note("mere/notes/relance-mail", "resume: Le mail du matin manque parfois.\n", "Il faudrait une relance.");
     let dit = e.lancer("mere", &["chercher", "relance", "secours"]).1;
     assert!(dit.contains("Dans d'autres projets") && dit.contains("- graphisme:relance (réservé à ana) : Une relance de secours"), "{dit}");
+    // Un seul projet choisi : les autres ne sont montrés que s'il ne répond pas, et sans annoncer un échec.
+    let dit = e.lancer("mere", &["--projet", "entreprise", "chercher", "relance", "secours"]).1;
+    assert!(dit.contains("Rien dans ce projet.") && dit.contains("- graphisme:relance") && !dit.contains("nulle part") && !dit.contains("Rien trouvé"), "{dit}");
+    assert!(!e.lancer("mere", &["--projet", "graphisme", "chercher", "relance", "secours"]).1.contains("autres projets"));
     // Rien d'inutile : ni un mot sur deux, ni un projet seul, ni ce qui se trouve au-dessus.
     assert!(!e.lancer("mere", &["chercher", "secours", "inondation"]).1.contains("Dans d'autres projets"));
     assert!(!e.lancer("entreprise", &["chercher", "relance", "secours"]).1.contains("graphisme"));
