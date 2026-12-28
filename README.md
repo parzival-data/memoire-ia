@@ -102,7 +102,7 @@ Tu parles à ton IA comme d'habitude. C'est elle qui lance les commandes :
 | --- | --- |
 | Trouver | `memoire chercher tentes euros` |
 | Voir le statut et les liens d'une note | `memoire fiche budget` |
-| Lire une seule section | `memoire lire <note>#<section>` |
+| Lire une seule section | `memoire lire lieux#parc` |
 | Savoir quoi relire après un changement | `memoire impact tarifs.csv` |
 | Contrôler ce qui vient d'être écrit | `memoire fin`, automatique à chaque réponse |
 
