@@ -220,6 +220,23 @@ impl Config {
 
     /// Donne à une note sans type celui de son dossier. Son fichier ne change pas.
     pub fn ranger(&self, n: &mut Note) {
+        self.typer(n);
+        // Le texte ne donne un statut qu'à une fiche rangée dans un dossier de décisions, ou lue du dehors : ailleurs, l'en-tête fait foi.
+        let fiche = (n.type_du_dossier || self.dehors) && self.sens_genre(n) == "decision";
+        if fiche && n.champs.texte("statut").is_empty() {
+            let mot = sans_accents(n.statut_dit.split(|c: char| !c.is_alphanumeric()).next().unwrap_or(""));
+            let sens = self.mots.statut(&n.genre(), &mot).or_else(|| crate::objet::STATUTS_ANGLAIS.iter().find(|x| x.0 == mot).map(|x| x.1));
+            n.sens = sens.unwrap_or("").to_string();
+        }
+        if n.sens.is_empty() || !fiche {
+            n.statut_dit.clear();
+        }
+        if !fiche {
+            n.date_dite = None;
+        }
+    }
+
+    fn typer(&self, n: &mut Note) {
         if self.dossiers_types.is_empty() || !n.champs.texte("type").is_empty() {
             return;
         }
@@ -1301,9 +1318,9 @@ impl Memoire {
                 dire(true, ici, "marquée valide sans valide_par".into());
             }
             let valide = n.champs.texte("texte_valide");
-            if statut == "valide" && valide.is_empty() {
+            if statut == "valide" && valide.is_empty() && n.statut_dit.is_empty() {
                 dire(false, ici, "validée sans empreinte du texte : à faire valider de nouveau par « memoire valider »".into());
-            } else if statut == "valide" && valide != n.empreinte_validee() {
+            } else if statut == "valide" && !valide.is_empty() && valide != n.empreinte_validee() {
                 dire(true, ici, "modifiée après sa validation : rétablis le texte, ou remets « statut: propose »".into());
             }
             if !par.is_empty() && !self.config.validateurs.is_empty() && !self.config.validateurs.contains(&par) {

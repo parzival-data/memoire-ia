@@ -382,6 +382,9 @@ pub struct Relation {
     pub cibles: Vec<String>,
 }
 
+/// « Status: Accepted », « - **Date** : 2024-02-03 », en tête d'une fiche.
+static TETE_DITE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^[\s*_-]*(statut|status|date)[\s*_]*:[\s*_]*(\w.*)$").unwrap());
+
 /// Une ligne qui dit cette note remplacée par une autre, ou l'inverse.
 pub struct Dit {
     pub remplacee: bool,
@@ -471,6 +474,9 @@ pub struct Note {
     pub actuelles: (Vec<String>, bool),
     /// Pour une note, les remplacements que dit son texte, avant de savoir vers quelles notes ils mènent.
     pub dits: Vec<Dit>,
+    /// Le statut et la date d'une fiche de décision qui les écrit dans son texte : « ## Status », « Accepted », « Date: 2024-02-03 ».
+    pub statut_dit: String,
+    pub date_dite: Option<NaiveDate>,
     /// Vrai si une ligne de statut du texte la dit proposée ou refusée.
     pub en_attente: bool,
     /// Vrai si seul un texte la dit remplacée, sans que son en-tête le déclare.
@@ -494,7 +500,8 @@ impl Note {
     }
     /// Le statut tel que le projet l'écrit.
     pub fn mot_statut(&self) -> String {
-        if self.est_objet() { self.sens.clone() } else { self.champs.texte("statut") }
+        let ecrit = if self.est_objet() { String::new() } else { self.champs.texte("statut") };
+        if self.est_objet() || ecrit.is_empty() && !self.statut_dit.is_empty() { self.sens.clone() } else { ecrit }
     }
     /// Plus rien à y revérifier.
     pub fn finie(&self) -> bool {
@@ -508,7 +515,7 @@ impl Note {
         if s.is_empty() { self.champs.liste("tags") } else { s }
     }
     pub fn maj(&self) -> Option<NaiveDate> {
-        self.champs.date("maj")
+        self.champs.date("maj").or(self.date_dite)
     }
     pub fn vue(&self) -> Option<NaiveDate> {
         self.maj().max(self.champs.date("verifie"))
@@ -550,6 +557,8 @@ impl Note {
             actuelles: (vec![], false),
             dits: vec![],
             en_attente: false,
+            statut_dit: String::new(),
+            date_dite: None,
             remplacee_dite: false,
             type_du_dossier: false,
             sans_objets: None,
@@ -730,6 +739,7 @@ impl Note {
         let statut_ecrit = ["statut", "status"].map(|c| champs.texte(c)).into_iter().find(|x| !x.is_empty()).unwrap_or_default();
         let mut dits: Vec<Dit> = Dit::lire(&statut_ecrit, true).into_iter().collect();
         let mut en_attente = pas_adoptee(&statut_ecrit);
+        let (mut statut_dit, mut date_dite) = (String::new(), None);
         let (mut h1, mut ligne_h1, mut premier, mut dans_code) = (String::new(), 0, "", "");
         for (i, ligne) in lignes.iter().enumerate().skip(corps) {
             let nue = ligne.trim_start();
@@ -759,6 +769,16 @@ impl Note {
             }
             let en_statut = sections.last().is_some_and(|s| ["statut", "status"].contains(&sans_accents(&s.titre).as_str()));
             dits.extend(Dit::lire(ligne, en_statut));
+            if (sections.is_empty() || en_statut) && ligne.len() < 200 && let Some(c) = TETE_DITE.captures(nue) {
+                if c.get(1).is_some_and(|m| m.as_str().to_lowercase().starts_with("date")) {
+                    date_dite = date_dite.or(date_en_tete(&c[2]).map(|x| x.0));
+                } else if statut_dit.is_empty() && c.get(1).is_some() {
+                    statut_dit = c[2].to_string();
+                }
+            }
+            if en_statut && statut_dit.is_empty() && nue.starts_with(|c: char| c.is_alphanumeric() || c == '*') {
+                statut_dit = nue.trim_start_matches('*').to_string();
+            }
             en_attente |= en_statut && pas_adoptee(ligne) || ligne.len() < 60 && sans_accents(ligne).trim_start_matches(['*', '_', '-', ' ', '>']).strip_prefix("stat").and_then(|x| x.split_once(':')).is_some_and(|x| ["ut", "us"].contains(&x.0.trim_matches(['*', ' '])) && pas_adoptee(x.1));
             if ligne.contains("[[") {
                 let texte = HORS_TEXTE.replace_all(ligne, "");
@@ -831,6 +851,6 @@ impl Note {
         let genre = ou("type", "type");
         let sens = mots.statut(if genre.is_empty() { "note" } else { &genre }, &statut).map_or(statut, str::to_string);
         let taille = tokens(&texte);
-        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, titres_vises, relations, sens, taille, texte, ligne: 0, entree: false, remplacement_dit: String::new(), remplace_autre: false, actuelles: (vec![], false), dits, en_attente, remplacee_dite: false, type_du_dossier: false, sans_objets: None, objets: vec![] }
+        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, titres_vises, relations, sens, taille, texte, ligne: 0, entree: false, remplacement_dit: String::new(), remplace_autre: false, actuelles: (vec![], false), dits, en_attente, statut_dit, date_dite, remplacee_dite: false, type_du_dossier: false, sans_objets: None, objets: vec![] }
     }
 }

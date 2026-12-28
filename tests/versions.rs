@@ -107,9 +107,9 @@ fn une_ligne_donne_son_type_a_un_dossier() {
     let reglage = e.lire("p/memoire.toml");
     e.ecrire("p/memoire.toml", &format!("{reglage}\n[dossiers]\nignores = []\n\n[dossiers.types]\n\"docs/adr\" = \"decision\"\n"));
     e.ecrire("p/docs/adr/lisez.md", "---\ntype: note\n---\n# Lisez\n\nMode d'emploi.\n");
-    assert!(dit(&["fiche", "0004-use-sqlite"]).contains("decision · sans statut"), "{}", dit(&["fiche", "0004-use-sqlite"]));
+    assert!(dit(&["fiche", "0004-use-sqlite"]).contains("decision · valide"), "{}", dit(&["fiche", "0004-use-sqlite"]));
     assert!(dit(&["fiche", "lisez"]).contains("note · sans statut"));
-    assert_eq!(dit(&["liste", "--type", "decision"]).matches(" [decision]").count(), 5, "{}", dit(&["liste", "--type", "decision"]));
+    assert_eq!(dit(&["liste", "--type", "decision"]).matches(" [decision · valide]").count(), 4, "{}", dit(&["liste", "--type", "decision"]));
     assert!(dit(&["verifier"]).contains(" 0 erreur(s)"), "{}", dit(&["verifier"]));
     assert!(dit(&["examiner"]).contains("Rien à déclarer"), "{}", dit(&["examiner"]));
     // Une validation humaine tient, et une décision marquée à la main se voit.

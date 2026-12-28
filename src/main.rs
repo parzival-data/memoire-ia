@@ -253,13 +253,15 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let demande = d.mots.join(" ");
     let limite = d.max(mem.config.budget("resultats"));
     let ici = mem.chercher(&demande, limite, d.a("tout"), d.option("type"))?;
+    // « --max » demande le détail : la réponse courte ne vaut que par défaut.
+    let bref = if d.a("max") { 0 } else { mem.config.budget("reponse") };
     let theme = d.option("theme");
     let relies = if d.a("projets") || !theme.is_empty() { projets_du_theme(mem, theme)? } else { vec![] };
     let mut paquets = serde_json::Map::new();
     if relies.is_empty() {
         type_connu(mem, d)?;
         let mut lignes = vec![];
-        let paquet = montrer_reponse(mem, None, &demande, ici, &mut lignes)?;
+        let paquet = montrer_reponse(mem, None, &demande, ici, bref, &mut lignes)?;
         montrer(s, d, json!({ mem.config.nom.as_str(): paquet }), lignes.join("\n"));
         return Ok(());
     }
@@ -283,6 +285,7 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     }
     let mut lignes: Vec<String> = absents.unwrap_or_default().iter().map(|m| format!("« {m} » n'existe nulle part.")).collect();
     let faible = reponses.iter().filter_map(|x| x.2.as_ref()).all(|x| x.1.faible);
+    let part = bref.div_ceil(reponses.iter().filter_map(|x| x.2.as_ref()).filter(|x| x.1.total > 0).count().max(1));
     let (mut vides, mut loin) = (vec![], vec![]);
     for (nom, projet, r) in reponses {
         let paquet = match r {
@@ -295,7 +298,7 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
             Some((autre, r)) => {
                 let mut siennes = vec![];
                 let vide = r.total == 0;
-                let paquet = montrer_reponse(autre, projet, &demande, r, &mut siennes)?;
+                let paquet = montrer_reponse(autre, projet, &demande, r, part, &mut siennes)?;
                 if vide {
                     lignes.extend(siennes.into_iter().filter(|l| [AVEC_TOUT, AUTRE_TYPE, DEHORS].iter().any(|d| l.starts_with(d))).map(|l| format!("[{nom}] {l}")));
                     vides.push(nom);
@@ -305,7 +308,7 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
                     } else if autre.config.dehors {
                         lignes.push(format!("[{nom}] {PRIVE}"));
                     }
-                    lignes.extend(siennes.into_iter().filter(|l| !["« ", FAIBLE, SUJETS].iter().any(|d| l.starts_with(d))));
+                    lignes.extend(siennes.into_iter().filter(|l| !["« ", "Résultat faible", SUJETS].iter().any(|d| l.starts_with(d))));
                 }
                 paquet
             }
@@ -336,7 +339,7 @@ const FAIBLE: &str = "Résultat faible : aucune note ne réunit l'essentiel de l
 const SUJETS: &str = "Sujets de ce projet : ";
 const REFORMULER: &str = "Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais.";
 
-fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Reponse, lignes: &mut Vec<String>) -> Resultat<Value> {
+fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Reponse, bref: usize, lignes: &mut Vec<String>) -> Resultat<Value> {
     let (tete, base) = projet.map_or((String::new(), String::new()), |p| (format!("{p}:"), format!("{}/", affiche(&mem.racine))));
     let mut donnees = vec![];
     for (mot, proches) in &r.absents {
@@ -365,33 +368,41 @@ fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Repons
         lignes.push(format!("{AVEC_TOUT}« {} » ({}) : {alerte}", court(&n.titre, 80), n.id));
         remplacees.push(json!({"id": n.id, "alerte": alerte}));
     }
+    let mut montres = 0;
     for x in &r.resultats {
         let n = &mem.notes[x.note];
+        let avant = lignes.len();
         // Hors de son projet, un mot ne suffit pas : on ajoute son sens commun.
         let etiquette = if projet.is_some() { mem.config.etiquette_commune(n) } else { n.etiquette() };
         let alertes = mem.alertes(n, date_du_jour())?;
         let e = if etiquette.is_empty() { String::new() } else { format!(" [{etiquette}]") };
         let section = if x.section.is_empty() { String::new() } else { format!(" § {}", x.section) };
-        lignes.push(format!("{tete}{}{e} {base}{}:{}{section} (~{} tk)\n  {}", n.id, n.fichier(), x.ligne, n.taille, presentation(n, 120)));
+        lignes.push(format!("{tete}{}{e} {base}{}:{}{section} (~{} tk)\n  {}", n.id, n.fichier(), x.ligne, n.taille, presentation(n, if bref > 0 && montres > 0 { 80 } else { 120 })));
         lignes.extend(alertes.iter().map(|m| format!("  ⚠ {m}")));
-        if !x.extrait.is_empty() && !n.resume.contains(&x.extrait.chars().take(60).collect::<String>()) {
+        if (bref == 0 || montres == 0) && !x.extrait.is_empty() && !n.resume.contains(&x.extrait.chars().take(60).collect::<String>()) {
             lignes.push(format!("  > {}", x.extrait));
         }
-        if !x.aussi.is_empty() {
+        if bref == 0 && !x.aussi.is_empty() {
             lignes.push(format!("  aussi ligne {}", x.aussi.iter().map(|l| l.to_string()).collect::<Vec<_>>().join(", ")));
         }
+        // Le premier résultat se montre toujours. Un résultat entier ou rien : une alerte ne se perd pas.
+        if bref > 0 && montres > 0 && tokens(&lignes.join("\n")) > bref {
+            lignes.truncate(avant);
+            break;
+        }
+        montres += 1;
         donnees.push(json!({"id": n.id, "titre": n.titre, "etiquette": etiquette, "chemin": n.fichier(), "ligne": x.ligne,
             "section": x.section, "resume": n.resume, "extrait": x.extrait, "tokens": n.taille, "alertes": alertes, "aussi": x.aussi}));
     }
-    if r.total > r.resultats.len() {
-        lignes.push(format!("({} autres : précise la demande ou ajoute --max)", r.total - r.resultats.len()));
+    if r.total > montres {
+        lignes.push(if bref > 0 { format!("({} autres : --max 6)", r.total - montres) } else { format!("({} autres : précise la demande ou ajoute --max)", r.total - montres) });
     }
     if r.total == 0 {
         lignes.push(format!("Rien trouvé. {REFORMULER}"));
     } else if r.faible {
-        lignes.push(format!("{FAIBLE}{REFORMULER}"));
+        lignes.push(if bref > 0 { "Résultat faible : reformule avec d'autres mots avant de conclure.".into() } else { format!("{FAIBLE}{REFORMULER}") });
     }
-    if !r.sujets.is_empty() {
+    if !r.sujets.is_empty() && bref == 0 {
         lignes.push(format!("{SUJETS}{}", r.sujets.join(", ")));
     }
     let absents: serde_json::Map<String, Value> = r.absents.into_iter().map(|(k, v)| (k, json!(v))).collect();
@@ -1025,7 +1036,7 @@ const A_LA_MAIN: &str = "marquée valide, ou modifiée une fois validée, sans p
 
 /// Vrai si une note réservée à l'humain est devenue valide, ou a changé, sans que la commande `valider` l'ait enregistré.
 fn validee_a_la_main(mem: &Memoire, n: &Note, ancien: Option<&Note>) -> bool {
-    mem.config.genre(&n.genre()).is_some_and(|g| g.humain) && n.statut() == "valide" && n.champs.texte("texte_valide").is_empty()
+    mem.config.genre(&n.genre()).is_some_and(|g| g.humain) && n.statut() == "valide" && n.champs.texte("texte_valide").is_empty() && n.statut_dit.is_empty()
         && ancien.is_none_or(|a| a.statut() != "valide" || a.empreinte_validee() != n.empreinte_validee())
 }
 

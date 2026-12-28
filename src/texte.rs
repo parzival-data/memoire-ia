@@ -534,14 +534,18 @@ pub fn slug(texte: &str) -> String {
 pub fn date_en_tete(titre: &str) -> Option<(NaiveDate, String)> {
     static DEBUT: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| regex::Regex::new(
         r"^\W*(?:(\d{4})-(\d{2})-(\d{2})|(\d{1,2})(?:er)?[ /.](\d{1,2}|[a-z]{3,9}\.?)[ /.](\d{4}))(?:\D|$)").unwrap());
+    // « March 5, 2024 » : le mois passe après le jour.
+    static ANGLAIS: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| regex::Regex::new(
+        r"^(\W*)([a-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})\b").unwrap());
     let plat = espaces_simples(&sans_accents(titre));
+    let plat = ANGLAIS.replace(&plat, "$1$3 $2 $4").into_owned();
     let c = DEBUT.captures(&plat)?;
     let nombre = |i: usize| c.get(i).and_then(|m| m.as_str().parse::<u32>().ok());
     let (annee, mois, jour) = match nombre(1) {
         Some(a) => (a, nombre(2)?, nombre(3)?),
         None => (nombre(6)?, nombre(5).or_else(|| {
-            let mois = ["janv", "fevr", "mars", "avr", "mai", "juin", "juil", "aout", "sept", "oct", "nov", "dec"];
-            mois.iter().position(|m| c[5].starts_with(m)).map(|i| i as u32 + 1)
+            let mois = ["jan", "fev feb", "mar", "avr apr", "mai may", "juin jun", "juil jul", "aou aug", "sep", "oct", "nov", "dec"];
+            mois.iter().position(|m| m.split(' ').any(|m| c[5].starts_with(m))).map(|i| i as u32 + 1)
         })?, nombre(4)?),
     };
     let fin = c.get(3).or(c.get(6))?.end();

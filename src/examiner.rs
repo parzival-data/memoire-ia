@@ -1,7 +1,9 @@
 //! Regarde comment un projet existant écrit ses notes, et propose de quoi compléter `memoire.toml`. N'écrit rien.
 
-use crate::memoire::{archivee, Config, Memoire};
-use crate::note::Note;
+use crate::memoire::{archivee, normaliser, Config, Memoire};
+use crate::note::{lire_texte, Note};
+use regex::Regex;
+use std::sync::LazyLock;
 use crate::texte::*;
 use crate::vocabulaire::RELATIONS;
 use std::collections::{BTreeMap, BTreeSet};
@@ -119,7 +121,7 @@ fn marques_du_registre(note: &Note, prefixe: &str) -> Marques {
         if let Some(k) = k {
             colonne = Some(entete[k].clone());
         }
-        let Some(cellule) = c.get(k.unwrap_or(0)) else { continue };
+        let Some(cellule) = c.get(k.unwrap_or(0)).filter(|c| crate::objet::remplacante(c).is_none()) else { continue };
         if let Some(m) = cellule.chars().find(|c| est_marque(*c)) {
             *comptes.entry(m.to_string()).or_default() += 1;
         } else if k.is_some() && !cellule.is_empty() && cellule.chars().count() <= 25 {
@@ -252,6 +254,32 @@ fn registre(mem: &Memoire, genre: &str, membres: &[(String, usize)], fichier: &s
     l.join("\n")
 }
 
+/// Ce qu'une IA lit à chaque conversation : les règles, et les fichiers qu'elles demandent d'ouvrir.
+fn poids_au_depart(mem: &Memoire) -> Option<String> {
+    static CITE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\w./-]+\.md\b").unwrap());
+    static LIRE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(lis|lire|relis|ouvre|commence|demarrage|read|start|open|first)\b|(^|\s)@").unwrap());
+    let mut lus: Vec<(String, usize)> = vec![];
+    for regles in ["AGENTS.md", "CLAUDE.md"] {
+        let Ok(texte) = lire_texte(&mem.racine.join(regles)) else { continue };
+        lus.push((regles.into(), tokens(&texte)));
+        for ligne in texte.split('\n').filter(|l| LIRE.is_match(&sans_accents(l))) {
+            for m in CITE.find_iter(ligne) {
+                let nom = normaliser(m.as_str());
+                if !lus.iter().any(|x| x.0 == nom) && let Ok(t) = lire_texte(&mem.racine.join(&nom)) {
+                    lus.push((nom, tokens(&t)));
+                }
+            }
+        }
+    }
+    let total: usize = lus.iter().map(|x| x.1).sum();
+    if total < 5000 {
+        return None;
+    }
+    lus.sort_by_key(|x| std::cmp::Reverse(x.1));
+    let noms: Vec<String> = lus.iter().take(4).map(|(n, k)| format!("{n} ~{k} tk")).collect();
+    Some(format!("Au démarrage, les règles et ce qu'elles semblent faire lire pèsent ~{total} tk : {}. Une IA les relit à chaque conversation : garde l'essentiel, et mets le détail dans des notes lues à la demande.", noms.join(", ")))
+}
+
 pub fn examiner(mem: &Memoire) -> String {
     let notes: Vec<&Note> = mem.notes.iter().filter(|n| !n.est_objet() && !mem.est_journal(n)).collect();
     let sans = |f: &dyn Fn(&Note) -> bool| notes.iter().filter(|n| f(n)).count();
@@ -263,6 +291,7 @@ pub fn examiner(mem: &Memoire) -> String {
     if lourdes > 0 {
         l.push(format!("{lourdes} notes dépassent le budget de lecture : les découper aide plus que tout le reste."));
     }
+    l.extend(poids_au_depart(mem));
     let mots = &mem.config.mots;
     let (mut statuts, mut relations, mut champs) = (BTreeMap::new(), BTreeMap::new(), BTreeMap::new());
     let mut suivis: BTreeMap<String, (usize, usize)> = BTreeMap::new();

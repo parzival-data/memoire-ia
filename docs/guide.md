@@ -2,7 +2,7 @@
 
 Tout ce que `memoire` sait faire dans un projet. Pour une première visite, commence par la [présentation](../README.fr.md). Pour relier plusieurs projets, vois [Relier des projets](relier-des-projets.md).
 
-**Sommaire :** [les notes](#les-notes) · [registres en tableau](#les-registres-en-tableau) · [journal en un fichier](#un-journal-en-un-seul-fichier) · [remplacements](#un-remplacement-écrit-dans-une-note) · [typer un dossier](#dire-ce-que-contient-un-dossier) · [ses mots](#garder-les-mots-du-projet) · [chiffres et preuves](#comparer-les-chiffres-à-leurs-preuves) · [projet existant](#dans-un-projet-existant) · [changer de version](#passer-un-projet-à-une-version-plus-récente) · [commandes](#toutes-les-commandes) · [limites](#limites-connues)
+**Sommaire :** [les notes](#les-notes) · [registres en tableau](#les-registres-en-tableau) · [journal en un fichier](#un-journal-en-un-seul-fichier) · [fiches de décision](#des-fiches-de-décision-déjà-écrites) · [remplacements](#un-remplacement-écrit-dans-une-note) · [typer un dossier](#dire-ce-que-contient-un-dossier) · [ses mots](#garder-les-mots-du-projet) · [réponses courtes](#des-réponses-plus-courtes) · [chiffres et preuves](#comparer-les-chiffres-à-leurs-preuves) · [projet existant](#dans-un-projet-existant) · [changer de version](#passer-un-projet-à-une-version-plus-récente) · [commandes](#toutes-les-commandes) · [limites](#limites-connues)
 
 ## Les notes
 
@@ -126,6 +126,10 @@ L'entrée remplacée sort de la recherche, sans toucher à son texte. Écris `Re
 
 Le même journal en anglais se lit aussi : `Status: Proposed`, `Supersedes: [[...]]`, « Supersedes the decision of 2026-01-02 ».
 
+## Des fiches de décision déjà écrites
+
+Dans un dossier déclaré `"docs/adr" = "decision"`, une fiche sans en-tête garde son statut et sa date écrits dans le texte : `## Status` suivi de `Accepted`, ou `Status: Accepted` et `Date: 2024-02-03`. Dans un tableau, une colonne de statut qui dit `Superseded by DEC-5` ou `Remplacée par D-012` compte comme remplacée.
+
 ## Un remplacement écrit dans une note
 
 Entre deux notes, une ligne qui commence par « Remplace [[ancienne]] », « Remplacée par [[nouvelle]] », « Supersedes » ou « Superseded by » suffit, avec un lien Obsidian ou Markdown. Les dossiers de décisions au format ADR marchent donc sans retouche, et « Superseded by ADR-0004 » mène au fichier numéro 4 du même dossier. L'ancienne sort alors de la recherche. Si son en-tête déclare un autre statut, il garde le dernier mot et `verifier` signale le désaccord. Une note encore proposée ne remplace rien. Une étape de liste comme « - Remplace [[le filtre]] » est lue comme une consigne, pas comme un remplacement.
@@ -163,6 +167,10 @@ modifie = "maj"
 Les notes ne changent pas, et les commandes affichent les mots du projet. Les autres projets n'en lisent que le sens : l'arbre mère montre `choix (decision) · en relecture (propose)`. C'est ce qui permet de relier deux projets qui ne parlent pas pareil. `memoire examiner` lit un projet existant et propose ces blocs, sans rien écrire.
 
 Un mot rattaché au mauvais sens fausserait les contrôles sans bruit. Les sens communs ne peuvent donc pas être redéfinis, et `memoire fin` montre à l'humain tout changement de sens ou de validation. Pour un projet neuf, prends les mots de l'outil.
+
+## Des réponses plus courtes
+
+Une recherche rend jusqu'à 6 résultats avec un extrait. Pour un projet où chaque token compte, écris `reponse = 220` sous `[budgets]` de `memoire.toml` : la recherche s'arrête à ce nombre de tokens estimés. Le premier résultat et les alertes de ceux qui sont montrés restent entiers. `--max 6` redonne le détail. Garde la réponse normale pour un projet sérieux : l'IA y voit plus de notes d'un coup.
 
 ## Comparer les chiffres à leurs preuves
 

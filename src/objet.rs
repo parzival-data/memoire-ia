@@ -21,7 +21,7 @@ static DEPASSEE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\W*\*\*[^*]*\b
 static ANCRE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[([^\]]+)\]\(#([^)\s]+)\)").unwrap());
 /// Les noms de champs anglais, à côté de ceux du projet.
 const CHAMPS_ANGLAIS: [(&str, &str); 5] = [("status", "statut"), ("supersedes", "remplace"), ("replaces", "remplace"), ("superseded_by", "remplacee_par"), ("replaced_by", "remplacee_par")];
-const STATUTS_ANGLAIS: [(&str, &str); 6] = [("accepted", "valide"), ("approved", "valide"), ("proposed", "propose"), ("draft", "propose"), ("rejected", "refuse"), ("deprecated", "clos")];
+pub const STATUTS_ANGLAIS: [(&str, &str); 6] = [("accepted", "valide"), ("approved", "valide"), ("proposed", "propose"), ("draft", "propose"), ("rejected", "refuse"), ("deprecated", "clos")];
 /// Ajouté à la cible d'un remplacement partiel qui ne nomme pas de section.
 pub const EN_PARTIE: &str = "en partie";
 
@@ -226,12 +226,16 @@ impl Regle {
         let Some(cellule) = colonne.and_then(|i| cellules.get(i)) else {
             return String::new();
         };
-        if self.statuts.is_empty() {
-            let mot = sans_accents(cellule);
-            return STATUTS.iter().find(|s| **s == mot).map_or(String::new(), |s| s.to_string());
-        }
-        self.statuts.iter().find(|x| cellule.contains(&x.0)).map_or(String::new(), |x| x.1.clone())
+        let mot = sans_accents(cellule);
+        let declare = if self.statuts.is_empty() { STATUTS.iter().find(|s| **s == mot).map(|s| s.to_string()) } else { self.statuts.iter().find(|x| cellule.contains(&x.0)).map(|x| x.1.clone()) };
+        declare.or_else(|| remplacante(cellule).map(|_| "remplace".into())).unwrap_or_default()
     }
+}
+
+/// Ce que nomme « Superseded by DEC-5 » ou « Remplacée par D-012 » dans une colonne de statut.
+pub fn remplacante(cellule: &str) -> Option<String> {
+    static PAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^\W*(?:superseded|replaced|remplac[ée]e?) (?:by|par) +(.+)$").unwrap());
+    PAR.captures(cellule).map(|c| sans_mise_en_forme(c[1].trim()))
 }
 
 /// Cellules d'une ligne de tableau. Un `|` échappé, dans un lien `[[a|b]]`, une formule `$|x|$` ou du code ne sépare rien.
@@ -325,13 +329,16 @@ fn lignes_de_tableau(note: &mut Note, regles: &[&Regle]) -> Vec<Note> {
         };
         // Sans colonne déclarée pour le titre, la cellule la plus longue est la plus parlante.
         let titre = noms.iter().position(|n| *n == regle.titre).and_then(|k| siennes.get(k))
-            .or_else(|| siennes.iter().skip(1).max_by_key(|c| c.chars().count())).cloned().unwrap_or_default();
+            .or_else(|| siennes.iter().skip(1).filter(|c| remplacante(c).is_none()).max_by_key(|c| c.chars().count())).cloned().unwrap_or_default();
         let mut champs = vec![("type".to_string(), Valeur::Texte(regle.genre.clone())),
                               ("statut".to_string(), Valeur::Texte(regle.lire_statut(noms, &siennes)))];
         for (nom, c) in noms.iter().zip(&siennes).skip(1) {
             if !champs.iter().any(|x| x.0 == *nom) {
                 champs.push((nom.clone(), Valeur::Texte(c.clone())));
             }
+        }
+        if let Some(par) = siennes.iter().skip(1).find_map(|c| remplacante(c)).filter(|_| !champs.iter().any(|x| x.0 == "remplacee_par") && matches!(&champs[1].1, Valeur::Texte(s) if s == "remplace")) {
+            champs.push(("remplacee_par".into(), Valeur::Texte(par)));
         }
         sortie.push(Note::objet(id, &note.chemin, i + 1, ligne, titre, Champs(champs)));
     }
