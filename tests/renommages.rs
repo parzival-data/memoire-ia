@@ -103,3 +103,51 @@ fn une_preuve_entiere_modifiee_et_un_titre_disparu_se_signalent() {
     let (_, dit) = e.lancer("p", &["verifier"]);
     assert!(dit.contains("[[calcul#Ancien titre]]") && !dit.contains("#Historique") && !dit.contains("#repere") && !dit.contains("#ici"), "{dit}");
 }
+
+#[test]
+fn les_liens_suivent_une_note_qui_change_de_dossier() {
+    let e = Essai::nouveau("deplacee");
+    e.projet("p", &["moi"], &[]);
+    e.note("p/docs/base", "", "Le socle.");
+    e.note("p/docs/page", "", "Voir [base](base.md), [image](img/plan.png) et [site](https://example.com/base.md).");
+    e.ecrire("p/docs/img/plan.png", "plan");
+    e.note("p/notes/x/lien", "", "Voir [docs/page.md](../../docs/page.md) et [page](../../notes/../docs/page.md).");
+    e.commit("p");
+    e.fin("p");
+    e.commit("p");
+    renommer(&e, "p/docs/page.md", "p/docs/produit/page.md");
+    let (_, dit) = e.lancer("p", &["verifier"]);
+    assert!(dit.contains("docs/produit/page.md") && dit.contains("a changé de dossier : son lien vers docs/base.md"), "{dit}");
+    let dit = e.fin("p");
+    assert!(dit.contains("lien refait depuis son nouveau dossier"), "{dit}");
+    let page = e.lire("p/docs/produit/page.md");
+    assert!(page.contains("[base](../base.md), [image](../img/plan.png) et [site](https://example.com/base.md)"), "{page}");
+    let lien = e.lire("p/notes/x/lien.md");
+    assert!(lien.contains("[docs/produit/page.md](../../docs/produit/page.md) et [page](../../docs/produit/page.md)"), "{lien}");
+    // Seul un chemin a changé : la note n'est pas datée du jour, et le contrôle de fusion l'accepte.
+    assert!(lien.contains("maj: 2026-06-01"), "{lien}");
+    let (code, dit) = e.lancer("p", &["verifier", "--depuis", "HEAD"]);
+    assert!(code == 0 && !dit.contains("champ maj"), "{dit}");
+    // Une vraie retouche, elle, se date.
+    e.ecrire("p/notes/x/lien.md", &lien.replace("Voir", "Relis"));
+    e.fin("p");
+    assert!(e.lire("p/notes/x/lien.md").contains("maj: 2026-06-15"));
+}
+
+#[test]
+fn un_plan_de_rangement_et_un_fichier_genere_ne_se_recrivent_pas() {
+    let e = Essai::nouveau("plan");
+    e.projet("p", &["moi"], &[]);
+    e.note("p/docs/guide", "", "Le guide.");
+    e.note("p/notes/plan", "", "| Avant | Après |\n|---|---|\n| docs/guide.md | docs/produit/ |\n\n`docs/guide.md` → rangé.\n\nLe mode d'emploi : `docs/guide.md`.");
+    e.note("p/notes/liste", "", "<!-- Généré automatiquement, ne pas modifier à la main -->\n\n- docs/guide.md");
+    e.note("p/notes/gel", "statut: fige\n", "Selon docs/guide.md.");
+    e.commit("p");
+    let (liste, gel) = (e.lire("p/notes/liste.md"), e.lire("p/notes/gel.md"));
+    renommer(&e, "p/docs/guide.md", "p/docs/produit/guide.md");
+    let dit = e.fin("p");
+    let plan = e.lire("p/notes/plan.md");
+    assert!(plan.contains("| docs/guide.md | docs/produit/ |") && plan.contains("`docs/guide.md` → rangé") && plan.contains("`docs/produit/guide.md`."), "{plan}");
+    assert!(dit.contains("notes/plan.md:9 cite docs/guide.md") && dit.contains("notes/gel.md:8 cite docs/guide.md") && !dit.contains("liste.md"), "{dit}");
+    assert_eq!((e.lire("p/notes/liste.md"), e.lire("p/notes/gel.md")), (liste, gel));
+}

@@ -61,7 +61,7 @@ Une note peut dépendre d'un seul passage : `depend_de: ["[[suites#Théorème 2.
 
 Une fois la note relue, `memoire revu <note>` retient la version vérifiée. Dans l'autre sens, `memoire impact src/prix.py` donne les notes à relire avant de toucher à un fichier de code cité dans des `preuves`.
 
-**Un fichier renommé est suivi dans les notes.** Quand Git retrouve le même contenu à un seul nouvel endroit, `memoire fin` corrige le chemin dans les notes et dans `ETAT.md`, puis le dit. S'il y a un doute, ou si le fichier a disparu, il le signale sans rien écrire. Il ne touche pas aux passages d'historique, ni à `AGENTS.md`, `CLAUDE.md` et `README.md`. Seul un chemin écrit en entier est suivi, comme `src/prix.py`. `memoire verifier` montre la même chose sans rien corriger.
+**Un fichier renommé est suivi dans les notes.** Quand Git retrouve le même contenu à un seul nouvel endroit, `memoire fin` corrige le chemin dans les notes et dans `ETAT.md`, puis le dit. S'il y a un doute, ou si le fichier a disparu, il le signale sans rien écrire. Il ne touche pas aux passages d'historique, ni à `AGENTS.md`, `CLAUDE.md` et `README.md`. Il ne réécrit pas non plus une ligne qui raconte le déplacement, ni un fichier marqué « ne pas modifier ». Si la note change elle-même de dossier, ses liens relatifs sont refaits. Une note où seul un chemin a changé garde sa date. Seul un chemin écrit en entier est suivi, comme `src/prix.py`. `memoire verifier` montre la même chose sans rien corriger.
 
 Une preuve qui cite un fichier entier, `"src/prix.py"`, fait relire la note chaque fois que ce fichier change. Vise plutôt une fonction ou un passage si le fichier bouge souvent.
 

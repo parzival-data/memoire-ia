@@ -1058,6 +1058,7 @@ fn comparer(mem: &Memoire, reference: &str) -> Resultat<(Vec<Constat>, Vec<Strin
         if let Some(ancien) = &ancien
             && !mem.est_journal(n) && n.champs.lire("maj").is_some() && n.champs.lire("maj") == ancien.champs.lire("maj") && n.maj() != Some(date_du_jour())
             && ancien.empreinte_validee() != n.empreinte_validee()
+            && !renommage::seuls_les_chemins(ancien, n, &partis(&avant, &noms.iter().cloned().collect()))
         {
             constats.push(Constat { erreur: true, ou: n.chemin.clone(), message: "modifiée sans changer le champ maj".into() });
         }
@@ -1127,7 +1128,7 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
     if !corrigees.is_empty() {
         mem = Memoire::ouvrir(&d.racine)?;
     }
-    if tenir_les_dates(&Avant { mem: &mem, base: base.clone(), prefixe: prefixe.clone() }, &noms.union(&corrigees).cloned().collect())? {
+    if tenir_les_dates(&Avant { mem: &mem, base: base.clone(), prefixe: prefixe.clone() }, &noms)? {
         mem = Memoire::ouvrir(&d.racine)?;
     }
     let avant = Avant { mem: &mem, base, prefixe };
@@ -1325,10 +1326,12 @@ fn orphelins(mem: &Memoire, disparues: &[Note]) -> Vec<String> {
 /// Met `maj` au jour même quand le texte d'une note a changé sans que sa date suive.
 fn tenir_les_dates(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
     let (mem, jour) = (avant.mem, date_du_jour());
+    let partis = partis(avant, noms);
     let mut ecrit = false;
     for n in noms.iter().filter_map(|c| mem.numero(c)).map(|i| &mem.notes[i]).filter(|n| !mem.est_journal(n) && n.maj() != Some(jour)) {
         if let Some(ancien) = avant.note(&n.chemin)
             && ancien.champs.lire("maj") == n.champs.lire("maj") && ancien.empreinte_validee() != n.empreinte_validee()
+            && !renommage::seuls_les_chemins(&ancien, n, &partis)
         {
             modifier_entete(&mem.racine.join(&n.chemin), &mem.config.mots, &[("maj", &jour.to_string())])?;
             ecrit = true;
@@ -1455,7 +1458,9 @@ fn hors_notes(mem: &Memoire) -> Vec<Note> {
 /// Une note que l'outil peut corriger sans défaire l'accord de l'humain.
 fn libre(mem: &Memoire, n: &Note) -> bool {
     let humaine = mem.config.genre(&n.genre()).is_some_and(|g| g.humain) && n.statut() == "valide";
-    !["AGENTS.md", "CLAUDE.md", "README.md"].contains(&n.chemin.as_str()) && (!humaine || n.champs.texte("texte_valide") == n.empreinte_validee())
+    // Un statut inconnu veut peut-être dire « figée ».
+    let connu = n.statut().is_empty() || STATUTS.contains(&n.statut());
+    connu && !["AGENTS.md", "CLAUDE.md", "README.md"].contains(&n.chemin.as_str()) && (!humaine || n.champs.texte("texte_valide") == n.empreinte_validee())
 }
 
 /// Corrige dans les notes le chemin d'un fichier renommé, quand il n'y a aucun doute. Rend les notes écrites, ce qui a été fait et ce qui reste à voir.
@@ -1500,7 +1505,7 @@ fn suivre_renommages(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<(BTreeS
             modifier_entete(&apres.racine.join(&n.chemin), &apres.config.mots, &champs)?;
         }
     }
-    let faits = trouvees.iter().filter(|c| c.corrigee.is_some()).map(|c| format!("- {}:{} : {} devient {}", c.chemin, c.ligne, c.ancien, c.nouveau)).collect();
+    let faits = trouvees.iter().filter(|c| c.corrigee.is_some()).map(|c| format!("- {}:{} : {} devient {}", c.chemin, c.ligne, c.ancien, if c.ancien == c.nouveau { "lien refait depuis son nouveau dossier" } else { &c.nouveau })).collect();
     Ok((par_note.keys().map(|c| c.to_string()).collect(), faits, restent))
 }
 
