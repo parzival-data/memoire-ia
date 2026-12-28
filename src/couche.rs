@@ -338,6 +338,19 @@ pub fn projets_du_theme<'a>(mem: &'a Memoire, theme: &str) -> Resultat<Vec<&'a P
     Ok(projets.iter().filter(|p| porteurs.contains_key(&p.nom)).collect())
 }
 
+/// La demande, où chaque mot qui nomme un thème amène ses synonymes déclarés ici : « budget » trouve aussi « dépenses ».
+pub fn avec_themes(mem: &Memoire, demande: &str) -> String {
+    let voc = Vocabulaire::lire(&mem.config);
+    let deja = termes(demande);
+    demande.split_whitespace().map(|mot| {
+        let cle = termes(mot);
+        let theme = voc.themes.iter().find(|(nom, t)| !cle.is_empty() && std::iter::once(nom).chain(&t.synonymes).any(|x| termes(x) == cle));
+        // Un synonyme de plusieurs mots ne vaut pas un mot : il ajouterait d'autres idées.
+        let siens = theme.iter().flat_map(|(nom, t)| std::iter::once(nom).chain(&t.synonymes)).filter(|x| matches!(&termes(x)[..], [m] if !deja.contains(m)));
+        std::iter::once(mot.to_string()).chain(siens.map(|x| format!("{OU_THEME} {x}"))).collect::<Vec<_>>().join(" ")
+    }).collect::<Vec<_>>().join(" ")
+}
+
 /// Le sas : de quel projet parle cette phrase ? Le booléen dit si la réponse vient du contenu.
 pub fn aiguiller<'a>(mem: &'a Memoire, demande: &str) -> Resultat<(Vec<(usize, &'a Projet)>, bool)> {
     let voulus: BTreeSet<String> = termes(demande).into_iter().collect();

@@ -5,7 +5,7 @@
 This repository holds the memory of the project: Markdown notes, one per topic. Do not read everything.
 
 1. At the start: `ETAT.md` (the current state), nothing else.
-2. To find: `memoire search <2 to 4 keywords>`, not a full sentence. "Weak result" or nothing useful? Rephrase with other words (synonym, technical term, a topic it shows) before concluding.
+2. To find: `memoire search <2 to 4 keywords>`, not a full sentence. "Weak result" or nothing useful? Rephrase (technical term, a topic it shows, `VAT or taxes`) before concluding.
 3. To read: `memoire card <note>` (status, links, outline), then `memoire read <note>#<section>`, or `<note>:<line>` for a single passage.
 4. Broad question (review, strategy): `memoire overview [topic]`.
 5. Code: `memoire code [folder, file or function]` tells what uses it and the linked notes. Check a "maybe" link.

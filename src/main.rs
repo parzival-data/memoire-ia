@@ -411,9 +411,10 @@ fn chercher(mem: &Memoire, depuis: Option<(&Memoire, &str)>, d: &Demande, s: &mu
     // Plusieurs mémoires : ce qui n'a rien donné tient en une ligne.
     let mut reponses = vec![(mem.config.nom.as_str(), None, Some((mem, ici)))];
     let mut illisibles = vec![];
+    let large = avec_themes(mem, &demande);
     for p in relies {
         let r = match p.local().unwrap_or_else(|_| { illisibles.push(p.nom.as_str()); None }) {
-            Some(autre) => Some((autre, autre.chercher(&demande, (limite / 2).max(3), d.a("tout"), d.option("type"))?)),
+            Some(autre) => Some((autre, autre.chercher(&large, (limite / 2).max(3), d.a("tout"), d.option("type"))?)),
             None => None,
         };
         reponses.push((&p.nom, Some(p.nom.as_str()), r));
@@ -485,11 +486,12 @@ fn deja_ailleurs(mem: &Memoire, sauf: &str, d: &Demande, demande: &str) -> Resul
         return Ok(vec![]);
     }
     let voulus = termes(demande);
+    let large = avec_themes(mem, demande);
     let mut trouvees = vec![];
     for p in projets_du_theme(mem, "")?.into_iter().filter(|p| p.nom != sauf) {
         // Un projet illisible ou sans copie locale est annoncé par `--projets` et par `verifier`.
         let Ok(Some(autre)) = p.local() else { continue };
-        let r = autre.chercher(demande, 1, false, d.option("type"))?;
+        let r = autre.chercher(&large, 1, false, d.option("type"))?;
         if let Some(x) = r.resultats.first().filter(|_| !r.faible) {
             let n = &autre.notes[x.note];
             let lecteurs = if !autre.config.acces.is_empty() {
@@ -534,7 +536,7 @@ fn sujets() -> &'static str {
     t!("Sujets de ce projet : ", "Topics of this project: ")
 }
 fn reformuler() -> &'static str {
-    t!("Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais.", "Rephrase with 2 to 4 other words before concluding: synonym, technical term, the language of the notes.")
+    t!("Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais. Dans le doute, donne deux mots : « TVA ou taxes ».", "Rephrase with 2 to 4 other words before concluding: synonym, technical term, the language of the notes. If unsure, give two words: “VAT or taxes”.")
 }
 
 fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Reponse, bref: usize, lignes: &mut Vec<String>) -> Resultat<Value> {

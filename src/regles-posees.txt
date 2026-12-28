@@ -5,3 +5,7 @@
 0.10.0 en 4e54287f6d
 0.10.0 fr-couche 9bc4c6517f
 0.10.0 en-couche 6c6fa6af4e
+0.11.0 fr 741f9a227d
+0.11.0 en 82515b81f1
+0.11.0 fr-couche 9bc4c6517f
+0.11.0 en-couche 6c6fa6af4e

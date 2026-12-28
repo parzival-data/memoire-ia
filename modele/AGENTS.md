@@ -5,7 +5,7 @@
 Ce dépôt contient la mémoire du projet : des notes Markdown, une par sujet. Ne lis pas tout.
 
 1. Au début : `ETAT.md`, rien d'autre.
-2. Pour trouver : `memoire chercher <2 à 4 mots-clés>`. « Résultat faible » ou rien d'utile ? Reformule (synonyme, terme technique, sujet affiché) avant de conclure.
+2. Pour trouver : `memoire chercher <2 à 4 mots-clés>`. « Résultat faible » ou rien d'utile ? Reformule (terme technique, sujet affiché, `TVA ou taxes`) avant de conclure.
 3. Pour lire : `memoire fiche <note>` (statut, liens, plan), puis `memoire lire <note>#<section>`, ou `<note>:<ligne>` pour un seul passage.
 4. Question large (bilan, stratégie) : `memoire vue [sujet]`.
 5. Code : `memoire code [dossier, fichier ou fonction]` dit ce qui s'en sert et les notes liées. Vérifie un lien « peut-être ».

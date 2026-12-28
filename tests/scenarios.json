@@ -106,7 +106,7 @@
         "chercher zzzz pomppe",
         {
           "code": 0,
-          "sortie": "« zzzz » n'existe nulle part.\n« pomppe » n'existe nulle part. Proche : pomp\nRien trouvé. Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais.\nSujets de ce projet : catalogue, notes, decisions, moteurs, analyse, cours, fluides, maths, physique, questions, énergie\n",
+          "sortie": "« zzzz » n'existe nulle part.\n« pomppe » n'existe nulle part. Proche : pomp\nRien trouvé. Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais. Dans le doute, donne deux mots : « TVA ou taxes ».\nSujets de ce projet : catalogue, notes, decisions, moteurs, analyse, cours, fluides, maths, physique, questions, énergie\n",
           "erreur": ""
         }
       ],
@@ -1040,7 +1040,7 @@
         "chercher xyzz --projets",
         {
           "code": 0,
-          "sortie": "« xyzz » n'existe nulle part.\nRésultat faible : aucune note ne réunit l'essentiel de la demande. Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais.\nRien dans : mere, direction, graphisme, bourse, immo, cours, entreprise\n",
+          "sortie": "« xyzz » n'existe nulle part.\nRésultat faible : aucune note ne réunit l'essentiel de la demande. Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais. Dans le doute, donne deux mots : « TVA ou taxes ».\nRien dans : mere, direction, graphisme, bourse, immo, cours, entreprise\n",
           "erreur": ""
         }
       ],
@@ -1161,7 +1161,7 @@
         "chercher couleurs --projets",
         {
           "code": 0,
-          "sortie": "« couleurs » n'existe nulle part.\nRésultat faible : aucune note ne réunit l'essentiel de la demande. Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais.\nRien dans : direction, entreprise\n",
+          "sortie": "« couleurs » n'existe nulle part.\nRésultat faible : aucune note ne réunit l'essentiel de la demande. Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais. Dans le doute, donne deux mots : « TVA ou taxes ».\nRien dans : direction, entreprise\n",
           "erreur": ""
         }
       ],
@@ -1363,7 +1363,7 @@
         "chercher couleurs --projets",
         {
           "code": 0,
-          "sortie": "« couleurs » n'existe nulle part.\nRésultat faible : aucune note ne réunit l'essentiel de la demande. Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais.\nRien dans : folle, cours\n",
+          "sortie": "« couleurs » n'existe nulle part.\nRésultat faible : aucune note ne réunit l'essentiel de la demande. Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais. Dans le doute, donne deux mots : « TVA ou taxes ».\nRien dans : folle, cours\n",
           "erreur": ""
         }
       ],

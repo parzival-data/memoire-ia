@@ -367,7 +367,7 @@ fn famille(racine: &str) -> Option<String> {
     }
     // « splitting » vient de « split ».
     let b = r.as_bytes();
-    if b.len() > 4 && b[b.len() - 1] == b[b.len() - 2] {
+    if b.len() > 4 && r.len() < racine.len() && b[b.len() - 1] == b[b.len() - 2] {
         r = &r[..r.len() - 1];
     }
     (r.len() >= 4).then(|| r.into())
@@ -379,26 +379,33 @@ const PARENT: f64 = 0.4;
 /// Une idée de la demande : ses mots, et ce que vaut chacun. « ~livr » désigne la famille d'un mot.
 pub type Idee = Vec<(String, f64)>;
 
+/// Entre un mot et ceux de son thème, dans une demande préparée par `couche::avec_themes`.
+pub const OU_THEME: &str = "ou~";
+
 /// Les idées d'une demande. « TVA ou taxes » n'en fait qu'une : l'un des deux mots suffit.
 pub fn idees(demande: &str, anglais: bool) -> Vec<Idee> {
     let mut sortie: Vec<Idee> = vec![];
-    let mut lie = false;
+    let mut lie = None;
     for mot in demande.split_whitespace() {
         let plat = sans_accents(mot);
+        if plat == OU_THEME {
+            lie = Some(PARENT);
+            continue;
+        }
         if plat == "ou" || anglais && plat == "or" {
-            lie = true;
+            lie = Some(1.0);
             continue;
         }
         for (i, t) in termes(mot).into_iter().enumerate() {
             if sortie.iter().flatten().any(|x| x.0 == t) {
                 continue;
             }
-            match sortie.last_mut() {
-                Some(idee) if lie && i == 0 => idee.push((t, 1.0)),
+            match (sortie.last_mut(), lie) {
+                (Some(idee), Some(valeur)) if i == 0 => idee.push((t, valeur)),
                 _ => sortie.push(vec![(t, 1.0)]),
             }
         }
-        lie = false;
+        lie = None;
     }
     let mut vues: Vec<String> = vec![];
     for idee in &mut sortie {
