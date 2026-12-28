@@ -113,3 +113,18 @@ fn le_readme_repond_parfois_mieux_que_les_notes() {
     let (_, texte) = e.lancer("p", &["chercher", "livraison", "site"]);
     assert!(!texte.contains("README.md"), "{texte}");
 }
+
+#[test]
+fn un_journal_plus_recent_s_annonce() {
+    let e = Essai::nouveau("journal-recent");
+    e.projet("p", &[], &[]);
+    e.ecrire("p/decisions/poids.md", "---\ntype: decision\nstatut: propose\nresume: Un dépôt pèse au plus 80 kg.\nmaj: 2026-05-01\n---\n# Poids d'un dépôt\n\nUn chariot a été acheté.\n");
+    e.ecrire("p/journal/juin.md", "---\nresume: L'essieu du chariot est cassé.\nmaj: 2026-06-10\n---\n# Compte rendu de juin\n");
+    e.ecrire("p/journal/mai.md", "---\nresume: Une réunion sur le repas.\nmaj: 2026-06-12\n---\n# Compte rendu de mai\n");
+    e.ecrire("p/journal/avril.md", "---\nresume: Le chariot arrive bientôt.\nmaj: 2026-04-10\n---\n# Compte rendu d'avril\n");
+    for demande in [&["chercher", "chariot", "dépôt", "poids"][..], &["chercher", "poids", "dépôt"]] {
+        let r = e.lancer("p", demande).1;
+        assert!(r.contains("dans le journal : juin (2026-06-10)") && !r.contains("mai (") && !r.contains("avril (") && !r.contains("tous les mots demandés"), "{r}");
+    }
+    assert!(!e.lancer("p", &["chercher", "chariot", "dépôt", "--tout"]).1.contains("Plus récent"), "déjà montré");
+}

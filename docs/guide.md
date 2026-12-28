@@ -44,7 +44,7 @@ Texte, avec des liens [[autre-note]].
 | `doute` | La note porte une alerte partout où elle apparaît |
 | `sujets` | La note rejoint un thème, y compris entre projets |
 
-L'outil lit aussi `type`, `titre`, `statut`, `maj`, `verifie`, `aliases`, `id`, `theme`, `valide_par`, `decide_par`, `origine`, `cite`, `chiffres`, `calcules`, et écrit `relu_avec` et `texte_valide`. **Tout autre champ est à toi** : il est gardé tel quel et n'a aucun effet. Un champ ajouté dans une version future n'agira que pour les valeurs qu'elle définit : aujourd'hui, `origine: client` ne fait rien.
+L'outil lit aussi `type`, `titre`, `statut`, `maj`, `verifie`, `aliases`, `id`, `theme`, `valide_par`, `decide_par`, `origine`, `cite`, `chiffres`, `calcules`, et écrit `relu_avec`, `jamais_relu` et `texte_valide`. **Tout autre champ est à toi** : il est gardé tel quel et n'a aucun effet. Un champ ajouté dans une version future n'agira que pour les valeurs qu'elle définit : aujourd'hui, `origine: client` ne fait rien.
 
 Seul `resume` est vraiment utile partout. Des notes Obsidian marchent sans conversion.
 
@@ -56,6 +56,8 @@ flowchart RL
     B["Budget de l'année<br/>⚠ à revérifier"] -- depend_de --> F
     L["Logo<br/>rien à faire"]
 ```
+
+**Citer une source n'est pas l'avoir relue.** Quand une note déclare une nouvelle dépendance, l'outil l'inscrit dans `jamais_relu`. `memoire revu <note>` l'en retire, une fois les deux textes comparés, et `memoire verifier` dit combien il en reste. C'est une information, pas une alerte : les dépendances plus anciennes n'y figurent pas, car l'outil ne sait pas si elles ont été relues.
 
 Une note peut dépendre d'un seul passage : `depend_de: ["[[suites#Théorème 2.4]]"]` ne réagit qu'à ce théorème. Un passage est un titre, un paragraphe qui commence en gras, ou un encadré Obsidian. `memoire lire suites#Cesàro` le lit seul.
 
@@ -272,7 +274,7 @@ Une recherche répond à une question précise. Pour un bilan, des priorités ou
 
 1. `ETAT.md`, lu au début de chaque conversation.
 2. `memoire vue <sujet>` : un sujet, un dossier ou un registre, avec le résumé de chaque note.
-3. `memoire vue` : le but, puis chaque grand sujet, en séparant ce qui est décidé, proposé, à trancher et écarté, et enfin ce qui est à revérifier.
+3. `memoire vue` : le but, puis chaque grand sujet, en séparant ce qui est décidé, proposé, à trancher et écarté, et enfin ce qui est à revérifier ou à valider.
 4. `memoire vue --max 1000` : la même chose sans abréger, pour un audit.
 
 Rien n'est écrit à la main ni enregistré : la vue se calcule à partir des notes. Sa taille suit le nombre de sujets et de décisions en vigueur, pas le nombre de notes. Jusqu'à 60 décisions, règles, méthodes et questions, toutes sont résumées. Au-delà, chaque sujet résume les plus citées et nomme les autres. Dans un projet de 60 notes ou moins, chaque note est résumée, et les longues montrent leurs titres. Dans un registre de plusieurs centaines de lignes, elle dit combien il en reste et comment les voir. La première ligne donne la taille en tokens, et chaque sujet annonce la sienne avant que tu l'ouvres.

@@ -505,6 +505,8 @@ pub struct Reponse {
     /// Notes remplacées, donc non montrées, dont le titre contient toute la demande.
     pub remplacees: Vec<usize>,
     pub resultats: Vec<Trouvaille>,
+    /// Des notes de journal non montrées, plus récentes que la première trouvée, qui parlent de la même chose.
+    pub plus_recentes: Vec<usize>,
     /// Vrai si aucune note montrée ne réunit l'essentiel de la demande.
     pub faible: bool,
     /// Dans ce cas, les sujets du projet, pour reformuler avec ses mots.
@@ -986,6 +988,11 @@ impl Memoire {
         (vives.iter().filter(suivie).count(), vives.len())
     }
 
+    /// Les notes en vigueur dont une dépendance n'a jamais été déclarée relue.
+    pub fn jamais_relues(&self) -> Vec<&str> {
+        self.actives().into_iter().filter(|n| !n.finie() && !n.jamais_relu().is_empty()).map(|n| n.id.as_str()).collect()
+    }
+
     /// La note de ce nom, rien si elle n'existe pas, une erreur si plusieurs notes portent ce nom.
     fn seule(&self, nom: &str) -> Resultat<Option<&Note>> {
         match self.resoudre(nom, None)[..] {
@@ -1355,7 +1362,36 @@ impl Memoire {
             }
         }
         let entendues = self.entendues(demande, &resultats);
-        Ok(Reponse { total: scores.len(), absents, entendues, ecartes, ou_ecartes, dehors, autre_type, remplacees, resultats, faible, sujets, manque, mieux })
+        let plus_recentes = resultats.first().filter(|_| !faible).map_or(vec![], |x| self.journal_plus_recent(&self.notes[x.note], &voulus, &montrees));
+        Ok(Reponse { total: scores.len(), absents, entendues, ecartes, ou_ecartes, dehors, autre_type, remplacees, resultats, plus_recentes, faible, sujets, manque, mieux })
+    }
+
+    /// Un compte rendu récent peut contredire la raison d'une décision. La recherche ne montre pas le journal : elle dit au moins qu'il en parle.
+    fn journal_plus_recent(&self, n: &Note, voulus: &[String], montrees: &HashSet<&str>) -> Vec<usize> {
+        let Some(date) = n.maj() else { return vec![] };
+        let recentes: Vec<usize> = (0..self.notes.len()).filter(|i| {
+            let x = &self.notes[*i];
+            self.est_journal(x) && !montrees.contains(x.chemin.as_str()) && x.maj().is_some_and(|d| d > date)
+        }).collect();
+        if recentes.is_empty() {
+            return vec![];
+        }
+        let mots: Vec<String> = voulus.iter().cloned().chain(termes(n.cherchable()))
+            .filter(|t| t.chars().count() > 3 && !t.starts_with('~') && !t.chars().any(|c| c.is_ascii_digit())).collect::<BTreeSet<_>>().into_iter().collect();
+        let entieres: Vec<&Note> = self.notes.iter().filter(|x| !x.est_objet()).collect();
+        let comptes: Vec<Vec<usize>> = en_parallele(&entieres, |x| compter(&sans_accents(x.cherchable()), &mots));
+        // Un mot que beaucoup de notes emploient ne rapproche pas ces deux-là.
+        let dans: Vec<usize> = (0..mots.len()).map(|k| comptes.iter().zip(&entieres).filter(|(c, x)| c[k] > 0 && !self.est_journal(x)).count()).collect();
+        let rare = (entieres.len() / 50).max(2);
+        let mut l: Vec<(usize, Option<NaiveDate>, usize)> = recentes.into_iter().filter_map(|i| {
+            let c = &comptes[entieres.iter().position(|x| std::ptr::eq(*x, &self.notes[i]))?];
+            let communs: Vec<usize> = (0..mots.len()).filter(|k| c[*k] > 0 && dans[*k] <= rare).collect();
+            let tete = [self.notes[i].tete(), self.notes[i].milieu()].concat();
+            let sur = communs.len() > 2 || communs.iter().any(|k| voulus.contains(&mots[*k]) || tete.contains(&mots[*k]));
+            sur.then_some((communs.len(), self.notes[i].maj(), i))
+        }).collect();
+        l.sort_by(|a, b| (b.0, b.1).cmp(&(a.0, a.1)).then(a.2.cmp(&b.2)));
+        l.into_iter().take(2).map(|x| x.2).collect()
     }
 
     /// Les sujets et les thèmes du projet, ceux des notes les plus proches de la demande d'abord.
@@ -1479,10 +1515,13 @@ impl Memoire {
             for c in self.verifier_etat() {
                 dire(c.erreur, &c.ou, c.message);
             }
-            let incomprises: Vec<String> = self.notes.iter().filter(|n| n.incomprise > 0).map(|n| format!("{}:{}", n.chemin, n.incomprise)).collect();
+            let incomprises: Vec<String> = self.notes.iter().filter(|n| n.incomprise > 0 && !n.entete_ouvert()).map(|n| format!("{}:{}", n.chemin, n.incomprise)).collect();
             if !incomprises.is_empty() {
                 let noms: Vec<&str> = incomprises.iter().map(String::as_str).collect();
                 dire(false, t!("en-tête", "header"), f!("lignes non comprises, donc ignorées. Une liste s'écrit « depend_de: [\"[[a]]\", \"[[b]]\"] » : {}", "lines not understood, so ignored. A list is written “depends_on: [\"[[a]]\", \"[[b]]\"]”: {}", quelques_noms(&noms)));
+            }
+            for n in self.notes.iter().filter(|n| n.entete_ouvert()) {
+                dire(false, &n.chemin, t!("en-tête non fermé, donc aucun de ses champs n'est lu : ajoute une ligne « --- » après le dernier", "unclosed header, so none of its fields is read: add a “---” line after the last one").into());
             }
             let mut inconnues: BTreeMap<&str, usize> = BTreeMap::new();
             let mut fautes: BTreeMap<(&str, String), usize> = BTreeMap::new();

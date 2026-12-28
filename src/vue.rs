@@ -387,6 +387,10 @@ pub fn vue(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
             let reste = if douteuses.len() > montrees { f!(" et {} autres", " and {} more", douteuses.len() - montrees) } else { String::new() };
             l.push(f!("⚠ À revérifier avant de s'y fier : {}{reste}", "⚠ To check again before relying on it: {}{reste}", douteuses[..montrees].join(", ")));
         }
+        let attente = mem.notes.iter().filter(|n| n.statut() == "propose" && mem.config.genre(&n.genre()).is_some_and(|g| g.humain)).count();
+        if attente > 0 {
+            l.push(f!("À valider par un humain : {attente} note(s), « memoire liste --statut propose ».", "Waiting for a human's approval: {attente} note(s), “memoire list --status proposed”."));
+        }
         if !tues.is_empty() {
             l.push(f!("Laissé de côté : {}.", "Left out: {}.", tues.join(", ")));
         }
@@ -396,7 +400,7 @@ pub fn vue(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         } else {
             t!("Un projet : memoire --projet <nom> vue. Un thème dans tous les projets : memoire vue <thème>.", "One project: memoire --project <name> overview. One theme across projects: memoire overview <theme>.").into()
         });
-        json!({"but": but, "sujets": sujets, "projets": relies, "a_revoir": douteuses})
+        json!({"but": but, "sujets": sujets, "projets": relies, "a_revoir": douteuses, "a_valider": attente})
     } else {
         un_sujet(mem, &d.mots.join(" "), max, &mut l)?
     };

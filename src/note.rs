@@ -173,7 +173,8 @@ fn analyser_entete(lignes: &[&str]) -> (Champs, usize, usize) {
         return (champs, 0, 0);
     }
     let Some(fin) = lignes.iter().skip(1).position(|l| l.trim() == "---").map(|i| i + 1) else {
-        return (champs, 0, 0);
+        // Un simple trait en haut du texte n'est pas un en-tête, un champ juste dessous si.
+        return (champs, 0, lignes.get(1).is_some_and(|l| CLE.is_match(l.trim())) as usize);
     };
     let (mut cle, mut incomprise) = (String::new(), 0);
     let mut bloc: Option<(usize, Vec<(String, String)>)> = None;
@@ -259,13 +260,16 @@ pub fn cibles(valeurs: &[String]) -> Vec<String> {
     valeurs.iter().map(|v| v.trim().trim_matches(coins).split('|').next().unwrap().trim().trim_end_matches('#').to_string()).filter(|v| !v.is_empty()).collect()
 }
 
-/// Écrit ces champs, sous le nom que le projet leur donne si l'en-tête l'emploie déjà.
+/// Écrit ces champs, ou les retire si leur valeur est vide, sous le nom que le projet leur donne si l'en-tête l'emploie déjà.
 pub fn modifier_entete(chemin: &Path, mots: &Mots, nouveaux: &[(&str, &str)]) -> Resultat<()> {
     let _verrou = verrouiller(chemin);
     let brut = patienter(|| fs::read_to_string(chemin)).map_err(|e| format!("{} : {e}", chemin.display()))?;
     let texte = brut.trim_start_matches('\u{feff}').replace("\r\n", "\n");
     let mut lignes: Vec<&str> = texte.split('\n').collect();
-    let mut debut = lire_entete(&lignes).1;
+    let (_, mut debut, incomprise) = analyser_entete(&lignes);
+    if debut == 0 && incomprise > 0 {
+        return Err(f!("{} : en-tête non fermé. Ajoute une ligne « --- » après son dernier champ, puis recommence", "{}: unclosed header. Add a “---” line after its last field, then try again", chemin.display()));
+    }
     if debut == 0 {
         lignes.splice(0..0, ["---", "---"]);
         debut = 2;
@@ -277,11 +281,15 @@ pub fn modifier_entete(chemin: &Path, mots: &Mots, nouveaux: &[(&str, &str)]) ->
         let ligne = format!("{cle}: {valeur}");
         let a_ce_nom = |l: &String| commence(l, cle);
         match entete.iter().position(a_ce_nom) {
+            None if valeur.is_empty() => {}
             Some(i) => {
                 entete[i] = ligne;
                 // La valeur précédente pouvait tenir sur plusieurs lignes.
                 while entete.get(i + 1).is_some_and(|l| l.starts_with([' ', '\t']) || PUCE.is_match(l)) {
                     entete.remove(i + 1);
+                }
+                if valeur.is_empty() {
+                    entete.remove(i);
                 }
             }
             None => entete.push(ligne),
@@ -554,6 +562,10 @@ impl Note {
     pub fn vue(&self) -> Option<NaiveDate> {
         self.maj().max(self.champs.date("verifie"))
     }
+    /// Vrai si l'en-tête commence par « --- » sans jamais finir : aucun de ses champs n'est lu.
+    pub fn entete_ouvert(&self) -> bool {
+        self.corps == 0 && self.incomprise == 1
+    }
     /// Vrai si une des preuves peut se contrôler d'ici.
     pub fn a_une_preuve(&self) -> bool {
         self.champs.liste("preuves").iter().any(|p| !p.starts_with("http://") && !p.starts_with("https://") && !orale(p))
@@ -778,6 +790,11 @@ impl Note {
     }
 
     /// Pour chaque note dont celle-ci dépend, l'empreinte du texte connu à la dernière relecture.
+    /// Les dépendances que personne n'a déclaré avoir relues, parmi celles que la note a encore.
+    pub fn jamais_relu(&self) -> Vec<String> {
+        let cles: Vec<String> = self.relation("depend_de").map(|x| crate::memoire::cle_relue(x)).collect();
+        self.champs.liste("jamais_relu").into_iter().filter(|x| cles.contains(x)).collect()
+    }
     pub fn relu_avec(&self) -> Vec<(String, String)> {
         self.champs.liste("relu_avec").iter().filter_map(|x| x.rsplit_once(" = ")).map(|(n, e)| (n.into(), e.into())).collect()
     }

@@ -62,7 +62,7 @@ fn seule_la_ligne_modifiee_compte() {
     assert!(dit.contains("- affiche dépend de D-007") && !dit.contains("- guide dépend"), "{dit}");
     assert!(dit.contains("- D-007 : déjà validée, texte modifié") && dit.contains("- D-045 : marquée valide") && !dit.contains("- D-012"), "{dit}");
     let texte = e.lancer("p", &["verifier"]).1;
-    assert!(texte.contains("affiche.md : à revérifier : D-007") && !texte.contains("guide"), "{texte}");
+    assert!(texte.contains("affiche.md : à revérifier : D-007") && !texte.contains("guide.md"), "{texte}");
 }
 
 #[test]

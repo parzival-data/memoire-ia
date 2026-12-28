@@ -246,3 +246,94 @@ fn un_fichier_de_windows_garde_sa_forme() {
     assert!(t.contains("relu_avec") && t.starts_with('\u{feff}'), "{t:?}");
     assert_eq!(t.matches('\n').count(), t.matches("\r\n").count(), "{t:?}");
 }
+
+#[test]
+fn citer_une_source_n_est_pas_l_avoir_relue() {
+    let e = projet("jamais-relu");
+    e.note("p/notes/tarif", "", "Prix : 12.");
+    e.note("p/notes/taux", "", "Taux : 3.");
+    e.note("p/notes/ancienne", "depend_de: [\"[[tarif]]\"]\n", "Écrite avant l'outil.");
+    e.commit("p");
+    session(&e, "p", "a");
+    assert!(!e.lire("p/notes/ancienne.md").contains("jamais_relu"), "l'outil ne sait pas, il ne l'invente pas");
+    e.note("p/notes/budget", "depend_de: [\"[[tarif]]\", \"[[taux]]\"]\n", "Budget.");
+    session(&e, "p", "a");
+    assert!(e.lire("p/notes/budget.md").contains("jamais_relu: [\"tarif\", \"taux\"]"), "{}", e.lire("p/notes/budget.md"));
+    let nouvelle = dit(&e, &["nouveau", "note", "Devis", "--resume", "Un devis.", "--depend-de", "tarif"]).lines().next().unwrap().to_string();
+    assert!(e.lire(&format!("p/{nouvelle}")).contains("jamais_relu: [\"tarif\"]"));
+    let (code, r) = e.lancer("p", &["verifier"]);
+    assert!(code == 0 && r.contains("Jamais relues avec leur source : 2 note(s), budget, devis"), "{r}");
+    assert!(r.contains("0 avertissement(s)"), "une information, pas une alerte : {r}");
+    dit(&e, &["revu", "budget", "devis"]);
+    assert!(!e.lire("p/notes/budget.md").contains("jamais_relu") && e.lire("p/notes/budget.md").contains("relu_avec"));
+    assert!(!dit(&e, &["verifier"]).contains("Jamais relues"));
+    session(&e, "p", "a");
+    assert!(!e.lire("p/notes/budget.md").contains("jamais_relu"), "une relecture déclarée reste acquise");
+}
+
+#[test]
+fn un_en_tete_jamais_ferme_se_signale_et_rien_n_y_est_ecrit() {
+    let e = projet("ouvert");
+    e.note("p/notes/tarif", "", "Prix : 12.");
+    e.ecrire("p/notes/taux.md", "---\nresume: Taux.\nstatut: valide\n# Taux\n\nTaux : 3.\n");
+    e.ecrire("p/notes/trait.md", "---\nUn trait décoratif, pas un en-tête.\n");
+    e.ecrire("p/notes/vide.md", "");
+    let r = dit(&e, &["verifier"]);
+    assert!(r.contains("notes/taux.md : en-tête non fermé") && !r.contains("notes/trait.md : en-tête"), "{r}");
+    let avant = e.lire("p/notes/taux.md");
+    for (note, message) in [("taux", "en-tête non fermé"), ("vide", "est vide")] {
+        let (code, r) = e.lancer("p", &["revu", note]);
+        assert!(code != 0 && r.contains(message), "{r}");
+    }
+    e.commit("p");
+    session(&e, "p", "a");
+    assert_eq!((e.lire("p/notes/taux.md"), e.lire("p/notes/vide.md")), (avant, String::new()));
+}
+
+#[test]
+fn un_fichier_cree_puis_deplace_dans_la_meme_session_est_suivi() {
+    let e = projet("deplace");
+    e.note("p/notes/autre", "", "Rien.");
+    e.commit("p");
+    session(&e, "p", "a");
+    e.ecrire("p/src/prix.py", "def total():\n    return 12\n");
+    e.note("p/notes/prix", "preuves: [\"src/prix.py\"]\n", "Le calcul est dans src/prix.py.");
+    e.commit("p");
+    git(&e, "p", &["mv", "src/prix.py", "src/tarif.py"]);
+    let r = session(&e, "p", "a");
+    assert!(r.contains("src/prix.py devient src/tarif.py"), "{r}");
+    assert!(!dit(&e, &["verifier"]).contains("introuvable"));
+}
+
+#[test]
+fn beaucoup_de_notes_changees_se_lisent_en_un_seul_appel_a_git() {
+    let e = projet("lot");
+    e.note("p/notes/source", "", "Prix : 12.");
+    for i in 0..12 {
+        e.note(&format!("p/notes/n{i}"), "depend_de: [\"[[source]]\"]\n", &format!("Accent é, note {i}."));
+    }
+    e.commit("p");
+    session(&e, "p", "a");
+    e.commit("p");
+    for i in 0..12 {
+        let chemin = format!("p/notes/n{i}.md");
+        e.ecrire(&chemin, &e.lire(&chemin).replace("Accent é", "Autre à"));
+    }
+    e.note("p/notes/neuve é", "depend_de: [\"[[source]]\"]\n", "Neuve.");
+    session(&e, "p", "a");
+    for i in 0..12 {
+        let t = e.lire(&format!("p/notes/n{i}.md"));
+        assert!(!t.contains("jamais_relu") && !t.contains("maj: 2026-06-01"), "{t}");
+    }
+    assert!(e.lire("p/notes/neuve é.md").contains("jamais_relu: [\"source\"]"));
+}
+
+#[test]
+fn la_vue_dit_ce_qui_attend_une_validation() {
+    let e = projet("attente");
+    e.note("p/notes/tarif", "", "Prix : 12.");
+    assert!(!dit(&e, &["vue"]).contains("À valider par un humain"));
+    dit(&e, &["nouveau", "decision", "Passer à 14", "--resume", "Le prix passe à 14."]);
+    let r = dit(&e, &["vue"]);
+    assert!(r.contains("À valider par un humain : 1 note(s), « memoire liste --statut propose »"), "{r}");
+}

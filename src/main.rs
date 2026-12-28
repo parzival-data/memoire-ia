@@ -617,6 +617,9 @@ fn montrer_autour(mem: &Memoire, projet: Option<&str>, demande: &str, r: &Repons
         let statut = if ["", "valide", "actif"].contains(&n.statut()) { String::new() } else { format!(" [{}]", n.mot_statut()) };
         lignes.push(f!("« {dit} »{}{tete}{}{statut} : {}", "“{dit}”{}{tete}{}{statut}: {}", entendu(), n.id, presentation(n, 100)));
     }
+    for n in r.plus_recentes.iter().take(if projet.is_some() { 1 } else { 2 }).map(|i| &mem.notes[*i]) {
+        lignes.push(f!("⚠ Plus récent, dans le journal : {tete}{} ({}) : {}. Lis-le : il peut contredire ce qui suit.", "⚠ More recent, in the journal: {tete}{} ({}): {}. Read it: it may contradict what follows.", n.id, ou_rien(n.maj(), "?"), presentation(n, 100).trim_end_matches('.')));
+    }
     let mut remplacees = vec![];
     for n in r.remplacees.iter().map(|i| &mem.notes[*i]) {
         let alerte = mem.alertes(n, date_du_jour())?.join(" ; ");
@@ -697,7 +700,7 @@ fn montrer_reponse(mem: &Memoire, demande: &str, r: Reponse, bref: usize, lignes
 fn manque(r: &Reponse) -> Option<String> {
     let dits = |m: &String| r.absents.iter().any(|x| x.0 == *m) || r.ecartes.contains(m) || r.autre_type.contains(m) || r.dehors.iter().any(|x| x.0 == *m);
     // La même recherche avec grep ne dirait rien de plus. D'autres mots, si : ne pas le taire.
-    if r.total > 0 && !r.faible && r.manque.is_empty() && r.absents.is_empty() && r.mieux.is_none() {
+    if r.total > 0 && !r.faible && r.manque.is_empty() && r.absents.is_empty() && r.mieux.is_none() && r.plus_recentes.is_empty() {
         return Some(t!("Une note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.", "One note has all the requested words. Another may say it differently: rephrase if the stakes are high.").into());
     }
     let mots: Vec<&str> = r.manque.iter().filter(|m| !dits(m)).map(String::as_str).collect();
@@ -707,7 +710,7 @@ fn manque(r: &Reponse) -> Option<String> {
 fn paquet(mem: &Memoire, demande: &str, r: Reponse, remplacees: Vec<Value>, donnees: Vec<Value>) -> Value {
     let entendues: Vec<Value> = r.entendues.iter().map(|(dit, i)| json!({"dit": dit, "id": mem.notes[*i].id})).collect();
     let absents: serde_json::Map<String, Value> = r.absents.into_iter().map(|(k, v)| (k, json!(v))).collect();
-    json!({"demande": demande, "total": r.total, "absents": absents, "entendues": entendues, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "remplacees": remplacees, "resultats": donnees, "faible": r.faible, "sujets": r.sujets, "manque": r.manque, "mieux": r.mieux.map(|(f, m)| json!({"fichier": f, "mots": m}))})
+    json!({"demande": demande, "total": r.total, "absents": absents, "entendues": entendues, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "remplacees": remplacees, "plus_recentes": r.plus_recentes.iter().map(|i| &mem.notes[*i].id).collect::<Vec<_>>(), "resultats": donnees, "faible": r.faible, "sujets": r.sujets, "manque": r.manque, "mieux": r.mieux.map(|(f, m)| json!({"fichier": f, "mots": m}))})
 }
 
 /// Le résumé, précédé du titre s'il n'a pas été écrit : une première phrase ne suffit pas à reconnaître la note.
@@ -1235,7 +1238,8 @@ fn nouveau(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
             // Retenu dès maintenant, pour ne rien écrire dans la note après son enregistrement dans Git.
             let connues = versions_lues(&mem, &mem.notes[i]);
             if !connues.is_empty() {
-                modifier_entete(&mem.racine.join(&chemin), &mem.config.mots, &[("relu_avec", &liste_relu(&connues))])?;
+                let jamais = liste_noms(mem.notes[i].relation("depend_de").map(|x| cle_relue(x)));
+                modifier_entete(&mem.racine.join(&chemin), &mem.config.mots, &[("relu_avec", &liste_relu(&connues)), ("jamais_relu", &jamais)])?;
             }
             let mut suivi = Suivi::du_projet(&mem);
             dire_documents(&mem, &[&mem.notes[i]], &mut suivi, proches.is_empty(), |l| *s += &format!("{l}\n"));
@@ -1321,6 +1325,9 @@ fn revu(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     // Toutes sont trouvées avant la première écriture.
     let notes = d.mots.iter().map(|m| mem.une(m)).collect::<Resultat<Vec<_>>>()?;
     notes.iter().try_for_each(|n| refuser_objet(n))?;
+    if let Some(n) = notes.iter().find(|n| n.texte.trim().is_empty()) {
+        return Err(f!("{} est vide : rien à relire", "{} is empty: nothing to read again", n.chemin));
+    }
     notes.into_iter().try_for_each(|n| revu_une(mem, n, s))
 }
 
@@ -1349,6 +1356,8 @@ fn revu_une(mem: &Memoire, n: &Note, s: &mut String) -> Resultat<()> {
     if !connues.is_empty() {
         champs.push(("relu_avec", liste_relu(&connues)));
     }
+    // Ce qui ne se lit pas d'ici n'a pas été relu.
+    champs.push(("jamais_relu", liste_noms(n.jamais_relu().into_iter().filter(|x| caches.iter().any(|c| cle_relue(c) == *x)))));
     let champs: Vec<(&str, &str)> = champs.iter().map(|(c, v)| (*c, v.as_str())).collect();
     modifier_entete(&mem.racine.join(&n.chemin), &mem.config.mots, &champs)?;
     if caches.is_empty() {
@@ -1369,6 +1378,12 @@ fn refuser_objet(n: &Note) -> Resultat<()> {
     Ok(())
 }
 
+/// Une liste pour un en-tête, ou rien si elle est vide.
+fn liste_noms(noms: impl Iterator<Item = String>) -> String {
+    let l: Vec<String> = noms.map(|n| format!("\"{n}\"")).collect();
+    if l.is_empty() { String::new() } else { format!("[{}]", l.join(", ")) }
+}
+
 fn liste_relu(connues: &[(String, String)]) -> String {
     format!("[{}]", connues.iter().map(|(n, e)| format!("\"{n} = {e}\"")).collect::<Vec<_>>().join(", "))
 }
@@ -1382,6 +1397,40 @@ fn git(racine: &Path, arguments: &[&str]) -> Resultat<String> {
         return Err(f!("git {} : {}", "git {}: {}", arguments.join(" "), String::from_utf8_lossy(&r.stderr).trim()));
     }
     Ok(String::from_utf8_lossy(&r.stdout).into_owned())
+}
+
+/// Le contenu de chaque objet, demandé par son empreinte, dans l'ordre, ou rien s'il n'existe pas.
+fn git_en_lot(racine: &Path, objets: &[&str]) -> Option<Vec<Option<String>>> {
+    use std::io::Write;
+    use std::process::Stdio;
+    let mut p = Command::new("git").args(["cat-file", "--batch"]).current_dir(racine).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
+    let mut entree = p.stdin.take()?;
+    let demande = objets.join("\n") + "\n";
+    // Écrire et lire en même temps : sinon, chacun attend l'autre dès que les tuyaux sont pleins.
+    let ecriture = std::thread::spawn(move || entree.write_all(demande.as_bytes()));
+    let sortie = p.wait_with_output().ok()?.stdout;
+    ecriture.join().ok()?.ok()?;
+    let (mut reste, mut lus) = (&sortie[..], vec![]);
+    for _ in objets {
+        let fin = reste.iter().position(|o| *o == b'\n')?;
+        let tete = String::from_utf8_lossy(&reste[..fin]).into_owned();
+        reste = &reste[fin + 1..];
+        // « <empreinte> blob <taille> », ou « <empreinte> missing ».
+        let mots: Vec<&str> = tete.split(' ').collect();
+        let taille = match mots[..] {
+            [_, genre, taille] => Some((taille.parse::<usize>().ok()?, genre == "blob")),
+            _ => None,
+        };
+        lus.push(match taille {
+            Some((t, texte)) => {
+                let contenu = reste.get(..t)?;
+                reste = reste.get(t + 1..)?;
+                texte.then(|| String::from_utf8_lossy(contenu).into_owned())
+            }
+            None => None,
+        });
+    }
+    Some(lus)
 }
 
 fn noms_changes(racine: &Path, reference: &[&str]) -> Resultat<Vec<String>> {
@@ -1452,9 +1501,14 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     if suivies < vives {
         l.push(f!("Notes suivies : {suivies} sur {vives}. Les autres n'ont ni dépendance ni preuve que l'outil puisse contrôler : rien ne dira qu'elles sont devenues fausses.", "Notes followed: {suivies} out of {vives}. The others have neither a dependency nor evidence the tool can check: nothing will tell that they have become false."));
     }
+    let jamais = mem.jamais_relues();
+    if !jamais.is_empty() {
+        let noms = if jamais.len() > 3 { format!("{}, …", jamais[..3].join(", ")) } else { jamais.join(", ") };
+        l.push(f!("Jamais relues avec leur source : {} note(s), {noms}. Compare-les, puis « memoire revu <note> ».", "Never read again with their source: {} note(s), {noms}. Compare them, then “memoire reviewed <note>”.", jamais.len()));
+    }
     l.push(f!("{}, {erreurs} erreur(s), {} avertissement(s)", "{}, {erreurs} error(s), {} warning(s)", mem.compte(), constats.len() - erreurs));
     let liste: Vec<Value> = constats.iter().map(|c| json!({"niveau": c.niveau(), "ou": c.ou, "message": c.message})).collect();
-    montrer(s, d, json!({"constats": liste, "changement": changement, "suivies": {"notes": suivies, "sur": vives}}), l.join("\n"));
+    montrer(s, d, json!({"constats": liste, "changement": changement, "suivies": {"notes": suivies, "sur": vives, "jamais_relues": jamais}}), l.join("\n"));
     Ok((erreurs > 0) as u8)
 }
 
@@ -1508,12 +1562,38 @@ struct Avant<'a> {
     prefixe: String,
 }
 
+/// Les anciens textes déjà lus par cette commande, par « commit:chemin ».
+static ANCIENS: std::sync::LazyLock<std::sync::Mutex<HashMap<String, Option<String>>>> = std::sync::LazyLock::new(Default::default);
+
 impl Avant<'_> {
     fn fichier(&self, chemin: &str) -> Option<String> {
         if self.base.is_empty() {
             return None; // rien avant le premier commit, ou pas de Git
         }
-        git(&self.mem.racine, &["show", &format!("{}:{}{}", self.base, self.prefixe, normaliser(chemin))]).ok()
+        let objet = format!("{}:{}{}", self.base, self.prefixe, normaliser(chemin));
+        if let Some(lu) = ANCIENS.lock().unwrap().get(&objet) {
+            return lu.clone();
+        }
+        let lu = git(&self.mem.racine, &["show", &objet]).ok();
+        ANCIENS.lock().unwrap().insert(objet, lu.clone());
+        lu
+    }
+
+    /// Lit d'un coup l'ancien texte de tous ces fichiers : un appel à Git pour chacun prendrait des minutes sur un grand projet.
+    fn prelire(&self, noms: &BTreeSet<String>) {
+        if self.base.is_empty() || noms.len() < 8 {
+            return;
+        }
+        // Demander chaque fichier par son empreinte : par son chemin, Git relirait tout le dossier à chaque fois.
+        let Ok(liste) = git(&self.mem.racine, &["ls-tree", "-r", "-z", &self.base]) else { return };
+        let connus: HashMap<&str, &str> = liste.split('\0').filter_map(|l| l.split_once('\t')).filter_map(|(infos, nom)| Some((nom, infos.split(' ').nth(2)?))).collect();
+        let (la, absents): (Vec<&String>, Vec<&String>) = noms.iter().partition(|n| connus.contains_key(n.as_str()));
+        let empreintes: Vec<&str> = la.iter().map(|n| connus[n.as_str()]).collect();
+        let Some(lus) = git_en_lot(&self.mem.racine, &empreintes) else { return };
+        let nom_complet = |n: &String| format!("{}:{}{}", self.base, self.prefixe, normaliser(n));
+        let mut anciens = ANCIENS.lock().unwrap();
+        anciens.extend(la.into_iter().map(nom_complet).zip(lus));
+        anciens.extend(absents.into_iter().map(|n| (nom_complet(n), None)));
     }
 
     fn lire(&self, chemin: &str) -> Option<(Note, Vec<Note>)> {
@@ -1646,6 +1726,9 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
     };
     let en_cours: Vec<String> = noms_changes(&d.racine, &["HEAD"]).unwrap_or_default();
     let index_a_jour = d.racine.join("index/accueil.md").is_file() && !installation::index_laisse_a_github(&d.racine) && index::en_retard(&mem)? == 0;
+    for r in ["HEAD", &base] {
+        Avant { mem: &mem, base: r.into(), prefixe: prefixe.clone() }.prelire(&noms);
+    }
     if retenir_versions(&Avant { mem: &mem, base: base.clone(), prefixe: prefixe.clone() }, &noms)? {
         mem = Memoire::ouvrir(&d.racine)?;
     }
@@ -2000,7 +2083,7 @@ fn tenir_les_dates(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
     let (mem, jour) = (avant.mem, date_du_jour());
     let partis = partis(avant, noms);
     let mut ecrit = false;
-    for n in noms.iter().filter_map(|c| mem.numero(c)).map(|i| &mem.notes[i]).filter(|n| !mem.est_journal(n) && n.maj() != Some(jour)) {
+    for n in noms.iter().filter_map(|c| mem.numero(c)).map(|i| &mem.notes[i]).filter(|n| !mem.est_journal(n) && !n.entete_ouvert() && n.maj() != Some(jour)) {
         if let Some(ancien) = avant.note(&n.chemin)
             && ancien.champs.lire("maj") == n.champs.lire("maj") && ancien.empreinte_validee() != n.empreinte_validee()
             && !renommage::seuls_les_chemins(&ancien, n, &partis)
@@ -2072,6 +2155,11 @@ fn retenir_versions(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
         let deja = n.relu_avec();
         let mut connues = vec![];
         let mut nouvelle = false;
+        let mut jamais = n.jamais_relu();
+        // Une dépendance déjà là avant ce travail a pu être relue sans que l'outil le sache : il n'invente rien.
+        // Une note restée telle quelle avait déjà toutes ses dépendances : inutile de demander à Git.
+        let anciennes: Option<Vec<String>> = noms.contains(&n.chemin)
+            .then(|| avant.note(&n.chemin).map_or(vec![], |a| a.relation("depend_de").map(|x| cle_relue(x)).collect()));
         for nom in n.relation("depend_de") {
             if let Some(x) = deja.iter().find(|x| x.0 == cle_relue(nom)) {
                 connues.push(x.clone());
@@ -2079,6 +2167,9 @@ fn retenir_versions(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
                 let ancienne = connu(n, amont.fichier()).filter(|_| !externe(nom))
                     .and_then(|v| v.amont(amont).or_else(|| dernier_commit.amont(amont)));
                 connues.push((cle_relue(nom), version(n, nom, ancienne.as_ref().unwrap_or(amont))));
+                if anciennes.as_ref().is_some_and(|a| !a.contains(&cle_relue(nom))) && !jamais.contains(&cle_relue(nom)) && !avant.base.is_empty() {
+                    jamais.push(cle_relue(nom));
+                }
                 nouvelle = true;
             }
         }
@@ -2095,7 +2186,7 @@ fn retenir_versions(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
             }
         }
         if nouvelle {
-            modifier_entete(&mem.racine.join(&n.chemin), &mem.config.mots, &[("relu_avec", &liste_relu(&connues))])?;
+            modifier_entete(&mem.racine.join(&n.chemin), &mem.config.mots, &[("relu_avec", &liste_relu(&connues)), ("jamais_relu", &liste_noms(jamais.into_iter()))])?;
             ecrit = true;
         }
     }
@@ -2106,10 +2197,11 @@ fn retenir_versions(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
 fn partis(avant: &Avant, noms: &BTreeSet<String>) -> Vec<Parti> {
     let racine = &avant.mem.racine;
     let la = |n: &str| std::fs::symlink_metadata(racine.join(n)).is_ok();
-    if avant.base.is_empty() || noms.iter().all(|n| la(n)) {
+    if noms.iter().all(|n| la(n)) {
         return vec![];
     }
-    let Ok(liste) = git(racine, &["ls-tree", "-r", &avant.base]) else { return vec![] };
+    // Un fichier créé puis déplacé depuis le dernier contrôle n'est connu que du dernier commit.
+    let liste: String = ["HEAD", &avant.base].iter().filter(|r| !r.is_empty()).filter_map(|r| git(racine, &["ls-tree", "-r", r]).ok()).collect();
     let connus: HashMap<&str, &str> = liste.lines().filter_map(|l| l.split_once('\t')).filter_map(|(infos, nom)| Some((nom, infos.split(' ').nth(2)?))).collect();
     let anciens: Vec<(String, String)> = noms.iter().filter(|n| !la(n) && !n.starts_with("index/")).filter_map(|n| Some((n.clone(), connus.get(n.as_str())?.to_string()))).collect();
     let nouveaux: Vec<&str> = noms.iter().map(String::as_str).filter(|n| la(n) && !connus.contains_key(n) && racine.join(n).is_file()).collect();
@@ -2160,7 +2252,9 @@ fn suivre_renommages(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<(BTreeS
             champs.push(("texte_valide", n.empreinte_validee()));
         }
         let mut relues = n.relu_avec();
+        let mut jamais = n.champs.liste("jamais_relu");
         for (vieux, neuf) in ancien.relation("depend_de").zip(n.relation("depend_de")) {
+            jamais.iter_mut().filter(|j| **j == cle_relue(vieux)).for_each(|j| *j = cle_relue(neuf));
             let Some(r) = relues.iter_mut().find(|r| r.0 == cle_relue(vieux)) else { continue };
             r.0 = cle_relue(neuf);
             if let (Some(a), Some(b)) = (mem.amont(ancien, vieux), apres.amont(n, neuf))
@@ -2171,6 +2265,9 @@ fn suivre_renommages(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<(BTreeS
         }
         if relues != n.relu_avec() {
             champs.push(("relu_avec", liste_relu(&relues)));
+        }
+        if jamais != n.champs.liste("jamais_relu") {
+            champs.push(("jamais_relu", liste_noms(jamais.into_iter())));
         }
         if !champs.is_empty() {
             let champs: Vec<(&str, &str)> = champs.iter().map(|(c, v)| (*c, v.as_str())).collect();

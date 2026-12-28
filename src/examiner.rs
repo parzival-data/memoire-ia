@@ -408,7 +408,7 @@ fn rapport(mem: &Memoire, tete: &str) -> String {
             *statuts.entry(n.mot_statut()).or_insert(0) += 1;
         }
         for (nom, v) in &n.champs.0 {
-            if mots.relation(nom).is_some() || mots.champ(&genre, nom).is_some() || nom == "relu_avec" || nom == "remplacee_par" && n.remplacee_dite {
+            if mots.relation(nom).is_some() || mots.champ(&genre, nom).is_some() || ["relu_avec", "jamais_relu"].contains(&nom.as_str()) || nom == "remplacee_par" && n.remplacee_dite {
                 continue;
             }
             if v.liste().iter().any(|v| v.contains("[[")) {
