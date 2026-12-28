@@ -308,6 +308,11 @@ fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Repons
     let mut remplacees = vec![];
     for n in r.remplacees.iter().map(|i| &mem.notes[*i]) {
         let alerte = mem.alertes(n, date_du_jour())?.join(" ; ");
+        // Quelques mots du titre, et la remplaçante déjà en tête : rien à ajouter.
+        let demandee = termes(&n.titre).iter().all(|t| termes(demande).contains(t));
+        if !demandee && r.resultats.first().is_some_and(|x| alerte.split([' ', ',']).any(|m| m == mem.notes[x.note].id)) {
+            continue;
+        }
         lignes.push(format!("{AVEC_TOUT}« {} » ({}) : {alerte}", court(&n.titre, 80), n.id));
         remplacees.push(json!({"id": n.id, "alerte": alerte}));
     }
