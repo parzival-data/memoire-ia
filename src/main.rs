@@ -979,7 +979,7 @@ fn comparer(mem: &Memoire, reference: &str) -> Resultat<(Vec<Constat>, Vec<Strin
     for n in &touchees {
         let ancien = avant.note(&n.chemin);
         if let Some(ancien) = &ancien
-            && !mem.est_journal(n) && n.champs.lire("maj") == ancien.champs.lire("maj") && n.maj() != Some(date_du_jour())
+            && !mem.est_journal(n) && n.champs.lire("maj").is_some() && n.champs.lire("maj") == ancien.champs.lire("maj") && n.maj() != Some(date_du_jour())
             && ancien.empreinte_validee() != n.empreinte_validee()
         {
             constats.push(Constat { erreur: true, ou: n.chemin.clone(), message: "modifiée sans changer le champ maj".into() });

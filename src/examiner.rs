@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 /// Mots courants, sans accents, et le sens qu'ils ont d'habitude.
 const STATUTS_COURANTS: [(&str, &str); 6] = [
     ("valide", "valide validee accepte acceptee decide decidee acte actee approuve approuvee accepted approved"),
-    ("propose", "propose proposee brouillon draft proposed relu relue a-valider a-relire"),
+    ("propose", "propose proposee brouillon draft proposed a-valider a-relire"),
     ("ouvert", "ouvert ouverte a-faire todo en-cours en-attente open wip"),
     ("clos", "clos close fait faite fini finie termine terminee livre livree fige figee archive archivee done closed archived"),
     ("remplace", "remplace remplacee obsolete perime perimee superseded deprecated"),
@@ -183,6 +183,11 @@ pub fn examiner(mem: &Memoire) -> String {
     if !ecartes.is_empty() {
         l.push(format!("Champs avec des liens qui ne mènent pas à une note, à laisser tels quels : {}.", ecartes.join(", ")));
     }
+    // Un doute porté par la plupart des notes ne distingue plus rien : l'alerte serait partout.
+    let partout: Vec<String> = champs.iter().filter(|(m, k)| deviner(&CHAMPS_COURANTS, m, "") == "doute" && **k >= 5 && 2 * **k > notes.len()).map(|(m, _)| m.clone()).collect();
+    for m in &partout {
+        l.push(format!("« {m} » est dans {} notes sur {} : le déclarer comme doute mettrait une alerte presque partout. À laisser tel quel.", champs[m], notes.len()));
+    }
     let mut bloc = vec![];
     let mut table = |titre: &str, trouves: &BTreeMap<String, usize>, sens: &dyn Fn(&str) -> &'static str| {
         let lignes: Vec<String> = trouves.iter().map(|(m, k)| (m, k, sens(m))).filter(|x| !x.2.is_empty())
@@ -193,7 +198,7 @@ pub fn examiner(mem: &Memoire) -> String {
     };
     table("statuts", &statuts, &|m| deviner(&STATUTS_COURANTS, m, "actif"));
     table("relations", &relations, &|m| deviner(&RELATIONS_COURANTES, m, RELATIONS[3]));
-    table("champs", &champs, &|m| deviner(&CHAMPS_COURANTS, m, ""));
+    table("champs", &champs, &|m| if partout.iter().any(|x| x == m) { "" } else { deviner(&CHAMPS_COURANTS, m, "") });
     for (nom, siennes) in &types {
         let dossier = plus_frequent(siennes.iter().map(|n| crate::memoire::parent(&n.chemin).to_string()));
         bloc.push(format!("[types.{}]  # {} note(s)\ndossier = {:?}\nvalidation = \"ia\"  # ou \"humain\", si toi seul peux valider", cle(nom), siennes.len(),

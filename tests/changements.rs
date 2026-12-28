@@ -159,3 +159,19 @@ fn un_fichier_de_code_mene_a_ses_notes() {
     e.ecrire("p/src/prix.py", "PRIX = 20\n");
     assert!(e.fin("p").contains("etude.md : preuve périmée"));
 }
+
+#[test]
+fn une_note_sans_date_peut_changer() {
+    let e = Essai::nouveau("sans-date");
+    e.projet("p", &[], &[]);
+    e.ecrire("p/notes/plan.md", "# Plan\n\nUn étang.\n");
+    e.ecrire("p/notes/abri.md", "---\nmaj: 2026-01-05\n---\n# Abri\n\nEn bois.\n");
+    e.commit("p");
+    e.ecrire("p/notes/plan.md", "# Plan\n\nDeux étangs.\n");
+    let (code, dit) = e.lancer("p", &["verifier", "--depuis", "HEAD"]);
+    assert!(code == 0 && !dit.contains("champ maj"), "{dit}");
+    // Une date écrite, elle, se tient à jour.
+    e.ecrire("p/notes/abri.md", &e.lire("p/notes/abri.md").replace("bois", "pierre"));
+    let (code, dit) = e.lancer("p", &["verifier", "--depuis", "HEAD"]);
+    assert!(code == 1 && dit.contains("abri.md : modifiée sans changer le champ maj") && !dit.contains("plan.md : modifiée"), "{dit}");
+}

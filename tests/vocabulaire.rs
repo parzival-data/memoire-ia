@@ -141,7 +141,7 @@ fn examiner_propose_sans_rien_ecrire() {
     let brute = "[projet]\nnom = \"verger\"\n";
     e.ecrire("verger/memoire.toml", brute);
     let dit = e.lancer("verger", &["examiner"]).1;
-    for attendu in ["relu = \"propose\"  # 1 note(s)", "demontre = \"depend_de\"", "modifie = \"maj\"  # 3 note(s)", "[types.fiche]  # 2 note(s)", "dossier = \"choix\""] {
+    for attendu in ["relu = \"actif\"  # 1 note(s)", "demontre = \"depend_de\"", "modifie = \"maj\"  # 3 note(s)", "[types.fiche]  # 2 note(s)", "dossier = \"choix\""] {
         assert!(dit.contains(attendu), "{attendu} absent de : {dit}");
     }
     assert_eq!(e.lire("verger/memoire.toml"), brute);
@@ -150,4 +150,19 @@ fn examiner_propose_sans_rien_ecrire() {
     e.ecrire("verger/memoire.toml", &format!("{brute}{propose}"));
     let dit = e.lancer("verger", &["verifier"]).1;
     assert!(dit.contains("0 erreur(s)"), "{dit}");
+}
+
+#[test]
+fn examiner_ne_propose_pas_une_alerte_partout() {
+    let e = Essai::nouveau("doutes");
+    e.projet("p", &[], &[]);
+    for i in 0..6 {
+        e.note(&format!("p/notes/fiche-{i}"), "statut: relu\na_verifier: la source\n", "Un prunier.");
+    }
+    let dit = e.lancer("p", &["examiner"]).1;
+    assert!(dit.contains("relu = \"actif\"") && dit.contains("« a_verifier » est dans 6 notes sur") && !dit.contains("a_verifier = \"doute\""), "{dit}");
+    for i in 6..20 {
+        e.note(&format!("p/notes/fiche-{i}"), "", "Un poirier.");
+    }
+    assert!(e.lancer("p", &["examiner"]).1.contains("a_verifier = \"doute\""));
 }
