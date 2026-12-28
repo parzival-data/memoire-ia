@@ -268,12 +268,17 @@ impl Config {
         if fiche && n.champs.texte("statut").is_empty() {
             let mot = sans_accents(n.statut_dit.split(|c: char| !c.is_alphanumeric()).next().unwrap_or(""));
             let sens = self.mots.statut(&n.genre(), &mot).or_else(|| crate::objet::STATUTS_ANGLAIS.iter().find(|x| x.0 == mot).map(|x| x.1));
-            n.sens = sens.unwrap_or("").to_string();
+            n.sens = sens.or_else(|| crate::note::sens_dit(&n.statut_dit)).unwrap_or("").to_string();
         }
-        if n.sens.is_empty() || !fiche {
+        // Une fiche de décision venue d'ailleurs, sans aucun réglage : son statut a sa propre section.
+        let seule = !fiche && n.statut_en_section && n.champs.texte("statut").is_empty() && n.champs.texte("type").is_empty();
+        if seule {
+            n.sens = crate::note::sens_dit(&n.statut_dit).unwrap_or("").to_string();
+        }
+        if n.sens.is_empty() || !fiche && !seule {
             n.statut_dit.clear();
         }
-        if !fiche {
+        if !fiche && !seule {
             n.date_dite = None;
         }
     }
@@ -821,7 +826,7 @@ impl Memoire {
                 continue;
             }
             let (id, v) = (n.id.clone(), &self.notes[vieille]);
-            let connu = STATUTS.contains(&v.statut()) && !v.remplacee_dite;
+            let connu = STATUTS.contains(&v.statut()) && !v.remplacee_dite && v.statut_dit.is_empty();
             if en_partie || connu {
                 if !v.finie() || v.statut() == "refuse" {
                     self.dites.push((neuve, vieille, en_partie));
@@ -836,7 +841,7 @@ impl Memoire {
             v.champs.poser("remplacee_par", Valeur::Texte(par));
         }
         for (i, phrase) in sans_cible {
-            if !STATUTS.contains(&self.notes[i].statut()) {
+            if !STATUTS.contains(&self.notes[i].statut()) || !self.notes[i].statut_dit.is_empty() {
                 self.notes[i].remplacement_dit = phrase;
             }
         }
@@ -1515,7 +1520,7 @@ impl Memoire {
             for c in self.verifier_etat() {
                 dire(c.erreur, &c.ou, c.message);
             }
-            let incomprises: Vec<String> = self.notes.iter().filter(|n| n.incomprise > 0 && !n.entete_ouvert()).map(|n| format!("{}:{}", n.chemin, n.incomprise)).collect();
+            let incomprises: Vec<String> = self.notes.iter().filter(|n| n.incomprise > 0 && !n.entete_ouvert() && !n.modele_a_remplir()).map(|n| format!("{}:{}", n.chemin, n.incomprise)).collect();
             if !incomprises.is_empty() {
                 let noms: Vec<&str> = incomprises.iter().map(String::as_str).collect();
                 dire(false, t!("en-tête", "header"), f!("lignes non comprises, donc ignorées. Une liste s'écrit « depend_de: [\"[[a]]\", \"[[b]]\"] » : {}", "lines not understood, so ignored. A list is written “depends_on: [\"[[a]]\", \"[[b]]\"]”: {}", quelques_noms(&noms)));
@@ -1659,10 +1664,11 @@ impl Memoire {
         let en_remplacement = self.remplacantes_proposees(n).next().is_some();
         let (genre, statut) = (n.genre(), n.statut());
         let connu = self.config.genre(&genre);
-        if connu.is_none() {
+        let modele = n.modele_a_remplir();
+        if connu.is_none() && !modele {
             dire(true, ici, f!("type « {genre} » absent de memoire.toml. Ajoute-y « [types.{genre}] » puis « sens = \"note\" » (ou decision, regle, question, methode)", "type “{genre}” missing from memoire.toml. Add “[types.{genre}]” then “sens = \"note\"” (or decision, regle, question, methode)"));
         }
-        if !statut.is_empty() && self.config.mots.statut(&genre, &n.mot_statut()).is_none() {
+        if !statut.is_empty() && !modele && self.config.mots.statut(&genre, &n.mot_statut()).is_none() {
             dire(true, ici, f!("statut « {statut} » inconnu ({}). Déclare-le dans [statuts] de memoire.toml", "unknown status “{statut}” ({}). Declare it in [statuts] in memoire.toml", self.config.mots.statuts_possibles(&genre)));
         }
         // Un projet lu de l'extérieur ne suit pas nos règles de validation.
@@ -1792,7 +1798,7 @@ impl Memoire {
             let ou = format!("{ici}:{ligne}");
             if trouves > 1 {
                 dire(false, &ou, f!("lien ambigu [[{nom}]] : précise le dossier", "ambiguous link [[{nom}]]: add the folder"));
-            } else if self.casse(nom, n) {
+            } else if !modele && !nom.contains(['{', '}']) && self.casse(nom, n) {
                 // Ni un programme ni le passé ne se corrigent à la main.
                 let passe = nom.ends_with(".md") && crate::renommage::passees(self, n, &n.texte.split('\n').collect::<Vec<_>>())[ligne - 1];
                 let aide = if genere { t!(". Fichier généré : relance le programme qui le produit", ". Generated file: run the program that produces it again") } else if passe { t!(". Passage d'historique, laissé tel quel", ". History passage, left as it is") } else { "" };
@@ -1889,7 +1895,7 @@ impl Memoire {
         {
             dire(false, ici, f!("date de péremption passée ({d})", "expiry date passed ({d})"));
         }
-        if n.resume.is_empty() {
+        if n.resume.is_empty() && !modele {
             dire(false, ici, t!("aucun résumé", "no summary").into());
         }
         let budget = self.config.budget("note");
@@ -1946,6 +1952,9 @@ impl Memoire {
         if n.statut() == "remplace" {
             let par: Vec<&str> = self.entrants(n).iter().filter(|e| e.0 == "remplace").map(|e| self.notes[e.1].id.as_str()).collect();
             let nommee = n.champs.texte("remplacee_par");
+            if par.is_empty() && !n.remplacement_dit.is_empty() && !n.est_objet() {
+                return Ok(vec![f!("se dit remplacée : « {} ». Cherche l'entrée en vigueur", "says it is replaced: “{}”. Look for the entry in force", court(&n.remplacement_dit, 120))]);
+            }
             if !nommee.is_empty() {
                 return Ok(vec![f!("remplacée par {nommee}", "replaced by {nommee}")]);
             }

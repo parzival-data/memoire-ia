@@ -139,7 +139,8 @@ fn une_ligne_donne_son_type_a_un_dossier() {
     e.ecrire("p/docs/adr/lisez.md", "---\ntype: note\n---\n# Lisez\n\nMode d'emploi.\n");
     assert!(dit(&["fiche", "0004-use-sqlite"]).contains("decision · valide"), "{}", dit(&["fiche", "0004-use-sqlite"]));
     assert!(dit(&["fiche", "lisez"]).contains("note · sans statut"));
-    assert_eq!(dit(&["liste", "--type", "decision"]).matches(" [decision · valide]").count(), 4, "{}", dit(&["liste", "--type", "decision"]));
+    // 0002 est « Accepted », mais 0003 la remplace : le texte d'une fiche ne se corrige pas toujours.
+    assert_eq!(dit(&["liste", "--type", "decision"]).matches(" [decision · valide]").count(), 3, "{}", dit(&["liste", "--type", "decision"]));
     assert!(dit(&["verifier"]).contains(" 0 erreur(s)"), "{}", dit(&["verifier"]));
     assert!(dit(&["examiner"]).contains("Rien à déclarer"), "{}", dit(&["examiner"]));
     // Une validation humaine tient, et une décision marquée à la main se voit.
@@ -150,4 +151,31 @@ fn une_ligne_donne_son_type_a_un_dossier() {
     assert!(e.fin("p").contains("sans passer par « memoire valider »"));
     e.ecrire("p/memoire.toml", &format!("{reglage}\n[dossiers.types]\n\"docs/adr\" = \"choix\"\n"));
     assert!(dit(&["verifier"]).contains("le type « choix », inconnu. Choisis"), "{}", dit(&["verifier"]));
+}
+
+/// Un dépôt qui n'a jamais vu l'outil, sans aucun réglage.
+#[test]
+fn une_fiche_dit_son_statut_dans_sa_propre_section() {
+    let e = Essai::nouveau("section");
+    e.projet("p", &[], &[]);
+    let note = |f: &str, titre: &str, statut: &str, texte: &str| e.ecrire(&format!("p/adr/{f}.md"), &format!("# {titre}\n\nDate : 2023-02-08\n\n## État\n\n{statut}\n\n## Contexte\n\n{texte}\n"));
+    note("0001-effacer-donnees", "1. Effacer les données", "Obsolète - remplacé par 0002-archiver-données.md", "Une ligne effacée est marquée.");
+    note("0002-archiver-données", "2. Effacer les données, avec archive", "Accepté", "Une ligne effacée part dans une archive.");
+    note("0003-cache", "3. Garder un cache", "Superseded", "Le cache est en mémoire.");
+    note("0004-robot", "4. Employer un robot", "Obsolète : le robot est éteint.", "Un robot trie.");
+    note("0005-salle", "5. Louer la salle", "Accepté par le client, il reste à signer le devis avant mars.", "La salle est grande.");
+    e.ecrire("p/adr/template.md", "---\nstatut: \"{propose | valide}\"\ntype: \"{sorte de décision}\"\n---\n# Titre\n\nVoir [une autre](aaaa-mm-jj-autre.md).\n");
+    e.ecrire("p/docs/template-courrier.md", "# Courrier\n\nVoir [la liste](liste.md).\n");
+    let dit = |mots: &[&str]| e.lancer("p", mots).1;
+    let r = dit(&["chercher", "effacer", "données"]);
+    assert!(r.starts_with("0002-archiver-données [valide]") && !r.contains("\n0001-"), "{r}");
+    let f = dit(&["fiche", "0001-effacer-donnees"]);
+    assert!(f.contains("⚠ remplacée par 0002-archiver-données") && f.contains("2023-02-08") && f.contains("\nUne ligne effacée est marquée."), "{f}");
+    assert!(dit(&["fiche", "0003-cache"]).contains("⚠ remplacée"));
+    assert!(dit(&["fiche", "0004-robot"]).contains("note · clos"));
+    assert!(dit(&["fiche", "0005-salle"]).contains("note · sans statut"), "une phrase n'est pas un statut");
+    // Les exemples d'un modèle à remplir ne sont pas des erreurs, un vrai lien cassé si.
+    let (_, r) = e.lancer("p", &["verifier"]);
+    assert!(r.contains("template-courrier.md:3 : lien cassé") && !r.contains("adr/template.md") && r.contains(" 1 erreur(s)"), "{r}");
+    assert!(!dit(&["examiner"]).contains("sorte de décision"));
 }

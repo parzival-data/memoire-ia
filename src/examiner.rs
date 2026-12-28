@@ -23,7 +23,8 @@ const RELATIONS_COURANTES: [(&str, &str); 3] = [
     ("remplace", "remplace replaces supersedes"),
     ("contredit", "contredit contradicts"),
 ];
-const CHAMPS_COURANTS: [(&str, &str); 5] = [
+const CHAMPS_COURANTS: [(&str, &str); 6] = [
+    ("statut", "status state"),
     ("maj", "date updated modified modifie last_updated mise_a_jour date_maj"),
     ("resume", "summary abstract sommaire"),
     ("sujets", "keywords topics themes mots_cles"),
@@ -357,7 +358,7 @@ pub fn examiner(mem: &Memoire) -> String {
 
 /// `tete` : ce qui précède les réglages proposés, pour qu'ils se collent ensemble.
 fn rapport(mem: &Memoire, tete: &str) -> String {
-    let notes: Vec<&Note> = mem.notes.iter().filter(|n| !n.est_objet() && !mem.est_journal(n)).collect();
+    let notes: Vec<&Note> = mem.notes.iter().filter(|n| !n.est_objet() && !mem.est_journal(n) && !n.modele_a_remplir()).collect();
     // Des notes en anglais se relisent avec le réglage qui fait comprendre leurs mots : le reste des propositions en dépend.
     if !mem.config.source.contains("langue") && en_anglais(&notes) {
         const LANGUE: &str = "[projet]\nlangue = \"en\"";

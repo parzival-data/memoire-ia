@@ -152,11 +152,11 @@ Le même journal en anglais se lit aussi : `Status: Proposed`, `Supersedes: [[..
 
 ## Des fiches de décision déjà écrites
 
-Dans un dossier déclaré `"docs/adr" = "decision"`, une fiche sans en-tête garde son statut et sa date écrits dans le texte : `## Status` suivi de `Accepted`, ou `Status: Accepted` et `Date: 2024-02-03`. Dans un tableau, une colonne de statut qui dit `Superseded by DEC-5` ou `Remplacée par D-012` compte comme remplacée.
+Dans un dossier déclaré `"docs/adr" = "decision"`, une fiche sans en-tête garde son statut et sa date écrits dans le texte : `## Status` suivi de `Accepted`, ou `Status: Accepted` et `Date: 2024-02-03`. Sans ce réglage, une fiche dont la section `## Status`, `## Statut` ou `## État` ne contient que ce statut est lue aussi, comme « Obsolète - remplacé par 0045-archive.md ». Dans un tableau, une colonne de statut qui dit `Superseded by DEC-5` ou `Remplacée par D-012` compte comme remplacée.
 
 ## Un remplacement écrit dans une note
 
-Entre deux notes, une ligne qui commence par « Remplace [[ancienne]] », « Remplacée par [[nouvelle]] », « Supersedes » ou « Superseded by » suffit, avec un lien Obsidian ou Markdown. Les dossiers de décisions au format ADR marchent donc sans retouche, et « Superseded by ADR-0004 » mène au fichier numéro 4 du même dossier. L'ancienne sort alors de la recherche. Si son en-tête déclare un autre statut, il garde le dernier mot et `verifier` signale le désaccord. Une note encore proposée ne remplace rien. Une étape de liste comme « - Remplace [[le filtre]] » est lue comme une consigne, pas comme un remplacement.
+Entre deux notes, une ligne qui commence par « Remplace [[ancienne]] », « Remplacée par [[nouvelle]] », « Supersedes » ou « Superseded by » suffit, avec un lien Obsidian ou Markdown. Un modèle à remplir, comme `template.md` avec ses `{…}`, ne compte pas d'erreur pour ses exemples. Les dossiers de décisions au format ADR marchent donc sans retouche, et « Superseded by ADR-0004 » mène au fichier numéro 4 du même dossier. L'ancienne sort alors de la recherche. Si son en-tête déclare un autre statut, il garde le dernier mot et `verifier` signale le désaccord. Une note encore proposée ne remplace rien. Une étape de liste comme « - Remplace [[le filtre]] » est lue comme une consigne, pas comme un remplacement.
 
 Dans l'en-tête, `remplace: ["[[ancienne#Section]]"]` vise une seule section : `valider` laisse alors le reste de l'ancienne en vigueur.
 

@@ -33,13 +33,15 @@ regle!(MISE_EN_FORME, r"[*`]|\b_+\B|\B_+\b|\[\[|\]\]|\]\([^)]*\)|\[");
 
 // « Superseded by [[b]] », « Remplacée en partie par [[b]] », « Cette décision remplace [[a]] », en début de ligne.
 regle!(DIT_REMPLACE, concat!(
-    r"(?i)^[\s*_-]*(?:\d{4}[.-]\d\d[.-]\d\d[\s:–—-]+)?(?:(statut|status)[\s*_]*:[\s*_]*)?",
+    r"(?i)^[\s*_-]*(?:\d{4}[.-]\d\d[.-]\d\d[\s:–—-]+)?(?:(statut|status)[\s*_]*:[\s*_]*)?(?:(?:obsol[èe]te?|deprecated|dépréciée?)[\s:,;(–—-]+)?",
     r"(?:(?:this|cette|ce|cet) [\w-]+ (?:was|is|has been|est|a été) )?(en partie |partiellement |partially |partly )?(?:",
     r"(superceded|superseded|replaced|obsoleted|remplacée?s?|abrogée?s?)|",
     r"(?:(?:cette (?:décision|note|règle|version)|this (?:decision|adr|note|document|record|rule)|elle|it) )?(remplace|supersedes|supercedes|replaces|abroge))\b",
     r"( en partie| partiellement| partially| partly| in part)?(.*)$"));
 regle!(PAR, r"(?i)^(?: (?:le|on|en|depuis|since) [^\[.]{1,30})? (?:by|par)\b");
 regle!(CIBLE_DITE, r"\[\[([^\]\n]+)\]\]|\[[^\]]*\]\(<?([^)\s>#:]+(?:\.md|/))(?:#[^)>]*)?>?\)");
+// « remplacé par 0045-suppression.md » : le nom du fichier, sans lien.
+regle!(FICHIER_DIT, r"^\W*([\p{L}\d][\p{L}\d._/-]*\.md)\b");
 regle!(NUMERO_DIT, r"(?i)^\W*(?:(?:la|the) )?(?:adr|rfc|décision|decision)[\s#n°-]*0*(\d{1,5})\b");
 // Après la note remplacée : « Remplace [[a]] par [[b]] » ou « Remplace [[le filtre]] tous les ans » est une consigne, pas un remplacement.
 regle!(FIN_DITE, r#"^[\s*_"')]*(?:$|[.,;:(—–]|(?:du|le|on|of|qui|depuis)\b)"#);
@@ -461,12 +463,37 @@ impl Dit {
             cibles.push(m.get(1).or(m.get(2)).unwrap().as_str().split('|').next().unwrap().trim().replace("%20", " "));
             fin = tout.end();
         }
+        if remplacee && cibles.is_empty() && let Some(f) = FICHIER_DIT.captures(suite) {
+            cibles.push(f[1].to_string());
+        }
         if !remplacee && !cibles.is_empty() && !FIN_DITE.is_match(&suite[fin..]) {
             return None;
         }
         let numero = NUMERO_DIT.captures(suite).filter(|_| cibles.is_empty()).and_then(|n| n[1].parse().ok());
         Some(Dit { remplacee, en_partie: c.get(2).or(c.get(5)).is_some(), en_statut: en_statut || c.get(1).is_some(), cibles, numero, phrase: sans_mise_en_forme(ligne.trim()) })
     }
+}
+
+/// Le sens d'un statut de fiche écrit dans le texte, dans une section qui ne contient que lui : « Accepté », « Deprecated », « Obsolète : … ».
+/// Une phrase, comme « Accepté par le client, il reste à… », n'est pas un statut.
+pub fn sens_dit(texte: &str) -> Option<&'static str> {
+    let plat = sans_accents(texte);
+    let mot = plat.split(|c: char| !c.is_alphanumeric()).next().unwrap_or("");
+    let suite = plat[mot.len()..].trim_start_matches(['*', '_']).trim_start();
+    let seul = suite.chars().next().is_none_or(|c| !c.is_alphanumeric()) || texte.len() < 50 && ["le ", "on ", "par ", "by "].iter().any(|x| suite.starts_with(x));
+    if !seul || texte.len() > 160 {
+        return None;
+    }
+    let debuts = [
+        ("valide", &["accept", "adopt", "approuv", "approved", "confirm", "valid", "implemented"][..]),
+        ("propose", &["propos", "draft", "brouillon"][..]),
+        ("remplace", &["supersed", "superced", "replaced", "remplac"][..]),
+        ("clos", &["obsol", "deprec", "abandon", "caduque", "caduc"][..]),
+        ("refuse", &["reject", "refus", "rejet"][..]),
+    ];
+    let sens = debuts.iter().find(|(_, mots)| mots.iter().any(|m| mot.starts_with(m)))?.0;
+    // « Remplace l'ADR 9 » parle d'une autre note : celle-ci est en vigueur.
+    (!["remplace", "remplacer", "supersedes", "supercedes"].contains(&mot)).then_some(sens)
 }
 
 /// Un statut écrit dans le texte qui dit la note pas encore, ou jamais, adoptée.
@@ -511,6 +538,8 @@ pub struct Note {
     pub dits: Vec<Dit>,
     /// Le statut et la date d'une fiche de décision qui les écrit dans son texte : « ## Status », « Accepted », « Date: 2024-02-03 ».
     pub statut_dit: String,
+    /// Vrai si ce statut est seul dans une section « ## Status » ou « ## État » du début : la note parle alors bien d'elle-même.
+    pub statut_en_section: bool,
     pub date_dite: Option<NaiveDate>,
     /// Vrai si une ligne de statut du texte la dit proposée ou refusée.
     pub en_attente: bool,
@@ -566,6 +595,12 @@ impl Note {
     pub fn entete_ouvert(&self) -> bool {
         self.corps == 0 && self.incomprise == 1
     }
+    /// Vrai pour un modèle de fiche, comme `template.md`, dont les champs attendent d'être remplis : ses exemples ne sont pas des erreurs.
+    pub fn modele_a_remplir(&self) -> bool {
+        static TROU: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\{[^{}\n]*\p{L}[^{}\n]*\}|\[[^\]\n]* \| [^\]\n]*\]|(?i:yyyy|aaaa)-?mm").unwrap());
+        let nom = sans_accents(self.chemin.rsplit('/').next().unwrap());
+        nom.trim_end_matches(".md").split(|c: char| !c.is_alphanumeric()).any(|m| ["template", "modele", "gabarit"].contains(&m)) && TROU.is_match(&self.texte)
+    }
     /// Vrai si une des preuves peut se contrôler d'ici.
     pub fn a_une_preuve(&self) -> bool {
         self.champs.liste("preuves").iter().any(|p| !p.starts_with("http://") && !p.starts_with("https://") && !orale(p))
@@ -617,6 +652,7 @@ impl Note {
             dits: vec![],
             en_attente: false,
             statut_dit: String::new(),
+            statut_en_section: false,
             date_dite: None,
             remplacee_dite: false,
             type_du_dossier: false,
@@ -813,8 +849,8 @@ impl Note {
         let statut_ecrit = ["statut", "status"].map(|c| champs.texte(c)).into_iter().find(|x| !x.is_empty()).unwrap_or_default();
         let mut dits: Vec<Dit> = Dit::lire(&statut_ecrit, true).into_iter().collect();
         let mut en_attente = pas_adoptee(&statut_ecrit);
-        let (mut statut_dit, mut date_dite) = (String::new(), None);
-        let (mut h1, mut ligne_h1, mut premier, mut dans_code) = (String::new(), 0, "", "");
+        let (mut statut_dit, mut statut_en_section, mut date_dite) = (String::new(), false, None);
+        let (mut h1, mut ligne_h1, mut premier, mut faute_de_mieux, mut dans_code) = (String::new(), 0, "", "", "");
         for (i, ligne) in lignes.iter().enumerate().skip(corps) {
             let nue = ligne.trim_start();
             if nue.starts_with("```") || nue.starts_with("~~~") {
@@ -829,6 +865,7 @@ impl Note {
             if !dans_code.is_empty() {
                 continue;
             }
+            let en_statut = sections.last().is_some_and(|s| ["statut", "status", "etat"].contains(&sans_accents(&s.titre).as_str()));
             if ligne.starts_with('#') {
                 if let Some(t) = TITRE.captures(ligne) {
                     if t[1].len() == 1 && h1.is_empty() {
@@ -839,9 +876,13 @@ impl Note {
                     continue;
                 }
             } else if premier.is_empty() && !nue.is_empty() && (!nue.starts_with(['|', '-', '*', '!', '<', '{', '$', '>']) || nue.starts_with("**")) {
-                premier = nue;
+                // La date et le statut d'une fiche ne la résument pas, sauf si elle ne dit rien d'autre.
+                if nue.len() < 60 && TETE_DITE.is_match(nue) || en_statut && (sens_dit(nue).is_some() || Dit::lire(nue, true).is_some()) {
+                    faute_de_mieux = if faute_de_mieux.is_empty() { nue } else { faute_de_mieux };
+                } else {
+                    premier = nue;
+                }
             }
-            let en_statut = sections.last().is_some_and(|s| ["statut", "status"].contains(&sans_accents(&s.titre).as_str()));
             dits.extend(Dit::lire(ligne, en_statut));
             if (sections.is_empty() || en_statut) && ligne.len() < 200 && let Some(c) = TETE_DITE.captures(nue) {
                 if c.get(1).is_some_and(|m| !m.as_str().to_lowercase().starts_with("stat")) {
@@ -852,6 +893,7 @@ impl Note {
             }
             if en_statut && statut_dit.is_empty() && nue.starts_with(|c: char| c.is_alphanumeric() || c == '*') {
                 statut_dit = nue.trim_start_matches('*').to_string();
+                statut_en_section = sections.len() <= 3;
             }
             en_attente |= en_statut && pas_adoptee(ligne) || ligne.len() < 60 && sans_accents(ligne).trim_start_matches(['*', '_', '-', ' ', '>']).strip_prefix("stat").and_then(|x| x.split_once(':')).is_some_and(|x| ["ut", "us"].contains(&x.0.trim_matches(['*', ' '])) && pas_adoptee(x.1));
             if ligne.contains("[[") {
@@ -884,6 +926,7 @@ impl Note {
                 }
             }
         }
+        let premier = if premier.is_empty() { faute_de_mieux } else { premier };
         // Plusieurs titres de premier niveau : aucun n'est celui de la note, ce sont des sections.
         let plusieurs = sections.iter().any(|s| s.niveau == 1);
         if plusieurs {
@@ -929,6 +972,6 @@ impl Note {
         let genre = ou("type", "type");
         let sens = mots.statut(if genre.is_empty() { "note" } else { &genre }, &statut).map_or(statut, str::to_string);
         let taille = tokens(&texte);
-        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, titres_vises, relations, sens, taille, texte, ligne: 0, entree: false, remplacement_dit: String::new(), remplace_autre: false, actuelles: (vec![], false), dits, en_attente, statut_dit, date_dite, remplacee_dite: false, type_du_dossier: false, sans_objets: None, objets: vec![] }
+        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, titres_vises, relations, sens, taille, texte, ligne: 0, entree: false, remplacement_dit: String::new(), remplace_autre: false, actuelles: (vec![], false), dits, en_attente, statut_dit, statut_en_section, date_dite, remplacee_dite: false, type_du_dossier: false, sans_objets: None, objets: vec![] }
     }
 }
