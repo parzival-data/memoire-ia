@@ -119,7 +119,7 @@ fn les_tableaux_et_les_regles_des_ia_comptent_aussi() {
     e.note("p/notes/exigences", "type: note\n", "| N | Exigence |\n| --- | --- |\n| 1 | L'inscription au club est ouverte à 18 ans |");
     e.ecrire("p/AGENTS.md", "# Règles\n\nL'inscription au club est ouverte à 18 ans, vérifie-le.\n");
     let dit = e.lancer("p", &NOUVELLE).1;
-    assert!(dit.contains("- AGENTS.md:3 (attend l'accord)") && dit.contains("- notes/exigences.md:") && dit.contains("La liste est incomplète"), "{dit}");
+    assert!(dit.contains("- AGENTS.md:3 (attend l'accord)") && dit.contains("- notes/exigences.md:"), "{dit}");
     // Rien de proche : l'outil le dit, au lieu de laisser croire que tout est à jour.
     let dit = e.lancer("p", &["nouveau", "decision", "Peindre le portail en vert"]).1;
     assert!(dit.contains("Aucun texte du même sujet n'a été trouvé"), "{dit}");

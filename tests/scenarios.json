@@ -467,7 +467,7 @@
         "nouveau decision Moteur à courant alternatif",
         {
           "code": 0,
-          "sortie": "decisions/2026-06-15-moteur-a-courant-alternatif.md\nCes textes parlent du même sujet et disent peut-être encore autre chose. Lis-les. Si la règle vient d'un humain, corrige toi-même, maintenant, ceux qui ne sont plus vrais ; pour ceux marqués « attend l'accord » seulement, propose le nouveau texte à l'humain, tous en une fois, à la fin de ta réponse. Rien à changer : n'en parle pas. La liste est incomplète : cherche aussi, avec d'autres mots, ce qui dit encore le contraire.\n« Moteur à courant alternatif » :\n- notes/moteur.md:2 : resume: Le couple du moteur dépend du courant.\nUn humain l'a décidé ? Ajoute « decide_par: <nom> » et « preuves: [\"dit par <nom> le 2026-06-15\"] » : elle s'appliquera tout de suite. Sinon, elle reste une proposition.\nDéjà proche, à compléter plutôt que dupliquer ? notes/moteur.md\n",
+          "sortie": "decisions/2026-06-15-moteur-a-courant-alternatif.md\nCes textes parlent du même sujet et disent peut-être encore autre chose. Lis-les. Si la règle vient d'un humain, corrige toi-même, maintenant, ceux qui ne sont plus vrais ; pour ceux marqués « attend l'accord » seulement, propose le nouveau texte à l'humain, tous en une fois, à la fin de ta réponse. Rien à changer : n'en parle pas.\n« Moteur à courant alternatif » :\n- notes/moteur.md:2 : resume: Le couple du moteur dépend du courant.\nUn humain l'a décidé ? Ajoute « decide_par: <nom> » et « preuves: [\"dit par <nom> le 2026-06-15\"] » : elle s'appliquera tout de suite. Sinon, elle reste une proposition.\nDéjà proche, à compléter plutôt que dupliquer ? notes/moteur.md\n",
           "erreur": ""
         }
       ],

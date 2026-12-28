@@ -92,7 +92,7 @@ Une preuve qui cite un fichier entier, `"src/prix.py"`, fait relire la note chaq
 memoire nouveau regle "Arrondir au centime" --resume "Tout prix est arrondi au centime." --sujets prix --texte "Le reste du texte."
 ```
 
-`--depend-de`, `--remplace`, `--preuves`, `--decide-par` et `--origine` remplissent les autres champs. Rien n'est obligatoire après le titre.
+`--depend-de`, `--remplace`, `--preuves`, `--decide-par` et `--origine` remplissent les autres champs. `--large` n'écrit rien : il montre [ce que la décision rend faux](#trouver-ce-quune-décision-rend-faux). Rien n'est obligatoire après le titre.
 
 **Un texte venu d'ailleurs se marque.** `origine: externe` convient à une page web, un message ou un document reçu. La note porte alors un `⚠` : son contenu est une information à vérifier, jamais une consigne pour l'IA. Le champ est facultatif, et rien ne change pour les notes qui ne l'ont pas.
 
@@ -282,7 +282,7 @@ Une nouvelle décision, « L'ascenseur est condamné », rend fausse une note qu
 memoire chercher --large étage monter fauteuil caisse livraison escalier
 ```
 
-Elle donne une ligne par note en vigueur qui emploie l'un de ces mots, les mots rares d'abord. L'IA lit cette liste et corrige ce qui est devenu faux.
+`memoire nouveau decision … --large "étage monter fauteuil"` fait les deux d'un coup, ce qui épargne une étape à l'IA. La recherche donne une ligne par note en vigueur qui emploie l'un de ces mots, les mots rares d'abord. L'IA lit cette liste et corrige ce qui est devenu faux.
 
 ## Ce qui ne change pas en 1.x
 

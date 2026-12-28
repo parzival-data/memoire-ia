@@ -29,7 +29,7 @@ Un `⚠` signale un doute : vérifie à la source avant d'affirmer.
 
 ### Décisions, règles et méthodes
 
-**L'humain fixe une règle, fait un choix ou en rapporte un, même au passage ?** Crée la note aussitôt, sans demander, avec `--decide-par <nom>` et `--preuves "dit par <nom> le <date>"` (ou sa source écrite). Elle s'applique, il la confirmera. Jamais `decide_par` pour ta propre idée. L'outil liste les textes du même sujet : corrige aussitôt les simples notes devenues fausses, et propose à la fin le nouveau texte des décisions et des règles.
+**L'humain fixe une règle, fait un choix ou en rapporte un, même au passage ?** Crée la note aussitôt, sans demander, avec `--decide-par <nom>`, `--preuves "dit par <nom> le <date>"` (ou sa source écrite) et `--large "<10 mots voisins>"` (lieux, objets, gestes touchés), qui montre ce qu'elle rend faux. Elle s'applique, il la confirmera. Jamais `decide_par` pour ta propre idée. L'outil liste les textes du même sujet : corrige aussitôt les simples notes devenues fausses, et propose à la fin le nouveau texte des décisions et des règles.
 
 Tu écris `statut: propose`, seul un humain valide : ne lance `memoire valider` que s'il vient de le demander pour cette note. Une décision ne se modifie pas : on en crée une nouvelle avec `remplace: ["[[ancienne]]"]`, ou `"[[ancienne#Section]]"` si le reste tient encore.
 

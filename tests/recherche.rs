@@ -235,6 +235,10 @@ fn une_decision_dictee_demande_une_recherche_large() {
     assert!(r.contains("« memoire chercher --large <mots> »") && !r.contains("Aucun texte"), "{r}");
     let r = e.lancer("p", &["chercher", "--large", "étage", "montée", "rouler", "fauteuils"]).1;
     assert!(r.starts_with("- fauteuils:7 : On peut rouler partout") && r.contains("- caisses:7 : Un agent suffit pour monter") && r.lines().count() == 2, "{r}");
+    // Demandée en créant la décision, elle épargne une étape et ne se redemande pas.
+    let r = nouvelle("Escalier fermé", &["--decide-par", "ana", "--large", "étage montée rouler fauteuils"]);
+    assert!(r.contains("devenues fausses :\n- fauteuils:7 : ") && r.contains("- caisses:7 : ") && !r.contains("chercher --large"), "{r}");
+    assert!(!e.fin("p").contains("Escalier"));
     assert!(e.lancer("p", &["chercher", "--large", "zzz"]).1.contains("Aucune note en vigueur"));
     assert_eq!(e.lancer("p", &["chercher", "--large", "étage", "--projets"]).0, 2);
 }

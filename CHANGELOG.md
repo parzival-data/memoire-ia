@@ -9,7 +9,7 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - An unknown setting in `memoire.toml` is reported instead of being ignored.
 - `jamais_relu` lists the sources a note cites that nobody has compared with it yet.
 - A report in the journal can say which rules it affects, with a plain line: `Affects [[rule]]: what changes`, or `Affects no rule`. The AI that writes the report is shown the rules in force and asked once. The line then appears under the rule in `memoire chercher`, `lire` and `fiche`, and `memoire verifier` asks for the rule to be read again. `memoire a-revoir journal` goes through older reports, five at a time.
-- `memoire chercher --large` lists every note in force that uses any of the given words, one line each. The AI is asked to run it when a decision applies, to find notes that became false without sharing a word with it.
+- `memoire chercher --large` lists every note in force that uses any of the given words, one line each. `memoire nouveau … --large "words"` does it in the same step. The AI is asked to run it when a decision applies, to find notes that became false without sharing a word with it.
 - Search shows up to two lines of code or settings that give a value on the topic, since a note may hold an old one. Keys and passwords are never shown.
 - An optional usage log, off by default: searches without result, text read, corrections. It stays on your machine, out of Git, and nothing is sent. `memoire usage` sums it up.
 - `memoire vue` says how many notes wait for a human's approval.
