@@ -289,6 +289,7 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
 }
 
 fn refus(commande: &str, projet: &str) -> String {
+    let commande = COMMANDES_ANGLAISES.iter().find(|x| langue::anglais() && x.1 == commande).map_or(commande, |x| x.0);
     f!("« {commande} » peut écrire, et {projet} se lit seulement depuis ici. Rien n'a été fait. Avec l'accord de l'humain, lance-la dans le dossier de ce projet, s'il a un memoire.toml", "“{commande}” can write, and {projet} is read-only from here. Nothing was done. With the human's agreement, run it in the folder of that project, if it has a memoire.toml")
 }
 

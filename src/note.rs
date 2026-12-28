@@ -37,7 +37,7 @@ regle!(DIT_REMPLACE, concat!(
     r"(?:(?:cette (?:décision|note|règle|version)|this (?:decision|adr|note|document|record|rule)|elle|it) )?(remplace|supersedes|supercedes|replaces|abroge))\b",
     r"( en partie| partiellement| partially| partly| in part)?(.*)$"));
 regle!(PAR, r"(?i)^(?: (?:le|on|en|depuis|since) [^\[.]{1,30})? (?:by|par)\b");
-regle!(CIBLE_DITE, r"\[\[([^\]\n]+)\]\]|\[[^\]]*\]\(<?([^)\s>#]+\.md)(?:#[^)>]*)?>?\)");
+regle!(CIBLE_DITE, r"\[\[([^\]\n]+)\]\]|\[[^\]]*\]\(<?([^)\s>#:]+(?:\.md|/))(?:#[^)>]*)?>?\)");
 regle!(NUMERO_DIT, r"(?i)^\W*(?:(?:la|the) )?(?:adr|rfc|décision|decision)[\s#n°-]*0*(\d{1,5})\b");
 // Après la note remplacée : « Remplace [[a]] par [[b]] » ou « Remplace [[le filtre]] tous les ans » est une consigne, pas un remplacement.
 regle!(FIN_DITE, r#"^[\s*_"')]*(?:$|[.,;:(—–]|(?:du|le|on|of|qui|depuis)\b)"#);
