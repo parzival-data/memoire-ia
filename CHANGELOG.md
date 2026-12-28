@@ -8,7 +8,7 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - A project can span several repositories.
 - An unknown setting in `memoire.toml` is reported instead of being ignored.
 - `jamais_relu` lists the sources a note cites that nobody has compared with it yet.
-- Search always shows the journal notes more recent than its answer, first those that say something new about it, then the latest, also across connected projects.
+- Search shows what the journal says that is more recent than a decision or a rule, right under it, above all when it touches the reason. `memoire lire` and `memoire fiche` do the same. What is not shown is counted.
 - Search shows up to two lines of code or settings that give a value on the topic, since a note may hold an old one. Keys and passwords are never shown.
 - An optional usage log, off by default: searches without result, text read, corrections. It stays on your machine, out of Git, and nothing is sent. `memoire usage` sums it up.
 - `memoire vue` says how many notes wait for a human's approval.

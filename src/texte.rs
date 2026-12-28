@@ -353,7 +353,7 @@ fn racine_mot(mot: &str) -> Option<String> {
 }
 
 /// Ce que partagent « livrer », « livré » et « livraison », ou « filter » et « filtering ». Rien si ce qui reste est trop court pour être sûr.
-fn famille(racine: &str) -> Option<String> {
+pub fn famille(racine: &str) -> Option<String> {
     const FINS: [&str; 27] = [
         "issement", "ement", "ment", "ateur", "atric", "ation", "ition", "aison", "ion", "euse", "eus", "eur", "ant", "anc", "abl", "ibl", "age",
         "ing", "ed", "er", "or", "ir", "if", "iv", "at", "e", "i",

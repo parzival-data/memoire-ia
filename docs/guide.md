@@ -291,7 +291,7 @@ De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle rep
 
 ## Voir le projet entier
 
-Une recherche répond à une question précise. Elle ne propose pas les notes du dossier `journal`, mais elle ne les tait pas : celles qui sont plus récentes que la réponse sont annoncées, avec un passage pour les deux qui disent le plus de neuf sur la question et les deux plus récentes qui la touchent, car un compte rendu peut contredire une décision.
+Une recherche répond à une question précise. Elle ne propose pas les notes du dossier `journal`, mais elle ne les tait pas : chaque phrase plus récente se montre sous la décision ou la règle qu'elle touche le plus, surtout si elle touche sa raison, car un compte rendu peut contredire une décision. `lire` et `fiche` le font aussi. Celles qui touchent ta question se montrent en tête, et le nombre des autres comptes rendus est dit.
 
 Elle montre aussi, au plus, deux lignes du code ou des réglages qui donnent une valeur sur le sujet (`MAX_ENVOI = 25`), car une note peut porter une ancienne valeur. L'outil ne dit pas qui a raison. Il laisse de côté les tests, les exemples et les traductions, et toute ligne qui ressemble à une clé ou à un mot de passe. Une valeur calculée, ou nommée avec d'autres mots que ta question, lui échappe.
 

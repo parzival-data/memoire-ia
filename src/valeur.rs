@@ -132,7 +132,7 @@ pub fn valeurs(mem: &Memoire, demande: &str, max: usize) -> Vec<Valeur> {
     let total: f64 = poids.iter().sum();
     let mut l: Vec<(f64, &String, Ligne)> = toutes.into_iter().map(|(n, x)| {
         let part = poids.iter().zip(&x.2).map(|(p, part)| p * part).sum::<f64>() / total;
-        let nombre = if NOMBRE.is_match(&x.1) { 1.0 } else { 0.7 };
+        let nombre = if NOMBRE.is_match(&x.1) { 1.0 } else { 0.5 };
         (nombre * if RECOIT.is_match(&x.1) { part } else { 0.8 * part }, n, x)
     }).filter(|x| x.0 >= PROCHE).collect();
     l.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(b.1)).then(a.2.0.cmp(&b.2.0)));

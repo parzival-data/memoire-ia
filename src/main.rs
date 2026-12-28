@@ -16,6 +16,7 @@ mod note;
 mod objet;
 mod oreille;
 mod propager;
+mod recent;
 mod renommage;
 mod texte;
 mod usage;
@@ -471,9 +472,10 @@ fn chercher_partout(mem: &Memoire, relies: Vec<&Projet>, d: &Demande, demande: &
     for i in ordre.iter().map(|x| x.0) {
         if !vus.contains(&i) {
             let (_, projet, autre, r) = &reponses[i];
-            let siennes = dire_journal(autre, &projet.map_or(String::new(), |p| format!("{p}:")), r, if vus.is_empty() { usize::MAX } else { 1 });
+            let siennes = dire_journal(autre, &projet.map_or(String::new(), |p| format!("{p}:")), r, match vus.len() { 0 => 2, 1 | 2 => 1, _ => 0 });
             lignes.extend(siennes.into_iter().skip(lignes.iter().any(|l| l.starts_with("- ")) as usize));
-            let max = if vus.is_empty() { 2 } else { 1 };
+            // Deux lignes en tout : dans un grand arbre, une par projet ferait lire du bruit.
+            let max = 2_usize.saturating_sub(du_code.len().saturating_sub(1));
             du_code.extend(dire_valeurs(&valeur::valeurs(autre, demande, max), &projet.map_or(String::new(), |p| format!("{p}:"))).into_iter().skip(!du_code.is_empty() as usize));
             vus.push(i);
         }
@@ -482,7 +484,7 @@ fn chercher_partout(mem: &Memoire, relies: Vec<&Projet>, d: &Demande, demande: &
     for (place, (i, j)) in ordre.iter().enumerate() {
         let (_, projet, autre, r) = &reponses[*i];
         let detail = if bref > 0 { Detail::Partout { extrait: place == 0 } } else { Detail::Partout { extrait: d.a("max") || place < 3 } };
-        let (siennes, mut donnee) = montrer_resultat(autre, *projet, &r.resultats[*j], detail)?;
+        let (siennes, mut donnee) = montrer_resultat(autre, *projet, &r.resultats[*j], r, detail)?;
         if bref > 0 && place > 0 && tokens(&lignes.join("\n")) + tokens(&siennes.join("\n")) > bref {
             break;
         }
@@ -493,7 +495,7 @@ fn chercher_partout(mem: &Memoire, relies: Vec<&Projet>, d: &Demande, demande: &
     // Un projet dont aucune note n'est montrée garde une ligne pour sa meilleure note, si elle répond à l'essentiel.
     for ((_, projet, autre, r), siennes_montrees) in reponses.iter().zip(&mut montrees).filter(|x| x.1.is_empty() && !x.0.3.faible) {
         let Some(x) = r.resultats.first() else { continue };
-        let (siennes, donnee) = montrer_resultat(autre, *projet, x, Detail::Partout { extrait: false })?;
+        let (siennes, donnee) = montrer_resultat(autre, *projet, x, r, Detail::Partout { extrait: false })?;
         lignes.push(siennes.iter().map(|l| l.trim()).collect::<Vec<_>>().join(" · "));
         siennes_montrees.push(donnee);
     }
@@ -531,6 +533,7 @@ fn chercher_partout(mem: &Memoire, relies: Vec<&Projet>, d: &Demande, demande: &
     if !loin.is_empty() {
         lignes.push(f!("Non consultés, sans copie locale : {}", "Not searched, no local copy: {}", loin.join(", ")));
     }
+    abreger_annonces(&mut lignes);
     let mut paquets: serde_json::Map<String, Value> = illisibles.iter().chain(&loin).map(|nom| (nom.to_string(), Value::Null)).collect();
     for (((nom, _, autre, r), remplacees), donnees) in reponses.into_iter().zip(remplacees).zip(montrees) {
         paquets.insert(nom.into(), paquet(autre, demande, r, remplacees, donnees));
@@ -619,19 +622,43 @@ enum Detail {
 
 /// Les notes du journal plus récentes que la réponse, chacune avec le passage qui la touche. La première ligne les annonce.
 fn dire_journal(mem: &Memoire, tete: &str, r: &Reponse, max: usize) -> Vec<String> {
-    let montres = r.plus_recentes.len().min(max);
-    if montres == 0 {
+    let montrees = &r.recentes.demande[..r.recentes.demande.len().min(max)];
+    let autres = r.recentes.autres;
+    if montrees.is_empty() {
+        return if autres > 0 && max > 0 { vec![f!("Journal plus récent que la réponse : {autres} autres avec un mot demandé, --tout les montre", "Journal more recent than the answer: {autres} others with a requested word, --all shows them")] } else { vec![] };
+    }
+    let reste = if autres > 0 { f!(" ({autres} autres : --tout)", " ({autres} others: --all)") } else { String::new() };
+    let mut l = vec![f!("Journal plus récent que la réponse{reste} :", "Journal more recent than the answer{reste}:")];
+    l.extend(montrees.iter().map(|x| ligne_du_journal(mem, tete, x)));
+    l
+}
+
+fn ligne_du_journal(mem: &Memoire, tete: &str, x: &Trouvaille) -> String {
+    let n = &mem.notes[x.note];
+    f!("- {tete}{}:{} ({}) : {}", "- {tete}{}:{} ({}): {}", n.id, x.ligne, ou_rien(n.maj(), t!("sans date", "no date")), x.extrait)
+}
+
+/// Les phrases du journal qui touchent une note, à montrer juste à côté d'elle.
+fn dire_plus_recent(mem: &Memoire, tete: &str, n: &Note, siennes: &[Trouvaille]) -> Vec<String> {
+    if siennes.is_empty() {
         return vec![];
     }
-    let autres = r.autres_recentes + r.plus_recentes.len() - montres;
-    let reste = if autres > 0 { f!(" ({autres} autres : --tout)", " ({autres} others: --all)") } else { String::new() };
-    let mut l = vec![f!("Journal plus récent que la réponse{reste}. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :", "Journal more recent than the answer{reste}. If it touches the question or the reason for a rule, read it and say so, even if the rule stands:")];
-    l.extend(r.plus_recentes[..montres].iter().map(|x| {
-        let n = &mem.notes[x.note];
-        let dit = if x.extrait.is_empty() { presentation(n, 160) } else { x.extrait.clone() };
-        f!("- {tete}{}:{} ({}) : {dit}", "- {tete}{}:{} ({}): {dit}", n.id, x.ligne, ou_rien(n.maj(), t!("sans date", "no date")))
-    }));
-    l
+    let annonce = if propager::engage(mem, n) { t!("Plus récent dans le journal. Si cela touche cette règle ou sa raison, dis-le, même si elle tient :", "More recent in the journal. If it touches this rule or its reason, say so, even if it stands:") } else { t!("Plus récent dans le journal :", "More recent in the journal:") };
+    std::iter::once(annonce.to_string()).chain(siennes.iter().map(|x| ligne_du_journal(mem, tete, x))).collect()
+}
+
+/// La consigne se lit une fois : les règles suivantes gardent l'annonce seule.
+fn abreger_annonces(lignes: &mut [String]) {
+    let suite = t!("  Plus récent dans le journal :", "  More recent in the journal:");
+    lignes.iter_mut().filter(|l| l.starts_with(t!("  Plus récent dans le journal. Si", "  More recent in the journal. If"))).skip(1).for_each(|l| *l = suite.into());
+}
+
+/// Les mêmes, pour qui ouvre une décision ou une règle.
+fn journal_sur(mem: &Memoire, n: &Note) -> Vec<String> {
+    if !propager::engage(mem, n) {
+        return vec![];
+    }
+    recent::Journal::lire(mem, &[n], &HashSet::new()).map_or(vec![], |j| dire_plus_recent(mem, "", n, &j.sur(n)))
 }
 
 /// Les valeurs que le code donne sur le sujet : une note peut en porter une ancienne.
@@ -687,7 +714,7 @@ fn montrer_autour(mem: &Memoire, projet: Option<&str>, demande: &str, r: &Repons
     Ok(remplacees)
 }
 
-fn montrer_resultat(mem: &Memoire, projet: Option<&str>, x: &Trouvaille, detail: Detail) -> Resultat<(Vec<String>, Value)> {
+fn montrer_resultat(mem: &Memoire, projet: Option<&str>, x: &Trouvaille, r: &Reponse, detail: Detail) -> Resultat<(Vec<String>, Value)> {
     let n = &mem.notes[x.note];
     // Hors de son projet, un mot ne suffit pas : on ajoute son sens commun.
     let etiquette = if projet.is_some() { mem.config.etiquette_commune(n) } else { n.etiquette() };
@@ -710,7 +737,11 @@ fn montrer_resultat(mem: &Memoire, projet: Option<&str>, x: &Trouvaille, detail:
     if detail == Detail::Entier && !x.aussi.is_empty() {
         lignes.push(f!("  aussi ligne {}", "  also line {}", x.aussi.iter().map(|l| l.to_string()).collect::<Vec<_>>().join(", ")));
     }
-    let donnee = json!({"id": n.id, "titre": n.titre, "etiquette": etiquette, "chemin": n.fichier(), "ligne": x.ligne,
+    let siennes = r.recentes.par_note.get(&x.note).map_or(&[][..], |l| &l[..if court { 1 } else { l.len() }]);
+    let tete = projet.map_or(String::new(), |p| format!("{p}:"));
+    lignes.extend(dire_plus_recent(mem, &tete, n, siennes).into_iter().map(|l| format!("  {l}")));
+    let recentes: Vec<Value> = siennes.iter().map(|y| json!({"id": mem.notes[y.note].id, "ligne": y.ligne, "extrait": y.extrait})).collect();
+    let donnee = json!({"id": n.id, "titre": n.titre, "etiquette": etiquette, "chemin": n.fichier(), "ligne": x.ligne, "plus_recentes": recentes,
         "section": x.section, "resume": n.resume, "extrait": x.extrait, "tokens": n.taille, "alertes": alertes, "aussi": x.aussi});
     Ok((lignes, donnee))
 }
@@ -720,7 +751,7 @@ fn montrer_reponse(mem: &Memoire, demande: &str, r: Reponse, bref: usize, lignes
     let (mut montres, mut donnees) = (0, vec![]);
     for x in &r.resultats {
         let avant = lignes.len();
-        let (siennes, donnee) = montrer_resultat(mem, None, x, if bref > 0 { Detail::Bref(montres == 0) } else { Detail::Entier })?;
+        let (siennes, donnee) = montrer_resultat(mem, None, x, &r, if bref > 0 { Detail::Bref(montres == 0) } else { Detail::Entier })?;
         lignes.extend(siennes);
         // Le premier résultat se montre toujours. Un résultat entier ou rien : une alerte ne se perd pas.
         if bref > 0 && montres > 0 && tokens(&lignes.join("\n")) > bref {
@@ -730,6 +761,7 @@ fn montrer_reponse(mem: &Memoire, demande: &str, r: Reponse, bref: usize, lignes
         montres += 1;
         donnees.push(donnee);
     }
+    abreger_annonces(lignes);
     if r.total > montres {
         lignes.push(if bref > 0 { f!("({} autres : --max 6)", "({} autres: --max 6)", r.total - montres) } else { f!("({} autres : précise la demande ou ajoute --max)", "({} others: narrow the request or add --max)", r.total - montres) });
     }
@@ -753,7 +785,7 @@ fn montrer_reponse(mem: &Memoire, demande: &str, r: Reponse, bref: usize, lignes
 fn manque(r: &Reponse) -> Option<String> {
     let dits = |m: &String| r.absents.iter().any(|x| x.0 == *m) || r.ecartes.contains(m) || r.autre_type.contains(m) || r.dehors.iter().any(|x| x.0 == *m);
     // La même recherche avec grep ne dirait rien de plus. D'autres mots, si : ne pas le taire.
-    if r.total > 0 && !r.faible && r.manque.is_empty() && r.absents.is_empty() && r.mieux.is_none() && r.plus_recentes.is_empty() && r.valeurs.is_empty() {
+    if r.total > 0 && !r.faible && r.manque.is_empty() && r.absents.is_empty() && r.mieux.is_none() && r.recentes.vide() && r.valeurs.is_empty() {
         return Some(t!("Une note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.", "One note has all the requested words. Another may say it differently: rephrase if the stakes are high.").into());
     }
     let mots: Vec<&str> = r.manque.iter().filter(|m| !dits(m)).map(String::as_str).collect();
@@ -763,7 +795,7 @@ fn manque(r: &Reponse) -> Option<String> {
 fn paquet(mem: &Memoire, demande: &str, r: Reponse, remplacees: Vec<Value>, donnees: Vec<Value>) -> Value {
     let entendues: Vec<Value> = r.entendues.iter().map(|(dit, i)| json!({"dit": dit, "id": mem.notes[*i].id})).collect();
     let absents: serde_json::Map<String, Value> = r.absents.into_iter().map(|(k, v)| (k, json!(v))).collect();
-    json!({"demande": demande, "total": r.total, "absents": absents, "entendues": entendues, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "remplacees": remplacees, "plus_recentes": r.plus_recentes.iter().map(|x| &mem.notes[x.note].id).collect::<Vec<_>>(), "autres_recentes": r.autres_recentes, "code": r.valeurs.iter().map(|v| json!({"fichier": v.fichier, "ligne": v.ligne, "extrait": v.extrait})).collect::<Vec<_>>(), "resultats": donnees, "faible": r.faible, "sujets": r.sujets, "manque": r.manque, "mieux": r.mieux.map(|(f, m)| json!({"fichier": f, "mots": m}))})
+    json!({"demande": demande, "total": r.total, "absents": absents, "entendues": entendues, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "remplacees": remplacees, "plus_recentes": r.recentes.toutes().map(|x| &mem.notes[x.note].id).collect::<BTreeSet<_>>(), "autres_recentes": r.recentes.autres, "code": r.valeurs.iter().map(|v| json!({"fichier": v.fichier, "ligne": v.ligne, "extrait": v.extrait})).collect::<Vec<_>>(), "resultats": donnees, "faible": r.faible, "sujets": r.sujets, "manque": r.manque, "mieux": r.mieux.map(|(f, m)| json!({"fichier": f, "mots": m}))})
 }
 
 /// Le résumé, précédé du titre s'il n'a pas été écrit : une première phrase ne suffit pas à reconnaître la note.
@@ -939,6 +971,7 @@ fn fiche(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     ];
     l.extend(Some(court(&n.resume, 300)).filter(|r| !r.is_empty()));
     l.extend(alertes.iter().map(|m| format!("⚠ {m}")));
+    l.extend(journal_sur(mem, n));
     l.extend(montres.iter().map(|(c, v)| f!("{c} : {v}", "{c}: {v}")));
     l.extend(n.relations.iter().map(|r| format!("{} → {}", r.nom, r.cibles.join(", "))));
     let mut groupes: Vec<(&str, Vec<String>)> = vec![];
@@ -993,6 +1026,7 @@ fn lire(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         && let Ok(ligne) = ligne.parse::<usize>()
     {
         let mut n = mem.une(note)?;
+        let visee = n;
         for m in mem.alertes(n, date_du_jour())? {
             *s += &format!("⚠ {m}\n");
         }
@@ -1000,6 +1034,9 @@ fn lire(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
             n = &mem.notes[i]; // les lignes se comptent dans le fichier
         }
         *s += &format!("{}:{ligne}\n{}\n", n.chemin, n.autour(ligne, mem.config.budget("note")).ok_or(f!("{} n'a pas de ligne {ligne}", "{} has no line {ligne}", n.chemin))?);
+        for l in journal_sur(mem, visee) {
+            *s += &format!("{l}\n");
+        }
         return Ok(());
     }
     let mut n = mem.une(nom)?;
@@ -1033,6 +1070,10 @@ fn lire(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
                        n.id, n.taille, plan(n).join("\n"));
     } else {
         *s += &format!("{}\n{}\n", n.chemin, n.texte);
+    }
+    // En dernier, à côté de la raison qui vient d'être lue.
+    for l in journal_sur(mem, n) {
+        *s += &format!("{l}\n");
     }
     Ok(())
 }
