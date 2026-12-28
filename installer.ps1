@@ -19,10 +19,10 @@ try {
     $chemins = [Environment]::GetEnvironmentVariable("Path", "User")
     if (($chemins -split ";") -notcontains $dossier) {
         [Environment]::SetEnvironmentVariable("Path", "$chemins;$dossier", "User")
-        Write-Output "memoire $version est dans $dossier, ajouté au PATH. Rouvre ton terminal."
-    } else {
-        Write-Output "memoire $version est dans $dossier"
     }
+    # Le réglage ci-dessus ne vaut que pour les prochaines fenêtres : celle-ci doit aussi trouver le programme.
+    if (($env:Path -split ";") -notcontains $dossier) { $env:Path = "$env:Path;$dossier" }
+    Write-Output "memoire $version est dans $dossier. Tu peux l'utiliser ici. Ferme puis rouvre les autres terminaux et les applications d'IA déjà ouverts."
 } finally {
     Remove-Item -Recurse -Force $travail
 }

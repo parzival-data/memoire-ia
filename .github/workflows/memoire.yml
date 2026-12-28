@@ -27,6 +27,21 @@ jobs:
       - run: rustup target add ${{ matrix.cible }}
       - run: cargo build --release --locked --target ${{ matrix.cible }}
       - run: ./target/${{ matrix.cible }}/release/memoire --racine exemple verifier
+      # L'installeur Windows, deux fois de suite, puis le programme dans la même fenêtre, servi depuis cette machine.
+      - if: matrix.os == 'windows-latest'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $depot = New-Item -ItemType Directory "$env:RUNNER_TEMP\depot"
+          Compress-Archive "target\${{ matrix.cible }}\release\memoire.exe" "$depot\memoire-windows-x86_64.zip"
+          $somme = (Get-FileHash "$depot\memoire-windows-x86_64.zip" -Algorithm SHA256).Hash.ToLower()
+          Set-Content "$depot\sommes.txt" "$somme  memoire-windows-x86_64.zip"
+          $serveur = Start-Process python -ArgumentList "-m", "http.server", "8123", "--bind", "127.0.0.1", "--directory", $depot -PassThru
+          Start-Sleep 3
+          $env:MEMOIRE_SOURCE = "http://127.0.0.1:8123"
+          1..2 | ForEach-Object { Get-Content -Raw -Encoding UTF8 installer.ps1 | iex }
+          Stop-Process $serveur.Id
+          memoire --version
       - uses: actions/upload-artifact@v4
         with:
           name: memoire-${{ matrix.nom }}
@@ -86,4 +101,4 @@ jobs:
         shell: powershell
         run: |
           irm "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/$env:GITHUB_REF_NAME/installer.ps1" | iex
-          & "$env:LOCALAPPDATA\Programs\memoire\memoire.exe" --version
+          memoire --version
