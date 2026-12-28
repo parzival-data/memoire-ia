@@ -109,8 +109,9 @@ fn les_liens_suivent_une_note_qui_change_de_dossier() {
     let e = Essai::nouveau("deplacee");
     e.projet("p", &["moi"], &[]);
     e.note("p/docs/base", "", "Le socle.");
-    e.note("p/docs/page", "", "Voir [base](base.md), [image](img/plan.png) et [site](https://example.com/base.md).");
+    e.note("p/docs/page", "", "Voir [base](base.md), [image](img/plan.png) et [site](https://example.com/base.md).\n\n## Historique\n\nAvant : [socle](base.md) et [dossier](img/).");
     e.ecrire("p/docs/img/plan.png", "plan");
+    e.note("p/notes/passe", "", "## Historique\n\nVu dans [la page](../docs/page.md).");
     e.note("p/notes/x/lien", "", "Voir [docs/page.md](../../docs/page.md) et [page](../../notes/../docs/page.md).");
     e.commit("p");
     e.fin("p");
@@ -118,10 +119,12 @@ fn les_liens_suivent_une_note_qui_change_de_dossier() {
     renommer(&e, "p/docs/page.md", "p/docs/produit/page.md");
     let (_, dit) = e.lancer("p", &["verifier"]);
     assert!(dit.contains("docs/produit/page.md") && dit.contains("a changé de dossier : son lien vers docs/base.md"), "{dit}");
+    assert!(dit.contains("notes/passe.md:9") && dit.contains("Passage d'historique, laissé tel quel"), "{dit}");
     let dit = e.fin("p");
-    assert!(dit.contains("lien refait depuis son nouveau dossier"), "{dit}");
+    assert!(dit.contains("lien refait depuis son nouveau dossier") && !dit.contains("passe.md"), "{dit}");
     let page = e.lire("p/docs/produit/page.md");
     assert!(page.contains("[base](../base.md), [image](../img/plan.png) et [site](https://example.com/base.md)"), "{page}");
+    assert!(page.contains("[socle](../base.md) et [dossier](../img/)"), "{page}");
     let lien = e.lire("p/notes/x/lien.md");
     assert!(lien.contains("[docs/produit/page.md](../../docs/produit/page.md) et [page](../../docs/produit/page.md)"), "{lien}");
     // Seul un chemin a changé : la note n'est pas datée du jour, et le contrôle de fusion l'accepte.
@@ -140,7 +143,7 @@ fn un_plan_de_rangement_et_un_fichier_genere_ne_se_recrivent_pas() {
     e.projet("p", &["moi"], &[]);
     e.note("p/docs/guide", "", "Le guide.");
     e.note("p/notes/plan", "", "| Avant | Après |\n|---|---|\n| docs/guide.md | docs/produit/ |\n\n`docs/guide.md` → rangé.\n\nLe mode d'emploi : `docs/guide.md`.");
-    e.note("p/notes/liste", "", "<!-- Généré automatiquement, ne pas modifier à la main -->\n\n- docs/guide.md");
+    e.note("p/notes/liste", "", "<!-- Généré automatiquement, ne pas modifier à la main -->\n\n- docs/guide.md, [guide](../docs/guide.md) et [[jamais]]");
     e.note("p/notes/gel", "statut: fige\n", "Selon docs/guide.md.");
     e.commit("p");
     let (liste, gel) = (e.lire("p/notes/liste.md"), e.lire("p/notes/gel.md"));
@@ -149,5 +152,7 @@ fn un_plan_de_rangement_et_un_fichier_genere_ne_se_recrivent_pas() {
     let plan = e.lire("p/notes/plan.md");
     assert!(plan.contains("| docs/guide.md | docs/produit/ |") && plan.contains("`docs/guide.md` → rangé") && plan.contains("`docs/produit/guide.md`."), "{plan}");
     assert!(dit.contains("notes/plan.md:9 cite docs/guide.md") && dit.contains("notes/gel.md:8 cite docs/guide.md") && !dit.contains("liste.md"), "{dit}");
+    let (code, dit) = e.lancer("p", &["verifier"]);
+    assert!(dit.contains("lien cassé [[jamais]]. Fichier généré : relance") && dit.contains("statut « fige » inconnu") && code == 1, "{dit}");
     assert_eq!((e.lire("p/notes/liste.md"), e.lire("p/notes/gel.md")), (liste, gel));
 }

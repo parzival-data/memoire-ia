@@ -22,6 +22,8 @@ pub struct Citation {
     /// La ligne corrigée, ou rien si c'est à l'IA de décider.
     pub avant: String,
     pub corrigee: Option<String>,
+    /// Un lien cassé dans un passage d'historique : bon à savoir, rien à récrire.
+    pub passe: bool,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -65,7 +67,7 @@ fn places(ligne: &str, texte: &str, forme: Forme, entete: bool) -> Vec<usize> {
 }
 
 /// Les lignes qui racontent le passé : section d'historique, entrée datée, objet remplacé ou refusé.
-fn passees(mem: &Memoire, n: &Note, lignes: &[&str]) -> Vec<bool> {
+pub fn passees(mem: &Memoire, n: &Note, lignes: &[&str]) -> Vec<bool> {
     let mut niveau = 0; // celui du titre qui ouvre une partie passée
     let mut sortie: Vec<bool> = lignes.iter().map(|l| {
         let titre = l.chars().take_while(|c| *c == '#').count();
@@ -140,7 +142,7 @@ fn liens(mem: &Memoire, n: &Note, venue: Option<&Parti>, partis: &[Parti], ligne
 }
 
 /// Un texte écrit par un programme : c'est sa source qu'il faut corriger.
-fn genere(n: &Note) -> bool {
+pub fn genere(n: &Note) -> bool {
     GENERE.is_match(&sans_accents(&n.texte.split('\n').take(12).collect::<Vec<_>>().join("\n")))
 }
 
@@ -161,11 +163,11 @@ pub fn citations(mem: &Memoire, partis: &[Parti], autres: &[Note], libre: impl F
         }
         let lignes: Vec<&str> = n.texte.split('\n').collect();
         let passe = passees(mem, n, &lignes);
-        for (k, ligne) in lignes.iter().enumerate().filter(|x| !passe[x.0]) {
+        for (k, ligne) in lignes.iter().enumerate() {
             let entete = k + 1 < n.corps;
             let mut corrigee = ligne.to_string();
             let mut cite = |ancien: &str, nouveau: &str, corrige: bool| sortie.push(Citation { chemin: n.chemin.clone(), ligne: k + 1,
-                ancien: ancien.into(), nouveau: nouveau.into(), avant: ligne.to_string(), corrigee: corrige.then(String::new) });
+                ancien: ancien.into(), nouveau: nouveau.into(), avant: ligne.to_string(), corrigee: corrige.then(String::new), passe: passe[k] });
             // Ce que la ligne dit en plus du fichier parti : un nouveau chemin, un dossier d'arrivée, un mot comme « déplacé ».
             let raconte = |ancien: &str, nouveau: &str| {
                 let reste = ligne.replace(ancien, "").replace(ancien.rsplit('/').next().unwrap(), "");
@@ -175,9 +177,11 @@ pub fn citations(mem: &Memoire, partis: &[Parti], autres: &[Note], libre: impl F
             };
             let mut vus: Vec<String> = vec![];
             for (ou, ancien, nouveau, sur) in liens(mem, n, venue, partis, ligne).into_iter().rev() {
-                let corrige = sur && libre(n) && (ancien == nouveau || !raconte(&ancien, &nouveau));
+                // Un lien cassé par le seul déplacement de sa note se refait, même dans un historique.
+                let corrige = sur && libre(n) && (ancien == nouveau || !passe[k] && !raconte(&ancien, &nouveau));
                 if corrige {
-                    let neuf = relatif(parent(&n.chemin), &nouveau);
+                    let barre = if ligne[ou.clone()].ends_with('/') { "/" } else { "" };
+                    let neuf = relatif(parent(&n.chemin), &nouveau) + barre;
                     corrigee.replace_range(ou, &neuf.replace(' ', "%20"));
                 }
                 if !vus.contains(&ancien) {
@@ -185,7 +189,7 @@ pub fn citations(mem: &Memoire, partis: &[Parti], autres: &[Note], libre: impl F
                     vus.push(ancien);
                 }
             }
-            for (p, formes) in &presents {
+            for (p, formes) in presents.iter().filter(|_| !passe[k]) {
                 let mut trouve = false;
                 let mut essai = corrigee.clone();
                 for (ancien, nouveau, forme) in formes {

@@ -968,7 +968,11 @@ fn fichiers_changes(mem: &Memoire, reference: &str) -> Vec<Constat> {
     let avant = Avant { mem, base: base.trim().into(), prefixe: prefixe.trim().into() };
     let avis = |ou: String, message: String| Constat { erreur: false, ou, message };
     let mut sortie: Vec<Constat> = renommage::citations(mem, &partis(&avant, &noms), &hors_notes(mem), |n| libre(mem, n)).iter().map(|c| {
-        let aide = if c.corrigee.is_some() && !mem.config.dehors { ". « memoire fin » le corrige" } else { "" };
+        let aide = match () {
+            _ if c.corrigee.is_some() && !mem.config.dehors => ". « memoire fin » le corrige",
+            _ if c.passe => ". Passage d'historique, laissé tel quel",
+            _ => "",
+        };
         avis(format!("{}:{}", c.chemin, c.ligne), c.dire() + aide)
     }).collect();
     sortie.extend(preuves_modifiees(&avant, &noms).into_iter().map(|(n, p)| avis(n, format!("à revérifier : sa preuve {p} a changé"))));
@@ -1315,8 +1319,11 @@ fn orphelins(mem: &Memoire, disparues: &[Note]) -> Vec<String> {
     if noms.is_empty() {
         return sortie;
     }
-    for n in mem.actives() {
-        let cites = n.relations.iter().flat_map(|r| r.cibles.iter()).chain(n.liens.iter().map(|l| &l.0));
+    for n in mem.actives().into_iter().filter(|n| !renommage::genere(n)) {
+        // Un lien Markdown dans un passage d'historique reste tel quel : « verifier » le montre.
+        let passe = renommage::passees(mem, n, &n.texte.split('\n').collect::<Vec<_>>());
+        let liens = n.liens.iter().filter(|l| !(l.0.ends_with(".md") && passe[l.1 - 1])).map(|l| &l.0);
+        let cites = n.relations.iter().flat_map(|r| r.cibles.iter()).chain(liens);
         let perdus: BTreeSet<&String> = cites.filter(|x| !externe(x) && noms.contains(&court(x)) && mem.resoudre(x, Some(n)).is_empty()).collect();
         sortie.extend(perdus.iter().map(|x| format!("- {} cite « {x} », supprimée ou renommée", n.chemin)));
     }
@@ -1471,7 +1478,7 @@ fn suivre_renommages(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<(BTreeS
     for c in trouvees.iter().filter(|c| c.corrigee.is_some()) {
         par_note.entry(&c.chemin).or_default().push(c);
     }
-    let restent = trouvees.iter().filter(|c| c.corrigee.is_none()).map(|c| format!("- {}:{} {}", c.chemin, c.ligne, c.dire())).collect();
+    let restent = trouvees.iter().filter(|c| c.corrigee.is_none() && !c.passe).map(|c| format!("- {}:{} {}", c.chemin, c.ligne, c.dire())).collect();
     if par_note.is_empty() {
         return Ok((BTreeSet::new(), vec![], restent));
     }

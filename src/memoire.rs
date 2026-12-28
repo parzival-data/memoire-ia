@@ -1408,6 +1408,7 @@ impl Memoire {
         if !changees.is_empty() {
             dire(false, ici, format!("à revérifier : {}", changees.join(", ")));
         }
+        let genere = crate::renommage::genere(n);
         for (nom, ligne) in &n.liens {
             if externe(nom) {
                 self.verifier_externe(n, nom, "", dire)?;
@@ -1418,7 +1419,10 @@ impl Memoire {
             if trouves > 1 {
                 dire(false, &ou, format!("lien ambigu [[{nom}]] : précise le dossier"));
             } else if self.casse(nom, n) {
-                dire(self.config.liens_casses == "erreur", &ou, format!("lien cassé [[{nom}]]"));
+                // Ni un programme ni le passé ne se corrigent à la main.
+                let passe = nom.ends_with(".md") && crate::renommage::passees(self, n, &n.texte.split('\n').collect::<Vec<_>>())[ligne - 1];
+                let aide = if genere { ". Fichier généré : relance le programme qui le produit" } else if passe { ". Passage d'historique, laissé tel quel" } else { "" };
+                dire(self.config.liens_casses == "erreur" && !genere && !passe, &ou, format!("lien cassé [[{nom}]]{aide}"));
             }
         }
         for (nom, titre, ligne) in n.titres_vises.iter().filter(|x| !externe(&x.0)) {
