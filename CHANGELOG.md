@@ -10,6 +10,7 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - `jamais_relu` lists the sources a note cites that nobody has compared with it yet.
 - Search always shows the journal notes more recent than its answer, first those that say something new about it, then the latest, also across connected projects.
 - Search shows up to two lines of code or settings that give a value on the topic, since a note may hold an old one. Keys and passwords are never shown.
+- An optional usage log, off by default: searches without result, text read, corrections. It stays on your machine, out of Git, and nothing is sent. `memoire usage` sums it up.
 - `memoire vue` says how many notes wait for a human's approval.
 
 ### Changed
@@ -26,7 +27,7 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - A file created then moved in the same session is followed.
 - A note whose header is not closed is reported, and `memoire revu` no longer adds a second header.
 - A table without a title is shown.
-- The status of decision records written without the tool is read.
+- The status of decision records written without the tool is read, also at the end of a numbered record.
 
 ## 0.13.0 · 2026-12-28
 

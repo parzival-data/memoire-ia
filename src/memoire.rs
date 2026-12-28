@@ -346,8 +346,9 @@ impl Config {
 }
 
 /// Les réglages lus par l'outil, bloc par bloc. Un bloc sans liste reçoit les mots du projet.
-const REGLAGES: [(&str, &[&str]); 15] = [
-    ("", &["format", "projet", "dossiers", "budgets", "controles", "vocabulaire", "verification", "types", "objets", "projets", "themes", "statuts", "relations", "champs"]),
+const REGLAGES: [(&str, &[&str]); 16] = [
+    ("", &["format", "projet", "dossiers", "budgets", "controles", "vocabulaire", "verification", "types", "objets", "projets", "themes", "statuts", "relations", "champs", "usage"]),
+    ("usage", &["journal"]),
     ("projet", &["nom", "resume", "langue", "acces"]),
     ("dossiers", &["ignores", "journal", "types"]),
     ("budgets", &["agents", "etat", "page", "note", "demarrage", "resultats", "reponse"]),

@@ -37,6 +37,10 @@ liens_casses = "erreur"  # broken links; or "avertissement" (warning), for an ex
 # documents = false  # stop listing the related texts after a new rule or decision
 # absentes = ["contract", "private/"]  # notes kept elsewhere on purpose: citing them is not an error
 
+# The usage log: searches without result, text read, corrections. It stays on each machine, out of Git, and nothing is sent.
+# [usage]
+# journal = true
+
 # sens: the common type whose rules it follows. validation = "humain": the AI proposes, a human approves. "ia": the AI writes alone.
 # fraicheur: number of days before a new check, 0 = never.
 [types.rule]

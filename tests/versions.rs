@@ -179,3 +179,18 @@ fn une_fiche_dit_son_statut_dans_sa_propre_section() {
     assert!(r.contains("template-courrier.md:3 : lien cassé") && !r.contains("adr/template.md") && r.contains(" 1 erreur(s)"), "{r}");
     assert!(!dit(&["examiner"]).contains("sorte de décision"));
 }
+
+/// Une fiche numérotée peut finir par son statut. « Amendé par » n'est pas son résumé, et un lien par référence s'affiche sans crochets.
+#[test]
+fn une_fiche_numerotee_finit_par_son_statut() {
+    let e = Essai::nouveau("statut-a-la-fin");
+    e.projet("p", &[], &[]);
+    e.ecrire("p/docs/adr/0006-etiquettes.md", "# 6. Étiquettes\n\nDate: 2018-12-12\nSuperseded: 2019-12-19 by [ADR 14](0014-labels.md)\n\n## Context\n\nChaque page porte une étiquette.\n\n### Option 1\n\nRien.\n\n### Option 2\n\nTout.\n\n## Decision\n\nOption 2.\n\n## Status\n\nSuperseded\n");
+    e.ecrire("p/docs/adr/0014-labels.md", "# 14. Labels\n\n## État\n\nAmendé par [0020-couleurs.md][0020]\n\n[0020]: ./0020-couleurs.md\n\n## Contexte\n\nUn [label][0020] remplace l'étiquette.\n");
+    e.ecrire("p/notes/suivi.md", "# Suivi\n\n## Un\n\nA.\n\n## Deux\n\nB.\n\n## Trois\n\nC.\n\n## Status\n\nRejected\n");
+    let r = e.lancer("p", &["fiche", "0006-etiquettes"]).1;
+    assert!(r.contains("· remplace ·") && r.contains("⚠ remplacée par 0014-labels"), "{r}");
+    let r = e.lancer("p", &["fiche", "0014-labels"]).1;
+    assert!(r.contains("Un label remplace l'étiquette") && !r.contains("Amendé"), "{r}");
+    assert!(!e.lancer("p", &["fiche", "suivi"]).1.contains("refuse"), "une note ordinaire n'est pas une fiche");
+}

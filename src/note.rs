@@ -29,7 +29,7 @@ regle!(LIGNE_VISEE, r"^L\d+([-C]L?\d+)*$");
 regle!(CODE, r"`[^`]*`");
 // Le code et les formules : `$[[1,m]]$` n'est pas un lien. « 5 $ » n'ouvre pas une formule.
 regle!(HORS_TEXTE, r"`[^`]*`|\$\$.*?\$\$|\$[^\s$](?:[^$]*[^\s$])?\$");
-regle!(MISE_EN_FORME, r"[*`]|\b_+\B|\B_+\b|\[\[|\]\]|\]\([^)]*\)|\[");
+regle!(MISE_EN_FORME, r"[*`]|\b_+\B|\B_+\b|\[\[|\]\]|\]\([^)]*\)|\]\[[^\]]*\]|\[");
 
 // « Superseded by [[b]] », « Remplacée en partie par [[b]] », « Cette décision remplace [[a]] », en début de ligne.
 regle!(DIT_REMPLACE, concat!(
@@ -38,10 +38,12 @@ regle!(DIT_REMPLACE, concat!(
     r"(superceded|superseded|replaced|obsoleted|remplacée?s?|abrogée?s?)|",
     r"(?:(?:cette (?:décision|note|règle|version)|this (?:decision|adr|note|document|record|rule)|elle|it) )?(remplace|supersedes|supercedes|replaces|abroge))\b",
     r"( en partie| partiellement| partially| partly| in part)?(.*)$"));
-regle!(PAR, r"(?i)^(?: (?:le|on|en|depuis|since) [^\[.]{1,30})? (?:by|par)\b");
+regle!(PAR, r"(?i)^(?:[:,]? \(?\d{4}-\d\d-\d\d\)?| (?:le|on|en|depuis|since) [^\[.]{1,30})? (?:by|par)\b");
 regle!(CIBLE_DITE, r"\[\[([^\]\n]+)\]\]|\[[^\]]*\]\(<?([^)\s>#:]+(?:\.md|/))(?:#[^)>]*)?>?\)");
 // « remplacé par 0045-suppression.md » : le nom du fichier, sans lien.
 regle!(FICHIER_DIT, r"^\W*([\p{L}\d][\p{L}\d._/-]*\.md)\b");
+regle!(NUMEROTEE, r"(?:^|/)\d{3,4}-\D[^/]*$");
+regle!(DEFINITION, r"^\[[^\]]+\]: ");
 regle!(NUMERO_DIT, r"(?i)^\W*(?:(?:la|the) )?(?:adr|rfc|décision|decision)[\s#n°-]*0*(\d{1,5})\b");
 // Après la note remplacée : « Remplace [[a]] par [[b]] » ou « Remplace [[le filtre]] tous les ans » est une consigne, pas un remplacement.
 regle!(FIN_DITE, r#"^[\s*_"')]*(?:$|[.,;:(—–]|(?:du|le|on|of|qui|depuis)\b)"#);
@@ -875,9 +877,9 @@ impl Note {
                     }
                     continue;
                 }
-            } else if premier.is_empty() && !nue.is_empty() && (!nue.starts_with(['|', '-', '*', '!', '<', '{', '$', '>']) || nue.starts_with("**")) {
+            } else if premier.is_empty() && !nue.is_empty() && (!nue.starts_with(['|', '-', '*', '!', '<', '{', '$', '>']) || nue.starts_with("**")) && !DEFINITION.is_match(nue) {
                 // La date et le statut d'une fiche ne la résument pas, sauf si elle ne dit rien d'autre.
-                if nue.len() < 60 && TETE_DITE.is_match(nue) || en_statut && (sens_dit(nue).is_some() || Dit::lire(nue, true).is_some()) {
+                if nue.len() < 60 && TETE_DITE.is_match(nue) || en_statut && (sens_dit(nue).is_some() || sans_accents(nue).starts_with("amend") || Dit::lire(nue, true).is_some()) {
                     faute_de_mieux = if faute_de_mieux.is_empty() { nue } else { faute_de_mieux };
                 } else {
                     premier = nue;
@@ -893,7 +895,8 @@ impl Note {
             }
             if en_statut && statut_dit.is_empty() && nue.starts_with(|c: char| c.is_alphanumeric() || c == '*') {
                 statut_dit = nue.trim_start_matches('*').to_string();
-                statut_en_section = sections.len() <= 3;
+                // Une fiche numérotée, « 0006-etiquettes.md », peut finir par son statut.
+                statut_en_section = sections.len() <= 3 || NUMEROTEE.is_match(&rel);
             }
             en_attente |= en_statut && pas_adoptee(ligne) || ligne.len() < 60 && sans_accents(ligne).trim_start_matches(['*', '_', '-', ' ', '>']).strip_prefix("stat").and_then(|x| x.split_once(':')).is_some_and(|x| ["ut", "us"].contains(&x.0.trim_matches(['*', ' '])) && pas_adoptee(x.1));
             if ligne.contains("[[") {

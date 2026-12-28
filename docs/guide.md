@@ -2,7 +2,7 @@
 
 Tout ce que `memoire` sait faire dans un projet. Pour une première visite, commence par la [présentation](../README.fr.md). Pour relier plusieurs projets, vois [Relier des projets](relier-des-projets.md).
 
-**Sommaire :** [les notes](#les-notes) · [registres en tableau](#les-registres-en-tableau) · [journal en un fichier](#un-journal-en-un-seul-fichier) · [fiches de décision](#des-fiches-de-décision-déjà-écrites) · [remplacements](#un-remplacement-écrit-dans-une-note) · [typer un dossier](#dire-ce-que-contient-un-dossier) · [ses mots](#garder-les-mots-du-projet) · [réponses courtes](#des-réponses-plus-courtes) · [chiffres et preuves](#comparer-les-chiffres-à-leurs-preuves) · [projet existant](#dans-un-projet-existant) · [carte du code](#la-carte-du-code) · [vue d'ensemble](#voir-le-projet-entier) · [changer de version](#passer-un-projet-à-une-version-plus-récente) · [à l'essai](#ce-qui-est-à-lessai) · [commandes](#toutes-les-commandes) · [limites](#limites-connues)
+**Sommaire :** [les notes](#les-notes) · [registres en tableau](#les-registres-en-tableau) · [journal en un fichier](#un-journal-en-un-seul-fichier) · [fiches de décision](#des-fiches-de-décision-déjà-écrites) · [remplacements](#un-remplacement-écrit-dans-une-note) · [typer un dossier](#dire-ce-que-contient-un-dossier) · [ses mots](#garder-les-mots-du-projet) · [réponses courtes](#des-réponses-plus-courtes) · [chiffres et preuves](#comparer-les-chiffres-à-leurs-preuves) · [projet existant](#dans-un-projet-existant) · [carte du code](#la-carte-du-code) · [vue d'ensemble](#voir-le-projet-entier) · [changer de version](#passer-un-projet-à-une-version-plus-récente) · [à l'essai](#ce-qui-est-à-lessai) · [journal d'usage](#le-journal-dusage) · [commandes](#toutes-les-commandes) · [limites](#limites-connues)
 
 ## Les notes
 
@@ -264,9 +264,22 @@ Tu peux sauter des versions : le passage direct a été essayé depuis la 0.5.0,
 
 La carte du code (`memoire code`), la vue d'ensemble (`memoire vue`) et les réponses courtes (`reponse` sous `[budgets]`) s'utilisent normalement. Mais leur utilité n'est pas encore assez mesurée : leur affichage ou leur réglage peut changer, ou disparaître, dans une version 1.x. Elles n'écrivent rien dans tes notes, donc rien ne se perd. Tout le reste garde la promesse de format ci-dessus.
 
+## Le journal d'usage
+
+Éteint par défaut. Pour savoir si la mémoire sert vraiment, écris dans `memoire.toml` :
+
+```toml
+[usage]
+journal = true
+```
+
+L'outil note alors chaque commande lancée : la date, les mots demandés, une estimation des tokens donnés à lire, et si la recherche n'a rien trouvé. `memoire usage` en fait le bilan. `memoire usage "la serre ferme à 20 heures, pas à 17"` y note une erreur que tu viens de corriger. Pour que l'IA le fasse seule, ajoute la phrase que `memoire usage` propose à `AGENTS.md`.
+
+**Rien n'est envoyé.** Le journal reste dans `.memoire/usage.jsonl`, sur ta machine, et ce dossier s'ignore lui-même dans Git. Il contient tes recherches en clair : supprime le dossier quand tu veux. Le réglage, lui, est dans Git : à plusieurs, chacun a son journal, préviens donc les autres. Une machine temporaire dans le cloud perd le sien avec elle. Le contrôle automatique de fin n'est pas compté, ni `grep`, ni un fichier ouvert directement.
+
 ## Toutes les commandes
 
-`memoire aide` les liste. `--json` donne une réponse pour un programme avec `chercher`, `fiche`, `impact`, `liste`, `a-revoir`, `verifier`, `ou`, `projets`, `themes`, `vue` et `code`. Cette réponse peut encore changer d'une version à l'autre : ton programme doit accepter un champ de plus.
+`memoire aide` les liste. `--json` donne une réponse pour un programme avec `chercher`, `fiche`, `impact`, `liste`, `a-revoir`, `verifier`, `ou`, `projets`, `themes`, `vue`, `code` et `usage`. Cette réponse peut encore changer d'une version à l'autre : ton programme doit accepter un champ de plus.
 
 De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle reprend les cinq notes les plus risquées, au lieu d'un audit complet.
 

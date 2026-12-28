@@ -18,6 +18,7 @@ mod oreille;
 mod propager;
 mod renommage;
 mod texte;
+mod usage;
 mod valeur;
 mod vocabulaire;
 mod vue;
@@ -48,6 +49,7 @@ memoire [--racine DOSSIER] [--projet NOM] <commande>
   liste                    notes par type, statut ou champ (--type, --statut, --champ qui=ana, --max, --json)
   vue [sujet]              à l'essai, vue d'ensemble du projet, ou d'un sujet : décisions, règles, questions (--max, --json)
   code [zone]              à l'essai, carte du code : un dossier, un fichier ou une fonction, ce qui s'en sert et ses notes (--json)
+  usage [phrase]           le journal local des recherches et des corrections, s'il est allumé (--json)
   nouveau <type> <titre>   créer une note, complète en une fois (--resume, --texte, --sujets a,b, --depend-de, --remplace, --preuves,
                            --decide-par, --dossier)
   a-revoir                 les quelques notes les plus risquées à recontrôler (--max, --json)
@@ -81,6 +83,7 @@ memoire [--root FOLDER] [--project NAME] <command>
   list                     notes by type, status or field (--type, --status, --field who=ana, --max, --json)
   overview [topic]         on trial, the whole project, or one topic: decisions, rules, questions (--max, --json)
   code [area]              on trial, code map: a folder, a file or a function, what uses it and its notes (--json)
+  usage [sentence]         the local log of searches and corrections, if it is on (--json)
   new <type> <title>       create a note, complete in one go (--summary, --text, --topics a,b, --depends-on, --replaces, --evidence,
                            --decided-by, --folder)
   stale                    the few riskiest notes to check again (--max, --json)
@@ -121,7 +124,7 @@ fn en_francais<'a>(noms: &[(&str, &'a str)], nom: &'a str) -> &'a str {
 }
 
 /// Commande, options à valeur, options simples, mots attendus au moins.
-const COMMANDES: [(&str, &[&str], &[&str], usize); 20] = [
+const COMMANDES: [(&str, &[&str], &[&str], usize); 21] = [
     ("chercher", &["max", "type", "theme"], &["tout", "projets", "json"], 1),
     ("ou", &[], &["json"], 1),
     ("themes", &["max"], &["json"], 0),
@@ -132,6 +135,7 @@ const COMMANDES: [(&str, &[&str], &[&str], usize); 20] = [
     ("liste", &["type", "statut", "champ", "max"], &["json"], 0),
     ("vue", &["max"], &["json"], 0),
     ("code", &[], &["json"], 0),
+    ("usage", &[], &["json"], 0),
     ("nouveau", &["resume", "dossier", "sujets", "texte", "depend_de", "remplace", "preuves", "decide_par", "origine"], &[], 2),
     ("a-revoir", &["max"], &["json"], 0),
     ("fin", &[], &[], 0),
@@ -166,7 +170,11 @@ impl Demande {
 
 fn main() -> ExitCode {
     let mut sortie = String::new();
-    let resultat = lire_demande().and_then(|(commande, d)| executer(&commande, &d, &mut sortie));
+    let resultat = lire_demande().and_then(|(commande, d)| {
+        let r = executer(&commande, &d, &mut sortie);
+        usage::noter(&commande, &d, &sortie, r.is_ok());
+        r
+    });
     // Un lecteur qui ferme le tube tôt (head) n'est pas une erreur.
     let _ = std::io::stdout().write_all(sortie.as_bytes());
     match resultat {
@@ -273,7 +281,7 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
         "aide" if !d.mots.is_empty() => *s = aide_de(&d.mots[0]),
         "aide" => *s = format!("{}\n", t!(AIDE, AIDE_EN)),
         "version" => *s = format!("{}\n", env!("CARGO_PKG_VERSION")),
-        _ if !d.projet.is_empty() && ["nouveau", "revu", "valider", "construire", "mettre-a-jour", "fin", "installer"].contains(&commande) => {
+        _ if !d.projet.is_empty() && ["nouveau", "revu", "valider", "construire", "mettre-a-jour", "fin", "installer", "usage"].contains(&commande) => {
             return Err(refus(commande, &d.projet));
         }
         "fin" if !d.mots.is_empty() => return Err(t!("« fin » contrôle tout le projet où elle est lancée, pas une note. Rien n'a été fait", "“done” checks the whole project where it is run, not one note. Nothing was done").into()),
@@ -302,6 +310,7 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
                 "liste" => liste(mem, d, s)?,
                 "vue" => vue::vue(mem, d, s)?,
                 "code" => carte::code(mem, d, s)?,
+                "usage" => usage::usage(mem, d, s)?,
                 "nouveau" => nouveau(mem, d, s)?,
                 "a-revoir" => a_revoir(mem, d, s)?,
                 "revu" => revu(mem, d, s)?,
@@ -390,6 +399,7 @@ fn chercher(mem: &Memoire, depuis: Option<(&Memoire, &str)>, d: &Demande, s: &mu
     if relies.is_empty() {
         type_connu(mem, d)?;
         ici.valeurs = valeur::valeurs(mem, &demande, 2);
+        usage::recherche(ici.total, ici.faible);
         let mut lignes = nommes;
         let (vide, faible) = (ici.total == 0 && ici.entendues.is_empty(), ici.faible || ici.total == 0);
         let paquet = montrer_reponse(mem, &demande, ici, bref, &mut lignes)?;
@@ -510,6 +520,7 @@ fn chercher_partout(mem: &Memoire, relies: Vec<&Projet>, d: &Demande, demande: &
     if reponses.iter().all(|x| x.3.faible) {
         lignes.push([dire_faible(), reformuler()].concat());
     }
+    usage::recherche(reponses.iter().map(|x| x.3.total).sum(), reponses.iter().all(|x| x.3.faible));
     let vides: Vec<&str> = reponses.iter().filter(|x| x.3.total == 0).map(|x| x.0).collect();
     if !vides.is_empty() {
         lignes.push(f!("Rien dans : {}", "Nothing in: {}", vides.join(", ")));
