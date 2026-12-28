@@ -1347,6 +1347,7 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
         raisons.push(f!("Tu as modifié un fichier qui sert de preuve entière. Vérifie que ces notes restent vraies :\n{}", "You modified a file that is used as evidence in full. Check that these notes are still true:\n{}", quelques(&entieres)));
     }
     raisons.extend(dire_doutes(&mem, &mut suivi, &session, |amont| notes.contains(amont.fichier())));
+    raisons.extend(dire_ebranlees(&mem, &mut suivi, |nouvelle| notes.contains(&nouvelle.chemin)));
     raisons.extend(dire_validees(&validees));
     if noms.contains("memoire.toml") {
         raisons.extend(dire_reglages(&avant, &mut suivi));
@@ -1388,6 +1389,7 @@ fn fin_sans_git(d: &Demande, mut mem: Memoire, session: &str, s: &mut String) ->
     let mut raisons = vec![];
     raisons.extend(dire_erreurs(&erreurs, ""));
     raisons.extend(dire_doutes(&mem, &mut suivi, session, |_| true));
+    raisons.extend(dire_ebranlees(&mem, &mut suivi, |_| true));
     raisons.extend(dire_validees(&validees));
     conclure(&suivi, &raisons, s)
 }
@@ -1402,6 +1404,21 @@ fn conclure(suivi: &Suivi, raisons: &[String], s: &mut String) -> Resultat<()> {
 
 fn dire_erreurs(erreurs: &[String], ou: &str) -> Option<String> {
     (!erreurs.is_empty()).then(|| f!("La mémoire a des erreurs{ou}. Corrige-les :\n{}", "The memory has errors{ou}. Fix them:\n{}", quelques(erreurs)))
+}
+
+/// Une proposition veut remplacer une note dont d'autres dépendent : leur fondement tombera avec elle. Dit une seule fois.
+fn dire_ebranlees(mem: &Memoire, suivi: &mut Suivi, recente: impl Fn(&Note) -> bool) -> Option<String> {
+    let mut l = vec![];
+    for ancienne in &mem.notes {
+        for nouvelle in mem.remplacantes_proposees(ancienne).filter(|x| recente(x)) {
+            for n in mem.entrants(ancienne).iter().filter(|e| e.0 == "depend_de").map(|e| &mem.notes[e.1]).filter(|n| !n.finie() && n.chemin != nouvelle.chemin) {
+                if suivi.premiere_fois(&format!("ebranlee:{}:{}:{}", n.chemin, ancienne.chemin, nouvelle.chemin)) {
+                    l.push(f!("- {} s'appuie sur {}, que {} propose de remplacer", "- {} relies on {}, which {} proposes to replace", n.id, ancienne.id, nouvelle.id));
+                }
+            }
+        }
+    }
+    (!l.is_empty()).then(|| f!("Le fondement de ces notes va peut-être tomber. Relis-les, et dis à l'humain en une phrase ce qui ne tiendrait plus :\n{}", "The basis of these notes may be about to fall. Read them again, and tell the human in one sentence what would no longer hold:\n{}", quelques(&l)))
 }
 
 fn dire_validees(validees: &[String]) -> Option<String> {

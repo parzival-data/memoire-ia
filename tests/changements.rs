@@ -187,6 +187,15 @@ fn un_remplacement_propose_se_voit_sur_l_ancienne() {
         let (_, r) = e.lancer("p", args);
         assert!(r.contains("remplacement proposé par prix-2, pas encore validé"), "{r}");
     }
+    // Ce qui s'appuyait sur l'ancienne remonte aussi, une seule fois dans le contrôle de fin.
+    e.ecrire("p/notes/recette.md", "---\nresume: Recette.\ndepend_de: [\"[[prix]]\"]\n---\n# Recette\n\nCent pains à dix euros.\n");
+    let (_, r) = e.lancer("p", &["fiche", "recette"]);
+    assert!(r.contains("s'appuie sur prix, que prix-2 propose de remplacer"), "{r}");
+    let (_, r) = e.lancer("p", &["fin"]);
+    assert!(r.contains("- recette s'appuie sur prix, que prix-2 propose"), "{r}");
+    let (_, r) = e.lancer("p", &["fin"]);
+    assert!(!r.contains("prix-2 propose"), "{r}");
+    e.ecrire("p/notes/recette.md", "# Recette\n");
     // Une décision d'avant la mémoire n'est pas une faute, mais elle se compte.
     let (code, r) = e.lancer("p", &["verifier"]);
     assert!(code == 0 && r.contains("1 note(s) avec un statut d'avant cette mémoire") && r.contains(": prix."), "{r}");

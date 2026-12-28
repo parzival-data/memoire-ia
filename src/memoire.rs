@@ -1381,6 +1381,11 @@ impl Memoire {
         }
     }
 
+    /// Les propositions qui veulent remplacer cette note, encore en vigueur.
+    pub fn remplacantes_proposees<'a>(&'a self, n: &'a Note) -> impl Iterator<Item = &'a Note> {
+        self.entrants(n).iter().filter(|e| e.0 == "remplace" && !n.finie()).map(|e| &self.notes[e.1]).filter(|x| x.statut() == "propose")
+    }
+
     /// Une décision qui porte un statut d'avant cette mémoire, que personne n'a encore confirmé ici.
     fn reprise(&self, n: &Note) -> bool {
         n.statut() == "valide" && !n.est_objet() && n.champs.texte("valide_par").is_empty() && self.config.mots.est_maison(&n.mot_statut())
@@ -1488,6 +1493,8 @@ impl Memoire {
                 if relation == "depend_de" {
                     if cible.statut() == "remplace" {
                         dire(!cible.remplacee_dite, ici, f!("s'appuie sur {}, qui est remplacée", "relies on {}, which is replaced", cible.id));
+                    } else if let Some(nouvelle) = self.remplacantes_proposees(cible).find(|x| x.chemin != n.chemin) {
+                        dire(false, ici, f!("s'appuie sur {}, que {} propose de remplacer : sera-t-elle encore vraie ?", "relies on {}, which {} proposes to replace: will it still be true?", cible.id, nouvelle.id));
                     } else if let Some(quand) = a_change(n, nom, cible) {
                         changees.push(f!("{} a changé {quand}", "{} has changed {quand}", cible.id));
                     } else if let Some(amont) = self.doute(i) {
@@ -1685,7 +1692,7 @@ impl Memoire {
             sortie.push(f!("en partie remplacée par {}{partie} : lis les deux", "partly replaced by {}{partie}: read both", autre.id));
         }
         if !n.finie() {
-            for autre in self.entrants(n).iter().filter(|e| e.0 == "remplace").map(|e| &self.notes[e.1]).filter(|x| x.statut() == "propose") {
+            for autre in self.remplacantes_proposees(n) {
                 let par = autre.champs.texte("decide_par");
                 sortie.push(if par.is_empty() {
                     f!("remplacement proposé par {}, pas encore validé : lis les deux", "replacement proposed by {}, not approved yet: read both", autre.id)
