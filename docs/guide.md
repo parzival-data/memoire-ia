@@ -2,7 +2,7 @@
 
 Tout ce que `memoire` sait faire dans un projet. Pour une première visite, commence par la [présentation](../README.fr.md). Pour relier plusieurs projets, vois [Relier des projets](relier-des-projets.md).
 
-**Sommaire :** [les notes](#les-notes) · [registres en tableau](#les-registres-en-tableau) · [journal en un fichier](#un-journal-en-un-seul-fichier) · [fiches de décision](#des-fiches-de-décision-déjà-écrites) · [remplacements](#un-remplacement-écrit-dans-une-note) · [typer un dossier](#dire-ce-que-contient-un-dossier) · [ses mots](#garder-les-mots-du-projet) · [réponses courtes](#des-réponses-plus-courtes) · [chiffres et preuves](#comparer-les-chiffres-à-leurs-preuves) · [projet existant](#dans-un-projet-existant) · [carte du code](#la-carte-du-code) · [vue d'ensemble](#voir-le-projet-entier) · [changer de version](#passer-un-projet-à-une-version-plus-récente) · [à l'essai](#ce-qui-est-à-lessai) · [journal d'usage](#le-journal-dusage) · [commandes](#toutes-les-commandes) · [limites](#limites-connues)
+**Sommaire :** [les notes](#les-notes) · [registres en tableau](#les-registres-en-tableau) · [journal en un fichier](#un-journal-en-un-seul-fichier) · [fiches de décision](#des-fiches-de-décision-déjà-écrites) · [remplacements](#un-remplacement-écrit-dans-une-note) · [typer un dossier](#dire-ce-que-contient-un-dossier) · [ses mots](#garder-les-mots-du-projet) · [réponses courtes](#des-réponses-plus-courtes) · [chiffres et preuves](#comparer-les-chiffres-à-leurs-preuves) · [projet existant](#dans-un-projet-existant) · [carte du code](#la-carte-du-code) · [vue d'ensemble](#voir-le-projet-entier) · [comptes rendus et règles](#dire-quelle-règle-un-compte-rendu-touche) · [après une décision](#trouver-ce-quune-décision-rend-faux) · [changer de version](#passer-un-projet-à-une-version-plus-récente) · [à l'essai](#ce-qui-est-à-lessai) · [journal d'usage](#le-journal-dusage) · [commandes](#toutes-les-commandes) · [limites](#limites-connues)
 
 ## Les notes
 
@@ -260,11 +260,37 @@ Sous Windows, si une IA reçoit des accents illisibles par PowerShell, elle doit
 
 Tu peux sauter des versions : le passage direct a été essayé depuis la 0.5.0, la 0.5.1, la 0.5.2, la 0.5.3, la 0.6.0 et la 0.8.0. Les notes et `memoire.toml` ne changent pas. Si leur format devait changer un jour, `format` dans `memoire.toml` le dirait, et un programme trop ancien refuserait de les lire au lieu de se tromper. Cette promesse vaut à partir de la 0.13.0 : un programme plus ancien prend une preuve orale, « dit par Ana le 2026-03-12 », pour un fichier introuvable. Mets donc à jour toutes tes machines. Un projet sans erreur en 0.5.0 le reste, ce qu'un test contrôle à chaque version ; de nouveaux avertissements peuvent apparaître. Dans l'autre sens, mets à jour tous les postes : une version antérieure à la 0.13.0 refuse une preuve comme `"dit par Ana le 2026-03-12"`. Depuis la 0.4 seulement, fais valider de nouveau tes décisions : `verifier` les liste.
 
+## Dire quelle règle un compte rendu touche
+
+« Mme Roux a déménagé » peut rendre inutile la règle « Les machines s'arrêtent à midi », si sa raison était que Mme Roux dort l'après-midi. Aucun mot ne les relie, donc aucune recherche ne les rapproche. L'IA qui écrit le compte rendu, elle, le comprend. Elle l'écrit dedans, en texte simple :
+
+```markdown
+Touche [[machines]] : plus personne à déranger au-dessus.
+```
+
+ou `Ne touche aucune règle.` En anglais : `Affects [[machines]]: …` et `Affects no rule.` Tu n'as rien à demander : `memoire nouveau` et le contrôle de fin de réponse montrent à l'IA les règles en vigueur avec leur raison, une fois, quand elle écrit dans le dossier `journal`.
+
+Ensuite, `chercher`, `lire` et `fiche` montrent cette ligne sous la règle, et `verifier` signale la règle à relire. `memoire revu <règle>` éteint ce signal si elle tient encore. Si elle a changé, crée la décision qui la remplace.
+
+Les comptes rendus déjà écrits restent valables. `verifier` dit combien ne désignent aucune règle, et « traite `memoire a-revoir journal` » les fait reprendre par cinq, les plus récents d'abord. L'outil ne vérifie pas que l'IA a bien vu toutes les règles touchées.
+
+## Trouver ce qu'une décision rend faux
+
+Une nouvelle décision, « L'ascenseur est condamné », rend fausse une note qui dit « On peut rouler partout avec un fauteuil », sans un mot commun. Quand une décision s'applique, l'outil demande donc à l'IA une recherche large, avec une dizaine de mots liés :
+
+```
+memoire chercher --large étage monter fauteuil caisse livraison escalier
+```
+
+Elle donne une ligne par note en vigueur qui emploie l'un de ces mots, les mots rares d'abord. L'IA lit cette liste et corrige ce qui est devenu faux.
+
 ## Ce qui ne change pas en 1.x
 
 À partir de la 1.0, une version 1.x lit les notes et le `memoire.toml` des précédentes, sans conversion.
 
 **Noms réservés dans un en-tête :** `type`, `titre`, `resume`, `statut`, `maj`, `verifie`, `revoir_le`, `doute`, `sujets`, `aliases`, `id`, `theme`, `preuves`, `valide_par`, `decide_par`, `origine`, `depend_de`, `remplace`, `contredit`, `cite`, `remplacee_par`, `chiffres`, `calcules`, et ceux que l'outil remplit, `relu_avec`, `jamais_relu` et `texte_valide`. Dans un projet en anglais, leurs traductions le sont aussi, comme `status` ou `depends_on`. `a_partir_de` est gardé pour une version future. Tout autre champ est à toi : l'outil le conserve et ne lui donne aucun sens. Si une version devait en réserver un de plus, ses notes de publication le diraient, et un nom commençant par `x_` ne sera jamais pris.
+
+**Lignes lues dans un compte rendu :** `Touche [[règle]] : …` et `Ne touche aucune règle`, ou `Affects [[rule]]: …` et `Affects no rule`.
 
 **Codes de sortie :** 0 si tout va bien, 1 si `verifier` ou `fin` trouve quelque chose à corriger, 2 si la demande est impossible (commande inconnue, note introuvable, réglage illisible).
 
@@ -293,7 +319,7 @@ L'outil note alors chaque commande lancée : la date, les mots demandés, une es
 
 De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle reprend les cinq notes les plus risquées, au lieu d'un audit complet.
 
-**Celles qui écrivent des fichiers :** `installer`, `nouveau`, `valider`, `revu`, `construire`, `mettre-a-jour`, et `fin`, qui complète des en-têtes et corrige les chemins renommés. Les autres ne font que lire.
+**Celles qui écrivent des fichiers :** `installer`, `nouveau`, `valider`, `revu`, `construire`, `mettre-a-jour`, et `fin`, qui complète des en-têtes et corrige les chemins renommés. Les autres ne font que lire. `fin` ne met pas de date dans un fichier qui n'est pas une note, comme `CHANGELOG.md`. Aucune commande n'écrit dans une note qui n'est pas en UTF-8, car ses accents seraient perdus, ni dans un champ d'en-tête présent deux fois : `verifier` signale les deux cas.
 
 ## Un nom mal écrit par la dictée
 
@@ -301,7 +327,7 @@ De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle rep
 
 ## Voir le projet entier
 
-Une recherche répond à une question précise. Elle ne propose pas les notes du dossier `journal`, mais elle ne les tait pas : chaque phrase plus récente se montre sous la décision ou la règle qu'elle touche le plus, surtout si elle touche sa raison, car un compte rendu peut contredire une décision. `lire` et `fiche` le font aussi. Celles qui touchent ta question se montrent en tête, et le nombre des autres comptes rendus est dit.
+Une recherche répond à une question précise. Elle ne propose pas les notes du dossier `journal`, mais elle ne les tait pas : ceux qui sont plus récents que la réponse et qui emploient tes mots sont annoncés, quatre au plus, et le nombre des autres est dit. [Un compte rendu peut aussi désigner la règle qu'il touche](#dire-quelle-règle-un-compte-rendu-touche), et c'est plus sûr.
 
 Elle montre aussi, au plus, deux lignes du code ou des réglages qui donnent une valeur sur le sujet (`MAX_ENVOI = 25`), car une note peut porter une ancienne valeur. L'outil ne dit pas qui a raison. Il laisse de côté les tests, les exemples et les traductions, et toute ligne qui ressemble à une clé ou à un mot de passe. Une valeur calculée, ou nommée avec d'autres mots que ta question, lui échappe.
 

@@ -4,6 +4,7 @@ use crate::texte::*;
 use crate::vocabulaire::Mots;
 use chrono::NaiveDate;
 use regex::Regex;
+use std::collections::BTreeSet;
 use std::fs;
 use std::io::Write;
 use std::path::Path;
@@ -264,9 +265,36 @@ pub fn cibles(valeurs: &[String]) -> Vec<String> {
     valeurs.iter().map(|v| v.trim().trim_matches(coins).split('|').next().unwrap().trim().trim_end_matches('#').to_string()).filter(|v| !v.is_empty()).collect()
 }
 
+/// Les clés écrites plusieurs fois dans un en-tête : on en lirait une et on en changerait une autre.
+pub fn cles_en_double(texte: &str) -> Vec<String> {
+    let lignes: Vec<&str> = texte.split('\n').collect();
+    let (_, corps, _) = analyser_entete(&lignes);
+    let mut vues = BTreeSet::new();
+    let cles = lignes.iter().take(corps.saturating_sub(1)).skip(1).filter_map(|l| CLE.captures(l)).map(|c| c[1].to_string());
+    cles.filter(|c| !vues.insert(c.clone())).collect::<BTreeSet<_>>().into_iter().collect()
+}
+
+/// Vrai si ce fichier existe et n'est pas en UTF-8 : le récrire perdrait ses accents pour de bon.
+pub fn pas_en_utf8(chemin: &Path) -> bool {
+    patienter(|| fs::read(chemin)).is_ok_and(|o| String::from_utf8(o).is_err())
+}
+
+pub fn dire_pas_en_utf8() -> &'static str {
+    t!("ce fichier n'est pas en UTF-8 : ses accents sont mal lus, et l'outil n'y écrira rien. Enregistre-le en UTF-8", "this file is not in UTF-8: its accents are misread, and the tool will write nothing in it. Save it as UTF-8")
+}
+
+pub fn dire_en_double(cles: &[String]) -> String {
+    f!("champ écrit deux fois dans l'en-tête : {}. Seul le dernier est lu : garde le bon", "field written twice in the header: {}. Only the last one is read: keep the right one", cles.join(", "))
+}
+
+fn autoriser(chemin: &Path) -> Resultat<()> {
+    if pas_en_utf8(chemin) { Err(format!("{} : {}", chemin.display(), dire_pas_en_utf8())) } else { Ok(()) }
+}
+
 /// Écrit ces champs, ou les retire si leur valeur est vide, sous le nom que le projet leur donne si l'en-tête l'emploie déjà.
 pub fn modifier_entete(chemin: &Path, mots: &Mots, nouveaux: &[(&str, &str)]) -> Resultat<()> {
     let _verrou = verrouiller(chemin);
+    autoriser(chemin)?;
     let brut = patienter(|| fs::read_to_string(chemin)).map_err(|e| format!("{} : {e}", chemin.display()))?;
     let texte = brut.trim_start_matches('\u{feff}').replace("\r\n", "\n");
     let mut lignes: Vec<&str> = texte.split('\n').collect();
@@ -284,6 +312,9 @@ pub fn modifier_entete(chemin: &Path, mots: &Mots, nouveaux: &[(&str, &str)]) ->
         let cle = mots.nom_ecrit(cle, |nom| entete.iter().any(|l| commence(l, nom)));
         let ligne = format!("{cle}: {valeur}");
         let a_ce_nom = |l: &String| commence(l, cle);
+        if entete.iter().filter(|l| a_ce_nom(l)).count() > 1 {
+            return Err(format!("{} : {}", chemin.display(), dire_en_double(&[cle.to_string()])));
+        }
         match entete.iter().position(a_ce_nom) {
             None if valeur.is_empty() => {}
             Some(i) => {
@@ -355,7 +386,7 @@ fn remplacer(chemin: &Path, texte: &str) -> Resultat<()> {
         let but = vrai_chemin(chemin);
         let dossier = but.parent().unwrap();
         fs::create_dir_all(dossier)?;
-        let provisoire = dossier.join(format!(".memoire-{}.tmp", std::process::id()));
+        let provisoire = dossier.join(format!(".memoire-{}-{}.tmp", std::process::id(), empreinte(&but.to_string_lossy())));
         // Chaque étape peut être refusée un instant, le fichier provisoire compris : un antivirus l'ouvre dès sa création.
         let ecrit = patienter(|| fs::write(&provisoire, texte)).and_then(|_| {
             if let Ok(m) = fs::metadata(&but) {
@@ -374,6 +405,7 @@ fn remplacer(chemin: &Path, texte: &str) -> Resultat<()> {
 /// Remplace des lignes, si elles sont encore telles qu'on les a lues.
 pub fn modifier_lignes(chemin: &Path, changees: &[(usize, &str, &str)]) -> Resultat<()> {
     let _verrou = verrouiller(chemin);
+    autoriser(chemin)?;
     let texte = lire_texte(chemin)?;
     let mut lignes: Vec<&str> = texte.split('\n').collect();
     for (k, avant, apres) in changees {
@@ -976,5 +1008,47 @@ impl Note {
         let sens = mots.statut(if genre.is_empty() { "note" } else { &genre }, &statut).map_or(statut, str::to_string);
         let taille = tokens(&texte);
         Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, titres_vises, relations, sens, taille, texte, ligne: 0, entree: false, remplacement_dit: String::new(), remplace_autre: false, actuelles: (vec![], false), dits, en_attente, statut_dit, statut_en_section, date_dite, remplacee_dite: false, type_du_dossier: false, sans_objets: None, objets: vec![] }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn essai(nom: &str, texte: &str) -> std::path::PathBuf {
+        let f = std::env::temp_dir().join(format!("memoire-note-{}-{nom}.md", std::process::id()));
+        fs::write(&f, texte).unwrap();
+        f
+    }
+
+    #[test]
+    fn creer_n_ecrase_rien() {
+        let f = essai("creer", "déjà là");
+        assert!(creer(&f, "autre").is_err());
+        assert_eq!(fs::read_to_string(&f).unwrap(), "déjà là");
+        fs::remove_file(f).unwrap();
+    }
+
+    #[test]
+    fn une_ligne_changee_entre_temps_est_laissee() {
+        let f = essai("lignes", "un\ndeux\n");
+        modifier_lignes(&f, &[(1, "un", "1"), (2, "lu avant", "2")]).unwrap();
+        assert_eq!(fs::read_to_string(&f).unwrap(), "1\ndeux\n");
+        fs::remove_file(f).unwrap();
+    }
+
+    /// Sans verrou, deux écritures qui se croisent en perdent une.
+    #[test]
+    fn deux_ecritures_en_meme_temps_se_gardent_toutes() {
+        let f = essai("verrou", "---\ntype: note\n---\n# Essai\n");
+        std::thread::scope(|s| {
+            for i in 0..8 {
+                let f = &f;
+                s.spawn(move || for j in 0..10 { modifier_lignes(f, &[]).unwrap(); let t = format!("c{i}_{j}"); modifier_entete(f, &Mots::default(), &[(&t, "vu")]).unwrap(); });
+            }
+        });
+        let texte = fs::read_to_string(&f).unwrap();
+        assert_eq!(texte.matches(": vu").count(), 80, "{texte}");
+        fs::remove_file(f).unwrap();
     }
 }

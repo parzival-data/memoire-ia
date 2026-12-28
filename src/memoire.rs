@@ -483,6 +483,12 @@ impl Frequences {
     }
 }
 
+/// Combien de notes du journal une recherche montre, quand elles sont plus récentes que la réponse : les plus proches, puis les plus récentes.
+const JOURNAUX_PROCHES: usize = 2;
+const JOURNAUX_RECENTS: usize = 2;
+/// La phrase qui donne la raison d'une règle, sans accents.
+static RAISON: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(raisons?|parce que|car|puisque|a cause|faute de|tant que|because|reasons?|since|due to|as long as)\b").unwrap());
+
 pub struct Trouvaille {
     pub note: usize,
     /// Sa place : d'abord le rang (la note qui définit le mot demandé, ou dont le titre a tous les mots), puis le score.
@@ -1370,9 +1376,84 @@ impl Memoire {
             }
         }
         let entendues = self.entendues(demande, &resultats);
-        let reponses: Vec<&Note> = resultats.iter().map(|x| &self.notes[x.note]).collect();
-        let recentes = if reponses.is_empty() { None } else { crate::recent::Journal::lire(self, &reponses, &montrees) }.map_or(Default::default(), |j| j.pour(&reponses, &voulus));
+        // La première trouvée, et la première décision ou règle : c'est elle qu'une IA applique.
+        let notes: Vec<&Note> = resultats.iter().map(|x| &self.notes[x.note]).collect();
+        let engagee = notes.iter().copied().find(|n| crate::propager::engage(self, n));
+        let reponses: Vec<&Note> = notes.first().copied().into_iter().chain(engagee).collect();
+        let par_note = crate::recent::sous_les_regles(self, &notes);
+        let mut deja = montrees.clone();
+        deja.extend(par_note.values().flat_map(|x| &x.0).map(|x| self.notes[x.note].chemin.as_str()));
+        let (demande, autres) = self.journal_plus_recent(&reponses, &voulus, &deja);
+        let recentes = crate::recent::Recentes { par_note, demande, autres };
         Ok(Reponse { total: scores.len(), absents, entendues, ecartes, ou_ecartes, dehors, autre_type, remplacees, resultats, recentes, valeurs: vec![], faible, sujets, manque, mieux })
+    }
+
+    /// Un compte rendu récent peut contredire une réponse. La recherche ne montre pas le journal, mais elle ne le tait jamais :
+    /// les plus proches de la demande et des notes trouvées, et combien d'autres emploient un mot demandé.
+    /// Aucun seuil : un mot rare rapproche plus qu'un mot courant, mais un mot courant suffit.
+    fn journal_plus_recent(&self, trouvees: &[&Note], voulus: &[String], montrees: &HashSet<&str>) -> (Vec<Trouvaille>, usize) {
+        let date = crate::recent::date;
+        // La réponse la plus ancienne compte : c'est elle que le journal a le plus de chances de démentir. Sans date, tout peut être plus récent.
+        let depuis = trouvees.iter().map(|n| date(n)).min().flatten();
+        let recentes: Vec<&Note> = self.notes.iter()
+            .filter(|x| self.est_journal(x) && !x.est_objet() && !montrees.contains(x.chemin.as_str()) && date(x).is_none_or(|d| depuis.is_none_or(|a| d >= a))).collect();
+        // Son auteur a dit quelles règles il touche : quand une règle répond, il n'y a rien à deviner, il est seulement compté.
+        let (examinees, recentes): (Vec<&Note>, Vec<&Note>) = recentes.into_iter().partition(|x| trouvees.iter().any(|n| crate::propager::engage(self, n)) && crate::recent::examine(x));
+        let demandes_seules: BTreeSet<&String> = voulus.iter().collect();
+        let comptees = examinees.iter().filter(|x| termes(x.cherchable()).iter().any(|t| demandes_seules.contains(t))).count();
+        if recentes.is_empty() || trouvees.is_empty() {
+            return (vec![], comptees);
+        }
+        // « surveiller » dans la raison, « surveille » dans le compte rendu : le début du mot suffit, puisqu'on classe sans rien écarter.
+        let cle = |t: &str| t.chars().take(7).collect::<String>();
+        let cles = |l: Vec<String>| -> BTreeSet<String> {
+            l.iter().filter(|t| t.chars().count() > 2 && !t.starts_with('~') && !t.chars().any(|c| c.is_ascii_digit())).map(|t| cle(t)).collect()
+        };
+        let corps = |n: &Note| termes(&n.cherchable().split('\n').skip(n.corps).collect::<Vec<_>>().join("\n"));
+        let mots = |n: &Note| cles([n.tete(), n.milieu(), corps(n)].concat());
+        // Un compte rendu dément rarement une règle mot pour mot : il touche la question, ou la raison de la règle.
+        let raisons = |n: &Note| -> Vec<String> { n.cherchable().split(['.', '\n']).filter(|l| RAISON.is_match(&sans_accents(l))).flat_map(termes).collect() };
+        let demandes = cles(voulus.iter().cloned().chain(trouvees.iter().flat_map(|n| raisons(n))).collect());
+        let cherches: BTreeSet<String> = trouvees.iter().flat_map(|n| mots(n)).chain(demandes.iter().cloned()).collect();
+        let entieres: Vec<&Note> = self.notes.iter().filter(|x| !x.est_objet()).collect();
+        let communs: HashMap<&str, Vec<String>> = entieres.iter().map(|x| x.chemin.as_str())
+            .zip(en_parallele(&entieres, |x| mots(x).intersection(&cherches).cloned().collect())).collect();
+        // Au carré : un mot que presque personne d'autre n'emploie, comme « mildiou », vaut plus que trois mots de tous les jours.
+        let poids: HashMap<&str, f64> = cherches.iter().map(|m| {
+            let dans = communs.values().filter(|c| c.contains(m)).count() as f64;
+            let rarete = (1.0 + (entieres.len() as f64 - dans + 0.5) / (dans + 0.5)).ln().powi(2);
+            (m.as_str(), if demandes.contains(m) { 2.0 * rarete } else { rarete })
+        }).collect();
+        // Une phrase qui ne fait que redire la réponse n'apprend rien : chacune compte selon ce qu'elle dit de neuf, chiffres compris.
+        let deja: BTreeSet<String> = trouvees.iter().flat_map(|n| termes(n.cherchable())).map(|t| cle(&t)).collect();
+        let forces = |m: &BTreeSet<String>| m.iter().filter_map(|m| poids.get(m.as_str())).sum::<f64>();
+        let mut l: Vec<(f64, &Note)> = recentes.into_iter().map(|x| {
+            // La meilleure phrase décide : un long compte rendu parle un peu de tout. Son titre ne fait que la situer.
+            let titre = cles(x.tete());
+            let phrases = x.cherchable().split('\n').skip(x.corps).filter(|l| !l.starts_with("# ")).flat_map(|l| l.split(". ")).chain([x.resume.as_str()]);
+            let meilleure = phrases.map(|p| {
+                let siens: BTreeSet<String> = termes(p).iter().map(|t| cle(t)).collect();
+                let neufs = siens.iter().filter(|t| !deja.contains(*t)).count() as f64 / siens.len().max(1) as f64;
+                neufs * (forces(&cles(termes(p))) + forces(&titre) / 4.0)
+            }).fold(0.0, f64::max);
+            // Rien de neuf, mais le même sujet : il reste compté, derrière les autres.
+            (meilleure + 0.001 * communs[x.chemin.as_str()].len() as f64, x)
+        }).filter(|x| x.0 > 0.0).collect();
+        l.sort_by(|a, b| b.0.total_cmp(&a.0).then(date(b.1).cmp(&date(a.1))).then_with(|| a.1.chemin.cmp(&b.1.chemin)));
+        // Les plus ressemblants redisent parfois une règle : les plus récents qui touchent la question gardent leur place.
+        let mut suite = l.split_off(l.len().min(JOURNAUX_PROCHES));
+        suite.sort_by(|a, b| {
+            let touche = |x: &Note| communs[x.chemin.as_str()].iter().any(|m| demandes.contains(m));
+            touche(b.1).cmp(&touche(a.1)).then(date(b.1).cmp(&date(a.1))).then(b.0.total_cmp(&a.0)).then_with(|| a.1.chemin.cmp(&b.1.chemin))
+        });
+        let recents = suite.drain(..suite.len().min(JOURNAUX_RECENTS)).collect::<Vec<_>>();
+        l.extend(recents);
+        let autres = suite.iter().filter(|x| communs[x.1.chemin.as_str()].iter().any(|m| demandes.contains(m))).count();
+        (l.into_iter().map(|(_, x)| {
+            let siens: Vec<String> = corps(x).into_iter().filter(|t| poids.contains_key(cle(t).as_str())).collect::<BTreeSet<_>>().into_iter().collect();
+            let forces: Vec<f64> = siens.iter().map(|t| poids[cle(t).as_str()]).collect();
+            self.meilleur_passage(x, &siens, &forces, &[], 160)
+        }).collect(), autres + comptees)
     }
 
     /// Les sujets et les thèmes du projet, ceux des notes les plus proches de la demande d'abord.
@@ -1493,6 +1574,9 @@ impl Memoire {
                 dire(false, "memoire.toml", f!("[dossiers.types] : le dossier « {d} », de type {t}, est introuvable depuis la racine du projet", "[dossiers.types]: the folder “{d}”, of type {t}, cannot be found from the project root"));
             }
             self.verifier_objets(&mut dire);
+            for (regle, rendu) in crate::recent::touchees(self) {
+                dire(false, &regle.chemin, f!("à revérifier : le compte rendu {} dit la toucher. Si elle tient, « revu {} » ; sinon, crée la décision qui la remplace", "to recheck: the report {} says it affects it. If it stands, “reviewed {}”; otherwise, create the decision that replaces it", rendu.id, regle.id));
+            }
             for c in self.verifier_etat() {
                 dire(c.erreur, &c.ou, c.message);
             }
@@ -1500,6 +1584,16 @@ impl Memoire {
             if !incomprises.is_empty() {
                 let noms: Vec<&str> = incomprises.iter().map(String::as_str).collect();
                 dire(false, t!("en-tête", "header"), f!("lignes non comprises, donc ignorées. Une liste s'écrit « depend_de: [\"[[a]]\", \"[[b]]\"] » : {}", "lines not understood, so ignored. A list is written “depends_on: [\"[[a]]\", \"[[b]]\"]”: {}", quelques_noms(&noms)));
+            }
+            // Le caractère de remplacement trahit une mauvaise lecture : inutile de rouvrir les autres fichiers.
+            for n in self.notes.iter().filter(|n| !n.est_objet()) {
+                if n.texte.contains('\u{fffd}') && crate::note::pas_en_utf8(&self.racine.join(&n.chemin)) {
+                    dire(false, &n.chemin, crate::note::dire_pas_en_utf8().into());
+                }
+                let doubles = crate::note::cles_en_double(&n.texte);
+                if !doubles.is_empty() {
+                    dire(false, &n.chemin, crate::note::dire_en_double(&doubles));
+                }
             }
             for n in self.notes.iter().filter(|n| n.entete_ouvert()) {
                 dire(false, &n.chemin, t!("en-tête non fermé, donc aucun de ses champs n'est lu : ajoute une ligne « --- » après le dernier", "unclosed header, so none of its fields is read: add a “---” line after the last one").into());

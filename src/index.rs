@@ -51,8 +51,15 @@ fn paginer(entrees: Vec<String>, budget: usize) -> Vec<Vec<String>> {
     pages
 }
 
+/// Un thème vient de l'en-tête d'une note : il ne doit jamais désigner un fichier hors de `index/themes`, ni un nom refusé par Windows.
 fn nom_page(theme: &str) -> String {
-    if theme.is_empty() { "index/accueil.md".into() } else { format!("index/themes/{theme}.md") }
+    let sur = |partie: &str| -> String { partie.trim_matches(['.', ' ']).chars().map(|c| if c.is_control() || "\\:*?\"<>|".contains(c) { '-' } else { c }).collect() };
+    let parties: Vec<String> = theme.split('/').map(sur).filter(|p| !p.is_empty()).collect();
+    match parties.is_empty() {
+        true if theme.is_empty() => "index/accueil.md".into(),
+        true => "index/themes/-.md".into(),
+        false => format!("index/themes/{}.md", parties.join("/")),
+    }
 }
 
 pub fn pages_index(mem: &Memoire) -> Result<Pages, String> {
@@ -161,7 +168,8 @@ fn sans_terminal(mem: &Memoire) -> String {
 2. Relis le fichier juste avant de le modifier : une autre IA a pu y toucher. Ne change que ton passage.
 3. Mets `maj` à la date du jour. Ne marque jamais une note validée, et ne touche ni à `relu_avec`, ni à `texte_valide`, ni à `index/`.
 4. Ouvre les notes qui citent celle que tu as changée, et corrige-les ou dis à l'humain qu'elles sont à revoir.
-5. Dis à l'humain que les contrôles n'ont pas tourné : « memoire verifier » les fera.
+5. Dans un compte rendu du dossier `journal`, dis quelles règles il touche, dans leur texte ou dans leur raison : « Touche [[nom]] : ce qui change », ou « Ne touche aucune règle. »
+6. Dis à l'humain que les contrôles n'ont pas tourné : « memoire verifier » les fera.
 
 Une nouvelle note s'appelle `<dossier>/<nom-court>.md` et commence ainsi :
 
@@ -184,7 +192,8 @@ Types de ce projet :
 2. Read the file again just before changing it: another AI may have touched it. Change only your passage.
 3. Set `updated` to today's date. Never mark a note as approved, and do not touch `relu_avec`, `texte_valide` or `index/`.
 4. Open the notes that cite the one you changed, and fix them or tell the human they need a review.
-5. Tell the human that the checks did not run: “memoire check” will do it.
+5. In a report in the `journal` folder, say which rules it affects, in their text or in their reason: “Affects [[name]]: what changes”, or “Affects no rule.”
+6. Tell the human that the checks did not run: “memoire check” will do it.
 
 A new note is called `<folder>/<short-name>.md` and starts like this:
 

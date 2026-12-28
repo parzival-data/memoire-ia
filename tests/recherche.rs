@@ -128,8 +128,8 @@ fn un_journal_plus_recent_s_annonce() {
         assert!(r.contains("- juin:") && r.contains("L'essieu du chariot est cassé") && !r.contains("- mai:") && !r.contains("- avril:") && !r.contains("tous les mots demandés"), "{r}");
     }
     let r = e.lancer("m", &["chercher", "poids", "dépôt", "--projets"]).1;
-    assert!(r.contains("  - p:juin:") && r.contains("Plus récent dans le journal"), "{r}");
-    assert!(!e.lancer("p", &["chercher", "chariot", "dépôt", "--tout"]).1.contains("lus récent"), "déjà montré");
+    assert!(r.contains("- p:juin:") && r.contains("Journal plus récent"), "{r}");
+    assert!(!e.lancer("p", &["chercher", "chariot", "dépôt", "--tout"]).1.contains("Journal plus récent"), "déjà montré");
 }
 
 /// Le mot qui rapproche est partout, ou change de forme : le compte rendu passe quand même, le plus proche d'abord.
@@ -143,7 +143,7 @@ fn un_mot_courant_ne_cache_pas_un_compte_rendu() {
         e.ecrire(&format!("p/journal/cr{i}.md"), &format!("---\nresume: Réunion {i}.\nmaj: 2026-06-0{}\n---\n# Réunion {i}\n\n- Le jardin est propre.\n- {}\n", 1 + i % 9, if i == 23 { "Nadia surveille la serre jusqu'à 20 heures." } else { "La serre est balayée." }));
     }
     let r = e.lancer("p", &["chercher", "serre", "heures"]).1;
-    assert!(r.contains("- cr23:") && r.contains("Nadia surveille la serre jusqu'à 20 heures") && (2..=5).contains(&r.matches("- cr").count()) && r.contains(" autres"), "{r}");
+    assert!(r.contains("- cr23:") && r.contains("Nadia surveille la serre jusqu'à 20 heures") && r.matches("\n- cr").count() == 4 && r.contains("(36 autres : --tout)"), "{r}");
 }
 
 /// Des comptes rendus redisent la règle mot pour mot : celui qui touche sa raison passe devant, même plus ancien que les bavards.
@@ -162,27 +162,81 @@ fn une_regle_redite_ne_cache_pas_ce_qui_la_change() {
     assert!(r.contains("- nadia:") && r.contains("Nadia surveille désormais"), "{r}");
 }
 
-/// Vingt comptes rendus partagent un mot avec la question. Celui qui touche la raison de la règle se montre sous elle, et quand on l'ouvre.
+/// Un compte rendu dément une règle sans employer un seul de ses mots : son auteur l'a dit, la règle le montre.
 #[test]
-fn le_journal_se_montre_sous_la_regle_qu_il_touche() {
+fn un_compte_rendu_se_montre_sous_la_regle_qu_il_dit_toucher() {
     let e = Essai::nouveau("journal-regle");
     e.projet("p", &[], &[]);
-    let regle = |nom: &str, dit: &str, raison: &str| e.ecrire(&format!("p/decisions/{nom}.md"), &format!("---\ntype: decision\nstatut: propose\nresume: {dit}\nmaj: 2026-05-01\n---\n# {nom}\n\n{dit}\n\nRaison : {raison}\n"));
-    regle("machines", "Les machines s'arrêtent à midi.", "la voisine travaille de nuit.");
-    regle("livraisons", "Les livraisons partent le mardi.", "le transporteur Morel ne passe que ce jour-là.");
-    for i in 1..21 {
-        let vrai = match i { 7 => "La voisine a pris un poste de jour.", 9 => "Morel a ajouté une tournée le vendredi.", _ => "Les comptes de juin sont justes." };
-        e.ecrire(&format!("p/journal/cr{i}.md"), &format!("---\nresume: Réunion du {i} juin.\nmaj: 2026-06-{i:02}\n---\n# Réunion du {i} juin\n\n- Les machines du mois de juin ont été comptées, numéro {i}.\n- {vrai}\n- Il a fallu livrer {i} chaises.\n"));
-    }
+    let regle = |nom: &str, dit: &str| e.ecrire(&format!("p/decisions/{nom}.md"), &format!("---\ntype: decision\nstatut: valide\nvalide_par: ana\nresume: {dit}\nmaj: 2026-05-01\n---\n# {nom}\n\n{dit}\n\nRaison : la voisine dort le jour.\n"));
+    regle("machines", "Les machines s'arrêtent à midi.");
+    regle("livraisons", "Les livraisons partent le mardi.");
+    let rendu = |nom: &str, jour: &str, texte: &str| e.ecrire(&format!("p/journal/{nom}.md"), &format!("---\nresume: Réunion {nom}.\nmaj: {jour}\n---\n# {nom}\n\n{texte}\n"));
+    rendu("avril", "2026-04-02", "Touche [[machines]] : trop ancien.");
+    rendu("juin", "2026-06-02", "Mme Roux a déménagé.\n\nTouche [[machines]] : plus personne à déranger au-dessus.");
+    rendu("juillet", "2026-07-02", "Vu les machines avec Paul.\n\nNe touche aucune règle.");
     let r = e.lancer("p", &["chercher", "arrêt", "machines"]).1;
     let place = |t: &str| r.find(t).unwrap_or_else(|| panic!("{t}\n{r}"));
-    assert!(place("machines [decision") < place("- cr7:8 (2026-06-07) : La voisine a pris un poste de jour."), "{r}");
-    assert!(!r.contains("Morel"), "parle d'une autre règle\n{r}");
-    assert!(e.lancer("p", &["chercher", "livrer", "mardi"]).1.contains("- cr9:8 (2026-06-09) : Morel a ajouté"), "même famille de mots");
+    assert!(place("machines [decision") < place("  - juin:9 (2026-06-02) : plus personne à déranger au-dessus."), "{r}");
+    assert!(!r.contains("avril") && !r.contains("- juillet"), "{r}");
+    assert!(r.contains("1 autres avec un mot demandé"), "un compte rendu examiné n'est pas tu\n{r}");
+    assert!(!e.lancer("p", &["chercher", "livraisons", "mardi"]).1.contains("juin"));
     for commande in ["lire", "fiche"] {
-        let r = e.lancer("p", &[commande, "livraisons"]).1;
-        assert!(r.contains("Plus récent dans le journal. Si cela touche cette règle") && r.contains("Morel a ajouté"), "{r}");
+        let r = e.lancer("p", &[commande, "machines"]).1;
+        assert!(r.contains("Un compte rendu plus récent vise cette règle") && r.contains("- juin:9") && !r.contains("- avril"), "{r}");
+        assert!(!e.lancer("p", &[commande, "livraisons"]).1.contains("vise cette règle"));
     }
+    // La règle est à relire, jusqu'à ce que quelqu'un la relise.
+    assert!(e.lancer("p", &["verifier"]).1.contains("decisions/machines.md : à revérifier : le compte rendu juin dit la toucher"));
+    assert_eq!(e.lancer("p", &["revu", "machines"]).0, 0);
+    let r = e.lancer("p", &["verifier"]).1;
+    assert!(!r.contains("dit la toucher") && !r.contains("ne disent pas quelles règles"), "{r}");
+}
+
+/// Celui qui écrit un compte rendu reçoit les règles en vigueur, avec leur raison. Ceux d'avant se reprennent par cinq.
+#[test]
+fn un_compte_rendu_neuf_demande_les_regles_qu_il_touche() {
+    let e = Essai::nouveau("journal-demande");
+    e.projet("p", &[], &[]);
+    e.ecrire("p/decisions/machines.md", "---\ntype: decision\nstatut: valide\nvalide_par: ana\nresume: Les machines s'arrêtent à midi.\nmaj: 2026-05-01\n---\n# Machines\n\nRaison : la voisine dort le jour.\n");
+    e.ecrire("p/journal/mai.md", "---\nresume: Réunion de mai.\nmaj: 2026-05-20\n---\n# Mai\n\nRien.\n");
+    e.commit("p");
+    let r = e.lancer("p", &["nouveau", "note", "Réunion de juin", "--dossier", "journal", "--resume", "Réunion de juin.", "--texte", "Mme Roux a déménagé."]).1;
+    assert!(r.contains("Touche [[nom]]") && r.contains("- [[machines]] : Les machines s'arrêtent à midi. (Raison : la voisine dort le jour.)"), "{r}");
+    let r = e.fin("p");
+    assert!(r.contains("Compte rendu : reunion-de-juin\\n") && !r.contains(", mai"), "{r}");
+    let texte = e.lire("p/journal/reunion-de-juin.md");
+    e.ecrire("p/journal/reunion-de-juin.md", &format!("{texte}\nTouche [[machines]] : plus de voisine.\n"));
+    assert!(!e.fin("p").contains("Compte rendu"));
+    assert!(e.lancer("p", &["verifier"]).1.contains("Comptes rendus qui ne disent pas quelles règles ils touchent : 1."));
+    let r = e.lancer("p", &["a-revoir", "journal"]).1;
+    assert!(r.contains("1 restent") && r.contains("journal/mai.md : Réunion de mai.") && r.contains("[[machines]]"), "{r}");
+    // Une idée refusée peut revenir si la raison du refus tombe.
+    e.ecrire("p/decisions/sirene.md", "---\ntype: decision\nstatut: refuse\nresume: Une sirène à midi.\nmaj: 2026-05-01\n---\n# Sirène\n\nRaison : trop de bruit pour la voisine.\n");
+    e.ecrire("p/journal/aout.md", "---\nresume: Août.\nmaj: 2026-08-01\n---\n# Août\n\nTouche [[sirene]] : plus de voisine.\n");
+    assert!(e.lancer("p", &["a-revoir", "journal"]).1.contains("- [[sirene]] : idée refusée : Une sirène à midi. (Raison : trop de bruit pour la voisine.)"));
+    assert!(e.lancer("p", &["lire", "sirene"]).1.contains("- aout:7 (2026-08-01) : plus de voisine."));
+    // Une autre note n'est pas un compte rendu.
+    assert!(!e.lancer("p", &["nouveau", "note", "Peinture", "--texte", "Bleue."]).1.contains("Touche [["));
+}
+
+/// Une décision rend fausses des notes qui n'emploient aucun de ses mots : l'outil demande une recherche large, et la rend possible.
+#[test]
+fn une_decision_dictee_demande_une_recherche_large() {
+    let e = Essai::nouveau("large");
+    e.projet("p", &[], &[]);
+    e.note("p/notes/fauteuils", "", "On peut rouler partout avec un fauteuil.");
+    e.note("p/notes/caisses", "", "Un agent suffit pour monter une caisse au deuxième.");
+    e.note("p/notes/peinture", "", "Bleue.");
+    e.note("p/notes/vieille", "statut: clos\n", "Monter à pied.");
+    e.note("p/journal/mai", "", "Monté à pied.");
+    let nouvelle = |titre: &str, option: &[&str]| e.lancer("p", &[&["nouveau", "decision", titre, "--resume", "L'ascenseur est condamné."][..], option].concat()).1;
+    assert!(!nouvelle("Ascenseur condamné", &[]).contains("--large"), "une proposition ne rend encore rien faux");
+    let r = nouvelle("Ascenseur en panne", &["--decide-par", "ana", "--preuves", "dit par ana le 2026-06-01"]);
+    assert!(r.contains("« memoire chercher --large <mots> »") && !r.contains("Aucun texte"), "{r}");
+    let r = e.lancer("p", &["chercher", "--large", "étage", "montée", "rouler", "fauteuils"]).1;
+    assert!(r.starts_with("- fauteuils:7 : On peut rouler partout") && r.contains("- caisses:7 : Un agent suffit pour monter") && r.lines().count() == 2, "{r}");
+    assert!(e.lancer("p", &["chercher", "--large", "zzz"]).1.contains("Aucune note en vigueur"));
+    assert_eq!(e.lancer("p", &["chercher", "--large", "étage", "--projets"]).0, 2);
 }
 
 /// La note dit 40, le code dit 60 : la recherche montre les deux. Jamais une clé, un test ni une phrase.

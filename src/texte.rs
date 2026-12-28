@@ -353,7 +353,7 @@ fn racine_mot(mot: &str) -> Option<String> {
 }
 
 /// Ce que partagent « livrer », « livré » et « livraison », ou « filter » et « filtering ». Rien si ce qui reste est trop court pour être sûr.
-pub fn famille(racine: &str) -> Option<String> {
+fn famille(racine: &str) -> Option<String> {
     const FINS: [&str; 27] = [
         "issement", "ement", "ment", "ateur", "atric", "ation", "ition", "aison", "ion", "euse", "eus", "eur", "ant", "anc", "abl", "ibl", "age",
         "ing", "ed", "er", "or", "ir", "if", "iv", "at", "e", "i",
@@ -486,6 +486,11 @@ pub fn termes(texte: &str) -> Vec<String> {
     let mut sortie = vec![];
     mots_et_nombres(&sans_accents(texte), |m| sortie.extend(racine_mot(m)));
     sortie
+}
+
+/// Un mot sous toutes ses formes comparables : sa racine, et sa famille s'il en a une.
+pub fn familles(racine: &str) -> std::collections::BTreeSet<String> {
+    [Some(racine.to_string()), famille(racine)].into_iter().flatten().collect()
 }
 
 /// Le mot tel qu'il a été demandé, plutôt que sa racine : « salle » et non « sall ».

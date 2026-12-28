@@ -8,7 +8,8 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - A project can span several repositories.
 - An unknown setting in `memoire.toml` is reported instead of being ignored.
 - `jamais_relu` lists the sources a note cites that nobody has compared with it yet.
-- Search shows what the journal says that is more recent than a decision or a rule, right under it, above all when it touches the reason. `memoire lire` and `memoire fiche` do the same. What is not shown is counted.
+- A report in the journal can say which rules it affects, with a plain line: `Affects [[rule]]: what changes`, or `Affects no rule`. The AI that writes the report is shown the rules in force and asked once. The line then appears under the rule in `memoire chercher`, `lire` and `fiche`, and `memoire verifier` asks for the rule to be read again. `memoire a-revoir journal` goes through older reports, five at a time.
+- `memoire chercher --large` lists every note in force that uses any of the given words, one line each. The AI is asked to run it when a decision applies, to find notes that became false without sharing a word with it.
 - Search shows up to two lines of code or settings that give a value on the topic, since a note may hold an old one. Keys and passwords are never shown.
 - An optional usage log, off by default: searches without result, text read, corrections. It stays on your machine, out of Git, and nothing is sent. `memoire usage` sums it up.
 - `memoire vue` says how many notes wait for a human's approval.
@@ -17,12 +18,18 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - The guide says what will not change in 1.x: reserved names, exit codes and `--json` answers.
 
 ### Changed
+- Search always says how many more recent journal reports it does not show.
 - The code map, the overview and short answers are marked on trial: they may change in a 1.x version.
 - The rules an AI reads in every conversation are shorter.
 - Outside `main`, `index/` is left to GitHub.
 - Files keep the line endings of Windows.
 
 ### Fixed
+- A theme such as `../../x` can no longer make the tool write a page outside `index/`.
+- A note that is not in UTF-8 is reported and never rewritten: its accents would have been lost.
+- A header field written twice is reported, and is no longer half changed by an approval.
+- `memoire fin` no longer adds a date to files that are not notes, such as `CHANGELOG.md` or a web page.
+- A deleted empty file is no longer taken for a rename.
 - A decision replaced by a dictated one no longer blocks when the code follows the new one, `index/` says it is replaced, and `memoire verifier` says when the code still applies it.
 - An AI is told to fix plain notes right away when a rule changes, and to wait only for decisions and rules.
 - `memoire fin` no longer waits forever when launched by hand.
