@@ -7,7 +7,7 @@ This repository holds the memory of the project: Markdown notes, one per topic. 
 1. At the start: `ETAT.md` (the current state), nothing else.
 2. Find: `memoire search <2 to 4 keywords>`. Nothing useful? Rephrase (technical term, `VAT or taxes`) before concluding.
 3. Read: `memoire card <note>` (status, links, outline), then `memoire read <note>#<section>` or `<note>:<line>`.
-4. Review, strategy: `memoire overview [topic]`. Code: `memoire code [folder, file or function]` tells what uses it and the linked notes.
+4. Review, strategy: `memoire overview [topic]`. Code: `memoire code [folder, file or function]` tells what uses it and the linked notes. Audit agreed by the human: `memoire audit`.
 5. Without the `memoire` command: `index/accueil.md`, and `index/sans-terminal.md` before writing.
 
 A `⚠` marks a doubt: check at the source before asserting anything.

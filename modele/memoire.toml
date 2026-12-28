@@ -38,6 +38,11 @@ liens_casses = "erreur"  # ou "avertissement", pour un coffre Obsidian existant
 # [usage]
 # journal = true
 
+# Quand proposer à l'humain un audit par une IA. 0 = jamais. L'outil y note aussi la date du dernier.
+# [audit]
+# notes = 100      # notes changées que rien ne surveille : audit court
+# decisions = 10   # décisions ou règles nouvelles : audit complet
+
 # validation = "humain" : l'IA propose, un humain valide. "ia" : l'IA écrit seule.
 # fraicheur : nombre de jours avant recontrôle, 0 = jamais. Sans cette ligne : selon le niveau ci-dessus.
 [types.regle]

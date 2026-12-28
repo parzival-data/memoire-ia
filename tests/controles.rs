@@ -264,3 +264,18 @@ fn les_deux_readme_se_suivent() {
     }
     assert_eq!(anglais.len(), francais.len(), "un des deux README est plus long que l'autre");
 }
+
+/// Quarante vieilles alertes ne doivent pas cacher la panne d'aujourd'hui.
+#[test]
+fn ce_qui_vient_d_apparaitre_ou_de_casser_se_montre_d_abord() {
+    let e = Essai::nouveau("ordre");
+    e.projet("p", &[], &[]);
+    (0..60).for_each(|i| e.ecrire(&format!("p/notes/a{i}.md"), &format!("---\nrevoir_le: 2026-0{}-{:02}\nresume: Note {i}.\nmaj: 2026-01-01\n---\n# Note {i}\n\nTexte {i}.\n", 1 + i / 28, 1 + i % 28)));
+    e.ecrire("p/notes/z-cassee.md", "---\nresume: Cassée.\nmaj: 2026-01-01\nresume: Deux fois.\n---\n# Cassée\n\nTexte.\n");
+    e.commit("p");
+    e.ecrire("p/notes/z-neuve.md", "---\nrevoir_le: 2026-02-28\nresume: Neuve.\nmaj: 2026-06-01\n---\n# Neuve\n\nTexte.\n");
+    let r = e.lancer("p", &["verifier"]).1;
+    let place = |t: &str| r.find(t).unwrap_or_else(|| panic!("{t}\n{r}"));
+    assert!(place("z-neuve.md") < place("z-cassee.md") && place("z-cassee.md") < place("notes/a"), "{r}");
+    assert!(r.contains("autres : ajoute --max"), "{r}");
+}

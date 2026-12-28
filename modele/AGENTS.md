@@ -7,7 +7,7 @@ Ce dépôt contient la mémoire du projet : des notes Markdown, une par sujet. N
 1. Au début : `ETAT.md`, rien d'autre.
 2. Trouver : `memoire chercher <2 à 4 mots-clés>`. Rien d'utile ? Reformule (terme technique, `TVA ou taxes`) avant de conclure.
 3. Lire : `memoire fiche <note>` (statut, liens, plan), puis `memoire lire <note>#<section>` ou `<note>:<ligne>`.
-4. Bilan, stratégie : `memoire vue [sujet]`. Code : `memoire code [dossier, fichier ou fonction]` dit ce qui s'en sert et les notes liées.
+4. Bilan, stratégie : `memoire vue [sujet]`. Code : `memoire code [dossier, fichier ou fonction]` dit ce qui s'en sert et les notes liées. Audit accepté par l'humain : `memoire audit`.
 5. Sans la commande `memoire` : `index/accueil.md`, et `index/sans-terminal.md` avant d'écrire.
 
 Accents illisibles (PowerShell) : `[Console]::OutputEncoding = [Text.Encoding]::UTF8`.

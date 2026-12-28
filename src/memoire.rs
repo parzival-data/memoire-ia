@@ -346,8 +346,9 @@ impl Config {
 }
 
 /// Les réglages lus par l'outil, bloc par bloc. Un bloc sans liste reçoit les mots du projet.
-const REGLAGES: [(&str, &[&str]); 16] = [
-    ("", &["format", "projet", "dossiers", "budgets", "controles", "vocabulaire", "verification", "types", "objets", "projets", "themes", "statuts", "relations", "champs", "usage"]),
+const REGLAGES: [(&str, &[&str]); 17] = [
+    ("", &["format", "projet", "dossiers", "budgets", "controles", "vocabulaire", "verification", "types", "objets", "projets", "themes", "statuts", "relations", "champs", "usage", "audit"]),
+    ("audit", &["notes", "decisions", "dernier", "dernier_complet"]),
     ("usage", &["journal"]),
     ("projet", &["nom", "resume", "langue", "acces"]),
     ("dossiers", &["ignores", "journal", "types"]),
@@ -538,16 +539,19 @@ pub struct Constat {
 }
 
 impl Constat {
-    /// Le plus grave d'abord : erreurs, installation, ce qui peut rendre une réponse fausse, puis le reste.
+    /// Le plus grave d'abord : erreurs, installation, ce qui est cassé, ce qui peut rendre une réponse fausse, puis le reste.
     pub fn rang(&self) -> u8 {
         let doute = ["à revérifier", "s'appuie", "contradiction", "chiffre", "date ", "preuve", "validée", "se dit remplacée", "un texte la dit", "non reliée", "[[",
                      "to recheck", "relies on", "open contradiction", "figure", "evidence", "approved", "says it is replaced", "a text says it"];
+        let casse = ["cite ", "lignes non comprises", "en-tête non fermé", "champ écrit deux fois", "ce fichier n'est pas en UTF-8",
+                     "cites ", "lines not understood", "unclosed header", "field written twice", "this file is not in UTF-8"];
         match () {
             _ if self.erreur && self.ou == "memoire.toml" => 0, // peut causer toutes les autres
             _ if self.erreur => 1,
             _ if ["AGENTS.md", "CLAUDE.md", "ETAT.md", "memoire.toml"].contains(&self.ou.as_str()) || self.ou.starts_with('.') => 2,
-            _ if doute.iter().any(|d| self.message.starts_with(d)) => 3,
-            _ => 4,
+            _ if casse.iter().any(|d| self.message.starts_with(d)) => 3,
+            _ if doute.iter().any(|d| self.message.starts_with(d)) => 4,
+            _ => 5,
         }
     }
 
@@ -998,8 +1002,11 @@ impl Memoire {
     /// Les notes en vigueur, et parmi elles celles que l'outil peut suivre : une dépendance, ou une preuve qui se contrôle d'ici.
     pub fn suivies(&self) -> (usize, usize) {
         let vives: Vec<&Note> = self.actives().into_iter().filter(|n| !n.finie()).collect();
-        let suivie = |n: &&&Note| n.relation("depend_de").next().is_some() || n.a_une_preuve();
-        (vives.iter().filter(suivie).count(), vives.len())
+        (vives.iter().filter(|n| self.suivie(n)).count(), vives.len())
+    }
+
+    pub fn suivie(&self, n: &Note) -> bool {
+        n.relation("depend_de").next().is_some() || n.a_une_preuve()
     }
 
     /// Les notes en vigueur dont une dépendance n'a jamais été déclarée relue.

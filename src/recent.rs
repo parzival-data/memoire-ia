@@ -67,6 +67,11 @@ fn reponses(n: &Note) -> Vec<&str> {
     n.cherchable().split('\n').skip(n.corps).filter(|l| TOUCHE.is_match(l) || AUCUNE.is_match(l)).collect()
 }
 
+/// La place d'une note dans ce projet. Un compte rendu d'une couche peut citer la règle d'un autre projet, parfois sous le même chemin.
+fn place(mem: &Memoire, n: &Note) -> Option<usize> {
+    mem.par_chemin.get(&n.chemin).copied().filter(|i| std::ptr::eq(&mem.notes[*i], n))
+}
+
 /// Vrai si quelqu'un a dit quelles règles ce compte rendu touche.
 pub fn examine(n: &Note) -> bool {
     !reponses(n).is_empty()
@@ -88,7 +93,8 @@ pub fn liens(mem: &Memoire) -> HashMap<usize, Vec<Dit<'_>>> {
                 let Some(regle) = mem.amont(n, &c[1]).filter(|r| visable(mem, r) && r.chemin != n.chemin) else { continue };
                 // Citer une règle le jour où on l'écrit ne dit rien de neuf. Dire qu'on la touche, si.
                 let recente = date(n).is_none_or(|d| date(regle).is_none_or(|a| if marque.is_some() { d >= a } else { d > a }));
-                let siens = l.entry(mem.par_chemin[&regle.chemin]).or_default();
+                let Some(i_regle) = place(mem, regle) else { continue };
+                let siens = l.entry(i_regle).or_default();
                 if recente && !siens.iter().any(|x| x.note.chemin == n.chemin && x.ligne == i + 1) {
                     siens.push(Dit { note: n, ligne: i + 1, texte: court(texte, 200), touche: marque.is_some() });
                 }
@@ -109,17 +115,15 @@ fn montrer(mem: &Memoire, l: &[Dit], max: usize) -> (Vec<Trouvaille>, usize) {
 
 /// Ce que le journal dit de cette seule règle, pour qui l'ouvre.
 pub fn sur(mem: &Memoire, n: &Note) -> (Vec<Trouvaille>, usize) {
-    if !visable(mem, n) || !mem.par_chemin.contains_key(&n.chemin) {
-        return Default::default();
-    }
-    liens(mem).get(&mem.par_chemin[&n.chemin]).map_or(Default::default(), |l| montrer(mem, l, 5))
+    let Some(i) = place(mem, n).filter(|_| visable(mem, n)) else { return Default::default() };
+    liens(mem).get(&i).map_or(Default::default(), |l| montrer(mem, l, 5))
 }
 
 /// Les lignes du journal qui visent chaque règle trouvée, la meilleure d'abord.
 pub fn sous_les_regles(mem: &Memoire, trouvees: &[&Note]) -> HashMap<usize, (Vec<Trouvaille>, usize)> {
     let liens = liens(mem);
-    trouvees.iter().filter(|n| visable(mem, n)).filter_map(|n| mem.par_chemin.get(&n.chemin)).enumerate()
-        .filter_map(|(place, i)| Some((*i, montrer(mem, liens.get(i)?, if place == 0 { POUR_LA_REPONSE } else { POUR_UNE_AUTRE })))).collect()
+    trouvees.iter().filter(|n| visable(mem, n)).filter_map(|n| place(mem, n)).enumerate()
+        .filter_map(|(place, i)| Some((i, montrer(mem, liens.get(&i)?, if place == 0 { POUR_LA_REPONSE } else { POUR_UNE_AUTRE })))).collect()
 }
 
 /// Les règles dont un compte rendu dit, depuis leur dernière relecture, que quelque chose a changé.

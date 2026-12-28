@@ -17,7 +17,7 @@
 0.13.0 en 01c0e4d5ae
 0.13.0 fr-couche 9bc4c6517f
 0.13.0 en-couche 6c6fa6af4e
+1.0.0 fr abcaae05cd
+1.0.0 en 36632578af
 1.0.0 fr-couche b7a40eb4b7
 1.0.0 en-couche 7d85c37fff
-1.0.0 fr 616a581c4a
-1.0.0 en 5510888484

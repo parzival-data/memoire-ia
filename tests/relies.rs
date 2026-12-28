@@ -166,3 +166,24 @@ fn un_nom_dicte_est_reconnu_a_l_oreille() {
     let r = dit("t", &["chercher", "café", "vert"]);
     assert!(!r.contains("s'entend"), "{r}");
 }
+
+/// Le compte rendu d'une couche peut citer la règle d'un projet relié, parfois rangée sous le même chemin que l'une des siennes.
+#[test]
+fn un_compte_rendu_d_une_couche_ne_se_trompe_pas_de_regle() {
+    let e = Essai::nouveau("rendu-couche");
+    e.projet("a", &[], &[]);
+    e.projet("m", &[], &["a"]);
+    let regle = |ou: &str| e.ecrire(&format!("{ou}.md"), "---\ntype: regle\nstatut: valide\nvalide_par: ana\nresume: Les tarifs sont fixes.\nmaj: 2026-01-01\n---\n# Tarifs\n\nFixes.\n");
+    regle("a/regles/tarifs");
+    e.ecrire("m/journal/mars.md", "---\nresume: Mars.\nmaj: 2026-03-01\n---\n# Mars\n\nTouche [[a:tarifs]] : ils changent.\n");
+    e.commit("m");
+    let essayer = || {
+        for c in [&["verifier"][..], &["chercher", "tarifs"], &["a-revoir"], &["a-revoir", "journal"], &["construire"], &["lire", "mars"], &["fiche", "mars"], &["fin"]] {
+            let (code, r) = e.lancer("m", c);
+            assert!(code < 101 && !r.contains("dit la toucher") && !r.contains("vise cette règle"), "{c:?} : {code} {r}");
+        }
+    };
+    essayer();
+    regle("m/regles/tarifs");
+    essayer();
+}

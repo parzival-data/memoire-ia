@@ -5,6 +5,7 @@
 #[macro_use]
 mod langue;
 
+mod audit;
 mod carte;
 mod couche;
 mod examiner;
@@ -59,6 +60,8 @@ memoire [--racine DOSSIER] [--projet NOM] <commande>
   revu <note…>             noter que des notes relues sont toujours vraies
   valider <note> --par X   réservé à l'humain : valider une décision ou une règle
   verifier                 chercher les incohérences (--depuis, --max, --json)
+  audit                    faire relire toutes les notes par une IA : où on en est, et la méthode (--fait complet ou court)
+  relire [page]            le texte de toutes les notes, par pages, pour un audit (--changees, --json)
   construire               recalculer index/
   mettre-a-jour            passer ce projet à la version du programme : règles, contrôle sur GitHub, index
   examiner                 pour un projet existant : ses mots, et de quoi compléter memoire.toml
@@ -94,6 +97,8 @@ memoire [--root FOLDER] [--project NAME] <command>
   reviewed <note…>         record that notes were read again and are still true
   approve <note> --by X    for the human only: approve a decision or a rule
   check                    look for inconsistencies (--since, --max, --json)
+  audit                    have an AI read every note again: where things stand, and the method (--finished full or short)
+  reread [page]            the text of every note, page by page, for an audit (--changed, --json)
   build                    recompute index/
   upgrade                  move this project to the version of the program: rules, GitHub check, index
   examine                  for an existing project: its words, and how to complete memoire.toml
@@ -111,15 +116,16 @@ From a layer or the parent tree:
 The French names work too: memoire aide.";
 
 /// Le nom anglais de chaque commande et de chaque option.
-const COMMANDES_ANGLAISES: [(&str, &str); 18] = [
+const COMMANDES_ANGLAISES: [(&str, &str); 19] = [
     ("search", "chercher"), ("which", "ou"), ("projects", "projets"), ("card", "fiche"), ("read", "lire"), ("list", "liste"), ("overview", "vue"), ("new", "nouveau"),
     ("stale", "a-revoir"), ("done", "fin"), ("reviewed", "revu"), ("approve", "valider"), ("check", "verifier"), ("build", "construire"),
-    ("examine", "examiner"), ("upgrade", "mettre-a-jour"), ("install", "installer"), ("help", "aide"),
+    ("examine", "examiner"), ("upgrade", "mettre-a-jour"), ("install", "installer"), ("help", "aide"), ("reread", "relire"),
 ];
-const OPTIONS_ANGLAISES: [(&str, &str); 22] = [
+const OPTIONS_ANGLAISES: [(&str, &str); 24] = [
     ("root", "racine"), ("project", "projet"), ("all", "tout"), ("projects", "projets"), ("status", "statut"), ("field", "champ"), ("summary", "resume"),
     ("folder", "dossier"), ("by", "par"), ("since", "depuis"), ("layer", "couche"), ("language", "langue"), ("state", "etat"),
     ("topics", "sujets"), ("text", "texte"), ("depends-on", "depend_de"), ("depend-de", "depend_de"), ("replaces", "remplace"), ("evidence", "preuves"), ("decided-by", "decide_par"), ("origin", "origine"), ("decide-par", "decide_par"),
+    ("changed", "changees"), ("finished", "fait"),
 ];
 
 fn en_francais<'a>(noms: &[(&str, &'a str)], nom: &'a str) -> &'a str {
@@ -127,7 +133,7 @@ fn en_francais<'a>(noms: &[(&str, &'a str)], nom: &'a str) -> &'a str {
 }
 
 /// Commande, options à valeur, options simples, mots attendus au moins.
-const COMMANDES: [(&str, &[&str], &[&str], usize); 21] = [
+const COMMANDES: [(&str, &[&str], &[&str], usize); 23] = [
     ("chercher", &["max", "type", "theme"], &["tout", "projets", "json"], 1),
     ("ou", &[], &["json"], 1),
     ("themes", &["max"], &["json"], 0),
@@ -145,6 +151,8 @@ const COMMANDES: [(&str, &[&str], &[&str], usize); 21] = [
     ("revu", &[], &[], 1),
     ("valider", &["par"], &[], 1),
     ("verifier", &["depuis", "max"], &["json"], 0),
+    ("audit", &["fait"], &[], 0),
+    ("relire", &[], &["changees", "json"], 0),
     ("construire", &[], &[], 0),
     ("mettre-a-jour", &[], &[], 0),
     ("examiner", &[], &[], 0),
@@ -284,7 +292,7 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
         "aide" if !d.mots.is_empty() => *s = aide_de(&d.mots[0]),
         "aide" => *s = format!("{}\n", t!(AIDE, AIDE_EN)),
         "version" => *s = format!("{}\n", env!("CARGO_PKG_VERSION")),
-        _ if !d.projet.is_empty() && ["nouveau", "revu", "valider", "construire", "mettre-a-jour", "fin", "installer", "usage"].contains(&commande) => {
+        _ if !d.projet.is_empty() && ["nouveau", "revu", "valider", "construire", "mettre-a-jour", "fin", "installer", "usage", "audit"].contains(&commande) => {
             return Err(refus(commande, &d.projet));
         }
         "fin" if !d.mots.is_empty() => return Err(t!("« fin » contrôle tout le projet où elle est lancée, pas une note. Rien n'a été fait", "“done” checks the whole project where it is run, not one note. Nothing was done").into()),
@@ -318,6 +326,8 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
                 "a-revoir" => a_revoir(mem, d, s)?,
                 "revu" => revu(mem, d, s)?,
                 "valider" => valider(mem, d, s)?,
+                "audit" => audit::audit(mem, d, s)?,
+                "relire" => audit::relire(mem, d, s)?,
                 "examiner" => *s += &examiner::examiner(mem),
                 "verifier" => return verifier(mem, d, s),
                 "mettre-a-jour" => {
@@ -1568,7 +1578,9 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
         constats.splice(0..0, nouveaux);
         (fins, changement) = (suite, donnees);
     }
-    constats.sort_by_key(Constat::rang);
+    // Ce qui est apparu depuis le dernier commit passe devant les anciennes alertes, qui le cacheraient.
+    let neufs: BTreeSet<String> = noms_changes(&mem.racine, &["HEAD"]).unwrap_or_default().into_iter().chain(noms_nouveaux(&mem.racine).unwrap_or_default()).collect();
+    constats.sort_by_key(|c| (c.rang().min(2), !neufs.contains(c.ou.split(':').next().unwrap()), c.rang()));
     let erreurs = constats.iter().filter(|c| c.erreur).count();
     let max = d.max(40);
     // Une même cause sur beaucoup de notes tient en une ligne.
@@ -1610,6 +1622,7 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
         let noms = if jamais.len() > 3 { format!("{}, …", jamais[..3].join(", ")) } else { jamais.join(", ") };
         l.push(f!("Jamais relues avec leur source : {} note(s), {noms}. Compare-les, puis « memoire revu <note> ».", "Never read again with their source: {} note(s), {noms}. Compare them, then “memoire reviewed <note>”.", jamais.len()));
     }
+    l.extend(audit::proposer(mem));
     l.push(f!("{}, {erreurs} erreur(s), {} avertissement(s)", "{}, {erreurs} error(s), {} warning(s)", mem.compte(), constats.len() - erreurs));
     let liste: Vec<Value> = constats.iter().map(|c| json!({"niveau": c.niveau(), "ou": c.ou, "message": c.message})).collect();
     montrer(s, d, json!({"constats": liste, "changement": changement, "suivies": {"notes": suivies, "sur": vives, "jamais_relues": jamais}}), l.join("\n"));

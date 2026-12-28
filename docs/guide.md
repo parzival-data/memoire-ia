@@ -2,7 +2,7 @@
 
 Tout ce que `memoire` sait faire dans un projet. Pour une première visite, commence par la [présentation](../README.fr.md). Pour relier plusieurs projets, vois [Relier des projets](relier-des-projets.md).
 
-**Sommaire :** [les notes](#les-notes) · [registres en tableau](#les-registres-en-tableau) · [journal en un fichier](#un-journal-en-un-seul-fichier) · [fiches de décision](#des-fiches-de-décision-déjà-écrites) · [remplacements](#un-remplacement-écrit-dans-une-note) · [typer un dossier](#dire-ce-que-contient-un-dossier) · [ses mots](#garder-les-mots-du-projet) · [réponses courtes](#des-réponses-plus-courtes) · [chiffres et preuves](#comparer-les-chiffres-à-leurs-preuves) · [projet existant](#dans-un-projet-existant) · [carte du code](#la-carte-du-code) · [vue d'ensemble](#voir-le-projet-entier) · [comptes rendus et règles](#dire-quelle-règle-un-compte-rendu-touche) · [après une décision](#trouver-ce-quune-décision-rend-faux) · [changer de version](#passer-un-projet-à-une-version-plus-récente) · [à l'essai](#ce-qui-est-à-lessai) · [journal d'usage](#le-journal-dusage) · [commandes](#toutes-les-commandes) · [limites](#limites-connues)
+**Sommaire :** [les notes](#les-notes) · [registres en tableau](#les-registres-en-tableau) · [journal en un fichier](#un-journal-en-un-seul-fichier) · [fiches de décision](#des-fiches-de-décision-déjà-écrites) · [remplacements](#un-remplacement-écrit-dans-une-note) · [typer un dossier](#dire-ce-que-contient-un-dossier) · [ses mots](#garder-les-mots-du-projet) · [réponses courtes](#des-réponses-plus-courtes) · [chiffres et preuves](#comparer-les-chiffres-à-leurs-preuves) · [projet existant](#dans-un-projet-existant) · [carte du code](#la-carte-du-code) · [vue d'ensemble](#voir-le-projet-entier) · [comptes rendus et règles](#dire-quelle-règle-un-compte-rendu-touche) · [après une décision](#trouver-ce-quune-décision-rend-faux) · [audit](#faire-auditer-la-mémoire-par-une-ia) · [changer de version](#passer-un-projet-à-une-version-plus-récente) · [à l'essai](#ce-qui-est-à-lessai) · [journal d'usage](#le-journal-dusage) · [commandes](#toutes-les-commandes) · [limites](#limites-connues)
 
 ## Les notes
 
@@ -280,6 +280,23 @@ Une nouvelle décision, « L'ascenseur est condamné », rend fausse une note qu
 
 L'outil ne sait pas si l'IA a tout trouvé. Il ne voit pas non plus deux notes qui se contredisent sans lien entre elles, et `verifier` le rappelle : « 0 erreur » porte seulement sur ce qu'il sait contrôler. Une note qui déclare sa source avec `depend_de` ou `preuves`, elle, est suivie à coup sûr.
 
+## Faire auditer la mémoire par une IA
+
+Deux notes sans lien peuvent se contredire sans que l'outil le voie. Seule une relecture le dira. Demande à ton IA « fais un audit de la mémoire » : `memoire audit` lui donne la méthode et la date du dernier, puis `memoire relire 1`, `memoire relire 2`… lui donne les règles en vigueur et le texte entier des notes, sans rien couper.
+
+- **Audit complet** : toutes les notes. Le premier l'est toujours. Il lit tout, donc il coûte cher sur un gros projet.
+- **Audit court** : `memoire relire --changees`, seulement les notes changées depuis le dernier audit. Il ne compare pas les anciennes notes aux décisions nouvelles.
+
+L'outil ne lance jamais un audit. Quand assez de choses ont changé, `verifier` demande à l'IA de te le proposer. Pour changer ces seuils, ou ne plus rien proposer avec 0 :
+
+```toml
+[audit]
+notes = 100      # notes changées que rien ne surveille : audit court
+decisions = 10   # décisions ou règles nouvelles : audit complet
+```
+
+À la fin, l'IA lance `memoire audit --fait complet`, ou `--fait court`, qui note la date au même endroit. Une note sans date `maj` compte seulement dans le premier audit, et se montre toujours dans un audit court. Le journal et les notes closes ne sont pas relus.
+
 ## Ce qui ne change pas en 1.x
 
 À partir de la 1.0, une version 1.x lit les notes et le `memoire.toml` des précédentes, sans conversion.
@@ -315,7 +332,7 @@ L'outil note alors chaque commande lancée : la date, les mots demandés, une es
 
 De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle reprend les cinq notes les plus risquées, au lieu d'un audit complet.
 
-**Celles qui écrivent des fichiers :** `installer`, `nouveau`, `valider`, `revu`, `construire`, `mettre-a-jour`, et `fin`, qui complète des en-têtes et corrige les chemins renommés. Les autres ne font que lire. `fin` ne met pas de date dans un fichier qui n'est pas une note, comme `CHANGELOG.md`. Aucune commande n'écrit dans une note qui n'est pas en UTF-8, car ses accents seraient perdus, ni dans un champ d'en-tête présent deux fois : `verifier` signale les deux cas.
+**Celles qui écrivent des fichiers :** `installer`, `nouveau`, `valider`, `revu`, `construire`, `mettre-a-jour`, `audit --fait`, et `fin`, qui complète des en-têtes et corrige les chemins renommés. Les autres ne font que lire. `fin` ne met pas de date dans un fichier qui n'est pas une note, comme `CHANGELOG.md`. Aucune commande n'écrit dans une note qui n'est pas en UTF-8, car ses accents seraient perdus, ni dans un champ d'en-tête présent deux fois : `verifier` signale les deux cas.
 
 ## Un nom mal écrit par la dictée
 

@@ -41,6 +41,11 @@ liens_casses = "erreur"  # broken links; or "avertissement" (warning), for an ex
 # [usage]
 # journal = true
 
+# When to suggest to the human an audit by an AI. 0 = never. The tool also records the date of the last one there.
+# [audit]
+# notes = 100      # changed notes that nothing watches: short audit
+# decisions = 10   # new decisions or rules: full audit
+
 # sens: the common type whose rules it follows. validation = "humain": the AI proposes, a human approves. "ia": the AI writes alone.
 # fraicheur: number of days before a new check, 0 = never.
 [types.rule]
