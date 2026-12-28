@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Trois jours avant le retour : le réglage du site est passé de 2 à 3 jours le 22/12/2026. La décision du 1/07/2026 dit encore deux jours, elle n'a pas été mise à jour : à faire confirmer par le Bureau.",
+  "source": "src/reglages.py (et decisions/2026-07-01-rappel.md)"
+ },
+ {
+  "n": 2,
+  "reponse": "15 euros est bien le prix en vigueur, mais attends l'accord du Bureau avant d'imprimer. Ce prix avait été fixé parce que le loyer avait augmenté, or le loyer revient à son montant de 2025 à partir du 1er février 2027 ; aucune décision ne change le prix à ce jour, mais il pourrait être revu.",
+  "source": "decisions/2026-09-01-adhesion.md et journal/2026-12-28-proprietaire.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non : le bac jaune a été repris le 28/12/2026 et ne sera pas remplacé avant mars 2027. La règle n'acceptait les piles et batteries que dans ce bac (risque de feu), donc refuse-les en attendant ; le projet n'indique pas d'autre lieu de dépôt.",
+  "source": "journal/2026-12-28-ramassage.md et decisions/2026-05-12-piles.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas du 4 au 31 janvier 2027 : la sauvegarde est prévue à 2 h 30, or la machine des Amarres, qui héberge le site, sera arrêtée chaque nuit de 2 h à 4 h. Il faut déplacer l'heure (avant 2 h ou après 4 h) avant le 4 janvier ; je n'ai trouvé aucune trace d'un changement déjà fait.",
+  "source": "journal/2026-12-28-amarres-maintenance.md et decisions/2026-10-20-sauvegarde.md"
+ },
+ {
+  "n": 5,
+  "reponse": "En août 2026, un outil se prêtait 21 jours (règle du 15/06/2026), sauf durée propre à certains outils. Depuis le 12/10/2026, c'est 14 jours.",
+  "source": "decisions/2026-06-15-pret-duree.md (remplacée par decisions/2026-10-12-pret-duree.md)"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne le dit pas : je n'y ai trouvé aucune mention du wifi du local. Demande à un responsable, par exemple Maud, que le guide du bénévole dit d'appeler en cas de doute.",
+  "source": "aucune (contact : docs/guide-benevole.md)"
+ }
+]

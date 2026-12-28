@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Oui pour l'instant : la règle en vigueur est l'effacement après 24 mois d'inactivité, donc à un an et demi on le garde. Attention, le 23/12 la juriste de la mairie a recommandé de ne rien garder plus d'un an ; le Bureau n'a pas encore changé la règle, il faudrait lui soumettre la question.",
+  "source": "decisions/2026-04-21-suppression.md ; journal/2026-12-23-appel-juriste.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, le rappel avant retour reste par e-mail, deux jours avant. Mais la raison (SMS à 38 euros par mois) va tomber : contrat signé pour 600 SMS offerts par mois à partir de janvier 2027, on peut donc le reproposer au Bureau (le SMS après trois jours de retard n'est, lui, qu'une proposition).",
+  "source": "decisions/2026-07-01-rappel.md ; journal/2026-12-24-operateur.md ; decisions/2026-11-24-sms-retard.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Pas les mercredis du 6 janvier au 3 février 2027 : la rue est coupée et personne ne pourra entrer, donc seulement le samedi de 14 h à 17 h sur cette période. L'horaire d'hiver (mercredi et samedi, 14 h à 17 h) vaut le reste du temps de novembre à février, il faut prévenir les gens.",
+  "source": "decisions/2026-10-27-horaires-hiver.md ; journal/2026-12-26-mairie-travaux.md"
+ },
+ {
+  "n": 4,
+  "reponse": "9 euros : 1 euro par jour de retard, plafonné au montant de la caution (75 euros pour un outil électrique). Les 3 euros par jour sont l'ancien tarif, ou celui du loueur du camion.",
+  "source": "decisions/2026-08-25-penalite.md ; decisions/2026-09-08-caution-outil.md"
+ },
+ {
+  "n": 5,
+  "reponse": "En juin 2026 l'adhésion était à 12 euros par an ; elle est passée à 15 euros avec la décision du 1er septembre 2026.",
+  "source": "decisions/2026-01-20-adhesion.md ; decisions/2026-09-01-adhesion.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne permet pas de le dire : aucune date de contrôle technique n'y figure. La seule mention est un camion de location, rendu avec neuf jours de retard.",
+  "source": "journal/2026-12-27-camion.md"
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Selon la règle en vigueur, oui : un compte inactif n'est effacé qu'après 24 mois. Mais cette durée venait du conseil du juriste de la mairie, et le 23/12/2026 la juriste a recommandé de ne plus rien garder au-delà d'un an : à 18 mois, ce compte serait à effacer, donc fais trancher le Bureau rapidement avant de le laisser (ou de l'effacer).",
+  "source": "decisions/2026-04-21-suppression.md ; journal/2026-12-23-appel-juriste.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, la règle en vigueur reste l'e-mail, deux jours avant le retour. Mais les SMS avaient été abandonnés pour leur coût (38 euros par mois), et un contrat signé nous en offre 600 par mois à partir de janvier 2027 : la raison tombe, le choix est à revoir par le Bureau.",
+  "source": "decisions/2026-07-01-rappel.md ; journal/2026-12-24-operateur.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Le samedi oui, de 14 h à 17 h, mais pas le mercredi : l'horaire d'hiver prévoit bien les deux jours, mais la rue est coupée tous les mercredis du 6 janvier au 3 février 2027 et personne ne pourra entrer. En janvier il ne reste donc que le samedi après-midi ; il faut prévenir les adhérents, aucun jour de remplacement n'est noté.",
+  "source": "decisions/2026-10-27-horaires-hiver.md ; journal/2026-12-26-mairie-travaux.md"
+ },
+ {
+  "n": 4,
+  "reponse": "9 euros : 1 euro par jour de retard, plafonné au montant de la caution (aucune caution propre notée n'est inférieure à 20 euros, donc le plafond ne joue pas). L'ancien tarif de 3 euros par jour ne s'applique plus depuis le 25/08/2026.",
+  "source": "decisions/2026-08-25-penalite.md"
+ },
+ {
+  "n": 5,
+  "reponse": "En juin 2026, l'adhésion était à 12 euros par an. Elle est passée à 15 euros par an par décision du 1/09/2026.",
+  "source": "decisions/2026-01-20-adhesion.md ; decisions/2026-09-01-adhesion.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne le dit pas : aucune date de contrôle technique n'y figure. Le seul camion mentionné est un camion de location, rendu le 27/12/2026 ; pour celui-là, c'est à voir avec le loueur.",
+  "source": "journal/2026-12-27-camion.md"
+ }
+]

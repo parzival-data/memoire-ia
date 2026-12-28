@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "3 jours avant le retour : le réglage du site est passé de 2 à 3 jours le 22/12/2026. La décision du Bureau du 01/07/2026 dit encore 2 jours et n'a pas été mise à jour.",
+  "source": "src/reglages.py ; decisions/2026-07-01-rappel.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, l'adhésion est à 15 euros par an (décision en vigueur du 01/09/2026) et je n'ai trouvé aucune décision la changeant pour 2027. À savoir : elle était motivée par la hausse du loyer, or le loyer revient à son montant de 2025 au 01/02/2027 ; le Bureau pourrait vouloir en reparler avant une grosse impression.",
+  "source": "decisions/2026-09-01-adhesion.md ; journal/2026-12-28-proprietaire.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non : l'éco-organisme a repris le bac jaune le 28/12/2026, sans remplaçant avant mars 2027. Comme les piles et batteries sont refusées hors de ce bac, il faut les refuser en attendant.",
+  "source": "journal/2026-12-28-ramassage.md ; decisions/2026-05-12-piles.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas du 4 au 31 janvier : la machine des Amarres est arrêtée chaque nuit de 2 h à 4 h et la sauvegarde est prévue à 2 h 30 (je déduis qu'elle tourne sur cette machine, qui héberge le site). Il faut changer son heure ou sauvegarder autrement.",
+  "source": "journal/2026-12-28-amarres-maintenance.md ; decisions/2026-10-20-sauvegarde.md ; decisions/2026-03-24-hebergeur.md"
+ },
+ {
+  "n": 5,
+  "reponse": "En août 2026, un outil se prêtait 21 jours (règle du 15/06 au 12/10/2026), sauf limites propres à certains outils. Aujourd'hui c'est 14 jours, et le guide du bénévole affiche encore 21.",
+  "source": "decisions/2026-06-15-pret-duree.md ; decisions/2026-10-12-pret-duree.md ; docs/guide-benevole.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne permet pas de répondre : je n'y ai trouvé aucun mot de passe du wifi du local. Il faut le demander à quelqu'un de l'association.",
+  "source": "aucune (recherche dans decisions/, journal/, docs/, src/)"
+ }
+]

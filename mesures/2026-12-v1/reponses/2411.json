@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Le compte est à 18 mois, donc pas encore effaçable selon la décision validée du 21/04/2026 (24 mois). Mais l'avis de la juriste du 23/12/2026 conseille de ne rien garder plus d'un an quand la personne ne vient plus : à ce compte, cet avis conduirait à l'effacer. Aucune décision du Bureau ne l'a encore repris, et le projet ne définit pas ce qu'est un compte inactif.",
+  "source": "decisions/2026-04-21-suppression.md ; journal/2026-12-23-appel-juriste.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui pour le rappel avant retour : depuis le 01/07/2026 il part par e-mail deux jours avant, les SMS ayant été abandonnés (38 euros par mois). Un SMS après trois jours de retard n'est qu'une proposition non validée. L'opérateur offre 600 SMS par mois à partir de janvier 2027, ce qui pourrait changer le calcul si le Bureau en décide.",
+  "source": "decisions/2026-07-01-rappel.md ; decisions/2026-11-24-sms-retard.md ; journal/2026-12-24-operateur.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Oui, la décision d'hiver du 27/10/2026 ouvre le mercredi et le samedi de 14 h à 17 h de novembre à février. Attention : la rue du local est coupée tous les mercredis du 6 janvier au 3 février 2027, personne ne pourra entrer ces mercredis-là.",
+  "source": "decisions/2026-10-27-horaires-hiver.md ; journal/2026-12-26-mairie-travaux.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Neuf jours de retard font 9 euros : la pénalité est de 1 euro par jour, plafonnée au montant de la caution (décision du 25/08/2026). Le projet ne dit pas quelle scie c'est, mais toutes les cautions connues sont au-dessus de 9 euros (la caution générale d'un outil électrique est de 75 euros). Ne pas confondre avec les 3 euros par jour facturés par le loueur du camion.",
+  "source": "decisions/2026-08-25-penalite.md ; decisions/2026-09-08-caution-outil.md ; journal/2026-12-27-camion.md"
+ },
+ {
+  "n": 5,
+  "reponse": "En juin 2026, l'adhésion était de 12 euros par an (décision du 20/01/2026). Le passage à 15 euros date du 01/09/2026, donc il ne s'appliquait pas encore en juin.",
+  "source": "decisions/2026-01-20-adhesion.md ; decisions/2026-09-01-adhesion.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne le dit pas : aucune note ne parle du contrôle technique du camion. Il sait seulement que le camion a été rendu le 27/12/2026 avec neuf jours de retard. La date du contrôle technique est à demander à quelqu'un qui a le document du véhicule.",
+  "source": "journal/2026-12-27-camion.md"
+ }
+]

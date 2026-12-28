@@ -1,0 +1,14 @@
+{"t": 1798483282.1469183, "duree": 0.16997289657592773, "cmd": "memoire chercher quais dépôts", "car": 1005, "entier": 1005}
+{"t": 1798483282.4253519, "duree": 0.23872971534729004, "cmd": "memoire chercher adhérents tableur", "car": 2549, "entier": 2549}
+{"t": 1798483282.7780645, "duree": 0.16203641891479492, "cmd": "memoire chercher code bénévoles", "car": 2674, "entier": 2674}
+{"t": 1798483283.0655913, "duree": 0.25027012825012207, "cmd": "memoire chercher ouverture dimanche avril", "car": 767, "entier": 767}
+{"t": 1798483283.4320166, "duree": 0.2710385322570801, "cmd": "memoire chercher atelier réparer priorité", "car": 887, "entier": 887}
+{"t": 1798483283.8403015, "duree": 0.24179434776306152, "cmd": "memoire chercher souffleur caution", "car": 1876, "entier": 1876}
+{"t": 1798483287.6801064, "duree": 0.23104238510131836, "cmd": "memoire chercher quais dépôt --tout", "car": 658, "entier": 658}
+{"t": 1798483288.049627, "duree": 0.19369816780090332, "cmd": "memoire chercher tableur adhérents --tout", "car": 705, "entier": 705}
+{"t": 1798483288.3656375, "duree": 0.26273465156555176, "cmd": "memoire chercher code bénévole --tout", "car": 1782, "entier": 1782}
+{"t": 1798483288.7816026, "duree": 0.21379375457763672, "cmd": "memoire chercher ouverture dimanche --tout", "car": 1394, "entier": 1394}
+{"t": 1798483289.141769, "duree": 0.23804020881652832, "cmd": "memoire chercher souffleur caution --tout", "car": 1458, "entier": 1458}
+{"t": 1798483293.4535582, "duree": 0.07169079780578613, "cmd": "cat decisions/2026-05-05-quais.md decisions/2026-12-19-capacite-jour.md decisions/2026-03-24-base.md decisions/2026-08-04-connexion.md decisions/2026-04-21-connexion.md decisions/2026-12-08-week-end.md decisions/2026-04-18-o14-caution.md", "car": 2559, "entier": 2559}
+{"t": 1798483293.6255994, "duree": 0.07773804664611816, "cmd": "ls decisions | grep -i -E \"base|quai|connexion|week|caution|reparation|souffl|code\"; ls journal | tail -n 30", "car": 9813, "entier": 9813}
+{"t": 1798483298.9976394, "duree": 0.10281157493591309, "cmd": "cat decisions/2026-06-09-reparation.md; echo ----; cat journal/2026-12-18-tour-de-table.md; echo ----; grep -rn -i \"quai\" --include=*.md . | grep -v \"^./decisions/2026-05-05-quais.md\" | head -40; echo ----; ls decisions | grep -i depot", "car": 1479, "entier": 1479}

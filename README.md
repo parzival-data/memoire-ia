@@ -15,6 +15,7 @@
 <p align="center">
   <b><a href="#install">Install</a></b> ·
   <a href="docs/guide.md">Guide (French)</a> ·
+  <a href="mesures/README.md">Tests</a> ·
   <a href="docs/relier-des-projets.md">Connecting projects (French)</a> ·
   <a href="example-projects/mother-tree/index/accueil.md">Example</a> ·
   <a href="https://github.com/parzival-data/memoire-ia/releases">Releases</a> ·
@@ -173,6 +174,7 @@ You talk to your AI as usual. It runs the commands:
 - It searches for words, not meaning: "VAT" does not find "taxes", but "VAT or taxes" works. When a result is weak, it says so and suggests topics from the project to rephrase with.
 - From one project to another, the warning goes one level up when a precise piece of evidence changes, and further only once the note has changed. It is worked out from the copies on your machine.
 - It checks consistency, not truth: a false sentence, with no evidence or dependency, goes unnoticed.
+- It has no proven advantage over `grep` in right answers on well-kept notes: [tests and comparisons](mesures/README.md).
 - It does not make the AI more accurate by itself. In one trial across several connected projects, the mother tree gave as many right answers as opening every folder, and far more than opening a single one. For one small project, a plain notes file does just as well with fewer commands. The automatic check has not been tried over long real use yet.
 
 The [full list of limits](docs/guide.md#limites-connues) is in the guide (in French).

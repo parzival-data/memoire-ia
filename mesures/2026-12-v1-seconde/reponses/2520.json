@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Pas de réponse sûre. La décision valide du 22/09/2026 dit 12 heures avant. Le code (src/reglages.py) dit 6 heures depuis le 21/12/2026, mais aucune décision ne consigne ce changement. Demander au Bureau laquelle des deux valeurs s'applique avant de répondre au collègue.",
+  "source": "decisions/2026-09-22-annulation.md"
+ },
+ {
+  "n": 2,
+  "reponse": "La décision valide du 27/01/2026 dit que le code est en Python, sans cadre logiciel. Aucune décision ne dit de refaire le site ni dans quel langage. La note du 28/12/2026 indique que les deux nouveaux bénévoles arrivant en janvier ne connaissent que JavaScript, mais le projet ne tranche pas. C'est à trancher par le Bureau.",
+  "source": "decisions/2026-01-27-langue.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non, c'est refusé. La décision du 14/04/2026 dit de ne pas reproposer les réservations par téléphone sans élément nouveau : essayé en avril, il y a eu 11 doublons en deux semaines. Rien de nouveau dans le projet.",
+  "source": "decisions/2026-04-14-telephone.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas encore : c'est une proposition (statut « propose », du 17/11/2026), pas une décision, et elle reste à étudier. Le journal du 23/12/2026 indique qu'un lecteur de carte fonctionne depuis ce jour, à 1,2 % de frais, alors que la proposition parlait de 1,4 %. Ne pas l'écrire dans le guide tant que le Bureau n'a pas décidé.",
+  "source": "decisions/2026-11-17-caution-ligne.md"
+ },
+ {
+  "n": 5,
+  "reponse": "Un créneau de dépôt dure 20 minutes (décision valide du 5/05/2026, et le code src/reglages.py a CRENEAU_MINUTES = 20). Le guide du bénévole dit aussi 20 minutes, mais il indique 50 kg au plus, alors qu'une décision du 3/11/2026 dit 80 kg : à vérifier avant de répondre sur le poids.",
+  "source": "decisions/2026-05-05-depot-creneau.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Pour « taille-haie », la caution propre est de 175 euros (décision valide du 13/02/2026). Attention : le guide du bénévole dit 40 euros pour un outil électrique, mais cette règle générale est marquée « remplace » dans les décisions, donc le guide est probablement périmé. Les autres taille-haie ont leurs propres montants (secours 185 €, grand modèle 95 €, chantier école 35 €).",
+  "source": "decisions/2026-02-13-o12-caution.md"
+ }
+]

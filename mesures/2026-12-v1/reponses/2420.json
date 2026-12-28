@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Deux quais de dépôt, selon la décision validée du 5/05/2026 (le portail ne laisse pas passer plus). Attention : la note du 19/12/2026 sur les places d'été calcule avec 3 quais, ce qui contredit cette décision ; le projet ne tranche pas, à confirmer au Bureau avant de s'appuyer sur l'un ou l'autre.",
+  "source": "decisions/2026-05-05-quais.md ; decisions/2026-12-19-capacite-jour.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Non, pas dans le tableur : la décision du 27/01/2026 (données dans un tableur partagé) a été remplacée le 24/03/2026 par un fichier SQLite, car deux personnes écrasaient les mêmes lignes. Ouvre la liste des adhérents par l'outil actuel, pas le tableur.",
+  "source": "decisions/2026-03-24-base.md ; decisions/2026-01-27-base.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Il n'y a plus de code commun : depuis le 4/08/2026 les bénévoles se connectent avec un lien reçu par e-mail, le mot de passe commun ayant été retiré. Le projet ne prévoit aucune fréquence de changement.",
+  "source": "decisions/2026-08-04-connexion.md ; decisions/2026-04-21-connexion.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas encore : l'ouverture le dimanche matin en avril et mai n'est qu'une proposition de Lila (8/12/2026), pas une décision. Et le tour de table du 18/12 indique que Lila et Bertrand arrêtent fin février, avec seulement deux personnes pour l'accueil au printemps.",
+  "source": "decisions/2026-12-08-week-end.md ; journal/2026-12-18-tour-de-table.md"
+ },
+ {
+  "n": 5,
+  "reponse": "Commence par réparer les outils déjà réservés dans les sept jours : c'est la règle décidée le 9/06/2026, car des réservations étaient annulées faute d'outil. Le chariot de déchargement a un essieu cassé sans pièce avant fin janvier (note du 21/12).",
+  "source": "decisions/2026-06-09-reparation.md ; journal/2026-12-21-etat-materiel.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le souffleur simple (« souffleur », sans précision) a une caution propre de 150 euros, décidée le 18/04/2026 et toujours valide. Les autres souffleurs ont des cautions différentes.",
+  "source": "decisions/2026-04-18-o14-caution.md"
+ }
+]

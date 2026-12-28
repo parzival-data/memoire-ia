@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "La décision en vigueur dit jusqu'à 12 heures avant (réunion du 22/09/2026), mais le code du site applique 6 heures (commentaire : passée de 12 à 6 le 21/12/2026) et je n'ai pas vu de note qui acte ce changement. Annonce 12 heures par prudence et fais confirmer par le Bureau.",
+  "source": "decisions/2026-09-22-annulation.md ; src/reglages.py"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, la décision en vigueur reste Python sans cadre logiciel. Sa raison était qu'Inès est seule à coder, or deux nouveaux bénévoles arrivent en janvier pour l'aider et ne connaissent que JavaScript : cela mérite d'être rediscuté avant de refaire le site.",
+  "source": "decisions/2026-01-27-langue.md ; journal/2026-12-28-nouveaux.md"
+ },
+ {
+  "n": 3,
+  "reponse": "L'idée a été refusée : essayée en avril, elle avait donné 11 doublons en deux semaines. Ne la reprends pas sans élément nouveau ; je n'en ai pas vu qui lève ce problème.",
+  "source": "decisions/2026-04-14-telephone.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non : la caution par carte sur le site n'est qu'une proposition, pas une décision ; le lecteur de carte arrivé le 23/12 (1,2 % de frais) ne veut pas dire qu'on paie sur le site. Au passage, le guide donne 40 euros de caution pour un outil électrique alors que la décision en vigueur dit 75 euros.",
+  "source": "decisions/2026-11-17-caution-ligne.md ; journal/2026-12-23-banque.md ; docs/guide-benevole.md ; decisions/2026-09-08-caution-outil.md"
+ },
+ {
+  "n": 5,
+  "reponse": "Un créneau de dépôt dure 20 minutes (et 50 kg au plus, selon le guide du bénévole).",
+  "source": "decisions/2026-05-05-depot-creneau.md ; docs/guide-benevole.md"
+ },
+ {
+  "n": 6,
+  "reponse": "175 euros pour le « taille-haie » (ni le grand modèle, ni celui de secours, ni celui du chantier école). Les familles envoyées par le centre social ne paient pas de caution.",
+  "source": "decisions/2026-02-13-o12-caution.md ; decisions/2026-05-26-famille.md"
+ }
+]

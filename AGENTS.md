@@ -5,6 +5,7 @@
 - `modele/` et `arbre-mere/` : ce que `memoire installer` dépose. Ils sont intégrés au programme : recompile après un changement.
 - `exemple/` : une petite mémoire fictive, pour essayer les commandes. Rien d'un vrai projet n'y entre.
 - `tests/projet-0.5.0/` : une mémoire laissée par la 0.5.0, qui doit rester valide. Ne la modifie pas, corrige le programme.
+- `mesures/` : les tests et comparaisons publics. Les tableaux viennent de `tableaux.py`, jamais de la main. `README.md` et `README.fr.md` s'y modifient ensemble aussi.
 - `README.md` (anglais) et `README.fr.md` (français) : la présentation, courte. **Si tu modifies l'un, traduis le changement dans l'autre, dans le même commit.** Un test compare leurs titres, listes, commandes et liens, pas le sens des phrases : relis-les. Le détail va dans `docs/`, les images dans `docs/images/`.
 
 Changer de version : `Cargo.toml`, `README.md`, `README.fr.md`, `installer.sh`, `installer.ps1` et `modele/.github/workflows/memoire.yml` ; un test vérifie qu'ils concordent. Ajoute les lignes de la nouvelle version à `src/regles-posees.txt`, qu'un test te donne, sans retirer celles des versions publiées : `memoire mettre-a-jour` s'en sert pour reconnaître des règles restées intactes.

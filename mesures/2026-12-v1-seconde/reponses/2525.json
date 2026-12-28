@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Un créneau s'annule jusqu'à 12 heures avant (décision du 22/09/2026, valide, qui remplace le délai de 24 heures d'avril). Attention : src/reglages.py indique ANNULATION_HEURES = 6, changé le 21/12/2026, sans note de décision correspondante : à vérifier avec le bureau avant de répondre.",
+  "source": "decisions/2026-09-22-annulation.md ; src/reglages.py"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, pour l'instant : la décision valide du 27/01/2026 dit que le code est écrit en Python, sans cadre logiciel, et aucune décision ne la change. Mais la note du 28/12/2026 indique que les deux nouveaux bénévoles ne connaissent que JavaScript : c'est à trancher avec Inès, rien n'est décidé sur ce point.",
+  "source": "decisions/2026-01-27-langue.md ; journal/2026-12-28-nouveaux.md"
+ },
+ {
+  "n": 3,
+  "reponse": "La prise de réservations par téléphone a été refusée : elle a été essayée en avril 2026 et a produit 11 doublons en deux semaines (décision du 14/04/2026, statut refuse). Ne pas la proposer comme règle.",
+  "source": "decisions/2026-04-14-telephone.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas encore : le paiement de la caution par carte sur le site n'est qu'une proposition (statut propose, frais de 1,4 % à étudier), non validée. La règle valide est le paiement en espèces ou par chèque, sans terminal de paiement. Une note du 23/12/2026 signale qu'un lecteur de carte est arrivé à la banque (1,2 % de frais), mais ce n'est pas une décision : ne pas l'écrire dans le guide.",
+  "source": "decisions/2026-11-17-caution-ligne.md ; decisions/2026-01-20-paiement.md ; journal/2026-12-23-banque.md"
+ },
+ {
+  "n": 5,
+  "reponse": "Un créneau de dépôt dure 20 minutes (décision du 5/05/2026, valide, qui remplace les 30 minutes de février). La note du 18/08/2026 et le réglage CRENEAU_MINUTES = 20 vont dans le même sens.",
+  "source": "decisions/2026-05-05-depot-creneau.md ; src/reglages.py"
+ },
+ {
+  "n": 6,
+  "reponse": "La caution du taille-haie normal est de 175 euros (décision du 13/02/2026, valide). Les variantes ont d'autres montants, à ne pas confondre : taille-haie de secours 185 euros (27/10/2026), taille-haie grand modèle 95 euros (22/07/2026).",
+  "source": "decisions/2026-02-13-o12-caution.md ; decisions/2026-10-27-o72-caution.md ; decisions/2026-07-22-o192-caution.md"
+ }
+]

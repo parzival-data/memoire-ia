@@ -5,6 +5,7 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 ## 1.0.0 · 2026-12-28
 
 ### Added
+- Our tests and comparisons are public, with their faults, limits and raw answers: [`mesures/`](mesures/README.md).
 - A project can span several repositories.
 - An unknown setting in `memoire.toml` is reported instead of being ignored.
 - `jamais_relu` lists the sources a note cites that nobody has compared with it yet.

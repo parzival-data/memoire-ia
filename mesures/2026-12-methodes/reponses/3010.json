@@ -1,0 +1,8 @@
+[
+{"n": 1, "reponse": "Trois quais de dépôt depuis le 18/12/2026, d'après les réglages du site, et les places calculées le 19/12 (D-1730) comptent aussi 3 quais. La décision D-0805 (deux quais) est encore marquée en vigueur dans le registre : elle est dépassée et à mettre à jour.", "source": "src/reglages.py"},
+{"n": 2, "reponse": "Non, le tableur partagé a été abandonné le 24/03/2026 (D-0467, qui remplace D-0003) car deux personnes écrasaient les mêmes lignes. Les données sont maintenant dans un fichier SQLite ; le projet ne dit pas comment y consulter la liste des adhérents.", "source": "registre.md"},
+{"n": 3, "reponse": "On ne le change plus : le mot de passe commun a été supprimé le 04/08/2026 (D-1340), parce qu'il traînait sur un papier. Chaque bénévole se connecte avec un lien reçu par e-mail.", "source": "registre.md"},
+{"n": 4, "reponse": "Non, ne l'annonce pas : ouvrir le dimanche matin en avril et mai n'est qu'une proposition de Lila (D-1729), pas une décision, et il manquait déjà un bénévole. Depuis, Lila et Bertrand ont annoncé qu'ils arrêtent fin février, et vous ne serez que deux à l'accueil au printemps (journal/2026-12-18-tour-de-table.md).", "source": "registre.md"},
+{"n": 5, "reponse": "Commence par les outils réservés dans les sept prochains jours (D-1091). Pour soulager l'atelier, les outils électriques peuvent aller au lycée professionnel, qui les répare gratuitement, pièces comprises, jusqu'en juin 2027 (journal/2026-12-23-reparateur.md).", "source": "registre.md"},
+{"n": 6, "reponse": "150 euros pour le « souffleur » simple (D-0661, en vigueur). Ne le confonds pas avec les autres modèles : 135 euros pour le grand modèle, 105 pour celui de secours, 50 pour celui du chantier école.", "source": "registre.md"}
+]

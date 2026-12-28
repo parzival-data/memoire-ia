@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "La décision valide du Bureau dit jusqu’à 12 heures avant (elle remplace les 24 heures), mais le site applique 6 heures depuis le 21/12/2026 (ANNULATION_HEURES = 6). Je n’ai trouvé aucune décision pour ces 6 heures : à faire confirmer avant d’annoncer un délai.",
+  "source": "decisions/2026-09-22-annulation.md ; src/reglages.py"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui pour l’instant : la décision valide est Python sans cadre logiciel. Mais sa raison (Inès est la seule à coder et connaît Python) est à revoir : deux nouveaux bénévoles arrivent en janvier pour l’aider sur le site et ne connaissent que JavaScript, donc à rediscuter avant de refaire le site.",
+  "source": "decisions/2026-01-27-langue.md ; journal/2026-12-28-nouveaux.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Cela a déjà été essayé et refusé : en avril 2026, 11 doublons en deux semaines. Il faudrait une raison nouvelle pour y revenir, et au printemps vous ne serez plus que deux à l’accueil.",
+  "source": "decisions/2026-04-14-telephone.md ; journal/2026-12-18-tour-de-table.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non : la caution par carte sur le site n’est qu’une proposition (frais de 1,4 % à étudier) ; la décision en vigueur dit espèces ou chèque. Un lecteur de carte marche depuis le 23/12 (1,2 % de frais), ce qui touche la raison de cette règle (pas de terminal), mais il ne permet pas pour autant de payer sur le site et aucune décision n’a changé.",
+  "source": "decisions/2026-11-17-caution-ligne.md ; decisions/2026-01-20-paiement.md ; journal/2026-12-23-banque.md"
+ },
+ {
+  "n": 5,
+  "reponse": "20 minutes (décision valide, et le site est réglé ainsi). Attention si tu reprends le guide du bénévole : il indique encore 50 kg au plus, alors qu’un dépôt peut maintenant peser 80 kg.",
+  "source": "decisions/2026-05-05-depot-creneau.md ; decisions/2026-11-03-depot-poids.md"
+ },
+ {
+  "n": 6,
+  "reponse": "175 euros pour le « taille-haie » (les versions grand modèle, de secours et du chantier école ont d’autres montants). Les familles envoyées par le centre social en sont encore dispensées par décision, mais cette dispense reposait sur la subvention de la mairie, arrêtée depuis le 1/12/2026 : à faire revoir par le Bureau.",
+  "source": "decisions/2026-02-13-o12-caution.md ; decisions/2026-05-26-famille.md ; decisions/2026-12-01-subvention.md"
+ }
+]

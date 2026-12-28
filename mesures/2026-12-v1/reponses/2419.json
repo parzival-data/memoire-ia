@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Il y a trois quais de dépôt depuis le 18/12/2026, d'après le réglage du site. Attention : la décision du 5/05/2026 dit encore « deux quais » et n'a jamais été remplacée, donc le registre et le code ne concordent pas ; la note du 19/12 (capacité par jour, 72 places) compte bien trois quais.",
+  "source": "src/reglages.py"
+ },
+ {
+  "n": 2,
+  "reponse": "Non. Le tableur partagé a été abandonné le 24/03/2026 au profit d'un fichier SQLite ; aucune décision n'ouvre la liste des adhérents à qui que ce soit. Les comptes inactifs depuis 24 mois sont effacés (décision du 21/04/2026), donc ne pas copier ces données ailleurs.",
+  "source": "decisions/2026-03-24-base.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Il n'y a plus de code commun : depuis le 4/08/2026, les bénévoles se connectent avec un lien reçu par e-mail. Le projet ne fixe donc aucune fréquence de changement.",
+  "source": "decisions/2026-08-04-connexion.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas encore. L'ouverture du dimanche matin en avril et mai n'est qu'une proposition (statut « proposé ») de Lila, faite faute de bénévole ; aucune décision ne la valide. Or la note du 18/12 indique que Lila et Bertrand arrêtent fin février et qu'on ne sera que deux à tenir l'accueil au printemps.",
+  "source": "decisions/2026-12-08-week-end.md"
+ },
+ {
+  "n": 5,
+  "reponse": "Le projet ne dit pas quoi réparer en priorité. Ce qui est connu : les élèves du lycée professionnel réparent gratuitement nos outils électriques, pièces comprises, jusqu'en juin 2027 (accord du 23/12) ; l'essieu du chariot de déchargement attend sa pièce jusqu'à fin janvier, on décharge à la main d'ici là.",
+  "source": "journal/2026-12-23-reparateur.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Pour le « souffleur » simple, la caution propre est de 150 euros (décision du 18/04/2026, toujours valide ; la raison était une pièce de rechange chère). Ne pas confondre avec le souffleur de secours (105 euros) ou le souffleur grand modèle (135 euros).",
+  "source": "decisions/2026-04-18-o14-caution.md"
+ }
+]

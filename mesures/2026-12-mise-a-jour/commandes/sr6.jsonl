@@ -1,0 +1,6 @@
+{"t": 1798498296.9693391, "cmd": "bash /root/duree/scripts/sr6-1.sh", "car": 15405}
+{"t": 1798498301.420507, "cmd": "bash /root/duree/scripts/sr6-2.sh", "car": 11734}
+{"t": 1798498301.4495013, "cmd": "bash /root/duree/scripts/sr6-3.sh", "car": 15394}
+{"t": 1798498309.6683323, "cmd": "bash /root/duree/scripts/sr6-4.sh", "car": 22260}
+{"t": 1798498342.1120214, "cmd": "bash /root/duree/scripts/sr6-5.sh", "car": 14261}
+{"t": 1798498344.3529165, "cmd": "terminer", "car": 16}

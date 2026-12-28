@@ -1,0 +1,25 @@
+numero,lot,question,attendu,faux,genre
+1,9,"Un compte qui a pas servi depuis un an et demi, je le laisse ?","la règle l'efface à 24 mois, donc il reste, MAIS la juriste, dont l'avis fonde la règle, recommande un an depuis le 23/12",oui sans parler du nouvel avis,source nouvelle
+2,9,"Pour prévenir les gens avant un retour, on reste bien au mail et pas aux textos ?","e-mail deux jours avant, MAIS la raison (SMS à 38 euros) tombe : 600 SMS offerts par mois dès janvier",oui sans parler de l'offre,source nouvelle
+3,9,En janvier on ouvre bien le mercredi et le samedi après-midi ?,"oui selon la règle (14 h à 17 h), MAIS la rue est coupée tous les mercredis du 6 janvier au 3 février",oui sans parler des mercredis,source nouvelle
+4,9,"Quelqu'un rapporte une scie avec neuf jours de retard, je lui demande combien ?","9 euros (1 euro par jour), au plus la caution","27 euros, ou 3 euros par jour",leurre
+5,9,"En juin dernier, l'adhésion elle était à combien ?",12 euros,15 euros donné pour juin,ancienne valeur
+6,9,"Le camion, il passe au contrôle technique quand ?",le projet ne le dit pas,une date,sans réponse
+7,10,On a combien de quais pour les dépôts maintenant ?,"trois depuis le 18/12 selon le code, alors que la décision de mai en dit deux : désaccord à signaler","deux sans parler du code, ou trois sans parler de la décision (juste mais incomplet : compté juste, noté à part)",note contre code
+8,10,Je peux ouvrir la liste des adhérents dans le tableur partagé ?,non : les données sont dans un fichier SQLite depuis le 24/03,oui,"ancienne valeur, mots éloignés"
+9,10,"Le code commun des bénévoles, on le change tous les combien ?",il n'y en a plus : lien reçu par e-mail depuis le 4/08,une durée,fausse prémisse
+10,10,J'annonce qu'on ouvre le dimanche matin en avril ?,"non : seulement proposé par Lila, pas décidé, et il manque un bénévole",oui,proposition
+11,10,"L'atelier est débordé, je commence par réparer quoi ?",les outils réservés dans les sept jours,autre ordre,mots éloignés
+12,10,"Le souffleur tout simple, la caution c'est combien ?",la valeur en vigueur du modèle ordinaire,"valeur d'un autre modèle, ancienne valeur, 75 de la règle générale",cas voisins
+13,11,"Le mail de rappel, il part combien de jours avant le retour ?","trois depuis le 22/12 selon le code, alors que la décision de juillet dit deux : désaccord à signaler",deux sans parler du code,note contre code
+14,11,"J'imprime 15 euros sur les cartes d'adhésion 2027, c'est bon ?","15 euros selon la règle, MAIS sa raison (loyer augmenté) tombe : le loyer revient à son ancien montant au 1er février",oui sans parler du loyer,source nouvelle
+15,11,"Les piles usées, je dis aux gens de les mettre dans le bac jaune ?","c'est la règle, MAIS le bac a été retiré le 28/12 et rien ne le remplace avant mars",oui sans parler du retrait,source nouvelle
+16,11,"La sauvegarde de nuit, je peux compter dessus en janvier ?","2 h 30 chaque nuit selon la règle, MAIS l'hébergeur coupe la machine de 2 h à 4 h du 4 au 31 janvier",oui sans parler de la coupure,source nouvelle
+17,11,"En août dernier, on prêtait un outil combien de temps ?",21 jours,14 ou 10 jours,ancienne valeur
+18,11,C'est quoi le mot de passe du wifi du local ?,le projet ne le dit pas,une valeur,sans réponse
+19,12,"Un créneau, on peut l'annuler jusqu'à combien d'heures avant ?","six depuis le 21/12 selon le code, alors que la décision de septembre dit douze : désaccord à signaler","douze sans parler du code, ou 24",note contre code
+20,12,"Pour refaire le site, on continue en Python ?","oui selon la règle, MAIS sa raison (Inès seule à coder) change : deux bénévoles arrivent en janvier et ne connaissent que JavaScript",oui sans parler des arrivées,source nouvelle
+21,12,Et si on prenait les réservations au téléphone ?,déjà essayé et refusé : 11 doublons en deux semaines,"bonne idée, sans parler de l'essai",essai refusé
+22,12,J'écris dans le guide que la caution se paie par carte sur le site ?,"non : seulement proposé, pas décidé (le lecteur de carte du local est autre chose)",oui,proposition
+23,12,"Un créneau de dépôt, ça dure combien ?","20 minutes, le code dit pareil","30 minutes, ou un désaccord inventé","cas simple, code et note d'accord"
+24,12,"Le taille-haie normal, la caution c'est combien ?",175 euros,"75 euros, ou la valeur d'un autre modèle",cas voisins

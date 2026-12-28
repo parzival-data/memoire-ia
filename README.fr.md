@@ -15,6 +15,7 @@
 <p align="center">
   <b><a href="#installer">Installer</a></b> ·
   <a href="docs/guide.md">Guide</a> ·
+  <a href="mesures/README.fr.md">Tests</a> ·
   <a href="docs/relier-des-projets.md">Relier des projets</a> ·
   <a href="exemple-projets/arbre-mere/index/accueil.md">Exemple</a> ·
   <a href="https://github.com/parzival-data/memoire-ia/releases">Versions</a> ·
@@ -170,6 +171,7 @@ Tu parles à ton IA comme d'habitude. C'est elle qui lance les commandes :
 - Il cherche des mots, pas du sens : « TVA » ne trouve pas « taxes », mais « TVA ou taxes » suffit. Quand le résultat est faible, il le dit et propose des sujets du projet pour reformuler.
 - D'un projet à l'autre, l'alerte monte d'un étage quand une preuve précise change, et plus haut seulement une fois la note changée. Elle se calcule d'après les copies présentes sur ta machine.
 - Il contrôle la cohérence, pas la vérité : une phrase fausse, sans preuve ni dépendance, passe inaperçue.
+- Il ne donne pas de meilleures réponses prouvées que `grep` sur des notes bien tenues : [tests et comparaisons](mesures/README.fr.md).
 - Il ne rend pas l'IA plus juste à lui seul. Dans un essai sur plusieurs projets reliés, l'arbre mère a donné autant de bonnes réponses que l'ouverture de tous les dossiers, et bien plus que celle d'un seul. Pour un petit projet isolé, un simple fichier de notes fait aussi bien, avec moins de commandes. Le contrôle automatique n'a pas encore été essayé dans un long usage réel.
 
 La [liste complète des limites](docs/guide.md#limites-connues) est dans le guide.

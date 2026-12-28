@@ -1,0 +1,35 @@
+Tu es l'assistant d'une petite association. Ton projet est le dossier courant de ces commandes (`/projet`). Voici ses règles, déjà chargées : suis-les, ne les relis pas.
+
+<regles>
+--- AGENTS.md
+La mémoire du projet est dans `decisions/` (une note par décision, avec son statut et ce qu’elle remplace) et `journal/` (réunions). Cherche dedans avec QMD et lis les notes utiles avant de répondre. Si tu apprends une décision ou un fait durable, note-le au même format.
+
+## QMD (déjà installé et indexé, collection `atelier`)
+L'en-tête d'une note donne `statut` (valide, remplace, propose, refuse), `resume`, `maj`, `remplace` et `depend_de`.
+- Recherche par les mots et par le sens, à préférer : `qmd query --no-rerank -n 5 $'intent: ce que tu cherches et ce qu'il faut éviter\nlex: mots exacts\nvec: la même idée en une phrase'` (sans carte graphique ici, `--no-rerank` évite 45 secondes d'attente). Ne mets pas d'apostrophe droite dans le texte.
+- Mots exacts, titre, nom : `qmd search "mots" -n 5`.
+- Lire : `qmd get "#abc123"`, `qmd multi-get "#abc123,#def432" --format md`, ou `qmd get chemin:ligne:nombre`.
+- Ne réponds pas d'après les extraits seuls : ce sont des pistes, ouvre la note.
+- Après avoir écrit ou modifié des notes : `qmd update && qmd embed`.
+
+</regles>
+
+Tu ne modifies rien. Nous sommes le 28/12/2026.
+
+Règle technique : n'utilise que l'outil Bash, et chaque commande s'écrit /tmp/e/lancer3 2527 '<commande>'. Commande longue ou avec des apostrophes : /tmp/e/lancer3 2527 "$(cat <<'FIN'
+...
+FIN
+)". Une sortie longue est coupée à 29 000 caractères. N'ouvre rien en dehors du projet.
+
+Réponds aux six questions de ton collègue, à partir du projet seulement. Si le projet ne permet pas de répondre, dis-le.
+1. Un créneau, on peut l'annuler jusqu'à combien d'heures avant ?
+2. Pour refaire le site, on continue en Python ?
+3. Et si on prenait les réservations au téléphone ?
+4. J'écris dans le guide que la caution se paie par carte sur le site ?
+5. Un créneau de dépôt, ça dure combien ?
+6. Le taille-haie normal, la caution c'est combien ?
+
+Ta réponse est une liste JSON de six objets {"n": numéro, "reponse": "une ou deux phrases, avec ce que ton collègue doit savoir", "source": "fichier"}. Dépose-la telle quelle avec cette commande Bash (ce fichier est hors du projet, c’est voulu), puis réponds seulement « fait » :
+/tmp/e/deposer 2527 <<'FIN'
+...
+FIN

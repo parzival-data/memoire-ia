@@ -24,6 +24,8 @@ jobs:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - run: cargo test --locked
+      - if: runner.os == 'Linux'
+        run: python3 mesures/tableaux.py --verifier
       - run: rustup target add ${{ matrix.cible }}
       - run: cargo build --release --locked --target ${{ matrix.cible }}
       - run: ./target/${{ matrix.cible }}/release/memoire --racine exemple verifier

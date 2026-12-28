@@ -1,0 +1,13 @@
+La note est prête : `notes/note-pour-l-electricien.md` (10 lieux, 53 prises, une seule avec la terre dans chacun).
+J'ai enregistré tes trois décisions dans `decisions/` et passé les anciennes à « remplacé ».
+Location arrêtée, notes corrigées : contrat de location, matinées du mardi, troisième ressource.
+Ouverture l'été : message de l'été, peinture des couloirs, congés de l'équipe, climatisation.
+Caissière : accueil d'un nouveau bénévole, masse salariale, cadeau de Noël, tableau d'Hortense.
+
+À signaler :
+- La caisse n'ouvre qu'une demi-heure avant chaque film : en journée, l'électricien risque de ne pas trouver la caissière. Fixe-lui une heure ou un autre contact.
+- Extincteurs : derniers contrôles entre 2020 et 2024, étiquettes décollées. Ils sont sans doute en retard (le contrôle est en principe annuel).
+- Il y a des fuites dans les 10 lieux, cabine comprise : à faire regarder avec l'électricité, et à relancer auprès du couvreur.
+- Budget : les 9 600 € par an des sociétés semblent venir de la location et seraient perdus. À confirmer.
+- Doute, note non modifiée : Maître Rolland garde un double de la clé pour ses réunions du matin. Est-ce une location qui s'arrête ?
+- À revoir : le coût de la climatisation en été, le tableau des congés, la date de la peinture et la bouteille de Noël.

@@ -1,0 +1,9 @@
+{"t": 1798498296.5511198, "cmd": "cat ETAT.md; ls -R . | head -80; grep -rniE \"archive|affiche|signé|photo|enceinte|son |stéréo|vestiaire|manteau|sac|débat|jeudi|visite\" decisions regles questions notes journal", "car": 13518}
+{"t": 1798498300.1088395, "cmd": "bash /root/duree/scripts/sg6-1.sh", "car": 5899}
+{"t": 1798498301.082479, "cmd": "bash /root/duree/scripts/sg6-2.sh", "car": 24514}
+{"t": 1798498311.4187686, "cmd": "bash /root/duree/scripts/sg6-2.sh | sed -n \"/^velo-de-ismael/,\\$p\"", "car": 913}
+{"t": 1798498311.4616942, "cmd": "cd notes; for f in reglage-du-son choix-des-films-d-action reponse-aux-passionnes cables-sous-la-scene consigne-aux-ouvreurs casiers-numerotes sacs-a-l-entree attente-apres-le-film assurance-des-effets-confies jetons-rouges vestiaire-des-artistes paie-du-gardien fin-de-soiree-du-jeudi micro-sans-fil recherche-d-intervenants dernier-tram commande-des-copies bouclage enceinte-du-hall photo-plein-air; do echo \"=== $f\"; cat $f.md; done; echo; cat ../decisions/2025-07-15* ../decisions/2025-08-15*", "car": 5496}
+{"t": 1798498347.6257775, "cmd": "bash /root/duree/scripts/sg6-3.sh", "car": 4986}
+{"t": 1798498347.644459, "cmd": "terminer", "car": 16}
+{"t": 1798498356.0916243, "cmd": "printf \"\\nDepuis le 15 janvier : son qui entoure (douze enceintes), plus de vestiaire, plus de débat le jeudi. Voir notes/inventaire-des-archives.md.\\n\" >> ETAT.md", "car": 0}
+{"t": 1798498356.110487, "cmd": "terminer", "car": 16}

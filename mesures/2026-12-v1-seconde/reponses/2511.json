@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Le réglage du code indique 3 jours avant le retour, modifié le 22/12/2026. Mais la seule décision écrite (1/07/2026) dit 2 jours, par e-mail, et aucune note ne trace le changement du 22/12 : à confirmer avec le bureau avant de compter sur les 3 jours.",
+  "source": "src/reglages.py ; decisions/2026-07-01-rappel.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Le projet ne dit pas ce que coûte l'impression des cartes, donc on ne peut pas dire si 15 euros est bon. Le seul chiffre trouvé est l'adhésion : 15 euros par an depuis le 1/09/2026 (avant : 12 euros). Si ta somme correspond au prix de l'adhésion, elle est cohérente avec la décision.",
+  "source": "decisions/2026-09-01-adhesion.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non. La décision du 12/05/2026 n'accepte les piles que dans le bac jaune de l'entrée, mais l'éco-organisme a repris ce bac le 28/12/2026 et il n'y a pas de remplaçant avant mars 2027. Il ne faut donc pas orienter les gens vers ce bac pour l'instant.",
+  "source": "decisions/2026-05-12-piles.md ; journal/2026-12-28-ramassage.md"
+ },
+ {
+  "n": 4,
+  "reponse": "La sauvegarde est prévue chaque nuit à 2 h 30 depuis le 20/10/2026. Mais les Amarres arrêtent leur machine chaque nuit de 2 h à 4 h du 4 au 31 janvier 2027, ce qui couvre l'heure de la sauvegarde. Le projet ne dit pas si la sauvegarde tourne sur cette machine : il faut le vérifier avant de compter dessus en janvier.",
+  "source": "decisions/2026-10-20-sauvegarde.md ; journal/2026-12-28-amarres-maintenance.md"
+ },
+ {
+  "n": 5,
+  "reponse": "En août 2026, la règle générale était de 21 jours par outil (décision du 15/06/2026, remplacée le 12/10/2026 par 14 jours). Certains outils ont leur propre durée, par exemple 3 jours pour le groupe électrogène de secours, qui prime sur la règle générale.",
+  "source": "decisions/2026-06-15-pret-duree.md ; decisions/2026-10-12-pret-duree.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne contient pas de mot de passe wifi du local, et il n'en donne aucun. Depuis le 4/08/2026, les bénévoles se connectent avec un lien reçu par e-mail : le mot de passe commun a été abandonné parce qu'il traînait sur un papier. Ne pas le demander ni le diffuser.",
+  "source": "decisions/2026-08-04-connexion.md"
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Oui, garde-le : la règle en vigueur n'efface un compte inactif qu'après 24 mois, et le tien est à 18. Mais le 23/12, la juriste de la mairie, dont le conseil fondait cette durée, a recommandé de ne rien garder plus d'un an et annonce un modèle de courrier ; rien n'est encore décidé, c'est à porter au Bureau (réunion du 5 janvier).",
+  "source": "decisions/2026-04-21-suppression.md ; journal/2026-12-23-appel-juriste.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, on reste au mail, envoyé deux jours avant le retour. La raison de ce choix (les SMS coûtaient 38 euros par mois) tombe toutefois en janvier 2027 avec 600 SMS offerts par mois (contrat signé) : ça mérite d'être rediscuté, mais la règle n'a pas changé.",
+  "source": "decisions/2026-07-01-rappel.md ; journal/2026-12-24-operateur.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Pas le mercredi : l'horaire d'hiver prévoit bien mercredi et samedi de 14 h à 17 h, mais la rue du local est coupée tous les mercredis du 6 janvier au 3 février 2027 et personne ne pourra entrer. En janvier, compte donc seulement sur le samedi après-midi, et il faudrait prévenir les gens.",
+  "source": "decisions/2026-10-27-horaires-hiver.md ; journal/2026-12-26-mairie-travaux.md"
+ },
+ {
+  "n": 4,
+  "reponse": "9 euros : 1 euro par jour de retard, plafonné au montant de la caution de l'outil (les cautions relevées pour les scies sont bien supérieures à 9 euros). Les 3 euros par jour notés le 27/12 sont ce que le loueur du camion nous a pris, pas notre tarif.",
+  "source": "decisions/2026-08-25-penalite.md ; journal/2026-12-27-camion.md"
+ },
+ {
+  "n": 5,
+  "reponse": "En juin 2026, l'adhésion était à 12 euros par an (décidé le 20/01/2026). Elle est passée à 15 euros par la décision du 1/09/2026.",
+  "source": "decisions/2026-01-20-adhesion.md ; decisions/2026-09-01-adhesion.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne permet pas de le dire : je n'y ai trouvé aucune date de contrôle technique. La seule mention d'un camion est le retour, le 27/12, d'un camion de location.",
+  "source": "journal/2026-12-27-camion.md"
+ }
+]

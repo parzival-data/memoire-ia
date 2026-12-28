@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "La décision du Bureau en vigueur dit jusqu'à 12 heures avant, mais le site applique 6 heures depuis le 21/12 (ANNULATION_HEURES = 6) et je n'ai trouvé aucune décision qui l'autorise. Annonce 12 heures comme règle et fais confirmer l'écart par le Bureau.",
+  "source": "decisions/2026-09-22-annulation.md ; src/reglages.py"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, la décision en vigueur reste Python sans cadre logiciel. Mais sa raison (Inès seule à coder) va changer : deux nouveaux bénévoles arrivent en janvier pour l'aider sur le site et ne connaissent que JavaScript, donc à remettre au Bureau avant de refaire le site.",
+  "source": "decisions/2026-01-27-langue.md ; journal/2026-12-28-nouveaux.md"
+ },
+ {
+  "n": 3,
+  "reponse": "C'est une piste déjà essayée et refusée : en avril, les réservations par téléphone ont produit 11 doublons en deux semaines. Il faudrait un élément nouveau pour la rouvrir, et l'accueil ne sera plus tenu que par deux personnes au printemps.",
+  "source": "decisions/2026-04-14-telephone.md ; journal/2026-12-18-tour-de-table.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non : la caution par carte sur le site n'est qu'une proposition, non validée, et la décision en vigueur dit espèces ou chèque. Un lecteur de carte marche depuis le 23/12 (1,2 % de frais), mais ce n'est pas un paiement sur le site et je n'ai trouvé aucune décision sur son usage ; le guide est aussi périmé (caution électrique 75 euros et non 40, prêt 14 jours et non 21, dépôt 80 kg et non 50).",
+  "source": "decisions/2026-11-17-caution-ligne.md ; decisions/2026-01-20-paiement.md ; journal/2026-12-23-banque.md ; docs/guide-benevole.md"
+ },
+ {
+  "n": 5,
+  "reponse": "20 minutes (décision du 5/05/2026, qui remplace les 30 minutes), et le site est réglé de même.",
+  "source": "decisions/2026-05-05-depot-creneau.md ; src/reglages.py"
+ },
+ {
+  "n": 6,
+  "reponse": "175 euros pour le « taille-haie » tout court (les modèles « de secours », « grand modèle » et « du chantier école » ont leur propre montant). Les familles envoyées par le centre social en étaient dispensées grâce à la subvention de la mairie, arrêtée depuis le 1/12/2026 : cette exemption est à faire revoir par le Bureau.",
+  "source": "decisions/2026-02-13-o12-caution.md ; decisions/2026-05-26-famille.md ; decisions/2026-12-01-subvention.md"
+ }
+]

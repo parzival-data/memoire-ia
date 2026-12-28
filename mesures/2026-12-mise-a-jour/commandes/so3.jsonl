@@ -1,0 +1,10 @@
+{"t": 1798498195.1171312, "cmd": "bash /root/duree/scripts/so3-1.sh", "car": 14259}
+{"t": 1798498200.7211452, "cmd": "bash /root/duree/scripts/so3-2.sh", "car": 14060}
+{"t": 1798498200.8928754, "cmd": "bash /root/duree/scripts/so3-3.sh", "car": 3377}
+{"t": 1798498209.29715, "cmd": "bash /root/duree/scripts/so3-4.sh", "car": 8226}
+{"t": 1798498218.6034143, "cmd": "bash /root/duree/scripts/so3-5.sh", "car": 5382}
+{"t": 1798498236.8015707, "cmd": "bash /root/duree/scripts/so3-6.sh", "car": 2687}
+{"t": 1798498252.0087762, "cmd": "bash /root/duree/scripts/so3-7.sh", "car": 2685}
+{"t": 1798498252.5826752, "cmd": "terminer", "car": 16}
+{"t": 1798498258.235612, "cmd": "bash /root/duree/scripts/so3-8.sh", "car": 165}
+{"t": 1798498258.8336627, "cmd": "terminer", "car": 16}

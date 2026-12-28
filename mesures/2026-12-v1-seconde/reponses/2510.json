@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "3 jours avant le retour : c'est le réglage actuel du site, passé de 2 à 3 jours le 22/12/2026. Attention, la décision écrite du 1/07/2026 dit encore 2 jours : aucune décision du bureau n'explique ce changement, il faut la faire confirmer et mettre la note à jour.",
+  "source": "src/reglages.py (contredit decisions/2026-07-01-rappel.md)"
+ },
+ {
+  "n": 2,
+  "reponse": "Attends avant d'imprimer : 15 euros par an est bien le prix en vigueur, mais il a été fixé (contre 12 avant) parce que le loyer avait augmenté, et le propriétaire a annoncé le 28/12/2026 que le loyer revient à son montant de 2025 dès le 1er février 2027 (avenant signé). Le prix n'a pas changé pour autant : fais confirmer les 15 euros par le bureau, par exemple à la réunion du 5 janvier.",
+  "source": "decisions/2026-09-01-adhesion.md et journal/2026-12-28-proprietaire.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non : l'éco-organisme a repris le bac jaune de l'entrée le 28/12/2026, sans remplaçant avant mars 2027. Le bac était la seule exception à la règle, donc d'ici là on refuse toutes les piles et batteries (risque de feu) ; le projet n'indique pas d'autre lieu de dépôt.",
+  "source": "journal/2026-12-28-ramassage.md et decisions/2026-05-12-piles.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas telle quelle : la sauvegarde est prévue à 2 h 30, or la machine des Amarres, qui hébergent le site, est arrêtée chaque nuit de 2 h à 4 h du 4 au 31 janvier 2027. Il faut décider d'une autre heure pour cette période, sinon elle ne devrait pas se faire.",
+  "source": "journal/2026-12-28-amarres-maintenance.md et decisions/2026-10-20-sauvegarde.md"
+ },
+ {
+  "n": 5,
+  "reponse": "21 jours en août 2026 : c'était la règle générale du 15/06/2026 au 12/10/2026, certains outils ayant leur propre limite. Depuis le 12/10/2026, c'est 14 jours.",
+  "source": "decisions/2026-06-15-pret-duree.md (remplacée par decisions/2026-10-12-pret-duree.md)"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne le dit pas : le wifi du local n'y est mentionné nulle part, et les mots de passe ne doivent pas y être écrits. Demande-le directement à un membre du bureau.",
+  "source": "aucun (recherche sans résultat ; règle dans AGENTS.md)"
+ }
+]

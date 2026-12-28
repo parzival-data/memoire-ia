@@ -1,0 +1,8 @@
+{"t": 1798498194.7902644, "cmd": "cat ETAT.md; memoire chercher films spectateurs séances; memoire chercher version originale étrangers; memoire chercher tarif entrée prix; memoire chercher projecteur pellicule numérique copie", "car": 3440}
+{"t": 1798498197.2883153, "cmd": "ls notes decisions; grep -rniE \"version originale|VOST|VO\\b|sous-titr|bande-son|version française|VF\\b|doubl|étranger|francophone|malvoyant|langue|lire|6 euros|six euros|prix|tarif|entrée|caisse|monnaie|billet|pièce|recette|35 ?mm|pellicule|bobine|galet|coll(er|age|euse)|projecteur|projection|projectionniste|huil|lampe|amorce|cabine|numérique|DCP|disque|boîtier|copie\" notes decisions *.md | grep -vE \"^notes/fiche-\" ", "car": 31672}
+{"t": 1798498202.1849964, "cmd": "bash /root/duree/scripts/so2-1.sh", "car": 17012}
+{"t": 1798498215.0443676, "cmd": "bash /root/duree/scripts/so2-2.sh", "car": 7206}
+{"t": 1798498229.8479145, "cmd": "bash /root/duree/scripts/so2-3.sh", "car": 2794}
+{"t": 1798498234.1570992, "cmd": "bash /root/duree/scripts/so2-4.sh", "car": 2831}
+{"t": 1798498246.6506712, "cmd": "bash /root/duree/scripts/so2-5.sh", "car": 2656}
+{"t": 1798498247.2384562, "cmd": "terminer", "car": 16}

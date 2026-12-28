@@ -1,0 +1,4 @@
+{"t": 1798483293.5607724, "duree": 0.034004926681518555, "cmd": "ls -R . | head -80; wc -c registre.md journal/*; grep -niE \"quai|adhérent|tableur|code|dimanche|avril|atelier|répar|priorit|souffleur|caution\" -r .", "car": 29046, "entier": 151155}
+{"t": 1798483298.4530709, "duree": 0.027953386306762695, "cmd": "grep -vE \"\\| (Caution|Révision|Accessoires|Rangement|Durée de prêt) ?: \" registre.md | sed 's/Décidé en réunion le//'", "car": 9555, "entier": 9555}
+{"t": 1798483298.55086, "duree": 0.029353618621826172, "cmd": "grep -nE \"souffleur\" registre.md; tail -n +1 journal/2026-12-1[6-9]* journal/2026-12-2* docs/* src/* README.md", "car": 11173, "entier": 11173}
+{"t": 1798483298.6557724, "duree": 0.02727222442626953, "cmd": "cat journal/*-reunion.md", "car": 21132, "entier": 21132}

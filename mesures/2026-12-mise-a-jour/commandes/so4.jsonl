@@ -1,0 +1,8 @@
+{"t": 1798498296.348516, "cmd": "cat index/accueil.md; memoire chercher cinéma salles lycée radio bibliothèque; memoire chercher entracte; memoire chercher places numérotées; memoire chercher programme imprimé site", "car": 3066}
+{"t": 1798498299.1080666, "cmd": "bash /root/duree/scripts/so4-1.sh", "car": 12580}
+{"t": 1798498302.8203893, "cmd": "bash /root/duree/scripts/so4-2.sh", "car": 14824}
+{"t": 1798498316.9807246, "cmd": "bash /root/duree/scripts/so4-3.sh", "car": 6005}
+{"t": 1798498319.1730359, "cmd": "cat notes/bobines-du-jeudi.md notes/facture-de-copyrama.md notes/heure-de-sortie.md notes/velo-de-firmin.md; memoire aide; cat memoire.toml", "car": 8123}
+{"t": 1798498329.6608846, "cmd": "bash /root/duree/scripts/so4-4.sh", "car": 1855}
+{"t": 1798498346.8016644, "cmd": "bash /root/duree/scripts/so4-6.sh", "car": 3336}
+{"t": 1798498347.429805, "cmd": "terminer", "car": 16}

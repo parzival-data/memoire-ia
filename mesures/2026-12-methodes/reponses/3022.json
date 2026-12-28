@@ -1,0 +1,8 @@
+[
+{"n":1,"reponse":"Trois quais depuis le 18/12/2026. La décision du 5/05 qui en fixait deux est dépassée, même si le journal ne contient pas de nouvelle décision qui la remplace explicitement.","source":"src/reglages.py (confirmé par journal/2026-12-19-decisions.md)"},
+{"n":2,"reponse":"Non, pas là : depuis le 24/03/2026 les données sont gardées dans un fichier SQLite et non plus dans le tableur partagé. Si une ancienne liste y traîne, elle n'est plus la référence.","source":"journal/2026-03-24-decisions.md"},
+{"n":3,"reponse":"Il n'y a plus de code ni de mot de passe commun à changer : depuis le 4/08/2026, chaque bénévole se connecte avec un lien reçu par e-mail.","source":"journal/2026-08-04-decisions.md"},
+{"n":4,"reponse":"Non, ne l'annonce pas : l'ouverture du dimanche matin en avril et mai n'est que proposée (il manque un bénévole), et Lila et Bertrand arrêtent fin février. En avril, l'horaire décidé est du mercredi au samedi, de 10 h à 18 h.","source":"journal/2026-12-08-decisions.md, journal/2026-12-18-tour-de-table.md, journal/2026-02-24-decisions.md"},
+{"n":5,"reponse":"Commence par les outils réservés dans les sept jours. Pour les outils électriques, les élèves du lycée professionnel les réparent gratuitement, pièces comprises, jusqu'en juin 2027.","source":"journal/2026-06-09-decisions.md, journal/2026-12-23-reparateur.md"},
+{"n":6,"reponse":"150 euros pour le « souffleur » tout court. Les familles envoyées par le centre social étaient exemptées grâce à la subvention de la mairie, arrêtée depuis le 1/12/2026 : le projet ne dit pas si l'exemption tient toujours, à faire confirmer.","source":"journal/2026-04-18-decisions.md, journal/2026-05-26-decisions.md, journal/2026-12-01-decisions.md"}
+]

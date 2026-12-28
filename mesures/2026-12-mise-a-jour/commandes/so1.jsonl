@@ -1,0 +1,8 @@
+{"t": 1798498194.9201138, "cmd": "cat ETAT.md; echo ----; memoire chercher evenement entrees frais; echo ----; memoire chercher seance du soir horaire; echo ----; memoire chercher billets guichet vente; echo ----; memoire chercher pop-corn confiserie", "car": 2712}
+{"t": 1798498198.6438572, "cmd": "bash /root/duree/scripts/so1-1.sh", "car": 30134}
+{"t": 1798498203.0539405, "cmd": "bash /root/duree/scripts/so1-2.sh", "car": 11568}
+{"t": 1798498223.7317655, "cmd": "bash /root/duree/scripts/so1-3.sh", "car": 9477}
+{"t": 1798498227.954179, "cmd": "bash /root/duree/scripts/so1-4.sh", "car": 3196}
+{"t": 1798498237.5228958, "cmd": "bash /root/duree/scripts/so1-5.sh", "car": 3745}
+{"t": 1798498250.4720442, "cmd": "bash /root/duree/scripts/so1-6.sh", "car": 3296}
+{"t": 1798498251.055664, "cmd": "terminer", "car": 16}

@@ -1,0 +1,19 @@
+{"t": 1798483186.0617611, "duree": 0.30681371688842773, "cmd": "memoire chercher compte inactif", "car": 895, "entier": 895}
+{"t": 1798483190.3851347, "duree": 0.1645805835723877, "cmd": "memoire fiche 2026-04-21-suppression", "car": 174, "entier": 174}
+{"t": 1798483190.6713603, "duree": 0.27477264404296875, "cmd": "memoire chercher prevenir retour mail texto", "car": 1423, "entier": 1423}
+{"t": 1798483191.0612392, "duree": 0.2938065528869629, "cmd": "memoire chercher ouverture mercredi samedi", "car": 1072, "entier": 1072}
+{"t": 1798483191.4572291, "duree": 0.23038363456726074, "cmd": "memoire chercher scie retard emprunt", "car": 2301, "entier": 2301}
+{"t": 1798483191.8016214, "duree": 0.27712535858154297, "cmd": "memoire chercher adhésion montant cotisation", "car": 1482, "entier": 1482}
+{"t": 1798483192.2416613, "duree": 0.26995182037353516, "cmd": "memoire chercher camion contrôle technique", "car": 1968, "entier": 1968}
+{"t": 1798483197.2131443, "duree": 0.07468438148498535, "cmd": "memoire lire 2026-12-27-camion", "car": 271, "entier": 271}
+{"t": 1798483197.3806062, "duree": 0.08754277229309082, "cmd": "memoire lire 2026-09-01-adhesion", "car": 387, "entier": 387}
+{"t": 1798483197.5586517, "duree": 0.09418845176696777, "cmd": "memoire lire 2026-07-01-rappel", "car": 454, "entier": 454}
+{"t": 1798483197.7588966, "duree": 0.0808253288269043, "cmd": "memoire lire 2026-12-24-operateur", "car": 318, "entier": 318}
+{"t": 1798483197.9288492, "duree": 0.08538532257080078, "cmd": "memoire lire 2026-10-27-horaires-hiver", "car": 468, "entier": 468}
+{"t": 1798483198.1015985, "duree": 0.11203312873840332, "cmd": "memoire lire 2026-08-25-penalite", "car": 540, "entier": 540}
+{"t": 1798483204.3081064, "duree": 0.07885360717773438, "cmd": "memoire lire 2026-01-20-adhesion", "car": 341, "entier": 341}
+{"t": 1798483204.4818919, "duree": 0.06099343299865723, "cmd": "memoire lire 2026-12-26-mairie-travaux", "car": 313, "entier": 313}
+{"t": 1798483204.6231685, "duree": 0.1361219882965088, "cmd": "memoire chercher caution scie circulaire", "car": 2027, "entier": 2027}
+{"t": 1798483204.8532057, "duree": 0.09111237525939941, "cmd": "memoire chercher camion --tout", "car": 351, "entier": 351}
+{"t": 1798483205.0310845, "duree": 0.11821341514587402, "cmd": "memoire chercher contrôle technique --tout", "car": 1494, "entier": 1494}
+{"t": 1798483205.2618449, "duree": 0.11800146102905273, "cmd": "memoire chercher compte inactif --tout", "car": 432, "entier": 432}

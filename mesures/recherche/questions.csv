@@ -1,0 +1,76 @@
+groupe,rang,lot,fr,en,pages
+mots-de-la-page,1,reglage,fermeture javascript,javascript closure,closures
+mots-de-la-page,2,reserve,supprimer les doublons d'un tableau,remove duplicates from an array,set
+mots-de-la-page,3,reglage,empilement z-index,z-index stacking,z-index|stacking_context|using_z-index|understanding_z-index|stacking_without_z-index|stacking_floating_elements
+mots-de-la-page,4,reserve,erreur ressource introuvable,resource not found error,404
+mots-de-la-page,5,reglage,redirection permanente,permanent redirect,301|308|redirections
+mots-de-la-page,6,reserve,requête préliminaire CORS,CORS preflight request,cors|preflight_request
+mots-de-la-page,7,reglage,différence let var,difference let var,let|var
+mots-de-la-page,8,reserve,convertir chaîne en entier,convert string to integer,parseint|number|parsefloat
+mots-de-la-page,9,reglage,arrondir un nombre,round a number,round|tofixed|floor|ceil|fround|trunc
+mots-de-la-page,10,reserve,trier un tableau,sort an array,sort|tosorted
+mots-de-la-page,11,reglage,bouton radio,radio button,radio
+mots-de-la-page,12,reserve,champ mot de passe,password field,password
+mots-de-la-page,13,reglage,cookie sécurisé,secure cookie,cookies|set-cookie|cookie
+mots-de-la-page,14,reserve,groupe capturant expression régulière,capturing group regular expression,capturing_group|named_capturing_group|groups_and_backreferences
+mots-de-la-page,15,reglage,chaîne de prototypes héritage,prototype chain inheritance,inheritance_and_the_prototype_chain
+mots-de-la-page,16,reserve,spécificité sélecteur,selector specificity,specificity
+mots-de-la-page,17,reglage,texte alternatif image,image alternative text,img|alt
+mots-de-la-page,18,reserve,compression des réponses,response compression,compression|content-encoding|accept-encoding
+mots-de-la-page,19,reglage,négociation de contenu,content negotiation,content_negotiation
+mots-de-la-page,20,reserve,coins arrondis,rounded corners,border-radius
+mots-de-la-page,21,reglage,ombre portée boîte,box drop shadow,box-shadow
+mots-de-la-page,22,reserve,dégradé linéaire,linear gradient,linear-gradient|using_gradients
+mots-de-la-page,23,reglage,animation images clés,animation keyframes,@keyframes|using_css_animations|using_animations|using
+mots-de-la-page,24,reserve,liste déroulante options,dropdown list options,select|option|datalist
+mots-de-la-page,25,reglage,fusionner cellules tableau colonnes,merge table cells columns,td|th|table
+mots-de-la-page,26,reserve,nombre aléatoire,random number,random
+mots-de-la-page,27,reglage,division reste,division remainder,remainder|remainder_assignment
+mots-de-la-page,28,reserve,copier un objet,copy object,assign|structuredclone|shallow_copy|spread_syntax
+mots-de-la-page,29,reglage,attendre plusieurs promesses,wait several promises,all|allsettled|using_promises|promise
+mots-de-la-page,30,reserve,limite de débit trop de requêtes,rate limit too many requests,429
+mots-de-la-meme-famille,1,reglage,fusion de tableaux,array concatenation,concat|spread_syntax
+mots-de-la-meme-famille,2,reserve,arrondissement nombre décimal,rounding decimals,round|tofixed|floor|ceil|fround|trunc|toprecision
+mots-de-la-meme-famille,3,reglage,mise en cache navigateur validité,cached responses freshness,caching|cache-control
+mots-de-la-meme-famille,4,reserve,redirections,redirecting,redirections|301|302|307|308|location
+mots-de-la-meme-famille,5,reglage,trie croissant tableau,sorting arrays,sort|tosorted
+mots-de-la-meme-famille,6,reserve,autoriser caméra,allowing camera,permissions-policy|camera|permissions_policy
+mots-de-la-meme-famille,7,reglage,politiques sécurité contenu,content security policies,csp|content-security-policy
+mots-de-la-meme-famille,8,reserve,filtrage éléments tableau,filtering array elements,filter
+mots-de-la-meme-famille,9,reglage,inverser ordre tableau,reversing array,reverse|toreversed
+mots-de-la-meme-famille,10,reserve,authentifier utilisateur,authenticating user,authentication|www-authenticate|authorization|401
+mots-de-la-meme-famille,11,reglage,transitions entre états,transitioning states,using_transitions|transition|using_css_transitions|using
+mots-de-la-meme-famille,12,reserve,vérifier validation formulaire,validating forms,form|constraint_validation|pattern|required|form_validation
+mots-de-la-meme-famille,13,reglage,téléverser fichiers,uploading files,file
+mots-de-la-meme-famille,14,reserve,chargement différé images,lazily loaded images,img|loading|lazy_loading
+mots-de-la-meme-famille,15,reglage,itérer sur les propriétés,iterating over properties,for...in|entries|keys|for...of|enumerability_and_ownership_of_properties
+mots-de-la-meme-famille,16,reserve,répétition d'une chaîne,repeated string,repeat
+mots-de-la-meme-famille,17,reglage,héritage de classes,inheriting classes,extends|classes|using_classes|super
+mots-de-la-meme-famille,18,reserve,remplacement texte chaîne,replacing text in string,replace|replaceall
+mots-de-la-meme-famille,19,reglage,animer une propriété,animated property,animation|using_animations|using_css_animations|using|@property|animatable_properties
+mots-de-la-meme-famille,20,reserve,compresser réponse,compressing responses,compression|content-encoding|accept-encoding|compression_dictionary_transport
+mots-de-la-meme-famille,21,reglage,grilles imbriquées,nesting grids,subgrid|basic_concepts_of_grid_layout|basic_concepts|grid_layout
+mots-de-la-meme-famille,22,reserve,arrondi des bords,rounding borders,border-radius
+mots-de-la-meme-famille,23,reglage,masquer débordement,hiding overflow,overflow|overflow-x|overflow-y
+mots-de-la-meme-famille,24,reserve,capturer une erreur,catching errors,try...catch|control_flow_and_error_handling|error
+mots-de-la-meme-famille,25,reglage,découpage d'une chaîne,splitting strings,split
+synonymes,1,reglage,lambda ou fléchée fonction,lambda or arrow function,arrow_functions
+synonymes,2,reserve,dictionnaire ou map clé valeur,dictionary or map key value,map|keyed_collections
+synonymes,3,reglage,menu ou select options,picker or select options,select|option
+synonymes,4,reserve,infobulle ou title attribut,tooltip or title attribute,title
+synonymes,5,reglage,police ou font téléchargée,typeface or font download,@font-face|font-family|web_fonts
+synonymes,6,reserve,hachage ou digest intégrité,hash or digest integrity,digest|repr-digest|content-digest|want-repr-digest|integrity|subresource_integrity
+synonymes,7,reglage,transparence ou opacité élément,transparency or opacity element,opacity
+synonymes,8,reserve,jeton ou bearer autorisation,token or bearer authorization,authorization|authentication|www-authenticate
+synonymes,9,reglage,espacement ou marge extérieure,spacing or margin outer,margin
+synonymes,10,reserve,exception ou erreur lever,raise or throw exception,throw
+synonymes,11,reglage,attendre ou await asynchrone,wait or await async,await|async_function
+synonymes,12,reserve,concaténer ou joindre éléments chaîne,glue or join elements string,join|concat
+synonymes,13,reglage,miniature ou aperçu lien préchargement,warmup or preload link,preload|link|rel
+synonymes,14,reserve,énumération ou itérateur générateur,enumerator or iterator generator,iterators_and_generators|generator|iterator|function*
+synonymes,15,reglage,collant ou sticky position,pinned or sticky position,position
+synonymes,16,reserve,gras ou graisse police,boldness or weight font,font-weight
+synonymes,17,reglage,majuscules ou capitales texte,uppercase or capitalize text,text-transform|touppercase|font-variant-caps
+synonymes,18,reserve,retour ligne ou césure mots,wrapping or hyphenation words,hyphens|overflow-wrap|word-break|wrapping_and_breaking_text|text-wrap
+synonymes,19,reglage,langue ou locale préférée,tongue or language preferred,accept-language
+synonymes,20,reserve,expiration ou durée cache,lifetime or max-age cache,cache-control|caching|expires|age

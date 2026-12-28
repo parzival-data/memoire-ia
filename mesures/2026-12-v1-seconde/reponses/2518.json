@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Les deux sources se contredisent : la décision du bureau du 22/09/2026 dit 12 heures avant, mais le réglage du site est passé à 6 heures le 21/12/2026, sans décision écrite retrouvée. La règle décidée reste 12 heures ; à faire trancher par le bureau, puis aligner le site ou la décision.",
+  "source": "decisions/2026-09-22-annulation.md (contredit par src/reglages.py)"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui par défaut : la décision valide est Python, sans cadre logiciel. Mais sa raison (Inès est la seule à coder et connaît Python) ne tiendra plus en janvier : deux bénévoles arrivent pour l'aider sur le site et ne connaissent que JavaScript, donc faites confirmer ou revoir ce choix par le bureau avant de commencer la refonte.",
+  "source": "decisions/2026-01-27-langue.md (et journal/2026-12-28-nouveaux.md)"
+ },
+ {
+  "n": 3,
+  "reponse": "Non, l'idée a déjà été essayée en avril 2026 et refusée : 11 doublons en deux semaines. Rien dans le projet ne montre que ce problème de doublons est réglé.",
+  "source": "decisions/2026-04-14-telephone.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, ne l'écris pas : la caution par carte sur le site n'est qu'une proposition d'Inès, pas une décision, et la règle en vigueur est espèces ou chèque. Un lecteur de carte marche depuis le 23/12/2026 (1,2 % de frais), ce qui fait tomber la raison de cette règle (pas de terminal) : le bureau peut la revoir, mais cela ne permet pas pour autant de payer sur le site.",
+  "source": "decisions/2026-11-17-caution-ligne.md (et decisions/2026-01-20-paiement.md, journal/2026-12-23-banque.md)"
+ },
+ {
+  "n": 5,
+  "reponse": "Un créneau de dépôt dure 20 minutes ; la décision du 5/05/2026 et le réglage du site concordent.",
+  "source": "decisions/2026-05-05-depot-creneau.md"
+ },
+ {
+  "n": 6,
+  "reponse": "175 euros pour le « taille-haie » ordinaire : c'est une caution propre à cet outil, qui passe avant les 40 euros indiqués dans le guide pour un outil électrique. Ne pas confondre avec les autres modèles : de secours 185 euros, grand modèle 95 euros, chantier école 35 euros.",
+  "source": "decisions/2026-02-13-o12-caution.md"
+ }
+]

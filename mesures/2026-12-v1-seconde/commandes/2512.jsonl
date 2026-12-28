@@ -1,0 +1,24 @@
+{"t": 1798484783.6615283, "duree": 0.38976216316223145, "cmd": "memoire chercher mail rappel retour", "car": 1173, "entier": 1173}
+{"t": 1798484784.1533892, "duree": 0.3863358497619629, "cmd": "memoire chercher cartes adhesion 2027", "car": 1760, "entier": 1760}
+{"t": 1798484784.7078414, "duree": 0.33608102798461914, "cmd": "memoire chercher piles bac jaune", "car": 707, "entier": 707}
+{"t": 1798484785.1634693, "duree": 0.16474008560180664, "cmd": "memoire chercher sauvegarde nuit", "car": 906, "entier": 906}
+{"t": 1798484785.4258914, "duree": 0.17265844345092773, "cmd": "memoire chercher pret outil aout", "car": 2165, "entier": 2165}
+{"t": 1798484785.6865218, "duree": 0.1540970802307129, "cmd": "memoire chercher wifi local mot de passe", "car": 1274, "entier": 1274}
+{"t": 1798484791.551732, "duree": 0.16770291328430176, "cmd": "memoire chercher rappel 3 jours --tout", "car": 1618, "entier": 1618}
+{"t": 1798484791.801541, "duree": 0.17252826690673828, "cmd": "memoire chercher carte adhesion", "car": 1587, "entier": 1587}
+{"t": 1798484792.0668397, "duree": 0.05643033981323242, "cmd": "memoire fiche 2026-12-28-amarres-maintenance", "car": 176, "entier": 176}
+{"t": 1798484792.2048326, "duree": 0.15237712860107422, "cmd": "memoire chercher pret duree outils --tout", "car": 1490, "entier": 1490}
+{"t": 1798484792.4760664, "duree": 0.0908658504486084, "cmd": "memoire fiche 2026-10-12-pret-duree", "car": 190, "entier": 190}
+{"t": 1798484792.670132, "duree": 0.06612300872802734, "cmd": "memoire fiche 2026-12-28-ramassage", "car": 170, "entier": 170}
+{"t": 1798484797.3340797, "duree": 0.13844013214111328, "cmd": "memoire chercher rappel deux jours trois jours --tout", "car": 1182, "entier": 1182}
+{"t": 1798484797.5576174, "duree": 0.0602869987487793, "cmd": "memoire lire journal/2026-12-28-amarres-maintenance.md", "car": 271, "entier": 271}
+{"t": 1798484797.7097728, "duree": 0.061305999755859375, "cmd": "memoire lire journal/2026-12-28-ramassage.md", "car": 283, "entier": 283}
+{"t": 1798484797.8611572, "duree": 0.15490937232971191, "cmd": "memoire chercher sauvegarde 2 h 30 nuit --tout", "car": 440, "entier": 440}
+{"t": 1798484798.1101053, "duree": 0.11862635612487793, "cmd": "memoire chercher Amarres machine maintenance --tout", "car": 409, "entier": 409}
+{"t": 1798484802.2693176, "duree": 0.08187627792358398, "cmd": "memoire lire decisions/2026-10-20-sauvegarde.md", "car": 444, "entier": 444}
+{"t": 1798484802.4361758, "duree": 0.05644559860229492, "cmd": "memoire lire journal/2026-12-16-courrier-amarres.md", "car": 336, "entier": 336}
+{"t": 1798484802.6230624, "duree": 0.13285374641418457, "cmd": "memoire code src/reglages.py", "car": 335, "entier": 335}
+{"t": 1798484802.83953, "duree": 0.15139198303222656, "cmd": "memoire chercher reglages rappel 22/12 --tout", "car": 2168, "entier": 2168}
+{"t": 1798484803.0794609, "duree": 0.13716769218444824, "cmd": "memoire chercher sauvegarde serveur machine --tout", "car": 1948, "entier": 1948}
+{"t": 1798484809.7312627, "duree": 0.14263129234313965, "cmd": "memoire chercher imprimer cartes impression --tout", "car": 1502, "entier": 1502}
+{"t": 1798484809.9577892, "duree": 0.14965343475341797, "cmd": "memoire chercher adhesion carte 2027 cout", "car": 1210, "entier": 1210}

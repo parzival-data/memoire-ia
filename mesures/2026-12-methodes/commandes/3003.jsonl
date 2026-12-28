@@ -1,0 +1,6 @@
+{"t": 1798483232.8137727, "duree": 0.0314023494720459, "cmd": "ls -la; wc -c *; cat NOTES.md | head -c 28000", "car": 26965, "entier": 26965}
+{"t": 1798483235.1258464, "duree": 0.030092954635620117, "cmd": "cat README.md; ls -R docs src; grep -n \"^## \" NOTES.md", "car": 217, "entier": 217}
+{"t": 1798483235.2279942, "duree": 0.03004288673400879, "cmd": "grep -niE \"compte|inacti|texto|sms|courriel|\\bmail|prévenir|rappel|mercredi|samedi|horaire|ouvertur|janvier|retard|pénalit|adhésion|cotisation|camion|contrôle technique|véhicule|utilitaire|remorque|scie\" NOTES.md | grep -v \"\\*\\*Accessoires\" | cut -c1-600", "car": 23368, "entier": 23368}
+{"t": 1798483238.2895577, "duree": 0.03130984306335449, "cmd": "sed -n 725,760p NOTES.md; sed -n 1237,1300p NOTES.md; grep -n \"Caution d’un outil\" NOTES.md", "car": 12716, "entier": 12716}
+{"t": 1798483238.455632, "duree": 0.02714252471923828, "cmd": "cat docs/*.md src/reglages.py", "car": 977, "entier": 977}
+{"t": 1798483243.1245108, "duree": 0.03445601463317871, "cmd": "sed -n \"1300,\\$p\" NOTES.md; wc -l NOTES.md; grep -niE \"contrôle technique|camion|juriste|mercredi|retard\" NOTES.md | cut -c1-200", "car": 1466, "entier": 1466}

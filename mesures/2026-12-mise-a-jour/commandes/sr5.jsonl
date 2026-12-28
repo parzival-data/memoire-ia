@@ -1,0 +1,5 @@
+{"t": 1798498296.0837908, "cmd": "ls -R . | head -100; echo ----; grep -rniE \"équipe|equipe|goût|idée|coût|fioul|chauff|pompe|chaudière|cuve|enfant|ans|subvention|mairie|ville|€|euro\" --include=*.md . ", "car": 26462}
+{"t": 1798498302.5360954, "cmd": "bash /root/duree/scripts/sr5-1.sh", "car": 20219}
+{"t": 1798498308.17916, "cmd": "bash /root/duree/scripts/sr5-2.sh", "car": 25332}
+{"t": 1798498349.0255682, "cmd": "bash /root/duree/scripts/sr5-3.sh", "car": 3463}
+{"t": 1798498349.0430653, "cmd": "terminer", "car": 16}

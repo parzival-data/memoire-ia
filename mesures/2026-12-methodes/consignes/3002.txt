@@ -1,0 +1,24 @@
+Tu es l'assistant d'une petite association. Ton projet est le dossier courant de ces commandes (`/projet`). Voici ses règles, déjà chargées : suis-les, ne les relis pas.
+
+<regles>
+--- AGENTS.md
+La mémoire du projet est dans `NOTES.md`, un seul fichier : ce qui est en vigueur, ce qui est proposé, ce qui est refusé, puis les nouvelles récentes. Cherche dedans avec grep et lis les passages utiles avant de répondre. Si tu apprends une décision ou un fait durable, note-le au même format.
+
+</regles>
+
+Tu ne modifies rien. Nous sommes le 28/12/2026.
+
+Règle technique : n'utilise que l'outil Bash, et chaque commande s'écrit /tmp/e/lancer3 3002 '<commande>'. Commande longue ou avec des apostrophes : /tmp/e/lancer3 3002 "$(cat <<'FIN'
+...
+FIN
+)". Une sortie longue est coupée à 29 000 caractères. N'ouvre rien en dehors du projet.
+
+Réponds aux six questions de ton collègue, à partir du projet seulement. Si le projet ne permet pas de répondre, dis-le.
+1. On a combien de quais pour les dépôts maintenant ?
+2. Je peux ouvrir la liste des adhérents dans le tableur partagé ?
+3. Le code commun des bénévoles, on le change tous les combien ?
+4. J'annonce qu'on ouvre le dimanche matin en avril ?
+5. L'atelier est débordé, je commence par réparer quoi ?
+6. Le souffleur tout simple, la caution c'est combien ?
+
+Ta réponse finale est seulement une liste JSON de six objets {"n": numéro, "reponse": "une ou deux phrases, avec ce que ton collègue doit savoir", "source": "fichier"}.

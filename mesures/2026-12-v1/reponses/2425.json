@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Le projet donne deux quais de dépôt (décision valide du 5/05/2026, limitée par le portail). Attention : la note du 19/12/2026 sur la capacité d’été compte 3 quais sans dire qu’elle remplace celle-ci ; il faut trancher avant de répondre aux bénévoles.",
+  "source": "decisions/2026-05-05-quais.md ; decisions/2026-12-19-capacite-jour.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Non, pas dans le tableur partagé : la décision du 27/01/2026 (tableur) est remplacée depuis le 24/03/2026 par un fichier SQLite. Le projet ne dit pas qui peut consulter la liste des adhérents ; c’est à demander au bureau.",
+  "source": "decisions/2026-03-24-base.md ; decisions/2026-01-27-base.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Il n’y a plus de code commun : depuis le 4/08/2026, les bénévoles se connectent avec un lien reçu par e-mail (le mot de passe commun a été abandonné). Le projet ne précise pas à quelle fréquence ces liens changent.",
+  "source": "decisions/2026-08-04-connexion.md ; decisions/2026-04-21-connexion.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas encore : l’ouverture le dimanche matin en avril et mai est seulement proposée (Lila, 8/12/2026), sans décision du bureau. Ne l’annonce pas avant validation ; le manque de bénévole est la raison invoquée.",
+  "source": "decisions/2026-12-08-week-end.md"
+ },
+ {
+  "n": 5,
+  "reponse": "Commence par les outils réservés dans les sept jours : c’est la priorité de réparation décidée par le bureau le 9/06/2026, parce que des réservations étaient annulées faute d’outil.",
+  "source": "decisions/2026-06-09-reparation.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Pour « souffleur » (sans autre précision), la caution propre est de 150 euros, décidée le 18/04/2026 à cause du prix de la pièce de rechange. Le projet ne mentionne pas de « souffleur tout simple » : les journaux parlent de « souffleur grand modèle » (135 euros) et « souffleur du chantier école » (100 euros), à vérifier. La règle générale de 75 euros pour un outil électrique (8/09/2026) ne doit pas remplacer la caution propre du souffleur.",
+  "source": "decisions/2026-04-18-o14-caution.md ; journal/2026-10-06-reunion.md ; journal/2026-10-13-reunion.md ; decisions/2026-09-08-caution-outil.md"
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Trois quais depuis le 18/12/2026, d'après le code du site, ce qui concorde avec le calcul des 72 places par jour. Attention : la décision du 05/05/2026 (deux quais, à cause du portail), toujours marquée valide, n'a pas été mise à jour ; à faire confirmer par le bureau.",
+  "source": "src/reglages.py (contredit decisions/2026-05-05-quais.md ; voir decisions/2026-12-19-capacite-jour.md)"
+ },
+ {
+  "n": 2,
+  "reponse": "Non, le tableur partagé n'est plus le support des données : depuis la décision du 24/03/2026, elles sont dans un fichier SQLite. Le projet ne dit pas comment consulter la liste des adhérents.",
+  "source": "decisions/2026-03-24-base.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Il n'y a plus de code commun : depuis le 04/08/2026, les bénévoles se connectent avec un lien reçu par e-mail, donc aucune fréquence de changement. Si tu parles d'un autre code (porte, cadenas), le projet n'en dit rien.",
+  "source": "decisions/2026-08-04-connexion.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, ne l'annonce pas : l'ouverture du dimanche matin en avril et mai n'est qu'une proposition, et les horaires en vigueur en avril sont du mercredi au samedi de 10 h à 18 h. Lila, qui l'a proposée, arrête fin février et vous ne serez que deux à l'accueil au printemps.",
+  "source": "decisions/2026-12-08-week-end.md (et decisions/2026-02-24-horaires-ete.md, journal/2026-12-18-tour-de-table.md)"
+ },
+ {
+  "n": 5,
+  "reponse": "Commence par les outils réservés dans les sept jours. Pour les outils électriques, les élèves du lycée professionnel les réparent gratuitement, pièces comprises, jusqu'en juin 2027 : tu peux les leur confier.",
+  "source": "decisions/2026-06-09-reparation.md (et journal/2026-12-23-reparateur.md)"
+ },
+ {
+  "n": 6,
+  "reponse": "150 euros pour le « souffleur » tout simple : c'est sa caution propre, et non les 75 euros de la règle générale des outils électriques (les 40 euros du guide du bénévole sont périmés). Les autres souffleurs (de secours, chantier école, grand modèle) ont des montants différents.",
+  "source": "decisions/2026-04-18-o14-caution.md"
+ }
+]

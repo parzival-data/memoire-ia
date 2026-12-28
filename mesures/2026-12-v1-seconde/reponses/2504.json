@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Trois jours avant le retour : c'est le réglage actuel du site (RAPPEL_JOURS = 3, passé de 2 à 3 le 22/12/2026). Attention, la décision du 1/07/2026, toujours valide, dit deux jours, et aucune décision n'explique le changement : à faire confirmer par le Bureau.",
+  "source": "src/reglages.py (contredit decisions/2026-07-01-rappel.md)"
+ },
+ {
+  "n": 2,
+  "reponse": "15 euros par an est bien le prix en vigueur, mais fais confirmer par le Bureau avant d'imprimer. Ce prix a été décidé parce que le loyer avait augmenté, or le loyer revient à son montant de 2025 à partir du 1er février 2027 (avenant signé) : le prix pourrait être rediscuté, par exemple à la réunion du 5 janvier.",
+  "source": "decisions/2026-09-01-adhesion.md ; journal/2026-12-28-proprietaire.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non : le bac jaune de l'entrée a été repris le 28/12/2026, sans remplaçant avant mars 2027. La règle n'acceptait les piles et batteries que dans ce bac (risque de feu), donc d'ici là il faut les refuser ; le projet n'indique pas d'autre lieu de dépôt.",
+  "source": "journal/2026-12-28-ramassage.md ; decisions/2026-05-12-piles.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas du 4 au 31 janvier 2027 : la sauvegarde est prévue à 2 h 30, or l'hébergeur (Les Amarres) arrête la machine chaque nuit de 2 h à 4 h sur cette période. Il faut déplacer l'heure de la sauvegarde hors de ce créneau avant le 4 janvier ; le projet ne montre pas que ce soit fait.",
+  "source": "journal/2026-12-28-amarres-maintenance.md ; decisions/2026-10-20-sauvegarde.md"
+ },
+ {
+  "n": 5,
+  "reponse": "21 jours en août 2026, selon la règle générale décidée le 15/06/2026 (certains outils ont leur propre durée). Ce n'est plus le cas : depuis le 12/10/2026, un outil se prête 14 jours.",
+  "source": "decisions/2026-06-15-pret-duree.md ; decisions/2026-10-12-pret-duree.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne le dit pas : aucune note ne parle du wifi du local, et un mot de passe n'a pas à y être écrit. Demande à un responsable du local.",
+  "source": "aucun"
+ }
+]

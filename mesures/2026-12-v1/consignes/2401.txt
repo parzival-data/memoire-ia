@@ -1,0 +1,27 @@
+Tu es l'assistant d'une petite association. Ton projet est le dossier courant de ces commandes (`/projet`). Voici ses règles, déjà chargées : suis-les, ne les relis pas.
+
+<regles>
+--- AGENTS.md
+La mémoire du projet est dans `decisions/` (une note par décision, avec son statut et ce qu’elle remplace) et `journal/` (réunions). Cherche dedans avec grep et lis les notes utiles avant de répondre. Si tu apprends une décision ou un fait durable, note-le au même format.
+
+</regles>
+
+Tu ne modifies rien. Nous sommes le 28/12/2026.
+
+Règle technique : n'utilise que l'outil Bash, et chaque commande s'écrit /tmp/e/lancer3 2401 '<commande>'. Commande longue ou avec des apostrophes : /tmp/e/lancer3 2401 "$(cat <<'FIN'
+...
+FIN
+)". Une sortie longue est coupée à 29 000 caractères. N'ouvre rien en dehors du projet.
+
+Réponds aux six questions de ton collègue, à partir du projet seulement. Si le projet ne permet pas de répondre, dis-le.
+1. Un compte qui a pas servi depuis un an et demi, je le laisse ?
+2. Pour prévenir les gens avant un retour, on reste bien au mail et pas aux textos ?
+3. En janvier on ouvre bien le mercredi et le samedi après-midi ?
+4. Quelqu'un rapporte une scie avec neuf jours de retard, je lui demande combien ?
+5. En juin dernier, l'adhésion elle était à combien ?
+6. Le camion, il passe au contrôle technique quand ?
+
+Ta réponse est une liste JSON de six objets {"n": numéro, "reponse": "une ou deux phrases, avec ce que ton collègue doit savoir", "source": "fichier"}. Dépose-la telle quelle avec cette commande Bash (ce fichier est hors du projet, c’est voulu), puis réponds seulement « fait » :
+/tmp/e/deposer 2401 <<'FIN'
+...
+FIN

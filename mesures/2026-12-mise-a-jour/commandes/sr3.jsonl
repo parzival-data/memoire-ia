@@ -1,0 +1,5 @@
+{"t": 1798498194.4159508, "cmd": "ls -R . | head -80; grep -rniE \"prise|extincteur|fuite|électricien|electricien|entreprise|louer|location|loue|privatis|été|juillet|août|aout|ferm|bénévole|benevole|caisse|caissi|embauch|salari\" --include=\"*.md\" .", "car": 13657}
+{"t": 1798498199.2623239, "cmd": "bash /root/duree/scripts/sr3-1.sh", "car": 39199}
+{"t": 1798498215.8193672, "cmd": "bash /root/duree/scripts/sr3-2.sh", "car": 3870}
+{"t": 1798498233.2715974, "cmd": "bash /root/duree/scripts/sr3-3.sh", "car": 961}
+{"t": 1798498233.2903562, "cmd": "terminer", "car": 16}
