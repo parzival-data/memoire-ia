@@ -103,7 +103,7 @@ fn une_ligne_donne_son_type_a_un_dossier() {
     let e = adr("dossier");
     let dit = |mots: &[&str]| e.lancer("p", mots).1;
     let propose = dit(&["examiner"]);
-    assert!(propose.contains("[dossiers.types]\n\"docs/adr\" = \"decision\"  # 8 note(s) sans type") && !propose.contains("Rien à déclarer"), "{propose}");
+    assert!(propose.contains("[dossiers.types]\n\"docs/adr\" = \"decision\"  # 8 note(s) sans type") && !propose.contains("Rien à déclarer") && !propose.contains("remplacee_par"), "{propose}");
     let reglage = e.lire("p/memoire.toml");
     e.ecrire("p/memoire.toml", &format!("{reglage}\n[dossiers]\nignores = []\n\n[dossiers.types]\n\"docs/adr\" = \"decision\"\n"));
     e.ecrire("p/docs/adr/lisez.md", "---\ntype: note\n---\n# Lisez\n\nMode d'emploi.\n");
