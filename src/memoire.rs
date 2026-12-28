@@ -482,6 +482,9 @@ impl Frequences {
     }
 }
 
+/// Combien de notes du journal une recherche montre, quand elles sont plus récentes que la réponse.
+const JOURNAUX_MONTRES: usize = 3;
+
 pub struct Trouvaille {
     pub note: usize,
     /// Sa place : d'abord le rang (la note qui définit le mot demandé, ou dont le titre a tous les mots), puis le score.
@@ -510,8 +513,10 @@ pub struct Reponse {
     /// Notes remplacées, donc non montrées, dont le titre contient toute la demande.
     pub remplacees: Vec<usize>,
     pub resultats: Vec<Trouvaille>,
-    /// Des notes de journal non montrées, plus récentes que la première trouvée, qui parlent de la même chose.
-    pub plus_recentes: Vec<usize>,
+    /// Des notes de journal non montrées, plus récentes que la réponse, qui parlent de la même chose.
+    pub plus_recentes: Vec<Trouvaille>,
+    /// Combien d'autres notes de ce journal, elles aussi plus récentes, emploient un mot demandé.
+    pub autres_recentes: usize,
     /// Vrai si aucune note montrée ne réunit l'essentiel de la demande.
     pub faible: bool,
     /// Dans ce cas, les sujets du projet, pour reformuler avec ses mots.
@@ -1367,36 +1372,58 @@ impl Memoire {
             }
         }
         let entendues = self.entendues(demande, &resultats);
-        let plus_recentes = resultats.first().filter(|_| !faible).map_or(vec![], |x| self.journal_plus_recent(&self.notes[x.note], &voulus, &montrees));
-        Ok(Reponse { total: scores.len(), absents, entendues, ecartes, ou_ecartes, dehors, autre_type, remplacees, resultats, plus_recentes, faible, sujets, manque, mieux })
+        // La première trouvée, et la première décision ou règle : c'est elle qu'une IA applique.
+        let engagee = resultats.iter().map(|x| &self.notes[x.note]).find(|n| crate::propager::engage(self, n));
+        let reponses: Vec<&Note> = resultats.first().map(|x| &self.notes[x.note]).into_iter().chain(engagee).collect();
+        let (plus_recentes, autres_recentes) = self.journal_plus_recent(&reponses, &voulus, &montrees);
+        Ok(Reponse { total: scores.len(), absents, entendues, ecartes, ou_ecartes, dehors, autre_type, remplacees, resultats, plus_recentes, autres_recentes, faible, sujets, manque, mieux })
     }
 
-    /// Un compte rendu récent peut contredire la raison d'une décision. La recherche ne montre pas le journal : elle dit au moins qu'il en parle.
-    fn journal_plus_recent(&self, n: &Note, voulus: &[String], montrees: &HashSet<&str>) -> Vec<usize> {
-        let Some(date) = n.maj() else { return vec![] };
-        let recentes: Vec<usize> = (0..self.notes.len()).filter(|i| {
-            let x = &self.notes[*i];
-            self.est_journal(x) && !montrees.contains(x.chemin.as_str()) && x.maj().is_some_and(|d| d > date)
-        }).collect();
-        if recentes.is_empty() {
-            return vec![];
+    /// Un compte rendu récent peut contredire une réponse. La recherche ne montre pas le journal, mais elle ne le tait jamais :
+    /// les plus proches de la demande et des notes trouvées, et combien d'autres emploient un mot demandé.
+    /// Aucun seuil : un mot rare rapproche plus qu'un mot courant, mais un mot courant suffit.
+    fn journal_plus_recent(&self, trouvees: &[&Note], voulus: &[String], montrees: &HashSet<&str>) -> (Vec<Trouvaille>, usize) {
+        let date = |x: &Note| x.maj().or_else(|| date_en_tete(&x.id).map(|d| d.0));
+        // La réponse la plus ancienne compte : c'est elle que le journal a le plus de chances de démentir. Sans date, tout peut être plus récent.
+        let depuis = trouvees.iter().map(|n| date(n)).min().flatten();
+        let recentes: Vec<&Note> = self.notes.iter()
+            .filter(|x| self.est_journal(x) && !x.est_objet() && !montrees.contains(x.chemin.as_str()) && date(x).is_none_or(|d| depuis.is_none_or(|a| d >= a))).collect();
+        if recentes.is_empty() || trouvees.is_empty() {
+            return (vec![], 0);
         }
-        let mots: Vec<String> = voulus.iter().cloned().chain(termes(n.cherchable()))
-            .filter(|t| t.chars().count() > 3 && !t.starts_with('~') && !t.chars().any(|c| c.is_ascii_digit())).collect::<BTreeSet<_>>().into_iter().collect();
+        // « surveiller » dans la raison, « surveille » dans le compte rendu : le début du mot suffit, puisqu'on classe sans rien écarter.
+        let cle = |t: &str| t.chars().take(7).collect::<String>();
+        let cles = |l: Vec<String>| -> BTreeSet<String> {
+            l.iter().filter(|t| t.chars().count() > 2 && !t.starts_with('~') && !t.chars().any(|c| c.is_ascii_digit())).map(|t| cle(t)).collect()
+        };
+        let corps = |n: &Note| termes(&n.cherchable().split('\n').skip(n.corps).collect::<Vec<_>>().join("\n"));
+        let mots = |n: &Note| cles([n.tete(), n.milieu(), corps(n)].concat());
+        let demandes = cles(voulus.to_vec());
+        let cherches: BTreeSet<String> = trouvees.iter().flat_map(|n| mots(n)).chain(demandes.iter().cloned()).collect();
         let entieres: Vec<&Note> = self.notes.iter().filter(|x| !x.est_objet()).collect();
-        let comptes: Vec<Vec<usize>> = en_parallele(&entieres, |x| compter(&sans_accents(x.cherchable()), &mots));
-        // Un mot que beaucoup de notes emploient ne rapproche pas ces deux-là.
-        let dans: Vec<usize> = (0..mots.len()).map(|k| comptes.iter().zip(&entieres).filter(|(c, x)| c[k] > 0 && !self.est_journal(x)).count()).collect();
-        let rare = (entieres.len() / 50).max(2);
-        let mut l: Vec<(usize, Option<NaiveDate>, usize)> = recentes.into_iter().filter_map(|i| {
-            let c = &comptes[entieres.iter().position(|x| std::ptr::eq(*x, &self.notes[i]))?];
-            let communs: Vec<usize> = (0..mots.len()).filter(|k| c[*k] > 0 && dans[*k] <= rare).collect();
-            let tete = [self.notes[i].tete(), self.notes[i].milieu()].concat();
-            let sur = communs.len() > 2 || communs.iter().any(|k| voulus.contains(&mots[*k]) || tete.contains(&mots[*k]));
-            sur.then_some((communs.len(), self.notes[i].maj(), i))
+        let communs: HashMap<&str, Vec<String>> = entieres.iter().map(|x| x.chemin.as_str())
+            .zip(en_parallele(&entieres, |x| mots(x).intersection(&cherches).cloned().collect())).collect();
+        // Au carré : un mot que presque personne d'autre n'emploie, comme « mildiou », vaut plus que trois mots de tous les jours.
+        let poids: HashMap<&str, f64> = cherches.iter().map(|m| {
+            let dans = communs.values().filter(|c| c.contains(m)).count() as f64;
+            let rarete = (1.0 + (entieres.len() as f64 - dans + 0.5) / (dans + 0.5)).ln().powi(2);
+            (m.as_str(), if demandes.contains(m) { 2.0 * rarete } else { rarete })
         }).collect();
-        l.sort_by(|a, b| (b.0, b.1).cmp(&(a.0, a.1)).then(a.2.cmp(&b.2)));
-        l.into_iter().take(2).map(|x| x.2).collect()
+        let moyenne = recentes.iter().map(|x| x.taille).sum::<usize>() as f64 / recentes.len() as f64;
+        let mut l: Vec<(f64, &Note)> = recentes.into_iter().map(|x| {
+            let tete = cles([x.tete(), x.milieu()].concat());
+            // Un long compte rendu parle un peu de tout : ses mots comptent moins, sauf ceux de son titre et de son résumé.
+            let long = 0.5 + 0.5 * x.taille as f64 / moyenne.max(1.0);
+            (communs[x.chemin.as_str()].iter().map(|m| poids[m.as_str()] * if tete.contains(m) { 2.0 } else { 1.0 / long }).sum::<f64>(), x)
+        }).filter(|x| x.0 > 0.0).collect();
+        l.sort_by(|a, b| b.0.total_cmp(&a.0).then(date(b.1).cmp(&date(a.1))).then_with(|| a.1.chemin.cmp(&b.1.chemin)));
+        let suite = l.split_off(l.len().min(JOURNAUX_MONTRES));
+        let autres = suite.iter().filter(|x| communs[x.1.chemin.as_str()].iter().any(|m| demandes.contains(m))).count();
+        (l.into_iter().map(|(_, x)| {
+            let siens: Vec<String> = corps(x).into_iter().filter(|t| poids.contains_key(cle(t).as_str())).collect::<BTreeSet<_>>().into_iter().collect();
+            let forces: Vec<f64> = siens.iter().map(|t| poids[cle(t).as_str()]).collect();
+            self.meilleur_passage(x, &siens, &forces, &[], 160)
+        }).collect(), autres)
     }
 
     /// Les sujets et les thèmes du projet, ceux des notes les plus proches de la demande d'abord.

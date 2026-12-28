@@ -617,8 +617,16 @@ fn montrer_autour(mem: &Memoire, projet: Option<&str>, demande: &str, r: &Repons
         let statut = if ["", "valide", "actif"].contains(&n.statut()) { String::new() } else { format!(" [{}]", n.mot_statut()) };
         lignes.push(f!("« {dit} »{}{tete}{}{statut} : {}", "“{dit}”{}{tete}{}{statut}: {}", entendu(), n.id, presentation(n, 100)));
     }
-    for n in r.plus_recentes.iter().take(if projet.is_some() { 1 } else { 2 }).map(|i| &mem.notes[*i]) {
-        lignes.push(f!("⚠ Plus récent, dans le journal : {tete}{} ({}) : {}. Lis-le : il peut contredire ce qui suit.", "⚠ More recent, in the journal: {tete}{} ({}): {}. Read it: it may contradict what follows.", n.id, ou_rien(n.maj(), "?"), presentation(n, 100).trim_end_matches('.')));
+    let montres = r.plus_recentes.len().min(if projet.is_some() { 1 } else { usize::MAX });
+    if montres > 0 {
+        let autres = r.autres_recentes + r.plus_recentes.len() - montres;
+        let reste = if autres > 0 { f!(" ({autres} autres : --tout)", " ({autres} others: --all)") } else { String::new() };
+        lignes.push(f!("Journal plus récent que la réponse, à lire s'il touche ta question, car il peut la contredire{reste} :", "Journal more recent than the answer, to read if it touches your question, because it may contradict it{reste}:"));
+        for x in &r.plus_recentes[..montres] {
+            let n = &mem.notes[x.note];
+            let dit = if x.extrait.is_empty() { presentation(n, 160) } else { x.extrait.clone() };
+            lignes.push(f!("- {tete}{}:{} ({}) : {dit}", "- {tete}{}:{} ({}): {dit}", n.id, x.ligne, ou_rien(n.maj(), t!("sans date", "no date"))));
+        }
     }
     let mut remplacees = vec![];
     for n in r.remplacees.iter().map(|i| &mem.notes[*i]) {
@@ -710,7 +718,7 @@ fn manque(r: &Reponse) -> Option<String> {
 fn paquet(mem: &Memoire, demande: &str, r: Reponse, remplacees: Vec<Value>, donnees: Vec<Value>) -> Value {
     let entendues: Vec<Value> = r.entendues.iter().map(|(dit, i)| json!({"dit": dit, "id": mem.notes[*i].id})).collect();
     let absents: serde_json::Map<String, Value> = r.absents.into_iter().map(|(k, v)| (k, json!(v))).collect();
-    json!({"demande": demande, "total": r.total, "absents": absents, "entendues": entendues, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "remplacees": remplacees, "plus_recentes": r.plus_recentes.iter().map(|i| &mem.notes[*i].id).collect::<Vec<_>>(), "resultats": donnees, "faible": r.faible, "sujets": r.sujets, "manque": r.manque, "mieux": r.mieux.map(|(f, m)| json!({"fichier": f, "mots": m}))})
+    json!({"demande": demande, "total": r.total, "absents": absents, "entendues": entendues, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "remplacees": remplacees, "plus_recentes": r.plus_recentes.iter().map(|x| &mem.notes[x.note].id).collect::<Vec<_>>(), "autres_recentes": r.autres_recentes, "resultats": donnees, "faible": r.faible, "sujets": r.sujets, "manque": r.manque, "mieux": r.mieux.map(|(f, m)| json!({"fichier": f, "mots": m}))})
 }
 
 /// Le résumé, précédé du titre s'il n'a pas été écrit : une première phrase ne suffit pas à reconnaître la note.
@@ -1807,7 +1815,10 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
         .filter(|n| propager::engage(&mem, n) && avant.amont(n).is_none_or(|a| (&a.titre, &a.resume) != (&n.titre, &n.resume))).take(5).collect();
     dire_documents(&mem, &nouvelles, &mut suivi, false, |l| raisons.push(l));
     raisons.extend(dire_appuis(&mem, &modifiees, &mut suivi));
-    let creees: Vec<&Note> = modifiees.iter().copied().filter(|n| avant.note(&n.chemin).is_none()).collect();
+    let mut creees: Vec<&Note> = modifiees.iter().copied().filter(|n| avant.note(&n.chemin).is_none()).collect();
+    if creees.len() > IMPORT {
+        creees.clear(); // un projet qu'on importe, pas des notes qu'on vient d'écrire
+    }
     raisons.extend(dire_conclusions(&mem, &creees, &mut suivi));
     raisons.extend(dire_reduites(&avant, &modifiees, &mut suivi));
     raisons.extend(dire_validees(&validees));
@@ -1938,6 +1949,9 @@ fn dire_erreurs(erreurs: &[String], ou: &str) -> Option<String> {
 
 /// « Possible grâce à [[x]] » sans `depend_de` : le changement de x passerait inaperçu.
 /// Une note nouvelle peut changer une conclusion qui ne la connaît pas.
+/// Au-delà, les notes créées d'un coup viennent d'ailleurs : comparer chacune à toutes les autres prendrait des minutes.
+const IMPORT: usize = 30;
+
 fn dire_conclusions(mem: &Memoire, nouvelles: &[&Note], suivi: &mut Suivi) -> Option<String> {
     let mut l = vec![];
     for n in nouvelles.iter().filter(|n| suivi.premiere_fois(&format!("conclusions:{}", n.chemin))) {
