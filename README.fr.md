@@ -17,7 +17,8 @@
   <a href="docs/guide.md">Guide</a> ·
   <a href="docs/relier-des-projets.md">Relier des projets</a> ·
   <a href="exemple-projets/arbre-mere/index/accueil.md">Exemple</a> ·
-  <a href="https://github.com/parzival-data/memoire-ia/releases">Versions</a>
+  <a href="https://github.com/parzival-data/memoire-ia/releases">Versions</a> ·
+  <a href="CONTRIBUTING.fr.md">Contribuer</a>
 </p>
 
 <p align="center">
@@ -175,6 +176,8 @@ La [liste complète des limites](docs/guide.md#limites-connues) est dans le guid
 ## Licence
 
 [AGPL 3](LICENSE) : tu peux utiliser, modifier et même vendre l'outil. Si tu distribues une version modifiée ou un programme qui l'intègre, ou si tu proposes ta version modifiée en service en ligne, tu dois en partager le code source sous la même licence, avec la mention de l'auteur ([NOTICE](NOTICE)). Il te faut une autre licence ? [Écris-moi](https://github.com/parzival-data/memoire-ia/issues).
+
+**Cela ne changera pas.** Tout le monde peut utiliser l'outil gratuitement selon cette licence, sans avoir à contribuer. Je m'engage à garder l'outil public sous AGPL 3, versions futures comprises. Si j'accorde une autre licence à quelqu'un, elle s'ajoute à l'AGPL, sans la remplacer ni rien retirer à personne.
 
 **Tes projets restent à toi.** La licence ne porte que sur l'outil. Les fichiers qu'il dépose ou écrit dans ton projet, dont ceux de `modele/` et `arbre-mere/`, sont sous [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.fr), sans aucune condition.
 

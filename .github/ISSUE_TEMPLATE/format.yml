@@ -1,0 +1,27 @@
+name: Notes read badly · Des notes mal lues
+description: Your project writes its notes or decisions in a way the tool does not understand · Ton projet écrit ses notes ou ses décisions d'une façon que l'outil ne comprend pas
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        No Rust needed. Your example can become a test. Rewrite it with invented content: this message is public.
+        Pas besoin de Rust. Ton exemple peut devenir un test. Réécris-le avec un contenu inventé : ce message est public.
+  - type: textarea
+    id: example
+    attributes:
+      label: A note in your format · Une note dans ton format
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: meaning
+    attributes:
+      label: What the tool should understand · Ce que l'outil devrait comprendre
+      description: For example, "this decision replaces that one" · Par exemple, « cette décision remplace celle-là »
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What `memoire examiner` answers · Ce que répond `memoire examiner`

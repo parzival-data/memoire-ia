@@ -1,0 +1,36 @@
+name: Bug · Un bug
+description: The tool does something wrong · L'outil se trompe ou se bloque
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This message is public: no name, path, note or code from a real project. For a security problem, use [SECURITY.md](https://github.com/parzival-data/memoire-ia/blob/main/SECURITY.md).
+        Ce message est public : ni nom, ni chemin, ni note, ni code d'un vrai projet.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Command and smallest example · Commande et plus petit exemple
+      description: The command, and an invented note that shows the problem · La commande, et une note inventée qui montre le problème
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What you got, what you expected · Ce que tu obtiens, ce que tu attendais
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "`memoire --version`"
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System · Système
+      options: [Windows, Mac, Linux]
+    validations:
+      required: true
