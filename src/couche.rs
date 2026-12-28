@@ -19,6 +19,8 @@ pub struct Projet {
     pub chemin: Option<PathBuf>,
     /// Les réglages tenus par cette couche, pour un projet qui n'a pas de `memoire.toml`.
     pub reglages: Option<PathBuf>,
+    /// La couche intermédiaire qui le relie, ou rien s'il est relié d'ici.
+    pub dans: String,
     acces: Vec<String>,
     ouvert: OnceLock<Resultat<Option<Memoire>>>,
 }
@@ -31,6 +33,7 @@ impl Projet {
             nom: texte("nom"),
             resume: texte("resume"),
             depot: texte("depot"),
+            dans: String::new(),
             themes: textes(t.get("themes")),
             mots: textes(t.get("mots")),
             chemin: (!chemin.is_empty()).then(|| absolu(&base.join(chemin))),
@@ -155,7 +158,7 @@ pub fn relies(racine: &Path, config: &Config) -> Resultat<Vec<Projet>> {
             vus.insert(c.clone());
             if c.is_dir() {
                 // Un projet illisible ne doit pas bloquer les autres : verifier_couche le signale.
-                file.extend(p.config(c).map(|x| x.projets(c)).unwrap_or_default());
+                file.extend(p.config(c).map(|x| x.projets(c)).unwrap_or_default().into_iter().map(|x| Projet { dans: p.nom.clone(), ..x }));
             }
         }
         sortie.push(p);
@@ -329,7 +332,7 @@ pub fn trouver_theme(mem: &Memoire, noeuds: &Noeuds, demande: &str) -> Resultat<
 pub fn projets_du_theme<'a>(mem: &'a Memoire, theme: &str) -> Resultat<Vec<&'a Projet>> {
     let projets = mem.projets()?;
     if projets.is_empty() {
-        return Err(t!("Aucun projet relié : cette commande s'utilise depuis l'arbre mère.", "No linked project: this command is used from the parent tree.").into());
+        return Err(f!("Le projet « {} » n'en relie aucun autre. Lance cette commande dans l'arbre mère, sans --projet.", "The project “{}” links no other. Run this command in the parent tree, without --project.", mem.config.nom));
     }
     if theme.is_empty() {
         return Ok(projets.iter().collect());
@@ -361,7 +364,10 @@ pub fn aiguiller<'a>(mem: &'a Memoire, demande: &str) -> Resultat<(Vec<(usize, &
     let mut trouves: Vec<(usize, &Projet)> = vec![];
     for p in &projets {
         let etiquettes = [voc.mots(&p.themes), p.mots.clone()].concat().join(" ");
-        let score = 10 * communs(&p.nom.replace('-', " ")) + 5 * communs(&etiquettes) + 2 * communs(&p.resume);
+        // Un mot courant pris dans un nom composé, comme « github » dans « atlas-github », ne nomme pas ce projet.
+        let (nom, dits) = (p.nom.replace('-', " "), communs(&p.nom.replace('-', " ")));
+        let entier = dits == termes(&nom).into_iter().collect::<BTreeSet<_>>().len();
+        let score = if entier { 10 } else { 4 } * dits + 5 * communs(&etiquettes) + 2 * communs(&p.resume);
         trouves.push((score, p));
     }
     trouves.retain(|x| x.0 > 0);

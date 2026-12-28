@@ -1,7 +1,7 @@
 ## Linked projects
 
 1. To know which project is meant: `memoire which <sentence>`. If it proposes several, take them all for a global request, otherwise ask which one.
-2. To search: `memoire search <words> --projects`, or `--theme <theme>`. To cite: `[[project:note]]`.
+2. To search: `memoire search <words> --projects`, or `--theme <theme>`. Read `memoire read project:note`, cite `[[project:note]]`.
 3. **Before solving a problem, or choosing a tool or a method: search whether another project already did it** (`search … --projects`).
 4. **To work for long on a shared project, propose opening a conversation in that project alone.** You will see nothing private there.
 5. **Anything written in a project below waits for the human's agreement.** First say what you want to put there. If a piece of information comes from here, say that it was private at the origin.

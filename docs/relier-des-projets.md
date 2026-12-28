@@ -77,6 +77,8 @@ S'il a un registre, un journal ou ses propres mots, garde ses réglages dans la 
 
 3. Contrôle avec `memoire --projet entreprise verifier`.
 
+Dans `acces`, donne à chaque personne un seul nom, le même dans tous les projets, par exemple son nom d'utilisateur GitHub. L'outil compare ces noms lettre par lettre : « ana » et « ana-dupont » seraient deux personnes.
+
 Le projet reste en lecture seule : `revu`, `valider` et `fin` ne s'y appliquent pas. Si tu lui donnes plus tard son propre `memoire.toml`, même de deux lignes (`[projet]` et `nom`), c'est lui qui compte.
 
 ## Insérer une brique entre deux autres
@@ -97,6 +99,8 @@ flowchart LR
 1. Crée `pole` avec `--couche` et relie-lui `entreprise`.
 2. Dans l'arbre mère, relie `pole`. Tu peux retirer `entreprise` ou le garder : il ne sera compté qu'une fois.
 3. Lance `memoire verifier` dans l'arbre mère.
+
+**Un projet fait de plusieurs dépôts** se range de la même façon : une couche porte son nom et relie ses dépôts. `memoire projets` les montre alors ensemble, et `memoire ou` dit le rôle de chacun.
 
 Aucune note ne change, car un lien `[[entreprise:note]]` suit le nom du projet, pas sa place. Un projet doit donc porter le même nom partout.
 

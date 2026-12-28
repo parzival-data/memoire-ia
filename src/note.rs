@@ -676,6 +676,11 @@ impl Note {
             debut -= 1;
         }
         if tableau {
+            // L'en-tête demandé, c'est le tableau entier, tant qu'il reste court.
+            let entier: Vec<&str> = lignes[debut..].iter().copied().take_while(|l| suit(l)).collect();
+            if i < debut + 2 && tokens(&entier.join("\n")) <= budget {
+                return Some(entier.join("\n"));
+            }
             let mut choisies = lignes[debut..(debut + 2).min(i)].to_vec();
             choisies.push(lignes[i]);
             return Some(choisies.join("\n"));

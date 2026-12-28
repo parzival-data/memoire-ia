@@ -842,7 +842,7 @@
         "ou mes finances",
         {
           "code": 0,
-          "sortie": "bourse → <RACINE>/bourse\nimmo → <RACINE>/immo\nPlusieurs projets possibles : prends-les tous si la demande est globale, sinon demande lequel.\n",
+          "sortie": "bourse → <RACINE>/bourse\n  Le projet bourse.\nimmo → <RACINE>/immo\n  Le projet immo.\nPlusieurs projets possibles : prends-les tous si la demande est globale, sinon demande lequel.\n",
           "erreur": ""
         }
       ],
@@ -860,7 +860,7 @@
         "ou combien de dépenses",
         {
           "code": 0,
-          "sortie": "bourse → <RACINE>/bourse\ndirection → <RACINE>/direction\nentreprise → <RACINE>/entreprise\nPlusieurs projets possibles : prends-les tous si la demande est globale, sinon demande lequel.\n",
+          "sortie": "bourse → <RACINE>/bourse\n  Le projet bourse.\ndirection → <RACINE>/direction\n  Le projet direction.\nentreprise (dans direction) → <RACINE>/entreprise\n  Le projet entreprise.\nPlusieurs projets possibles : prends-les tous si la demande est globale, sinon demande lequel.\n",
           "erreur": ""
         }
       ],
@@ -959,7 +959,7 @@
         "projets",
         {
           "code": 0,
-          "sortie": "6 projet(s)\ndirection [entreprise] Le projet direction.\n  <RACINE>/direction\ngraphisme [création] Le projet graphisme.\n  <RACINE>/graphisme\nbourse [finances] Le projet bourse.\n  <RACINE>/bourse · https://exemple.org/bourse.git\nimmo [finances] Le projet immo.\n  <RACINE>/immo\ncours [études] Cours de l'école.\n  <RACINE>/cours\nentreprise [entreprise] Le projet entreprise.\n  <RACINE>/entreprise\n",
+          "sortie": "6 projet(s)\ndirection [entreprise] Le projet direction.\n  <RACINE>/direction\nentreprise (dans direction) [entreprise] Le projet entreprise.\n  <RACINE>/entreprise\ngraphisme [création] Le projet graphisme.\n  <RACINE>/graphisme\nbourse [finances] Le projet bourse.\n  <RACINE>/bourse · https://exemple.org/bourse.git\nimmo [finances] Le projet immo.\n  <RACINE>/immo\ncours [études] Cours de l'école.\n  <RACINE>/cours\n",
           "erreur": ""
         }
       ],
@@ -968,7 +968,7 @@
         "projets --etat",
         {
           "code": 0,
-          "sortie": "6 projet(s)\ndirection [entreprise] Le projet direction.\n  <RACINE>/direction\n  | # État de direction\n  | \n  | Tout va bien.\ngraphisme [création] Le projet graphisme.\n  <RACINE>/graphisme\n  | # État de graphisme\n  | \n  | Tout va bien.\nbourse [finances] Le projet bourse.\n  <RACINE>/bourse · https://exemple.org/bourse.git\n  | # État de bourse\n  | \n  | Tout va bien.\nimmo [finances] Le projet immo.\n  <RACINE>/immo\n  | # État de immo\n  | \n  | Tout va bien.\ncours [études] Cours de l'école.\n  <RACINE>/cours\n  | # État de cours\n  | \n  | Tout va bien.\nentreprise [entreprise] Le projet entreprise.\n  <RACINE>/entreprise\n  | # État de entreprise\n  | \n  | Tout va bien.\n",
+          "sortie": "6 projet(s)\ndirection [entreprise] Le projet direction.\n  <RACINE>/direction\n  | # État de direction\n  | \n  | Tout va bien.\nentreprise (dans direction) [entreprise] Le projet entreprise.\n  <RACINE>/entreprise\n  | # État de entreprise\n  | \n  | Tout va bien.\ngraphisme [création] Le projet graphisme.\n  <RACINE>/graphisme\n  | # État de graphisme\n  | \n  | Tout va bien.\nbourse [finances] Le projet bourse.\n  <RACINE>/bourse · https://exemple.org/bourse.git\n  | # État de bourse\n  | \n  | Tout va bien.\nimmo [finances] Le projet immo.\n  <RACINE>/immo\n  | # État de immo\n  | \n  | Tout va bien.\ncours [études] Cours de l'école.\n  <RACINE>/cours\n  | # État de cours\n  | \n  | Tout va bien.\n",
           "erreur": ""
         }
       ],
@@ -977,7 +977,7 @@
         "projets --etat --json",
         {
           "code": 0,
-          "sortie": "[{\"nom\":\"direction\",\"resume\":\"Le projet direction.\",\"depot\":\"\",\"themes\":[\"entreprise\"],\"chemin\":\"<RACINE>/direction\",\"etat\":\"# État de direction\\n\\nTout va bien.\"},{\"nom\":\"graphisme\",\"resume\":\"Le projet graphisme.\",\"depot\":\"\",\"themes\":[\"création\"],\"chemin\":\"<RACINE>/graphisme\",\"etat\":\"# État de graphisme\\n\\nTout va bien.\"},{\"nom\":\"bourse\",\"resume\":\"Le projet bourse.\",\"depot\":\"https://exemple.org/bourse.git\",\"themes\":[\"finances\"],\"chemin\":\"<RACINE>/bourse\",\"etat\":\"# État de bourse\\n\\nTout va bien.\"},{\"nom\":\"immo\",\"resume\":\"Le projet immo.\",\"depot\":\"\",\"themes\":[\"finances\"],\"chemin\":\"<RACINE>/immo\",\"etat\":\"# État de immo\\n\\nTout va bien.\"},{\"nom\":\"cours\",\"resume\":\"Cours de l'école.\",\"depot\":\"\",\"themes\":[\"études\"],\"chemin\":\"<RACINE>/cours\",\"etat\":\"# État de cours\\n\\nTout va bien.\"},{\"nom\":\"entreprise\",\"resume\":\"Le projet entreprise.\",\"depot\":\"\",\"themes\":[\"entreprise\"],\"chemin\":\"<RACINE>/entreprise\",\"etat\":\"# État de entreprise\\n\\nTout va bien.\"}]\n",
+          "sortie": "[{\"nom\":\"direction\",\"resume\":\"Le projet direction.\",\"depot\":\"\",\"themes\":[\"entreprise\"],\"chemin\":\"<RACINE>/direction\",\"dans\":\"\",\"etat\":\"# État de direction\\n\\nTout va bien.\"},{\"nom\":\"entreprise\",\"resume\":\"Le projet entreprise.\",\"depot\":\"\",\"themes\":[\"entreprise\"],\"chemin\":\"<RACINE>/entreprise\",\"dans\":\"direction\",\"etat\":\"# État de entreprise\\n\\nTout va bien.\"},{\"nom\":\"graphisme\",\"resume\":\"Le projet graphisme.\",\"depot\":\"\",\"themes\":[\"création\"],\"chemin\":\"<RACINE>/graphisme\",\"dans\":\"\",\"etat\":\"# État de graphisme\\n\\nTout va bien.\"},{\"nom\":\"bourse\",\"resume\":\"Le projet bourse.\",\"depot\":\"https://exemple.org/bourse.git\",\"themes\":[\"finances\"],\"chemin\":\"<RACINE>/bourse\",\"dans\":\"\",\"etat\":\"# État de bourse\\n\\nTout va bien.\"},{\"nom\":\"immo\",\"resume\":\"Le projet immo.\",\"depot\":\"\",\"themes\":[\"finances\"],\"chemin\":\"<RACINE>/immo\",\"dans\":\"\",\"etat\":\"# État de immo\\n\\nTout va bien.\"},{\"nom\":\"cours\",\"resume\":\"Cours de l'école.\",\"depot\":\"\",\"themes\":[\"études\"],\"chemin\":\"<RACINE>/cours\",\"dans\":\"\",\"etat\":\"# État de cours\\n\\nTout va bien.\"}]\n",
           "erreur": ""
         }
       ],
@@ -1213,7 +1213,7 @@
         {
           "code": 2,
           "sortie": "",
-          "erreur": "Aucun projet relié : cette commande s'utilise depuis l'arbre mère.\n"
+          "erreur": "Le projet « entreprise » n'en relie aucun autre. Lance cette commande dans l'arbre mère, sans --projet.\n"
         }
       ],
       [
@@ -1222,7 +1222,7 @@
         {
           "code": 2,
           "sortie": "",
-          "erreur": "Aucun projet relié : cette commande s'utilise depuis l'arbre mère.\n"
+          "erreur": "Le projet « entreprise » n'en relie aucun autre. Lance cette commande dans l'arbre mère, sans --projet.\n"
         }
       ],
       [
@@ -1231,7 +1231,7 @@
         {
           "code": 2,
           "sortie": "",
-          "erreur": "Aucun projet relié : cette commande s'utilise depuis l'arbre mère.\n"
+          "erreur": "Le projet « entreprise » n'en relie aucun autre. Lance cette commande dans l'arbre mère, sans --projet.\n"
         }
       ],
       [
@@ -1240,7 +1240,7 @@
         {
           "code": 2,
           "sortie": "",
-          "erreur": "Aucun projet relié : cette commande s'utilise depuis l'arbre mère.\n"
+          "erreur": "Le projet « entreprise » n'en relie aucun autre. Lance cette commande dans l'arbre mère, sans --projet.\n"
         }
       ],
       [

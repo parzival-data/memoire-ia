@@ -732,7 +732,9 @@ fn type_connu(mem: &Memoire, d: &Demande) -> Resultat<()> {
 fn ou(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let (trouves, par_contenu) = aiguiller(mem, &d.mots.join(" "))?;
     let mut l: Vec<String> = trouves.iter().map(|(_, p)| {
-        format!("{} → {}", p.nom, if p.chemin.is_some() { p.ou() } else { p.depot.clone() })
+        // Entre plusieurs, le rôle de chacun aide à choisir.
+        let role = if trouves.len() > 1 && !p.resume.is_empty() { format!("\n  {}", court(&p.resume, 100)) } else { String::new() };
+        format!("{}{} → {}{role}", p.nom, dans(p), if p.chemin.is_some() { p.ou() } else { p.depot.clone() })
     }).collect();
     let sur = !par_contenu && !trouves.is_empty();
     let mut entendus = if sur { projets_entendus(mem, &d.mots.join(" ")) } else { projets_voisins(mem, &d.mots.join(" ")) };
@@ -800,17 +802,35 @@ fn themes(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 }
 
 /// Le catalogue, avec l'état de chaque projet présent sur la machine.
+/// Les projets que relie cette couche, chacun suivi des siens.
+fn ranger<'a>(projets: &[&'a Projet], couche: &str, sortie: &mut Vec<&'a Projet>) {
+    for p in projets.iter().filter(|p| p.dans == couche) {
+        sortie.push(p);
+        ranger(projets, &p.nom, sortie);
+    }
+}
+
+fn dans(p: &Projet) -> String {
+    if p.dans.is_empty() { String::new() } else { f!(" (dans {})", " (in {})", p.dans) }
+}
+
 fn projets(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let projets = projets_du_theme(mem, d.option("theme"))?;
-    let mut l = vec![format!("{} projet(s)", projets.len())];
+    let mut l = vec![f!("{} projet(s)", "{} project(s)", projets.len())];
     let mut donnees = vec![];
-    for p in projets {
+    // Les dépôts d'un même projet se lisent sous la couche qui les réunit.
+    let mut ranges = vec![];
+    for p in projets.iter().filter(|p| !projets.iter().any(|x| x.nom == p.dans)) {
+        ranges.push(*p);
+        ranger(&projets, &p.nom, &mut ranges);
+    }
+    for p in ranges {
         let racine = p.chemin.as_deref().filter(|c| c.is_dir());
         let chemin = racine.map(affiche).unwrap_or_default();
         let depot = if p.depot.is_empty() { String::new() } else { format!(" · {}", p.depot) };
-        l.push(format!("{} [{}] {}\n  {}{depot}", p.nom, p.themes.join(", "), court(&p.resume, 140),
+        l.push(format!("{}{} [{}] {}\n  {}{depot}", p.nom, dans(p), p.themes.join(", "), court(&p.resume, 140),
                        if chemin.is_empty() { t!("pas de copie locale", "no local copy") } else { &chemin }));
-        let mut x = json!({"nom": p.nom, "resume": p.resume, "depot": p.depot, "themes": p.themes, "chemin": chemin});
+        let mut x = json!({"nom": p.nom, "resume": p.resume, "depot": p.depot, "themes": p.themes, "chemin": chemin, "dans": p.dans});
         if d.a("etat") && let Some(texte) = racine.and_then(|r| note::lire_texte(&r.join("ETAT.md")).ok()) {
             let lignes: Vec<&str> = texte.split('\n').collect();
             let etat: String = lignes[lire_entete(&lignes).1..].join("\n").trim().chars().take(1200).collect();
@@ -823,6 +843,17 @@ fn projets(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     }
     montrer(s, d, json!(donnees), l.join("\n"));
     Ok(())
+}
+
+/// Un tableau placé avant la première section n'a pas de titre : sans cette ligne, le plan le cacherait.
+fn tableaux_en_tete(n: &Note) -> Vec<String> {
+    let lignes: Vec<&str> = n.texte.split('\n').collect();
+    let fin = n.sections.iter().find(|s| s.niveau > 1).map_or(lignes.len(), |s| s.ligne - 1);
+    let est = |i: usize| lignes.get(i).is_some_and(|l| l.trim_start().starts_with('|'));
+    (n.corps..fin).filter(|i| est(*i) && (*i == 0 || !est(i - 1))).filter_map(|i| {
+        let nombre = (i..fin).take_while(|k| est(*k)).count();
+        (nombre > 2).then(|| f!("  {0}: tableau de {1} lignes, « lire {2}:{0} » le montre", "  {0}: table of {1} rows, “read {2}:{0}” shows it", i + 1, nombre - 2, n.id))
+    }).collect()
 }
 
 fn plan(n: &Note) -> Vec<String> {
@@ -880,8 +911,10 @@ fn fiche(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     if !depassees.is_empty() {
         l.push(f!("⚠ cite ce qui n'est plus en vigueur : {}", "⚠ cites what is no longer in force: {}", depassees.join(", ")));
     }
-    if !n.sections.is_empty() {
+    let tableaux = tableaux_en_tete(n);
+    if !n.sections.is_empty() || !tableaux.is_empty() {
         l.push(t!("plan :", "outline:").into());
+        l.extend(tableaux);
         l.extend(plan(n));
     }
     let relations: serde_json::Map<String, Value> = n.relations.iter().map(|r| (r.nom.clone(), json!(r.cibles))).collect();
@@ -1579,7 +1612,14 @@ fn comparer(mem: &Memoire, reference: &str) -> Resultat<(Vec<Constat>, Vec<Strin
 fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
     let mut entree = String::new();
     if !std::io::stdin().is_terminal() {
-        let _ = std::io::stdin().read_to_string(&mut entree);
+        // Lancé à la main par une IA, rien n'arrive et rien ne se ferme : ne pas attendre sans fin.
+        let (envoi, recu) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut lu = String::new();
+            let _ = std::io::stdin().read_to_string(&mut lu);
+            let _ = envoi.send(lu);
+        });
+        entree = recu.recv_timeout(std::time::Duration::from_secs(5)).unwrap_or_default();
     }
     let entree: Value = serde_json::from_str(&entree).unwrap_or(Value::Null);
     if entree["stop_hook_active"].as_bool() == Some(true) || d.racine.as_os_str().is_empty() {
