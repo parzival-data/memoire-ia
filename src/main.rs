@@ -5,6 +5,7 @@
 #[macro_use]
 mod langue;
 
+mod carte;
 mod couche;
 mod examiner;
 mod fonction;
@@ -44,6 +45,7 @@ memoire [--racine DOSSIER] [--projet NOM] <commande>
   impact <note ou fichier> ce qui est à relire si cette note, ou ce fichier de code, change (--json)
   liste                    notes par type, statut ou champ (--type, --statut, --champ qui=ana, --max, --json)
   vue [sujet]              vue d'ensemble du projet, ou d'un sujet : décisions, règles, questions (--max, --json)
+  code [zone]              carte du code : un dossier, un fichier ou une fonction, ce qui s'en sert et ses notes (--json)
   nouveau <type> <titre>   créer une note (--resume, --dossier)
   a-revoir                 les quelques notes les plus risquées à recontrôler (--max, --json)
   fin                      contrôle automatique de fin de réponse (appelé par les hooks)
@@ -74,6 +76,7 @@ memoire [--root FOLDER] [--project NAME] <command>
   impact <note or file>    what to read again if this note, or this code file, changes (--json)
   list                     notes by type, status or field (--type, --status, --field who=ana, --max, --json)
   overview [topic]         the whole project, or one topic: decisions, rules, questions (--max, --json)
+  code [area]              code map: a folder, a file or a function, what uses it and its notes (--json)
   new <type> <title>       create a note (--summary, --folder)
   stale                    the few riskiest notes to check again (--max, --json)
   done                     automatic check at the end of an answer (called by the hooks)
@@ -111,7 +114,7 @@ fn en_francais<'a>(noms: &[(&str, &'a str)], nom: &'a str) -> &'a str {
 }
 
 /// Commande, options à valeur, options simples, mots attendus au moins.
-const COMMANDES: [(&str, &[&str], &[&str], usize); 18] = [
+const COMMANDES: [(&str, &[&str], &[&str], usize); 19] = [
     ("chercher", &["max", "type", "theme"], &["tout", "projets", "json"], 1),
     ("ou", &[], &["json"], 1),
     ("themes", &["max"], &["json"], 0),
@@ -121,6 +124,7 @@ const COMMANDES: [(&str, &[&str], &[&str], usize); 18] = [
     ("impact", &[], &["json"], 1),
     ("liste", &["type", "statut", "champ", "max"], &["json"], 0),
     ("vue", &["max"], &["json"], 0),
+    ("code", &[], &["json"], 0),
     ("nouveau", &["resume", "dossier"], &[], 2),
     ("a-revoir", &["max"], &["json"], 0),
     ("fin", &[], &[], 0),
@@ -289,6 +293,7 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
                 "impact" => impact(mem, d, s)?,
                 "liste" => liste(mem, d, s)?,
                 "vue" => vue::vue(mem, d, s)?,
+                "code" => carte::code(mem, d, s)?,
                 "nouveau" => nouveau(mem, d, s)?,
                 "a-revoir" => a_revoir(mem, d, s)?,
                 "revu" => revu(mem, d, s)?,
@@ -778,6 +783,9 @@ fn lire(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 fn impact(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     let fichier = d.mots[0].replace('\\', "/");
     let fichier = normaliser(fichier.strip_prefix(&format!("{}/", affiche(&mem.racine))).unwrap_or(&fichier));
+    if let Some((f, nom)) = fonction::visee(&fichier) && mem.racine.join(f).is_file() {
+        return carte::impact_fonction(mem, d, (f, nom), s);
+    }
     let temoins = mem.temoins(&BTreeSet::from([fichier.clone()]));
     let (mut lignes, mut donnees) = (vec![], vec![]);
     let (mut vues, mut file) = (BTreeSet::new(), VecDeque::new());
@@ -827,6 +835,9 @@ fn impact(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
             let suite = if citee > 0 { f!(" {citee} la cite(nt) : fiche {}", " {citee} cite it: card {}", n.id) } else { String::new() };
             f!("Aucune note ne dépend de {}.{suite}", "No note depends on {}.{suite}", n.id)
         } else { f!("Aucune note ne cite {fichier}.", "No note cites {fichier}.") });
+    }
+    if !est_note {
+        carte::dire_impact(mem, &fichier, &mut lignes);
     }
     montrer(s, d, json!(donnees), lignes.join("\n"));
     Ok(())

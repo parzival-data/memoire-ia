@@ -347,7 +347,7 @@ fn fichiers(dossier: &Path, prefixe: &str, ignores: &[String], sortie: &mut Vec<
 }
 
 /// Applique `f` à chaque élément sur tous les cœurs, en gardant l'ordre.
-fn en_parallele<T: Sync, R: Send>(elements: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+pub fn en_parallele<T: Sync, R: Send>(elements: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
     let coeurs = std::thread::available_parallelism().map_or(1, |n| n.get());
     let part = elements.len().div_ceil(coeurs).max(64);
     std::thread::scope(|s| {

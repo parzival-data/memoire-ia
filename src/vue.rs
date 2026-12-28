@@ -61,7 +61,7 @@ fn sorte(mem: &Memoire, n: &Note) -> Option<Sorte> {
 }
 
 /// Combien de lignes montrer sur `total` : toutes tant qu'il y en a peu, puis de moins en moins vite.
-fn part(total: usize, franc: usize) -> usize {
+pub fn part(total: usize, franc: usize) -> usize {
     if total <= franc + 1 { total } else { franc + ((total - franc) as f64).sqrt() as usize }
 }
 
@@ -390,6 +390,7 @@ pub fn vue(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         if !tues.is_empty() {
             l.push(f!("Laissé de côté : {}.", "Left out: {}.", tues.join(", ")));
         }
+        l.extend(crate::carte::en_une_ligne(mem));
         l.push(if mem.projets()?.is_empty() {
             t!("Un sujet en entier : memoire vue <sujet>. Une note : memoire fiche <note>.", "One topic in full: memoire overview <topic>. One note: memoire card <note>.").into()
         } else {

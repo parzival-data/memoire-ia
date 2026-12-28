@@ -6,8 +6,8 @@
 use crate::texte::empreinte;
 use regex::Regex;
 
-#[derive(Clone, Copy, PartialEq)]
-enum Langage {
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Langage {
     Python,
     R,
     JavaScript,
@@ -17,7 +17,7 @@ enum Langage {
     OCaml,
 }
 
-fn langage(fichier: &str) -> Option<Langage> {
+pub fn langage(fichier: &str) -> Option<Langage> {
     match fichier.rsplit_once('.')?.1.to_ascii_lowercase().as_str() {
         "py" => Some(Langage::Python),
         "r" => Some(Langage::R),
@@ -147,7 +147,10 @@ fn etendue(lignes: &[String], debut: usize, l: Langage) -> Option<(usize, usize)
                     profondeur -= 1;
                     if c == '}' && profondeur == 0 && corps {
                         // En TypeScript, un type entre accolades précède parfois la valeur, ou se combine à un autre.
-                        if l == Langage::JavaScript && x[k + 1..].trim_start().starts_with(['=', '&', '|', '[']) {
+                        // Dans une page, une accolade ferme une valeur : `<Carte prix={x} nom="a" />`.
+                        let suite = x[k + 1..].trim_start();
+                        let attribut = suite.trim_start_matches(|c: char| c.is_alphanumeric() || c == '-');
+                        if l == Langage::JavaScript && (suite.starts_with(['=', '&', '|', '[', '>', '/', '<']) || attribut.len() < suite.len() && attribut.starts_with('=')) {
                             corps = false;
                             continue;
                         }
@@ -161,7 +164,7 @@ fn etendue(lignes: &[String], debut: usize, l: Langage) -> Option<(usize, usize)
         }
         // Une fonction d'une ligne, sans accolades : `f <- function(x) x + 1` ou `const f = x => x + 1`.
         let suite = lignes[i + 1..].iter().map(|x| x.trim_start()).find(|x| !x.is_empty()).unwrap_or("");
-        let en_cours = x.trim_end().ends_with(['=', '>', '+', '-', '*', '/', '&', '|', ',', '%', '<']) || suite.starts_with(['{', '.', '+', '|', '?', ':']);
+        let en_cours = x.trim_end().ends_with(['=', '>', '+', '-', '*', '/', '&', '|', ',', '%', '<']) || suite.starts_with(['{', '.', '+', '|', '?', ':']) || l == Langage::JavaScript && suite.starts_with('<');
         let sans_corps = l == Langage::R && i == debut && x.trim_end().ends_with(')') && x.matches('(').count() == 1;
         if matches!(l, Langage::R | Langage::JavaScript) && profondeur == 0 && !en_cours && !sans_corps {
             return Some((debut, i));
@@ -225,6 +228,256 @@ pub fn trouver(fichier: &str, texte: &str, nom: &str) -> Result<Fonction, String
         _ => {
             let l: Vec<String> = trouvees.iter().map(|x| (x.0 + 1).to_string()).collect();
             Err(f!("fonction ambiguë : {nom} est défini {} fois dans {fichier}, lignes {}. Précise « Classe.{nom} », ou cite un passage avec « :: »", "ambiguous function: {nom} is defined {} times in {fichier}, lines {}. Write “Class.{nom}”, or quote a passage with “::”", l.len(), l.join(", ")))
+        }
+    }
+}
+
+/// Ce que nomme une définition.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Genre {
+    Classe,
+    /// Un bloc qui range des méthodes sans rien définir : `impl Panier`.
+    Bloc,
+    Fonction,
+    Methode,
+    /// Une constante ou un type.
+    Nom,
+}
+
+pub struct Definition {
+    pub nom: String,
+    pub classe: String,
+    pub genre: Genre,
+    /// Lignes comptées à partir de 0. `ligne` porte le nom, `debut` ses décorateurs.
+    pub ligne: usize,
+    pub debut: usize,
+    pub fin: usize,
+    pub par_defaut: bool,
+}
+
+impl Definition {
+    pub fn entier(&self) -> String {
+        if self.classe.is_empty() { self.nom.clone() } else { format!("{}.{}", self.classe, self.nom) }
+    }
+}
+
+/// Un mot du code : `avant` est le préfixe de `prix.total`, `appel` dit qu'une parenthèse le suit.
+pub struct Mot<'a> {
+    pub nom: &'a str,
+    pub avant: &'a str,
+    pub appel: bool,
+    /// Vient après un point, même si ce qui précède n'est pas un nom : `f().total`.
+    pub membre: bool,
+    /// Le préfixe suit lui-même un point : `a.prix.total`.
+    pub apres_membre: bool,
+}
+
+/// Comme `sans_textes`, mais garde le code écrit dans une chaîne (`${total(x)}`, `f"{total(x)}"`), et n'ouvre pas de
+/// chaîne sur l'apostrophe d'un texte affiché. À part, pour ne pas changer l'empreinte des preuves déjà relues.
+fn pour_la_carte(texte: &str, l: Langage) -> Vec<char> {
+    if !matches!(l, Langage::JavaScript | Langage::Python) {
+        return sans_textes(texte, l);
+    }
+    let c: Vec<char> = texte.chars().collect();
+    let mut prepare = c.clone();
+    let suit = |i: usize, t: &str| t.chars().enumerate().all(|(k, x)| c.get(i + k) == Some(&x));
+    // Pour chaque modèle ouvert, combien d'accolades il reste à refermer avant d'y revenir.
+    let mut ouverts: Vec<usize> = vec![];
+    let mut dans_modele = false;
+    let mut i = 0;
+    while i < c.len() {
+        if dans_modele {
+            match c[i] {
+                '\\' => i += 1,
+                '`' => dans_modele = false,
+                '$' if suit(i, "${") => {
+                    prepare[i] = ' ';
+                    prepare[i + 1] = ' ';
+                    (dans_modele, i) = (false, i + 2);
+                    ouverts.push(0);
+                    continue;
+                }
+                _ => {}
+            }
+            if i < c.len() && c[i] != '\n' {
+                prepare[i] = ' ';
+            }
+            i += 1;
+            continue;
+        }
+        let commentaire = match l {
+            Langage::JavaScript if suit(i, "//") => Some("\n"),
+            Langage::JavaScript if suit(i, "/*") => Some("*/"),
+            Langage::Python if c[i] == '#' => Some("\n"),
+            Langage::Python if suit(i, "\"\"\"") => Some("\"\"\""),
+            Langage::Python if suit(i, "'''") => Some("'''"),
+            _ => None,
+        };
+        if let Some(fin) = commentaire {
+            i += if fin == "\n" { 1 } else { fin.len() };
+            while i < c.len() && !suit(i, fin) {
+                i += 1;
+            }
+            i += if fin == "\n" { 0 } else { fin.len() };
+            continue;
+        }
+        match c[i] {
+            '`' if l == Langage::JavaScript => {
+                prepare[i] = ' ';
+                dans_modele = true;
+            }
+            '{' if !ouverts.is_empty() => *ouverts.last_mut().unwrap() += 1,
+            '}' if ouverts.last() == Some(&0) => {
+                ouverts.pop();
+                prepare[i] = ' ';
+                dans_modele = true;
+            }
+            '}' if !ouverts.is_empty() => *ouverts.last_mut().unwrap() -= 1,
+            marque @ ('"' | '\'') => {
+                let mut j = i + 1;
+                while j < c.len() && c[j] != marque && c[j] != '\n' {
+                    j += if c[j] == '\\' { 2 } else { 1 };
+                }
+                if c.get(j) != Some(&marque) {
+                    if l == Langage::JavaScript {
+                        prepare[i] = ' ';
+                    }
+                } else {
+                    if l == Langage::Python && i > 0 && matches!(c[i - 1], 'f' | 'F') {
+                        // `f"{a} et {b}"` se lit comme `"" a "" b ""`.
+                        let (mut dehors, mut cite) = (true, None);
+                        for k in i..=j {
+                            match c[k] {
+                                x if cite.is_some() => cite = cite.filter(|c| *c != x),
+                                '"' | '\'' if !dehors => cite = Some(c[k]),
+                                '{' => dehors = false,
+                                '}' => dehors = true,
+                                _ if !dehors => continue,
+                                _ => {}
+                            }
+                            prepare[k] = ' ';
+                        }
+                    }
+                    i = j;
+                }
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    sans_textes(&prepare.into_iter().collect::<String>(), l)
+}
+
+/// Un fichier de code, avec et sans ses chaînes et ses commentaires.
+pub struct Source {
+    langage: Option<Langage>,
+    pub sans_commentaires: String,
+    lignes: Vec<String>,
+    nues: Vec<String>,
+}
+
+/// Des mots qui précèdent une parenthèse sans être des fonctions.
+const MOTS_CLES: [&str; 20] = ["if", "for", "while", "switch", "catch", "return", "function", "else", "new", "throw", "do", "with", "sizeof", "match", "elif", "not", "and", "or", "in", "assert"];
+
+type Motifs = Vec<(Genre, Regex)>;
+
+fn motifs(l: Langage) -> &'static [(Genre, Regex)] {
+    use std::sync::OnceLock;
+    static TOUS: OnceLock<Vec<(Langage, Motifs)>> = OnceLock::new();
+    let tous = TOUS.get_or_init(|| {
+        let visible = r"^\s*(?:pub(?:\([^)]*\))?\s+)?";
+        let java = r"^\s*(?:@\w+\s+)*(?:(?:public|private|protected|static|final|abstract|sealed|synchronized|default)\s+)*";
+        [
+            (Langage::Python, vec![(Genre::Classe, r"^\s*class\s+(\w+)".to_string()), (Genre::Fonction, r"^\s*(?:async\s+)?def\s+(\w+)".into()), (Genre::Nom, r"^([A-Z][A-Z0-9_]+)\s*(?::[^=]+)?=(?:[^=]|$)".into())]),
+            (Langage::R, vec![(Genre::Fonction, r"^([\w.]+)\s*(?:<<?-|=)\s*(?:function\b|\\\()".into())]),
+            (Langage::JavaScript, vec![
+                (Genre::Classe, r"^\s*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+(\w+)".into()),
+                (Genre::Fonction, r"^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\b\s*\*?\s*([\w$]+)".into()),
+                (Genre::Nom, r"^(?:export\s+)?(?:declare\s+)?(?:const\s+enum|const|let|var|type|interface|enum|namespace)\s+([\w$]+)".into()),
+                (Genre::Methode, r"^\s+(?:(?:static|async|get|set|public|private|protected|override)\s+)*([\w$]+)\s*(?:<[^>]*>)?\((?:[^;]*\)\s*(?::[^{;]+)?\{.*|[^;)]*)$".into()),
+            ]),
+            (Langage::Rust, vec![
+                (Genre::Fonction, format!(r"{visible}(?:(?:default|const|async|unsafe|extern)\s+(?:_+\s+)?)*fn\s+(\w+)")),
+                (Genre::Classe, format!(r"{visible}(?:unsafe\s+)?(?:struct|enum|trait|union)\s+(\w+)")),
+                (Genre::Bloc, r"^\s*(?:unsafe\s+)?impl\b(?:<[^{]*?>)?\s*(?:[^{]*\bfor\s+)?&?(?:'\w+\s+)?(\w+)".into()),
+                (Genre::Nom, format!(r"{visible}(?:const|static|type)\s+(?:mut\s+)?(\w+)\s*[:=<]")),
+            ]),
+            (Langage::C, vec![(Genre::Classe, r"^\s*(?:typedef\s+)?(?:struct|enum|union)\s+(\w+)\s*\{?\s*$".into()), (Genre::Fonction, r"^(?:[A-Za-z_][\w*\s]*[\s*])?(\w+)\s*\([^;]*$".into())]),
+            (Langage::Java, vec![(Genre::Classe, format!(r"{java}(?:class|interface|enum|record)\s+(\w+)")), (Genre::Methode, format!(r"{java}(?:<[^>]*>\s*)?(?:[\w<>\[\],.?]+\s+)?(\w+)\s*\("))]),
+            (Langage::OCaml, vec![(Genre::Classe, r"^\s*module\s+(\w+)\s*(?::[^=]*)?=\s*struct".into()), (Genre::Fonction, r"^\s*(?:let(?:\s+rec)?|and)\s+(\w+)".into())]),
+        ].into_iter().map(|(l, x)| (l, x.into_iter().map(|(g, m)| (g, Regex::new(&m).unwrap())).collect())).collect()
+    });
+    tous.iter().find(|x| x.0 == l).map_or(&[], |x| &x.1)
+}
+
+impl Source {
+    pub fn lire(fichier: &str, texte: &str) -> Source {
+        let texte = texte.replace("\r\n", "\n");
+        let l = langage(fichier);
+        let Some(l) = l else {
+            return Source { langage: None, sans_commentaires: texte, lignes: vec![], nues: vec![] };
+        };
+        let nu = pour_la_carte(&texte, l);
+        let sans_commentaires = texte.chars().zip(&nu).map(|(c, n)| if *n == ' ' { ' ' } else { c }).collect();
+        Source { langage: Some(l), sans_commentaires, lignes: texte.split('\n').map(str::to_string).collect(), nues: nu.into_iter().collect::<String>().split('\n').map(str::to_string).collect() }
+    }
+
+    pub fn lignes(&self) -> usize {
+        self.lignes.len().max(self.sans_commentaires.lines().count())
+    }
+
+    pub fn ligne(&self, i: usize) -> &str {
+        &self.lignes[i]
+    }
+
+    /// Les définitions du fichier, sans celles qui vivent à l'intérieur d'une fonction.
+    pub fn definitions(&self) -> Vec<Definition> {
+        let Some(l) = self.langage else { return vec![] };
+        let mut toutes: Vec<Definition> = vec![];
+        for (i, x) in self.nues.iter().enumerate() {
+            let dedans = toutes.iter().rposition(|d| d.debut < i && i <= d.fin);
+            // À l'intérieur d'une fonction ou d'une constante, tout est local.
+            if dedans.is_some_and(|k| !matches!(toutes[k].genre, Genre::Classe | Genre::Bloc)) {
+                continue;
+            }
+            let Some((genre, nom)) = motifs(l).iter().find_map(|(g, m)| m.captures(x).map(|c| (*g, c[1].to_string()))) else { continue };
+            if MOTS_CLES.contains(&nom.as_str()) || genre == Genre::Methode && (dedans.is_none() || MOTS_CLES.contains(&x.split_whitespace().next().unwrap_or(""))) {
+                continue;
+            }
+            let Some((debut, fin)) = etendue(&self.nues, i, l) else { continue };
+            let classe = dedans.map_or(String::new(), |k| toutes[k].nom.clone());
+            toutes.push(Definition { nom, classe, genre, ligne: i, debut, fin, par_defaut: x.contains("export default") });
+        }
+        // `export default Panier;` à la fin du fichier.
+        for x in &self.nues {
+            if let Some(nom) = x.trim().strip_prefix("export default ") {
+                let nom = nom.trim_end_matches(';').trim();
+                toutes.iter_mut().filter(|d| d.nom == nom && d.classe.is_empty()).for_each(|d| d.par_defaut = true);
+            }
+        }
+        toutes.retain(|d| d.genre != Genre::Bloc);
+        toutes
+    }
+
+    /// Chaque mot du code, avec sa ligne, hors des chaînes et des commentaires.
+    pub fn mots(&self, f: &mut impl FnMut(usize, Mot)) {
+        let r = self.langage == Some(Langage::R);
+        let lettre = |c: char| c.is_alphanumeric() || c == '_' || c == '$' && self.langage == Some(Langage::JavaScript) || c == '.' && r;
+        for (i, x) in self.nues.iter().enumerate() {
+            let (mut avant, mut avant_membre, mut fin) = ("", false, 0);
+            while let Some(debut) = x[fin..].find(lettre).map(|k| k + fin) {
+                let entre = x[fin..debut].trim();
+                fin = x[debut..].find(|c| !lettre(c)).map_or(x.len(), |k| k + debut);
+                let nom = &x[debut..fin];
+                let lie = [".", "::", "->", "?."].contains(&entre) && !avant.is_empty();
+                let membre = lie || entre.ends_with('.') && !entre.ends_with("..") || entre.ends_with("->") || entre.ends_with("::");
+                let suite = x[fin..].trim_start();
+                let appel = suite.starts_with('(') || suite.starts_with("!(") || entre.ends_with('<') && self.langage == Some(Langage::JavaScript) || self.langage == Some(Langage::OCaml);
+                if !nom.starts_with(|c: char| c.is_ascii_digit()) && !MOTS_CLES.contains(&nom) && !nom.chars().all(|c| c == '_') {
+                    f(i, Mot { nom, avant: if lie { avant } else { "" }, appel, membre, apres_membre: avant_membre });
+                }
+                (avant, avant_membre) = (nom, membre);
+            }
         }
     }
 }
