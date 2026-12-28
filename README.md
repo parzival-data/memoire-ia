@@ -17,7 +17,8 @@
   <a href="docs/guide.md">Guide (French)</a> ·
   <a href="docs/relier-des-projets.md">Connecting projects (French)</a> ·
   <a href="example-projects/mother-tree/index/accueil.md">Example</a> ·
-  <a href="https://github.com/parzival-data/memoire-ia/releases">Releases</a>
+  <a href="https://github.com/parzival-data/memoire-ia/releases">Releases</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
 <p align="center">
@@ -178,6 +179,8 @@ The [full list of limits](docs/guide.md#limites-connues) is in the guide (in Fre
 ## License
 
 [AGPL 3](LICENSE): you can use, modify and even sell the tool. If you distribute a modified version or a program that includes it, or if you offer your modified version as an online service, you must share its source code under the same license, with the author's notice ([NOTICE](NOTICE)). Need a different license? [Write to me](https://github.com/parzival-data/memoire-ia/issues).
+
+**This will not change.** Anyone can use the tool for free under this license, without having to contribute. I commit to keeping the public tool under the AGPL 3, future versions included. If I grant someone a different license, it comes on top of the AGPL: it does not replace it and takes nothing away from anyone.
 
 **Your projects remain yours.** The license only covers the tool. The files it places or writes in your project, including those from `modele/` and `arbre-mere/`, are under [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.en), with no conditions at all.
 

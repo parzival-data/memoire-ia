@@ -1,0 +1,85 @@
+# Changelog
+
+What changes for users, newest first. Update with [this procedure](docs/guide.md#passer-un-projet-à-une-version-plus-récente) (in French). Versions 0.7.0 and 0.9.0 were never published on their own: they are part of 0.8.0 and 0.10.0.
+
+## Unreleased
+
+### Added
+- A project can span several repositories.
+- An unknown setting in `memoire.toml` is reported instead of being ignored.
+- `jamais_relu` lists the sources a note cites that nobody has compared with it yet.
+- Search announces a recent report that may contradict a decision.
+
+### Changed
+- Outside `main`, `index/` is left to GitHub.
+- Files keep the line endings of Windows.
+
+### Fixed
+- `memoire fin` no longer waits forever when launched by hand.
+- `memoire fin` is faster on a large project.
+- A note whose header is not closed is reported, and `memoire revu` no longer adds a second header.
+- A table without a title is shown.
+- The status of decision records written without the tool is read.
+
+## 0.13.0 · 2026-12-28
+
+### Added
+- A decision dictated by a person applies at once, with `decide_par`.
+- `memoire verifier` says how many notes are tracked, and a renamed note is suggested.
+- `memoire mettre-a-jour` shows which rules you had changed.
+
+### Changed
+- Conclusions touched by a change are listed for review.
+- An older program refuses evidence such as `"dit par Ana le 2026-03-12"`: update every machine.
+
+## 0.12.0 · 2026-12-28
+
+### Changed
+- One ranking for all connected projects, with wider passages.
+- Words missing from the results are announced, and vanished headings are reported.
+
+## 0.11.0 · 2026-12-28
+
+### Added
+- Search with one word or another (`TVA ou taxes`), and by word family.
+- README and example projects in English.
+
+### Fixed
+- "Nothing to report" is no longer shown wrongly: cut numbers, missing evidence, unreadable projects, drafts ignored by Git.
+
+## 0.10.0 · 2026-12-28
+
+### Added
+- `memoire vue`: overview of a project or a subject.
+- `memoire code`: what uses a file or function, and the notes behind it.
+- `memoire mettre-a-jour`: update a project in one command.
+- Projects in English, with `memoire install`.
+- Alerts when evidence in another project changes.
+- After a new rule, the tool suggests the documents to correct.
+
+## 0.8.0 · 2026-12-28
+
+### Added
+- Files renamed in Git are followed in the notes.
+- Shorter answers, as a project setting.
+- Decision records already written in a project are read as they are.
+
+## 0.6.0 · 2026-12-28
+
+### Added
+- Read an existing project without writing anything in it.
+
+### Changed
+- The tool moves to AGPL 3. The files it places in a project are CC0.
+
+## 0.5.3 · 2026-12-28
+
+Released under Apache 2.0, and remains so.
+
+### Fixed
+- A note without a date is no longer refused when it changes.
+- A write that Windows refuses for an instant is tried again.
+
+## 0.5.0 to 0.5.2 · 2026-12-27 and 28
+
+First public versions.

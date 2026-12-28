@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem · Problème de sécurité
+    url: https://github.com/parzival-data/memoire-ia/security/advisories/new
+    about: Private report, never a public issue · Signalement privé, jamais un ticket public
