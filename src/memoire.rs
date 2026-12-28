@@ -1291,7 +1291,8 @@ impl Memoire {
         if !statut.is_empty() && self.config.mots.statut(&genre, &n.mot_statut()).is_none() {
             dire(true, ici, format!("statut « {statut} » inconnu ({}). Déclare-le dans [statuts] de memoire.toml", self.config.mots.statuts_possibles(&genre)));
         }
-        if connu.is_some_and(|g| g.humain) {
+        // Un projet lu de l'extérieur ne suit pas nos règles de validation.
+        if connu.is_some_and(|g| g.humain) && !self.config.dehors {
             let par = n.champs.texte("valide_par");
             if statut.is_empty() && !n.type_du_dossier {
                 dire(true, ici, "statut obligatoire pour ce type".into());

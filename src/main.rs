@@ -169,10 +169,10 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
     match commande {
         "aide" | "help" => *s = format!("{AIDE}\n"),
         "version" => *s = format!("{}\n", env!("CARGO_PKG_VERSION")),
-        "fin" => fin(d, s)?,
         _ if !d.projet.is_empty() && ["nouveau", "revu", "valider", "construire", "fin", "installer"].contains(&commande) => {
-            return Err(format!("« {commande} » écrit : lance-la dans le dossier de {}, avec l'accord de l'humain", d.projet));
+            return Err(refus(commande, &d.projet));
         }
+        "fin" => fin(d, s)?,
         "installer" => *s = installation::installer(Path::new(&d.mots[0]), d.a("couche"))?,
         _ => {
             let depart = Memoire::ouvrir(&d.racine)?;
@@ -211,6 +211,10 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
     Ok(0)
 }
 
+fn refus(commande: &str, projet: &str) -> String {
+    format!("« {commande} » peut écrire, et {projet} se lit seulement depuis ici. Rien n'a été fait. Avec l'accord de l'humain, lance-la dans le dossier de ce projet, s'il a un memoire.toml")
+}
+
 /// Le projet relié que vise la demande, par `--projet` ou par `projet:note`, et le nom de la note chez lui.
 fn vise_ailleurs<'a>(mem: &'a Memoire, commande: &str, d: &Demande) -> Resultat<(Option<&'a Projet>, Option<String>)> {
     let trouver = |nom: &str| Ok::<_, String>(mem.projets()?.iter().find(|p| p.nom == nom));
@@ -221,10 +225,13 @@ fn vise_ailleurs<'a>(mem: &'a Memoire, commande: &str, d: &Demande) -> Resultat<
         })?;
         return Ok((Some(p), d.mots.first().cloned()));
     }
-    if ["lire", "fiche", "impact"].contains(&commande)
+    if ["lire", "fiche", "impact", "revu", "valider"].contains(&commande)
         && let Some((nom, note)) = d.mots[0].split_once(':')
         && let Some(p) = trouver(nom)?
     {
+        if ["revu", "valider"].contains(&commande) {
+            return Err(refus(commande, nom));
+        }
         return Ok((Some(p), Some(note.into())));
     }
     Ok((None, None))

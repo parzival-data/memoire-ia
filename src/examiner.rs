@@ -4,7 +4,7 @@ use crate::memoire::{Config, Memoire};
 use crate::note::Note;
 use crate::texte::*;
 use crate::vocabulaire::RELATIONS;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Mots courants, sans accents, et le sens qu'ils ont d'habitude.
 const STATUTS_COURANTS: [(&str, &str); 6] = [
@@ -33,6 +33,16 @@ fn deviner<'a>(table: &[(&'a str, &str)], mot: &str, sinon: &'a str) -> &'a str 
     table.iter().find(|(_, mots)| mots.split(' ').any(|m| m == mot)).map_or(sinon, |x| x.0)
 }
 
+/// Le sens d'un statut : « a-poser » reste à faire, « question-ouverte » est ouverte.
+fn deviner_statut<'a>(mot: &str, sinon: &'a str) -> &'a str {
+    let plat = sans_accents(mot).replace([' ', '_'], "-");
+    match deviner(&STATUTS_COURANTS, &plat, "") {
+        "" if plat.starts_with("a-") || plat.split('-').any(|m| ["question", "ouvert", "ouverte"].contains(&m)) => "ouvert",
+        "" => sinon,
+        s => s,
+    }
+}
+
 fn cle(mot: &str) -> String {
     if !mot.is_empty() && mot.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') { mot.into() } else { format!("{mot:?}") }
 }
@@ -45,7 +55,7 @@ fn plus_frequent(valeurs: impl Iterator<Item = String>) -> String {
 
 /// Le type que suggèrent le nom du fichier, puis le préfixe des identifiants. Rien si on ne peut pas le dire.
 fn type_probable(fichier: &str, prefixe: &str) -> &'static str {
-    let (fichier, prefixe) = (sans_accents(fichier), sans_accents(prefixe.trim_end_matches('-')));
+    let (fichier, prefixe) = (sans_accents(fichier).replace("questionnaire", ""), sans_accents(prefixe.trim_end_matches('-')));
     let indices = [("decision", "decision", "d dec adr"), ("question", "question", "q"), ("regle", "regle", "r reg"), ("exigence", "regle", "ex exg req")];
     indices.iter().find(|x| fichier.contains(x.0)).or_else(|| indices.iter().find(|x| x.2.split(' ').any(|p| p == prefixe))).map_or("", |x| x.1)
 }
@@ -53,7 +63,7 @@ fn type_probable(fichier: &str, prefixe: &str) -> &'static str {
 /// Des tableaux dont les lignes commencent par un identifiant : préfixe, nombre et fichier le plus fréquent.
 /// Une suite numérotée est un registre ; des numéros épars sont des références, comme un brevet ou une marque.
 fn registres(mem: &Memoire) -> Vec<(String, usize, String)> {
-    let mut numeros: BTreeMap<String, std::collections::BTreeSet<u64>> = BTreeMap::new();
+    let mut numeros: BTreeMap<String, BTreeSet<u64>> = BTreeMap::new();
     let mut trouves: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for n in mem.notes.iter().filter(|n| !n.est_objet()) {
         for l in n.cherchable().split('\n').filter(|l| l.trim_start().starts_with('|')) {
@@ -66,10 +76,22 @@ fn registres(mem: &Memoire) -> Vec<(String, usize, String)> {
             }
         }
     }
-    trouves.into_iter().filter(|x| {
-        let n = &numeros[&x.0];
+    let suivie = |p: &String| {
+        let n = &numeros[p];
         n.len() >= 3 && *n.last().unwrap() <= 10 * n.len() as u64 + 20
-    }).map(|(p, f)| (p, f.len(), plus_frequent(f.into_iter()))).collect()
+    };
+    // Un fichier qui tient plusieurs suites est celui de toute la famille : ses préfixes rares en sont aussi.
+    let mut suites: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    for (p, fichiers) in trouves.iter().filter(|x| suivie(x.0)) {
+        for f in fichiers {
+            suites.entry(f).or_default().insert(p);
+        }
+    }
+    let famille = |fichiers: &[String]| suites.iter().filter(|x| x.1.len() >= 3 && fichiers.iter().any(|f| f == x.0)).max_by_key(|x| x.1.len()).map(|x| x.0.to_string());
+    trouves.iter().filter_map(|(p, f)| {
+        let ou = famille(f).or_else(|| suivie(p).then(|| plus_frequent(f.iter().cloned())))?;
+        Some((p.clone(), f.iter().filter(|x| **x == ou).count(), ou))
+    }).collect()
 }
 
 /// Le sens qu'une marque a d'habitude, à défaut de légende dans le fichier.
@@ -114,13 +136,13 @@ fn marques_du_registre(note: &Note, prefixe: &str) -> Marques {
     let sens = |signe: &str| {
         let mot = signe.trim_matches(['*', '_', ' ', '.']);
         if !signe.chars().all(est_marque) {
-            return deviner(&STATUTS_COURANTS, mot, "");
+            return deviner_statut(mot, "");
         }
         // « ✅ validée · 🟡 à confirmer » : la légende du fichier l'emporte sur l'habitude.
         let legende = note.texte.split('\n').filter(|l| !l.trim_start().starts_with('|') || !l.contains(prefixe)).find_map(|l| {
             let suite = l.split_once(signe)?.1.trim_start_matches(|c: char| !c.is_alphanumeric());
             let mot: String = suite.chars().take_while(|c| c.is_alphanumeric() || *c == '-').collect();
-            Some(deviner(&STATUTS_COURANTS, &mot, "")).filter(|s| !s.is_empty())
+            Some(deviner_statut(&mot, "")).filter(|s| !s.is_empty())
         });
         legende.unwrap_or_else(|| MARQUES.iter().find(|x| x.1.contains(signe)).map_or("", |x| x.0))
     };
@@ -298,7 +320,7 @@ pub fn examiner(mem: &Memoire) -> String {
             bloc.push(format!("[{titre}]\n{}", lignes.join("\n")));
         }
     };
-    table("statuts", &statuts, &|m| deviner(&STATUTS_COURANTS, m, "actif"));
+    table("statuts", &statuts, &|m| deviner_statut(m, "actif"));
     table("relations", &relations, &|m| deviner(&RELATIONS_COURANTES, m, RELATIONS[3]));
     table("champs", &champs, &|m| if partout.iter().any(|x| x == m) { "" } else { deviner(&CHAMPS_COURANTS, m, "") });
     for (nom, siennes) in &types {
@@ -318,17 +340,24 @@ pub fn examiner(mem: &Memoire) -> String {
     let mut incertains = vec![];
     // Des préfixes sans sens connu, dans un même fichier : une famille, si d'autres notes en citent les lignes.
     let mut familles: BTreeMap<String, Vec<(String, usize)>> = BTreeMap::new();
-    for (prefixe, k, fichier) in registres(mem) {
-        match type_probable(&fichier, &prefixe) {
+    let trouves = registres(mem);
+    for (prefixe, k, fichier) in trouves.clone() {
+        let genre = type_probable(&fichier, &prefixe);
+        // « D1 à D7 » à côté d'un grand registre « D-001 » : des réponses numérotées, pas des décisions.
+        let ecrase = type_probable(&fichier, "").is_empty() && trouves.iter().any(|x| x.1 >= 3 * k && type_probable(&x.2, &x.0) == genre);
+        match if ecrase { "" } else { genre } {
             "" => familles.entry(fichier).or_default().push((prefixe, k)),
             genre => bloc.push(registre(mem, genre, &[(prefixe, k)], &fichier)),
         }
     }
     for (fichier, membres) in familles {
         let citee = |p: &str| mem.notes.iter().filter(|n| n.chemin != fichier).any(|n| {
-            n.texte.match_indices(p).any(|(i, _)| n.texte[i + p.len()..].starts_with(|c: char| c.is_ascii_digit()) && !n.texte[..i].ends_with(|c: char| c.is_alphanumeric() || c == '-'))
+            n.cherchable().match_indices(p).any(|(i, _)| n.cherchable()[i + p.len()..].starts_with(|c: char| c.is_ascii_digit()) && !n.cherchable()[..i].ends_with(|c: char| c.is_alphanumeric() || c == '-'))
         });
-        let (cites, autres): (Vec<_>, Vec<_>) = membres.into_iter().partition(|x| x.0.trim_end_matches('-').len() > 1 && citee(&x.0));
+        // Une famille dont une ligne est citée se déclare entière.
+        let nommes = |x: &(String, usize)| x.0.trim_end_matches('-').len() > 1;
+        let entiere = membres.len() >= 3 && membres.iter().any(|x| nommes(x) && citee(&x.0));
+        let (cites, autres): (Vec<_>, Vec<_>) = membres.into_iter().partition(|x| nommes(x) && (entiere || citee(&x.0)));
         if !cites.is_empty() {
             bloc.push(registre(mem, "note", &cites, &fichier));
         }

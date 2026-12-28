@@ -48,7 +48,11 @@ fn un_projet_se_lit_sans_rien_y_ecrire() {
     assert!(e.lancer("mere", &["lire", "menuiserie:D-04"]).1.contains("numéro 4"));
     assert!(e.lancer("mere", &["impact", "menuiserie:D-02"]).1.contains("plan"));
     let (code, dit) = e.lancer("mere", &["--projet", "menuiserie", "revu", "plan"]);
-    assert!(code == 2 && dit.contains("écrit"), "{dit}");
+    assert!(code == 2 && dit.contains("peut écrire"), "{dit}");
+    for commande in [&["--projet", "menuiserie", "fin"][..], &["revu", "menuiserie:plan"]] {
+        let (code, dit) = e.lancer("mere", commande);
+        assert!(code == 2 && dit.contains("Rien n'a été fait"), "{commande:?} : {dit}");
+    }
     assert_eq!(fichiers(&e), avant, "rien n'est écrit dans le projet relié");
 }
 
@@ -102,4 +106,32 @@ fn un_recapitulatif_ne_double_pas_un_registre_sans_statut() {
     assert!(dit.contains("motif = \"D-[0-9]+\"") && !dit.contains("écartés"), "{dit}");
     e.ecrire("p/memoire.toml", &format!("[projet]\nnom = \"p\"\n{}", dit.split_once("d'après les mots :\n").unwrap().1));
     assert!(e.lancer("p", &["lire", "D-1"]).1.contains("en détail, numéro 1"));
+}
+
+#[test]
+fn examiner_garde_toute_la_famille_et_ecarte_les_reponses_numerotees() {
+    let e = Essai::nouveau("famille");
+    let tableau = |lignes: String| format!("| N° | Texte |\n|---|---|\n{lignes}\n");
+    let suite = |p: &str, k: usize| (1..=k).map(|i| format!("| {p}{i} | Texte {p}{i} |\n")).collect::<String>();
+    e.ecrire("p/memoire.toml", "[projet]\nnom = \"p\"\n");
+    e.ecrire("p/besoins.md", &format!("# Besoins\n\n{}", tableau([suite("BA-", 5), suite("VI-", 4), suite("PO-", 3), suite("RA-", 1)].concat())));
+    e.ecrire("p/archives/vieux.md", &format!("# Vieux\n\n{}", tableau(suite("RA-", 6))));
+    e.ecrire("p/choix.md", &format!("# Choix\n\n{}", tableau(suite("D-", 30))));
+    e.ecrire("p/questionnaire.md", &format!("# Questionnaire\n\n{}", tableau(suite("D", 7))));
+    e.ecrire("p/plan.md", "---\nstatut: a-poser\n---\n# Plan\n\nSuit VI-2.\n");
+    e.ecrire("p/doute.md", "---\nstatut: question-ouverte\n---\n# Doute\n\nQuel bois ?\n");
+    let dit = e.lancer("p", &["examiner"]).1;
+    for attendu in ["(BA-|PO-|RA-|VI-)[0-9]+", "fichiers = [\"besoins.md\"]", "motif = \"D-[0-9]+\"", "a-poser = \"ouvert\"", "question-ouverte = \"ouvert\"", "D1, D2"] {
+        assert!(dit.contains(attendu), "{attendu} absent de : {dit}");
+    }
+    assert!(!dit.contains("motif = \"D[0-9]+\""), "{dit}");
+}
+
+#[test]
+fn les_regles_de_validation_ne_jugent_pas_un_projet_lu_du_dehors() {
+    let e = atelier("validation");
+    e.ecrire("atelier/colle.md", "---\ntype: decision\nstatut: valide\n---\n# Colle\n\nColle blanche.\n");
+    e.ecrire("atelier/vis.md", "---\ntype: decision\n---\n# Vis\n\nLaiton.\n");
+    let (code, dit) = e.lancer("mere", &["--projet", "menuiserie", "verifier"]);
+    assert!(code == 0 && !dit.contains("valide_par") && !dit.contains("statut obligatoire"), "{dit}");
 }
