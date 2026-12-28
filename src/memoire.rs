@@ -1049,10 +1049,16 @@ impl Memoire {
             }
         }
         let mut voulus = identifiants.clone();
-        for t in termes(&reste) {
-            if !voulus.contains(&t) {
+        let mut valeurs = vec![1.0; voulus.len()];
+        // Chaque idée est une suite de termes voulus : l'un d'eux suffit.
+        let mut idees: Vec<std::ops::Range<usize>> = (0..voulus.len()).map(|i| i..i + 1).collect();
+        for idee in crate::texte::idees(&reste, crate::langue::anglais()) {
+            let debut = voulus.len();
+            for (t, valeur) in idee {
                 voulus.push(t);
+                valeurs.push(valeur);
             }
+            idees.push(debut..voulus.len());
         }
         if voulus.is_empty() {
             return Err(t!("Donne au moins un mot significatif.", "Give at least one meaningful word.").into());
@@ -1061,33 +1067,36 @@ impl Memoire {
         let comptes = en_parallele(&notes, |n| {
             let plat = sans_accents(n.cherchable());
             let (tete, milieu, corps) = (n.tete(), n.milieu(), compter(&plat, &voulus));
-            let fois = |l: &[String], t: &String| l.iter().filter(|x| *x == t).count();
-            let poids: Vec<usize> =
-                voulus.iter().enumerate().map(|(i, t)| corps[i] + 3 * fois(&milieu, t) + 10 * fois(&tete, t)).collect();
-            (poids, plat.chars().count(), tete.len(), voulus.iter().filter(|t| tete.contains(t)).count(),
+            let mut poids = corps;
+            tete.iter().filter_map(|t| place(&voulus, t)).for_each(|i| poids[i] += 10);
+            milieu.iter().filter_map(|t| place(&voulus, t)).for_each(|i| poids[i] += 3);
+            (poids, plat.chars().count(), tete.len(), idees.iter().filter(|i| (**i).clone().any(|i| valeurs[i] == 1.0 && tete.contains(&voulus[i]))).count(),
              !identifiants.is_empty() && plat.split('\n').any(|l| identifiants.iter().any(|x| definit(l, x))))
         });
         let freq: Vec<usize> = (0..voulus.len()).map(|i| comptes.iter().filter(|c| c.0[i] > 0).count()).collect();
         let total: usize = comptes.iter().map(|c| c.1).sum();
         let nombre = notes.len() as f64;
         let moyenne = if total == 0 { 1.0 } else { total as f64 / nombre };
-        let raretes: Vec<f64> = freq.iter().map(|f| (1.0 + (nombre - *f as f64 + 0.5) / (*f as f64 + 0.5)).ln()).collect();
+        let raretes: Vec<f64> = freq.iter().zip(&valeurs).map(|(f, v)| v * (1.0 + (nombre - *f as f64 + 0.5) / (*f as f64 + 0.5)).ln()).collect();
         // Dans un journal, à réponse égale, l'entrée la plus récente a plus de chances d'être en vigueur.
         let jours: Vec<NaiveDate> = notes.iter().filter(|n| n.entree).filter_map(|n| n.maj()).collect();
         let (debut, fin) = (jours.iter().min().copied(), jours.iter().max().copied());
         let mut scores: Vec<(f64, &Note, u8, usize)> = vec![];
         for (n, (poids, longueur, taille_titre, dans_titre, definition)) in notes.iter().zip(&comptes) {
-            let presents = poids.iter().filter(|p| **p > 0).count();
+            let presents = idees.iter().filter(|x| (**x).clone().any(|i| poids[i] > 0)).count();
             if presents == 0 {
                 continue;
             }
             let mut s = 0.0;
-            for (p, idf) in poids.iter().zip(&raretes).filter(|x| *x.0 > 0) {
-                let p = *p as f64;
-                s += idf * p * 2.2 / (p + 1.2 * (0.4 + 0.6 * *longueur as f64 / moyenne));
+            for idee in &idees {
+                // Deux noms de la même idée ne comptent pas deux fois : le meilleur suffit.
+                s += idee.clone().filter(|i| poids[*i] > 0).map(|i| {
+                    let p = poids[i] as f64;
+                    raretes[i] * p * 2.2 / (p + 1.2 * (0.4 + 0.6 * *longueur as f64 / moyenne))
+                }).fold(0.0, f64::max);
             }
-            s *= (presents as f64 / voulus.len() as f64).powi(2);
-            s *= 1.0 + 0.6 * *dans_titre as f64 / (*taille_titre).max(voulus.len()) as f64;
+            s *= (presents as f64 / idees.len() as f64).powi(2);
+            s *= 1.0 + 0.6 * *dans_titre as f64 / (*taille_titre).max(idees.len()) as f64;
             if let (true, Some(d), Some(a), Some(b)) = (n.entree, n.maj(), debut, fin) {
                 s *= 1.0 + 0.3 * (d - a).num_days() as f64 / (b - a).num_days().max(1) as f64;
             }
@@ -1096,7 +1105,7 @@ impl Memoire {
             if ecartee {
                 s *= 0.4;
             }
-            let titre_complet = !ecartee && voulus.len() > 1 && *dans_titre == voulus.len();
+            let titre_complet = !ecartee && idees.len() > 1 && *dans_titre == idees.len();
             let rang = if *definition { 2 + n.est_objet() as u8 } else { titre_complet as u8 };
             scores.push((s, n, rang, presents));
         }
@@ -1115,7 +1124,7 @@ impl Memoire {
             i += 1;
         }
         let reunis = scores.iter().take(limite).map(|x| x.3).max().unwrap_or(0);
-        let faible = 3 * reunis < 2 * voulus.len();
+        let faible = 3 * reunis < 2 * idees.len();
         let sujets = if faible { self.sujets_voisins(&notes, &scores) } else { vec![] };
         let meilleur = scores.iter().map(|x| x.0).fold(0.0, f64::max);
         let resultats: Vec<Trouvaille> = scores.iter().take(limite)
@@ -1123,8 +1132,8 @@ impl Memoire {
             .map(|x| self.meilleur_passage(x.1, &voulus, &raretes, &identifiants)).collect();
         let montrees: HashSet<&str> = notes.iter().map(|n| n.chemin.as_str()).collect();
         let remplacees = self.notes.iter().enumerate()
-            .filter(|(_, n)| voulus.len() > 1 && n.statut() == "remplace" && !montrees.contains(n.chemin.as_str()) && self.config.est_du_type(n, genre))
-            .filter(|(_, n)| { let (tete, titre) = (n.tete(), sans_accents(&n.titre)); voulus.iter().all(|t| tete.contains(t) || identifiants.contains(t) && citations(&titre, t) > 0) })
+            .filter(|(_, n)| idees.len() > 1 && n.statut() == "remplace" && !montrees.contains(n.chemin.as_str()) && self.config.est_du_type(n, genre))
+            .filter(|(_, n)| { let (tete, titre) = (n.tete(), sans_accents(&n.titre)); idees.iter().all(|i| voulus[i.clone()].iter().any(|t| tete.contains(t) || identifiants.contains(t) && citations(&titre, t) > 0)) })
             .map(|x| x.0).take(3).collect();
         let (mut absents, mut ecartes, mut autre_type) = (vec![], vec![], vec![]);
         let (mut ou_ecartes, mut dehors) = (BTreeSet::new(), vec![]);
@@ -1141,10 +1150,11 @@ impl Memoire {
             let vus = en_parallele(&autres, |n| compter(&sans_accents(&n.texte), &voulus));
             let vocabulaire: BTreeSet<String> = en_parallele(&notes, |n| [n.tete(), n.milieu()].concat()).into_iter().flatten().collect();
             let vocabulaire: Vec<String> = vocabulaire.into_iter().collect();
-            for (i, t) in voulus.iter().enumerate().filter(|x| freq[x.0] == 0) {
-                let mot = mot_demande(demande, t);
-                let ou: Vec<&Note> = autres.iter().zip(&vus).filter(|(_, v)| v[i] > 0).map(|x| *x.0).collect();
-                if ou.is_empty() && let Some((f, _)) = demarrage.iter().find(|x| x.1[i] > 0) {
+            for idee in idees.iter().filter(|x| freq[(**x).clone()].iter().all(|f| *f == 0)) {
+                let present = |v: &[usize]| v[idee.clone()].iter().any(|x| *x > 0);
+                let mot = mot_demande(demande, &voulus[idee.start]);
+                let ou: Vec<&Note> = autres.iter().zip(&vus).filter(|(_, v)| present(v)).map(|x| *x.0).collect();
+                if ou.is_empty() && let Some((f, _)) = demarrage.iter().find(|x| present(&x.1)) {
                     dehors.push((mot, *f));
                 } else if ou.is_empty() {
                     let p = voisins(&mot, &vocabulaire, 3, 0.75);

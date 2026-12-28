@@ -344,7 +344,73 @@ fn racine_mot(mot: &str) -> Option<String> {
     if r.len() > 4 && r.ends_with('e') {
         r.pop();
     }
+    // « policy » et « policies ».
+    if r.len() > 3 && r.ends_with('y') && !r[..r.len() - 1].ends_with(['a', 'e', 'i', 'o', 'u']) {
+        r.pop();
+        r.push('i');
+    }
     Some(r)
+}
+
+/// Ce que partagent « livrer », « livré » et « livraison », ou « filter » et « filtering ». Rien si ce qui reste est trop court pour être sûr.
+fn famille(racine: &str) -> Option<String> {
+    const FINS: [&str; 27] = [
+        "issement", "ement", "ment", "ateur", "atric", "ation", "ition", "aison", "ion", "euse", "eus", "eur", "ant", "anc", "abl", "ibl", "age",
+        "ing", "ed", "er", "or", "ir", "if", "iv", "at", "e", "i",
+    ];
+    if !racine.bytes().all(|c| c.is_ascii_lowercase()) {
+        return None;
+    }
+    let mut r = racine;
+    while let Some(court) = FINS.iter().filter_map(|f| r.strip_suffix(f)).find(|c| c.len() >= 4) {
+        r = court;
+    }
+    // « splitting » vient de « split ».
+    let b = r.as_bytes();
+    if b.len() > 4 && b[b.len() - 1] == b[b.len() - 2] {
+        r = &r[..r.len() - 1];
+    }
+    (r.len() >= 4).then(|| r.into())
+}
+
+/// Un mot de la même famille compte moins que le mot demandé. Mesuré : 0,8 fait passer de mauvaises notes devant.
+const PARENT: f64 = 0.4;
+
+/// Une idée de la demande : ses mots, et ce que vaut chacun. « ~livr » désigne la famille d'un mot.
+pub type Idee = Vec<(String, f64)>;
+
+/// Les idées d'une demande. « TVA ou taxes » n'en fait qu'une : l'un des deux mots suffit.
+pub fn idees(demande: &str, anglais: bool) -> Vec<Idee> {
+    let mut sortie: Vec<Idee> = vec![];
+    let mut lie = false;
+    for mot in demande.split_whitespace() {
+        let plat = sans_accents(mot);
+        if plat == "ou" || anglais && plat == "or" {
+            lie = true;
+            continue;
+        }
+        for (i, t) in termes(mot).into_iter().enumerate() {
+            if sortie.iter().flatten().any(|x| x.0 == t) {
+                continue;
+            }
+            match sortie.last_mut() {
+                Some(idee) if lie && i == 0 => idee.push((t, 1.0)),
+                _ => sortie.push(vec![(t, 1.0)]),
+            }
+        }
+        lie = false;
+    }
+    let mut vues: Vec<String> = vec![];
+    for idee in &mut sortie {
+        for f in idee.iter().filter_map(|x| famille(&x.0)).collect::<Vec<_>>() {
+            let f = format!("~{f}");
+            if !vues.contains(&f) {
+                vues.push(f.clone());
+                idee.push((f, PARENT));
+            }
+        }
+    }
+    sortie
 }
 
 /// Suites de lettres et de chiffres d'un texte déjà passé par `sans_accents`, dans tous les alphabets.
@@ -458,15 +524,26 @@ pub fn empreinte(texte: &str) -> String {
     format!("{:010x}", h >> 24)
 }
 
+/// Le terme voulu que ce mot satisfait : lui-même, sinon sa famille.
+pub fn place(voulus: &[String], racine: &str) -> Option<usize> {
+    voulus.iter().position(|v| v == racine).or_else(|| {
+        if !voulus.iter().any(|v| v.starts_with('~')) {
+            return None;
+        }
+        let f = famille(racine)?;
+        voulus.iter().position(|v| v.strip_prefix('~') == Some(&f))
+    })
+}
+
 /// Nombre d'apparitions de chaque terme voulu dans un texte sans accents.
 pub fn compter(plat: &str, voulus: &[String]) -> Vec<usize> {
     let mut nombres = vec![0; voulus.len()];
     // La racine garde toujours les deux premières lettres : un filtre rapide avant le calcul complet.
-    let debuts: Vec<&[u8]> = voulus.iter().map(|v| &v.as_bytes()[..v.len().min(2)]).collect();
+    let debuts: Vec<&[u8]> = voulus.iter().map(|v| v.trim_start_matches('~').as_bytes()).map(|v| &v[..v.len().min(2)]).collect();
     mots_et_nombres(plat, |mot| {
         if debuts.iter().any(|d| mot.as_bytes().starts_with(d))
             && let Some(r) = racine_mot(mot)
-            && let Some(i) = voulus.iter().position(|v| *v == r)
+            && let Some(i) = place(voulus, &r)
         {
             nombres[i] += 1;
         }
