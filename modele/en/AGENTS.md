@@ -2,7 +2,7 @@
 
 ## Memory
 
-This repository holds the memory of the project: Markdown notes, one per topic. Do not list the folders or run `grep` in them: `memoire search` is enough.
+This repository holds the memory of the project: Markdown notes, one per topic. Do not list the folders: `memoire search`, then rephrase before any `grep`.
 
 1. At the start: `ETAT.md` (the current state), nothing else.
 2. To find: `memoire search <2 to 4 keywords>`, not a full sentence. "Weak result" or nothing useful? Rephrase (technical term, a topic it shows, `VAT or taxes`) before concluding.

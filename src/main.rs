@@ -696,9 +696,9 @@ fn montrer_reponse(mem: &Memoire, demande: &str, r: Reponse, bref: usize, lignes
 /// Dit si la recherche suffit, ou quels mots ne sont pas dans la note la plus complète, sauf s'il est déjà dit qu'ils ne sont dans aucune.
 fn manque(r: &Reponse) -> Option<String> {
     let dits = |m: &String| r.absents.iter().any(|x| x.0 == *m) || r.ecartes.contains(m) || r.autre_type.contains(m) || r.dehors.iter().any(|x| x.0 == *m);
-    // Dit à l'IA de s'arrêter là : elle relançait sinon la même recherche avec grep.
+    // La même recherche avec grep ne dirait rien de plus. D'autres mots, si : ne pas le taire.
     if r.total > 0 && !r.faible && r.manque.is_empty() && r.absents.is_empty() && r.mieux.is_none() {
-        return Some(t!("Une note réunit tous les mots demandés : grep n'en dirait pas plus.", "One note has all the requested words: grep would not tell more.").into());
+        return Some(t!("Une note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.", "One note has all the requested words. Another may say it differently: rephrase if the stakes are high.").into());
     }
     let mots: Vec<&str> = r.manque.iter().filter(|m| !dits(m)).map(String::as_str).collect();
     (!mots.is_empty() && !r.faible).then(|| f!("Aucune note ne réunit tous les mots. Il manque à la plus complète : {}", "No note gathers all the words. The most complete one lacks: {}", mots.join(", ")))

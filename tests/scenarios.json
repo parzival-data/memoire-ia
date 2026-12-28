@@ -70,7 +70,7 @@
         "chercher couple moteur",
         {
           "code": 0,
-          "sortie": "moteur notes/moteur.md:15 § Équations (~111 tk)\n  Le couple du moteur dépend du courant.\n  > $C = K I$, le couple.\n(42 autres : précise la demande ou ajoute --max)\nUne note réunit tous les mots demandés : grep n'en dirait pas plus.\n",
+          "sortie": "moteur notes/moteur.md:15 § Équations (~111 tk)\n  Le couple du moteur dépend du courant.\n  > $C = K I$, le couple.\n(42 autres : précise la demande ou ajoute --max)\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\n",
           "erreur": ""
         }
       ],
@@ -79,7 +79,7 @@
         "chercher couple --tout",
         {
           "code": 0,
-          "sortie": "j1 journal/j1.md:3 (~14 tk)\n  Journal : Le couple du moteur, au jour le jour.\nmoteur notes/moteur.md:15 § Équations (~111 tk)\n  Le couple du moteur dépend du courant.\n  > $C = K I$, le couple.\nUne note réunit tous les mots demandés : grep n'en dirait pas plus.\n",
+          "sortie": "j1 journal/j1.md:3 (~14 tk)\n  Journal : Le couple du moteur, au jour le jour.\nmoteur notes/moteur.md:15 § Équations (~111 tk)\n  Le couple du moteur dépend du courant.\n  > $C = K I$, le couple.\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\n",
           "erreur": ""
         }
       ],
@@ -88,7 +88,7 @@
         "chercher tableaux",
         {
           "code": 0,
-          "sortie": "reseau notes/reseau.md:7 (~26 tk)\n  Réseau d'eau : Pertes de charge dans un tableau.\n  ⚠ à revérifier après pompe, elle-même en doute depuis que moteur a changé\nmoteur notes/moteur.md:23 § Détail (~111 tk)\n  Le couple du moteur dépend du courant.\n  > Les tableaux et les travaux.\nUne note réunit tous les mots demandés : grep n'en dirait pas plus.\n",
+          "sortie": "reseau notes/reseau.md:7 (~26 tk)\n  Réseau d'eau : Pertes de charge dans un tableau.\n  ⚠ à revérifier après pompe, elle-même en doute depuis que moteur a changé\nmoteur notes/moteur.md:23 § Détail (~111 tk)\n  Le couple du moteur dépend du courant.\n  > Les tableaux et les travaux.\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\n",
           "erreur": ""
         }
       ],
@@ -97,7 +97,7 @@
         "chercher choix --type decision",
         {
           "code": 0,
-          "sortie": "choix-a [decision · valide] decisions/choix-a.md:8 (~29 tk)\n  Choisir A.\n  ⚠ remplacement proposé par choix-b, pas encore validé : lis les deux\nchoix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > [[autre:note]]\nchoix-b [decision · propose] decisions/choix-b.md:8 (~38 tk)\n  Choisir B.\n  ⚠ proposition, pas une décision\n  > B, voir [[choix-a]].\n  aussi ligne 10\nUne note réunit tous les mots demandés : grep n'en dirait pas plus.\n",
+          "sortie": "choix-a [decision · valide] decisions/choix-a.md:8 (~29 tk)\n  Choisir A.\n  ⚠ remplacement proposé par choix-b, pas encore validé : lis les deux\nchoix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > [[autre:note]]\nchoix-b [decision · propose] decisions/choix-b.md:8 (~38 tk)\n  Choisir B.\n  ⚠ proposition, pas une décision\n  > B, voir [[choix-a]].\n  aussi ligne 10\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\n",
           "erreur": ""
         }
       ],
@@ -115,7 +115,7 @@
         "chercher débit vitesse --max 1",
         {
           "code": 0,
-          "sortie": "pompe notes/pompe.md:10 (~43 tk)\n  Pompe : Le débit suit la vitesse du moteur.\n  ⚠ à revérifier : moteur a changé le 2026-06-10\n  ⚠ contradiction ouverte avec vanne\n  > Le **débit** suit la vitesse du [moteur](moteur.md#limites).\n(1 autres : précise la demande ou ajoute --max)\nUne note réunit tous les mots demandés : grep n'en dirait pas plus.\n",
+          "sortie": "pompe notes/pompe.md:10 (~43 tk)\n  Pompe : Le débit suit la vitesse du moteur.\n  ⚠ à revérifier : moteur a changé le 2026-06-10\n  ⚠ contradiction ouverte avec vanne\n  > Le **débit** suit la vitesse du [moteur](moteur.md#limites).\n(1 autres : précise la demande ou ajoute --max)\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\n",
           "erreur": ""
         }
       ],
@@ -133,7 +133,7 @@
         "chercher école été",
         {
           "code": 0,
-          "sortie": "accents notes/accents.md:5 (~25 tk)\n  Œuvre à l'été : ÉCOLE\n  > À l'école, naïf.\n  aussi ligne 7\nUne note réunit tous les mots demandés : grep n'en dirait pas plus.\n",
+          "sortie": "accents notes/accents.md:5 (~25 tk)\n  Œuvre à l'été : ÉCOLE\n  > À l'école, naïf.\n  aussi ligne 7\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\n",
           "erreur": ""
         }
       ],
@@ -142,7 +142,7 @@
         "chercher catalogue élément",
         {
           "code": 0,
-          "sortie": "c00 catalogue/c00.md:5 (~25 tk)\n  Élément numéro 0 du catalogue.\n  > [[moteur]]\nc01 catalogue/c01.md:5 (~25 tk)\n  Élément numéro 1 du catalogue.\n  > [[moteur]]\nc02 catalogue/c02.md:5 (~25 tk)\n  Élément numéro 2 du catalogue.\n  > [[moteur]]\nc03 catalogue/c03.md:5 (~25 tk)\n  Élément numéro 3 du catalogue.\n  > [[moteur]]\nc04 catalogue/c04.md:5 (~25 tk)\n  Élément numéro 4 du catalogue.\n  > [[moteur]]\nc05 catalogue/c05.md:5 (~25 tk)\n  Élément numéro 5 du catalogue.\n  > [[moteur]]\n(34 autres : précise la demande ou ajoute --max)\nUne note réunit tous les mots demandés : grep n'en dirait pas plus.\n",
+          "sortie": "c00 catalogue/c00.md:5 (~25 tk)\n  Élément numéro 0 du catalogue.\n  > [[moteur]]\nc01 catalogue/c01.md:5 (~25 tk)\n  Élément numéro 1 du catalogue.\n  > [[moteur]]\nc02 catalogue/c02.md:5 (~25 tk)\n  Élément numéro 2 du catalogue.\n  > [[moteur]]\nc03 catalogue/c03.md:5 (~25 tk)\n  Élément numéro 3 du catalogue.\n  > [[moteur]]\nc04 catalogue/c04.md:5 (~25 tk)\n  Élément numéro 4 du catalogue.\n  > [[moteur]]\nc05 catalogue/c05.md:5 (~25 tk)\n  Élément numéro 5 du catalogue.\n  > [[moteur]]\n(34 autres : précise la demande ou ajoute --max)\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\n",
           "erreur": ""
         }
       ],
@@ -585,7 +585,7 @@
         "chercher choix",
         {
           "code": 0,
-          "sortie": "choix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > [[autre:note]]\nchoix-b [decision · valide] decisions/choix-b.md:11 (~55 tk)\n  Choisir B.\n  > B, voir [[choix-a]].\n  aussi ligne 13\nUne note réunit tous les mots demandés : grep n'en dirait pas plus.\n",
+          "sortie": "choix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > [[autre:note]]\nchoix-b [decision · valide] decisions/choix-b.md:11 (~55 tk)\n  Choisir B.\n  > B, voir [[choix-a]].\n  aussi ligne 13\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\n",
           "erreur": ""
         }
       ],
@@ -995,7 +995,7 @@
         "chercher rendement --theme finances",
         {
           "code": 0,
-          "sortie": "bourse:rendement:6 (~35 tk)\n  Résumé de Rendement\n  > Le rendement net du portefeuille.\nimmo:loyers:8 (~39 tk)\n  Résumé de Loyers\n  > Le rendement locatif. [[bourse:rendement]]\nsynthese:7 (~35 tk)\n  Résumé de Synthèse\n  > [[bourse:fantome]] et [[inconnu:x]] et [[bourse:rendement]]\n[bourse] réservé à ana\nUne note réunit tous les mots demandés : grep n'en dirait pas plus.\n",
+          "sortie": "bourse:rendement:6 (~35 tk)\n  Résumé de Rendement\n  > Le rendement net du portefeuille.\nimmo:loyers:8 (~39 tk)\n  Résumé de Loyers\n  > Le rendement locatif. [[bourse:rendement]]\nsynthese:7 (~35 tk)\n  Résumé de Synthèse\n  > [[bourse:fantome]] et [[inconnu:x]] et [[bourse:rendement]]\n[bourse] réservé à ana\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\n",
           "erreur": ""
         }
       ],
@@ -1013,7 +1013,7 @@
         "chercher charte --projets",
         {
           "code": 0,
-          "sortie": "entreprise:charte:6 (~39 tk)\n  Résumé de Charte graphique\n  > Bleu nuit et beaucoup d'espace.\nmethode-charte:8 [methode · propose] (~55 tk)\n  Résumé de Charte de l'entreprise\n  ⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n  ⚠ proposition, pas une décision\n  > Résultat : [[entreprise:charte]].\n[entreprise] réservé à ana, luc, zoe\nUne note réunit tous les mots demandés : grep n'en dirait pas plus.\nRien dans : direction, graphisme, bourse, immo, cours\n",
+          "sortie": "entreprise:charte:6 (~39 tk)\n  Résumé de Charte graphique\n  > Bleu nuit et beaucoup d'espace.\nmethode-charte:8 [methode · propose] (~55 tk)\n  Résumé de Charte de l'entreprise\n  ⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n  ⚠ proposition, pas une décision\n  > Résultat : [[entreprise:charte]].\n[entreprise] réservé à ana, luc, zoe\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\nRien dans : direction, graphisme, bourse, immo, cours\n",
           "erreur": ""
         }
       ],
@@ -1022,7 +1022,7 @@
         "chercher confidentiels --projets",
         {
           "code": 0,
-          "sortie": "direction:salaires:8 (~38 tk)\n  Résumé de Salaires\n  > Montants confidentiels, voir [[entreprise:equipe]].\n[direction] réservé à ana, luc\nUne note réunit tous les mots demandés : grep n'en dirait pas plus.\nRien dans : mere, graphisme, bourse, immo, cours, entreprise\n",
+          "sortie": "direction:salaires:8 (~38 tk)\n  Résumé de Salaires\n  > Montants confidentiels, voir [[entreprise:equipe]].\n[direction] réservé à ana, luc\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\nRien dans : mere, graphisme, bourse, immo, cours, entreprise\n",
           "erreur": ""
         }
       ],
@@ -1031,7 +1031,7 @@
         "chercher charte",
         {
           "code": 0,
-          "sortie": "methode-charte [methode · propose] notes/methode-charte.md:8 (~55 tk)\n  Résumé de Charte de l'entreprise\n  ⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n  ⚠ proposition, pas une décision\n  > Résultat : [[entreprise:charte]].\n  aussi ligne 10\nUne note réunit tous les mots demandés : grep n'en dirait pas plus.\nDans d'autres projets (tout voir : --projets) :\n- entreprise:charte (réservé à ana, luc, zoe) : Résumé de Charte graphique\n",
+          "sortie": "methode-charte [methode · propose] notes/methode-charte.md:8 (~55 tk)\n  Résumé de Charte de l'entreprise\n  ⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n  ⚠ proposition, pas une décision\n  > Résultat : [[entreprise:charte]].\n  aussi ligne 10\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\nDans d'autres projets (tout voir : --projets) :\n- entreprise:charte (réservé à ana, luc, zoe) : Résumé de Charte graphique\n",
           "erreur": ""
         }
       ],
@@ -1298,7 +1298,7 @@
         "chercher couleurs --projets",
         {
           "code": 0,
-          "sortie": "graphisme:couleurs:6 (~33 tk)\n  Résumé de Couleurs\n  > Préférer peu de couleurs.\ngraphisme:typographie:7 (~30 tk)\n  Résumé de Typographie\n  > Deux polices au plus. [[couleurs]]\n[graphisme] réservé à ana\nUne note réunit tous les mots demandés : grep n'en dirait pas plus.\nRien dans : trouee\nNon consultés, sans copie locale : loin, nulle\n",
+          "sortie": "graphisme:couleurs:6 (~33 tk)\n  Résumé de Couleurs\n  > Préférer peu de couleurs.\ngraphisme:typographie:7 (~30 tk)\n  Résumé de Typographie\n  > Deux polices au plus. [[couleurs]]\n[graphisme] réservé à ana\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\nRien dans : trouee\nNon consultés, sans copie locale : loin, nulle\n",
           "erreur": ""
         }
       ],

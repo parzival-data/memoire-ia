@@ -1909,13 +1909,13 @@ impl Memoire {
                 sortie.push(if par.is_empty() {
                     f!("remplacement proposé par {}, pas encore validé : lis les deux", "replacement proposed by {}, not approved yet: read both", autre.id)
                 } else {
-                    f!("remplacée par {}, selon {par} : applique la nouvelle, sa validation reste à demander", "replaced by {}, according to {par}: apply the new one, its approval is still to be asked for", autre.id)
+                    f!("remplacée par {}, selon {par} : applique la nouvelle, pas encore validée", "replaced by {}, according to {par}: apply the new one, not approved yet", autre.id)
                 });
             }
         }
         if n.statut() == "propose" {
             let par = n.champs.texte("decide_par");
-            sortie.push(if par.is_empty() { t!("proposition, pas une décision", "a proposal, not a decision").into() } else { f!("décidée par {par} : applique-la, sa validation reste à demander", "decided by {par}: apply it, its approval is still to be asked for") });
+            sortie.push(if par.is_empty() { t!("proposition, pas une décision", "a proposal, not a decision").into() } else { f!("décidée par {par} : applique-la, pas encore validée", "decided by {par}: apply it, not approved yet") });
         }
         let age = self.trop_vieille(n, jour);
         if age > 0 && sortie.is_empty() {

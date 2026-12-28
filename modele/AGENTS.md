@@ -2,7 +2,7 @@
 
 ## Mémoire
 
-Ce dépôt contient la mémoire du projet : des notes Markdown, une par sujet. Ne liste pas les dossiers et n'y lance pas `grep` : `memoire chercher` suffit.
+Ce dépôt contient la mémoire du projet : des notes Markdown, une par sujet. Ne liste pas les dossiers : `memoire chercher`, puis reformule avant tout `grep`.
 
 1. Au début : `ETAT.md`, rien d'autre.
 2. Pour trouver : `memoire chercher <2 à 4 mots-clés>`. « Résultat faible » ou rien d'utile ? Reformule (terme technique, sujet affiché, `TVA ou taxes`) avant de conclure.
