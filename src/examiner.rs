@@ -254,30 +254,50 @@ fn registre(mem: &Memoire, genre: &str, membres: &[(String, usize)], fichier: &s
     l.join("\n")
 }
 
-/// Ce qu'une IA lit à chaque conversation : les règles, et les fichiers qu'elles demandent d'ouvrir.
+/// Ce qu'une IA lit à chaque conversation : les règles et leurs imports `@fichier`, à coup sûr.
+/// Un fichier que les règles disent de lire l'est peut-être en partie, ou selon le besoin : on le nomme sans l'additionner.
 fn poids_au_depart(mem: &Memoire) -> Option<String> {
-    static CITE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\w./-]+\.md\b").unwrap());
-    static LIRE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(lis|lire|relis|ouvre|commence|demarrage|read|start|open|first)\b|(^|\s)@").unwrap());
-    let mut lus: Vec<(String, usize)> = vec![];
-    for regles in ["AGENTS.md", "CLAUDE.md"] {
-        let Ok(texte) = lire_texte(&mem.racine.join(regles)) else { continue };
-        lus.push((regles.into(), tokens(&texte)));
-        for ligne in texte.split('\n').filter(|l| LIRE.is_match(&sans_accents(l))) {
-            for m in CITE.find_iter(ligne) {
-                let nom = normaliser(m.as_str());
-                if !lus.iter().any(|x| x.0 == nom) && let Ok(t) = lire_texte(&mem.racine.join(&nom)) {
-                    lus.push((nom, tokens(&t)));
+    static CITE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"@?[\w./-]+\.md\b").unwrap());
+    static LIRE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(lis|lire|lisez|relis|relire|ouvre|ouvrir|commenc\w*|demarrage|read|start|open|first)\b").unwrap());
+    const LOURD: usize = 5000;
+    let mut vus = BTreeSet::new(); // AGENTS.md est parfois un lien symbolique vers CLAUDE.md
+    let mut peser = |nom: &str| {
+        let chemin = mem.racine.join(nom);
+        let neuf = std::fs::canonicalize(&chemin).is_ok_and(|c| vus.insert(c));
+        lire_texte(&chemin).ok().filter(|_| neuf)
+    };
+    let mut surs: Vec<(String, usize)> = vec![];
+    let mut peut_etre = vec![];
+    let mut file: Vec<String> = vec!["AGENTS.md".into(), "CLAUDE.md".into()];
+    let mut cites = vec![];
+    while let Some(nom) = file.pop() {
+        let Some(texte) = peser(&nom) else { continue };
+        surs.push((nom, tokens(&texte)));
+        for ligne in texte.split('\n') {
+            for m in CITE.find_iter(ligne).map(|m| m.as_str()) {
+                match m.strip_prefix('@') {
+                    Some(importe) => file.push(normaliser(importe)),
+                    None if LIRE.is_match(&sans_accents(ligne)) => cites.push(normaliser(m)),
+                    None => {}
                 }
             }
         }
     }
-    let total: usize = lus.iter().map(|x| x.1).sum();
-    if total < 5000 {
+    for nom in cites {
+        if let Some(k) = peser(&nom).map(|t| tokens(&t)).filter(|k| *k >= LOURD) {
+            peut_etre.push((nom, k));
+        }
+    }
+    let total: usize = surs.iter().map(|x| x.1).sum();
+    if total < LOURD && peut_etre.is_empty() {
         return None;
     }
-    lus.sort_by_key(|x| std::cmp::Reverse(x.1));
-    let noms: Vec<String> = lus.iter().take(4).map(|(n, k)| format!("{n} ~{k} tk")).collect();
-    Some(format!("Au démarrage, les règles et ce qu'elles semblent faire lire pèsent ~{total} tk : {}. Une IA les relit à chaque conversation : garde l'essentiel, et mets le détail dans des notes lues à la demande.", noms.join(", ")))
+    let noms = |l: &mut Vec<(String, usize)>| {
+        l.sort_by_key(|x| std::cmp::Reverse(x.1));
+        l.iter().take(4).map(|(n, k)| format!("{n} ~{k} tk")).collect::<Vec<_>>().join(", ")
+    };
+    let suite = if peut_etre.is_empty() { String::new() } else { format!(" Les règles citent aussi, peut-être à lire en entier : {}.", noms(&mut peut_etre)) };
+    Some(format!("Au démarrage, une IA lit ~{total} tk de règles : {}.{suite} Garde l'essentiel dans les règles, et mets le détail dans des notes lues à la demande.", noms(&mut surs)))
 }
 
 pub fn examiner(mem: &Memoire) -> String {

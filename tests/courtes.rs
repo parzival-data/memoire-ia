@@ -45,8 +45,10 @@ fn les_fiches_de_decision_en_anglais_gardent_leur_statut() {
 fn examiner_pese_le_demarrage() {
     let e = Essai::nouveau("poids");
     e.projet("p", &["moi"], &[]);
-    e.ecrire("p/AGENTS.md", "# Règles\n\nPour trouver : `memoire chercher`. Au début, lis `suivi.md`. Détail dans `autre.md`.\n");
+    e.ecrire("p/AGENTS.md", "# Règles\n\nPour trouver : `memoire chercher`. Commencer par [`suivi.md`](suivi.md). Détail dans `autre.md`.\n");
     e.ecrire("p/suivi.md", &format!("# Suivi\n\n{}\n", "Un long suivi tenu jour après jour. ".repeat(900)));
+    e.ecrire("p/CLAUDE.md", "@AGENTS.md\n@ETAT.md\n");
     let (_, dit) = e.lancer("p", &["examiner"]);
+    assert!(dit.contains("CLAUDE.md ~") && dit.matches("AGENTS.md ~").count() == 1 && dit.contains("ETAT.md ~") && dit.contains("peut-être à lire en entier : suivi.md ~"), "{dit}");
     assert!(dit.contains("Au démarrage") && dit.contains("suivi.md ~") && !dit.contains("autre.md ~"), "{dit}");
 }
