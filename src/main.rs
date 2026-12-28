@@ -1416,7 +1416,7 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     // « 0 erreur » ne dit rien des notes que rien ne relie à une source.
     let (suivies, vives) = mem.suivies();
     if suivies < vives {
-        l.push(f!("Notes suivies : {suivies} sur {vives}. Les autres n'ont ni preuve ni dépendance : rien ne dira qu'elles sont devenues fausses.", "Notes followed: {suivies} out of {vives}. The others have neither evidence nor dependency: nothing will tell that they have become false."));
+        l.push(f!("Notes suivies : {suivies} sur {vives}. Les autres n'ont ni dépendance ni preuve que l'outil puisse contrôler : rien ne dira qu'elles sont devenues fausses.", "Notes followed: {suivies} out of {vives}. The others have neither a dependency nor evidence the tool can check: nothing will tell that they have become false."));
     }
     l.push(f!("{}, {erreurs} erreur(s), {} avertissement(s)", "{}, {erreurs} error(s), {} warning(s)", mem.compte(), constats.len() - erreurs));
     let liste: Vec<Value> = constats.iter().map(|c| json!({"niveau": c.niveau(), "ou": c.ou, "message": c.message})).collect();
