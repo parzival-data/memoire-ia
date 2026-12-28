@@ -224,18 +224,24 @@ fn un_compte_rendu_neuf_demande_les_regles_qu_il_touche() {
     assert!(!e.fin("p").contains("Touche [["));
 }
 
-/// Une décision rend fausses des notes qui n'emploient aucun de ses mots : l'outil le dit une fois, au lieu de « Aucun texte du même sujet ».
+/// Une décision écrite à la main s'applique, sans aucune commande. Les règles de l'IA lui demandent la recherche, l'outil ne la redemande pas.
 #[test]
-fn une_decision_dictee_demande_une_recherche_avec_d_autres_mots() {
+fn une_decision_dictee_s_ecrit_sans_commande() {
     let e = Essai::nouveau("voisines");
     e.projet("p", &[], &[]);
-    e.note("p/notes/fauteuils", "", "On peut rouler partout avec un fauteuil.");
+    e.note("p/decisions/ouverture", "type: decision\nstatut: valide\n", "L'accueil ferme à 20 heures.");
+    e.note("p/notes/accueil", "", "L'accueil ferme à 20 heures, puis on range.");
     e.commit("p");
-    let nouvelle = |titre: &str, option: &[&str]| e.lancer("p", &[&["nouveau", "decision", titre, "--resume", "L'ascenseur est condamné."][..], option].concat()).1;
-    assert!(!nouvelle("Ascenseur condamné", &[]).contains("grep"), "une proposition ne rend encore rien faux");
-    let r = nouvelle("Ascenseur en panne", &["--decide-par", "ana", "--preuves", "dit par ana le 2026-06-01"]);
-    assert!(r.contains("« Ascenseur en panne » s'applique dès maintenant") && r.contains("grep") && !r.contains("Aucun texte"), "{r}");
-    assert!(!e.fin("p").contains("grep"));
+    e.ecrire("p/decisions/ouverture.md", &e.lire("p/decisions/ouverture.md").replace("statut: valide", "statut: remplace"));
+    e.ecrire("p/decisions/soir.md", "---\ntype: decision\nstatut: propose\nresume: L'accueil ferme à 22 heures.\ndecide_par: ana\npreuves: [\"dit par ana le 2026-06-01\"]\nremplace: [\"[[ouverture]]\"]\n---\n# Accueil du soir\n\nL'accueil ferme à 22 heures.\n");
+    let fin = e.fin("p");
+    assert!(fin.contains("- notes/accueil.md:") && !fin.contains("grep"), "{fin}");
+    assert!(e.lire("p/decisions/soir.md").contains("maj: "));
+    assert!(e.lancer("p", &["verifier"]).1.contains("0 erreur(s), 0 avertissement(s)"));
+    // La note corrigée avec la décision n'est pas redemandée.
+    e.note("p/decisions/nuit", "type: decision\nstatut: propose\ndecide_par: ana\n", "L'accueil ferme à 23 heures.");
+    e.ecrire("p/notes/accueil.md", &e.lire("p/notes/accueil.md").replace("20 heures", "23 heures"));
+    assert!(!e.fin("p").contains("- notes/accueil.md:"));
 }
 
 /// La note dit 40, le code dit 60 : la recherche montre les deux. Jamais une clé, un test ni une phrase.

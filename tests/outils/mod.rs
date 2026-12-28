@@ -15,7 +15,9 @@ pub struct Essai(PathBuf);
 
 impl Essai {
     pub fn nouveau(nom: &str) -> Essai {
-        let d = std::env::temp_dir().join(format!("memoire-{}-{nom}", std::process::id()));
+        // Un numéro de processus resert, et le programme garde sous ce chemin ce qu'il a déjà dit sans Git.
+        let instant = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() % 100_000_000;
+        let d = std::env::temp_dir().join(format!("memoire-{}-{instant}-{nom}", std::process::id()));
         fs::create_dir_all(&d).unwrap();
         // Le même chemin que celui affiché par le programme : /var est un lien sur Mac.
         Essai(if cfg!(windows) { d } else { d.canonicalize().unwrap() })

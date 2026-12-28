@@ -278,7 +278,7 @@ Les comptes rendus déjà écrits restent valables. `verifier` dit combien ne d�
 
 ## Trouver ce qu'une décision rend faux
 
-Une nouvelle décision, « L'ascenseur est condamné », rend fausse une note qui dit « On peut rouler partout avec un fauteuil », sans un mot commun. Quand une décision s'applique, l'outil montre les textes du même sujet et les notes qui déclarent en dépendre, puis demande à l'IA une recherche avec `grep`, en une fois, sur une dizaine de mots voisins : étage, monter, fauteuil, caisse, livraison, escalier.
+Une nouvelle décision, « L'ascenseur est condamné », rend fausse une note qui dit « On peut rouler partout avec un fauteuil », sans un mot commun. Les règles posées dans `AGENTS.md` demandent donc à l'IA une recherche large avec `grep`, en une commande, sur dix à vingt mots voisins : étage, monter, fauteuil, caisse, livraison, escalier. Elle tranche pour chaque note trouvée, puis te nomme celles qu'elle a corrigées et celles dont elle doute. À la fin, l'outil montre encore les textes du même sujet qu'elle n'a pas touchés, et les notes qui déclarent dépendre de la décision.
 
 L'outil ne sait pas si l'IA a tout trouvé. Il ne voit pas non plus deux notes qui se contredisent sans lien entre elles, et `verifier` le rappelle : « 0 erreur » porte seulement sur ce qu'il sait contrôler. Une note qui déclare sa source avec `depend_de` ou `preuves`, elle, est suivie à coup sûr.
 

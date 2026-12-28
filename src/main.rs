@@ -1359,7 +1359,7 @@ fn nouveau(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
                 modifier_entete(&mem.racine.join(&chemin), &mem.config.mots, &[("relu_avec", &liste_relu(&connues)), ("jamais_relu", &jamais)])?;
             }
             let mut suivi = Suivi::du_projet(&mem);
-            dire_documents(&mem, &[&mem.notes[i]], &mut suivi, proches.is_empty(), |l| *s += &format!("{l}\n"));
+            dire_documents(&mem, &[&mem.notes[i]], &mut suivi, &BTreeSet::new(), proches.is_empty(), |l| *s += &format!("{l}\n"));
             for l in [dire_appuis(&mem, &[&mem.notes[i]], &mut suivi), dire_conclusions(&mem, &[&mem.notes[i]], &mut suivi)].into_iter().flatten() {
                 *s += &format!("{l}\n");
             }
@@ -1962,7 +1962,7 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
     raisons.extend(dire_ebranlees(&mem, &mut suivi, |nouvelle| notes.contains(&nouvelle.chemin)));
     let nouvelles: Vec<&Note> = modifiees.iter().copied().chain(mem.objets().iter().filter(|o| notes.contains(o.fichier())))
         .filter(|n| propager::engage(&mem, n) && avant.amont(n).is_none_or(|a| (&a.titre, &a.resume) != (&n.titre, &n.resume))).take(5).collect();
-    dire_documents(&mem, &nouvelles, &mut suivi, false, |l| raisons.push(l));
+    dire_documents(&mem, &nouvelles, &mut suivi, &noms, false, |l| raisons.push(l));
     let rendus: Vec<&Note> = modifiees.iter().copied().filter(|n| mem.est_journal(n) && recent::suite_non_examinee(n, avant.note(&n.chemin).as_ref())).collect();
     if rendus.len() <= IMPORT {
         raisons.extend(dire_rendus(&mem, &rendus, &session, &mut suivi));
@@ -2031,13 +2031,15 @@ fn fin_sans_git(d: &Demande, mut mem: Memoire, session: &str, s: &mut String) ->
 }
 
 /// Les textes qui parlent du sujet de ces règles et décisions nouvelles. Chaque version d'une note n'est dite qu'une fois.
-fn dire_documents(mem: &Memoire, nouvelles: &[&Note], suivi: &mut Suivi, a_la_creation: bool, mut dire: impl FnMut(String)) {
+fn dire_documents(mem: &Memoire, nouvelles: &[&Note], suivi: &mut Suivi, traites: &BTreeSet<String>, a_la_creation: bool, mut dire: impl FnMut(String)) {
     // Une proposition ne rend encore rien faux.
     let appliquee = |n: &Note| n.statut() != "propose" || !n.champs.texte("decide_par").is_empty();
     let (mut l, mut vides) = (vec![], false);
     for n in nouvelles.iter().filter(|n| propager::engage(mem, n)) {
         if suivi.premiere_fois(&format!("documents:{}:{}", n.id, empreinte(&sans_accents(&format!("{} {}", n.titre, n.resume))))) {
-            let passages = propager::parlent_aussi(mem, n);
+            // Un texte modifié dans le même travail vient d'être relu avec la décision.
+            let mut passages = propager::parlent_aussi(mem, n);
+            passages.0.retain(|p| !traites.contains(&p.chemin));
             vides |= passages.0.is_empty() && !appliquee(n);
             if !passages.0.is_empty() {
                 l.push(f!("« {} » :", "“{}”:", n.titre));
@@ -2052,13 +2054,6 @@ fn dire_documents(mem: &Memoire, nouvelles: &[&Note], suivi: &mut Suivi, a_la_cr
     }
     if a_la_creation && vides && mem.config.documents {
         dire(t!("Aucun texte du même sujet n'a été trouvé. Si cette règle change une habitude, cherche avec d'autres mots ce qui dit encore le contraire.", "No text about the same topic was found. If this rule changes a habit, search with other words for what still says the opposite.").into());
-    }
-    // Ce qu'une décision rend faux n'emploie souvent aucun de ses mots : seule l'IA sait lesquels chercher.
-    let appliquees: Vec<&str> = nouvelles.iter().filter(|n| propager::engage(mem, n) && appliquee(n) && suivi.premiere_fois(&format!("voisines:{}", n.id))).map(|n| n.titre.as_str()).collect();
-    let _ = suivi.enregistrer();
-    if !appliquees.is_empty() && mem.config.documents {
-        dire(f!("« {} » s'applique dès maintenant et peut rendre fausses des notes qui n'emploient aucun de ses mots. Cherche-les avec grep dans le texte de toutes les notes, en une fois, avec une dizaine de mots voisins (lieux, objets, personnes, gestes, horaires touchés). Corrige aussitôt les simples notes devenues fausses.",
-                "“{}” applies from now on and may make false some notes that use none of its words. Look for them with grep in the text of every note, in one go, with about ten related words (places, objects, people, actions, times affected). Fix right away the plain notes that became false.", appliquees.join(" », « ")));
     }
 }
 
@@ -2311,7 +2306,12 @@ fn tenir_les_dates(avant: &Avant, noms: &BTreeSet<String>) -> Resultat<bool> {
     for n in noms.iter().filter_map(|c| mem.numero(c)).map(|i| &mem.notes[i]).filter(|n| !mem.est_journal(n) && !n.entete_ouvert() && n.maj() != Some(jour)) {
         // Un CHANGELOG, une page de site ou un fichier d'essai n'est pas une note : l'outil n'y met pas de date.
         let tenue = ["maj", "type", "statut", "resume"].iter().any(|c| n.champs.lire(c).is_some());
-        if tenue && let Some(ancien) = avant.note(&n.chemin)
+        // Une note écrite à la main naît sans date. Un lot importé ou un fichier déplacé, lui, n'est pas d'aujourd'hui.
+        let neuve = n.champs.lire("maj").is_none() && n.champs.lire("type").is_some() && noms.len() <= IMPORT && !avant.base.is_empty() && partis.is_empty() && avant.note(&n.chemin).is_none();
+        if neuve && inscriptible(mem, n) {
+            modifier_entete(&mem.racine.join(&n.chemin), &mem.config.mots, &[("maj", &jour.to_string())])?;
+            ecrit = true;
+        } else if tenue && let Some(ancien) = avant.note(&n.chemin)
             && inscriptible(mem, n)
             && ancien.champs.lire("maj") == n.champs.lire("maj") && ancien.empreinte_validee() != n.empreinte_validee()
             && !renommage::seuls_les_chemins(&ancien, n, &partis)

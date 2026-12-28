@@ -9,7 +9,7 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - An unknown setting in `memoire.toml` is reported instead of being ignored.
 - `jamais_relu` lists the sources a note cites that nobody has compared with it yet.
 - A report in the journal can say which rules it affects, with a plain line: `Affects [[rule]]: what changes`, or `No rule found`. The AI that writes the report is shown the rules in force and asked once. The line then appears under the rule in `memoire chercher`, `lire` and `fiche`, and `memoire verifier` asks for the rule to be read again. `memoire a-revoir journal` goes through older reports, ten at a time.
-- When a decision applies, the AI is asked once to search every note with `grep` and about ten related words, for notes that became false without sharing a word with it.
+- The rules for AIs are simpler after a decision: write the note, do one broad `grep` search with ten to twenty related words, settle each note found, then name the notes fixed and those in doubt. No command of the tool is needed any more. A note written by hand gets its date from `memoire fin`.
 - `memoire audit` gives an AI a method to read every note again, and `memoire relire` gives it the text page by page, or only what changed since the last audit. `memoire verifier` suggests an audit when enough has changed; the tool never starts one. The thresholds are under `[audit]`, and 0 turns the suggestion off.
 - `memoire verifier` says what it cannot see: two notes that contradict each other without a link.
 - Search shows up to two lines of code or settings that give a value on the topic, since a note may hold an old one. Keys and passwords are never shown.
