@@ -288,12 +288,12 @@ pub fn modifier_entete(chemin: &Path, mots: &Mots, nouveaux: &[(&str, &str)]) ->
     remplacer(chemin, &sortie)
 }
 
-/// Sous Windows, un fichier qu'un autre programme lit ou remplace est refusé un court instant : on réessaie, 2 secondes au plus.
+/// Sous Windows, un fichier qu'un autre programme lit ou remplace est refusé un court instant : on réessaie, 5 secondes au plus.
 fn patienter<T>(faire: impl Fn() -> std::io::Result<T>) -> std::io::Result<T> {
     let mut essais = 0;
     loop {
         match faire() {
-            Err(e) if essais < 80 && cfg!(windows) && (e.kind() == std::io::ErrorKind::PermissionDenied || e.raw_os_error() == Some(32)) => {
+            Err(e) if essais < 200 && cfg!(windows) && (e.kind() == std::io::ErrorKind::PermissionDenied || e.raw_os_error() == Some(32)) => {
                 essais += 1;
                 std::thread::sleep(std::time::Duration::from_millis(25));
             }
@@ -317,9 +317,10 @@ fn remplacer(chemin: &Path, texte: &str) -> Resultat<()> {
         let dossier = but.parent().unwrap();
         fs::create_dir_all(dossier)?;
         let provisoire = dossier.join(format!(".memoire-{}.tmp", std::process::id()));
-        let ecrit = fs::write(&provisoire, texte).and_then(|_| {
+        // Chaque étape peut être refusée un instant, le fichier provisoire compris : un antivirus l'ouvre dès sa création.
+        let ecrit = patienter(|| fs::write(&provisoire, texte)).and_then(|_| {
             if let Ok(m) = fs::metadata(&but) {
-                fs::set_permissions(&provisoire, m.permissions())?;
+                patienter(|| fs::set_permissions(&provisoire, m.permissions()))?;
             }
             patienter(|| fs::rename(&provisoire, &but))
         });
