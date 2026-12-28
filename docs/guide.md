@@ -254,7 +254,7 @@ Sous Windows, si une IA reçoit des accents illisibles par PowerShell, elle doit
 
 `mettre-a-jour` change le numéro de version contrôlé par GitHub, recalcule l'index et remplace les règles de la mémoire dans `AGENTS.md`. Si tu avais modifié ces règles, elles sont gardées, et l'IA reprend à la main ce qui leur manque. Sans les nouvelles règles, les IA ignorent les nouvelles commandes.
 
-Tu peux sauter des versions : le passage direct a été essayé depuis la 0.5.0, la 0.5.1, la 0.5.2, la 0.5.3, la 0.6.0 et la 0.8.0. Les notes et `memoire.toml` ne changent pas. Si leur format devait changer un jour, `format` dans `memoire.toml` le dirait, et un programme trop ancien refuserait de les lire au lieu de se tromper. Un projet sans erreur en 0.5.0 le reste, ce qu'un test contrôle à chaque version ; de nouveaux avertissements peuvent apparaître. Dans l'autre sens, mets à jour tous les postes : une version antérieure à la 0.13.0 refuse une preuve comme `"dit par Ana le 2026-03-12"`. Depuis la 0.4 seulement, fais valider de nouveau tes décisions : `verifier` les liste.
+Tu peux sauter des versions : le passage direct a été essayé depuis la 0.5.0, la 0.5.1, la 0.5.2, la 0.5.3, la 0.6.0 et la 0.8.0. Les notes et `memoire.toml` ne changent pas. Si leur format devait changer un jour, `format` dans `memoire.toml` le dirait, et un programme trop ancien refuserait de les lire au lieu de se tromper. Cette promesse vaut à partir de la 0.13.0 : un programme plus ancien prend une preuve orale, « dit par Ana le 2026-03-12 », pour un fichier introuvable. Mets donc à jour toutes tes machines. Un projet sans erreur en 0.5.0 le reste, ce qu'un test contrôle à chaque version ; de nouveaux avertissements peuvent apparaître. Dans l'autre sens, mets à jour tous les postes : une version antérieure à la 0.13.0 refuse une preuve comme `"dit par Ana le 2026-03-12"`. Depuis la 0.4 seulement, fais valider de nouveau tes décisions : `verifier` les liste.
 
 ## Toutes les commandes
 
@@ -270,7 +270,9 @@ De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle rep
 
 ## Voir le projet entier
 
-Une recherche répond à une question précise. Pour un bilan, des priorités ou une stratégie, l'IA peut oublier un sujet qu'elle n'a pas pensé à chercher. Quatre niveaux, du plus court au plus long :
+Une recherche répond à une question précise. Elle ne propose pas les notes du dossier `journal`, mais elle ne les tait pas : celles qui sont plus récentes que la réponse sont annoncées, les trois plus proches avec leur passage, car un compte rendu peut contredire une décision.
+
+Pour un bilan, des priorités ou une stratégie, l'IA peut oublier un sujet qu'elle n'a pas pensé à chercher. Quatre niveaux, du plus court au plus long :
 
 1. `ETAT.md`, lu au début de chaque conversation.
 2. `memoire vue <sujet>` : un sujet, un dossier ou un registre, avec le résumé de chaque note.

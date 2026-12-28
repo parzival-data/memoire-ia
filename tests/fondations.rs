@@ -337,3 +337,152 @@ fn la_vue_dit_ce_qui_attend_une_validation() {
     let r = dit(&e, &["vue"]);
     assert!(r.contains("À valider par un humain : 1 note(s), « memoire liste --statut propose »"), "{r}");
 }
+
+#[test]
+fn une_source_illisible_reste_jamais_relue() {
+    let e = Essai::nouveau("illisible");
+    e.projet("m", &["moi"], &["b"]);
+    e.projet("b", &[], &[]);
+    e.note("b/notes/tarif", "", "Tarif.");
+    e.note("m/notes/autre", "", "Rien.");
+    e.commit("m");
+    session(&e, "m", "a");
+    e.note("m/notes/devis", "depend_de: [\"[[b:tarif]]\"]\n", "Devis.");
+    session(&e, "m", "a");
+    let marque = || e.lire("m/notes/devis.md").contains("jamais_relu: [\"b:tarif\"]");
+    assert!(marque(), "{}", e.lire("m/notes/devis.md"));
+    std::fs::rename(e.chemin("b"), e.chemin("ailleurs")).unwrap();
+    e.lancer("m", &["revu", "devis"]);
+    assert!(marque(), "{}", e.lire("m/notes/devis.md"));
+}
+
+#[test]
+fn une_source_renommee_reste_jamais_relue() {
+    let e = projet("renommee-relue");
+    e.note("p/notes/tarif", "", "Prix : 12.");
+    e.commit("p");
+    session(&e, "p", "a");
+    e.note("p/notes/budget", "depend_de: [\"[[tarif]]\"]\n", "Budget.");
+    session(&e, "p", "a");
+    e.commit("p");
+    session(&e, "p", "a");
+    git(&e, "p", &["mv", "notes/tarif.md", "notes/prix.md"]);
+    session(&e, "p", "a");
+    let t = e.lire("p/notes/budget.md");
+    assert!(t.contains("[[prix]]") && t.contains("jamais_relu: [\"prix\"]"), "{t}");
+}
+
+#[test]
+fn retirer_un_champ_en_puces_retire_ses_puces() {
+    let e = projet("puces");
+    e.note("p/notes/tarif", "", "Prix.");
+    e.ecrire("p/notes/budget.md", "---\nresume: Budget.\nmaj: 2026-06-01\ndepend_de: [\"[[tarif]]\"]\nsujets:\n  - prix\njamais_relu:\n  - tarif\n---\n# Budget\n\nB.\n");
+    dit(&e, &["revu", "budget"]);
+    let t = e.lire("p/notes/budget.md");
+    assert!(!t.contains("  - tarif") && t.contains("sujets:\n  - prix\n"), "{t}");
+}
+
+#[test]
+fn un_en_tete_non_ferme_n_arrete_pas_les_autres_controles() {
+    let e = projet("ouvert-fin");
+    let ouverte = |prix: u8| e.ecrire("p/notes/tarif.md", &format!("---\nresume: Tarif\nmaj: 2026-06-01\n# Tarif\n\nPrix : {prix}.\n"));
+    ouverte(12);
+    e.note("p/decisions/d", "type: decision\nstatut: propose\n", "D.");
+    e.commit("p");
+    session(&e, "p", "a");
+    ouverte(13);
+    e.note("p/decisions/d", "type: decision\nstatut: valide\n", "D.");
+    let r = session(&e, "p", "a");
+    assert!(r.contains("sans passer par"), "{r}");
+}
+
+#[test]
+fn chaque_fichier_de_regles_se_montre_a_l_humain() {
+    let e = projet("regles");
+    e.commit("p");
+    session(&e, "p", "a");
+    for f in ["CLAUDE.md", ".claude/settings.json", ".mcp.json", ".github/copilot-instructions.md"] {
+        e.ecrire(&format!("p/{f}"), "ligne nouvelle\n");
+        let r = session(&e, "p", "a");
+        assert!(r.contains("systemMessage") && r.contains(f), "{f} : {r}");
+    }
+}
+
+#[test]
+fn hors_de_main_fin_laisse_l_index() {
+    let e = projet("index-hors-main");
+    e.ecrire("p/.github/workflows/memoire.yml", "run: memoire construire\n");
+    e.note("p/notes/tarif", "", "P.");
+    dit(&e, &["construire"]);
+    e.commit("p");
+    git(&e, "p", &["switch", "-qc", "travail"]);
+    session(&e, "p", "a");
+    e.note("p/notes/budget", "depend_de: [\"[[tarif]]\"]\n", "B.");
+    dit(&e, &["construire"]);
+    let dates = || {
+        let mut l: Vec<_> = std::fs::read_dir(e.chemin("p/index")).unwrap().map(|x| x.unwrap().path()).filter(|x| x.is_file())
+            .map(|x| (x.clone(), std::fs::metadata(&x).unwrap().modified().unwrap())).collect();
+        l.sort();
+        l
+    };
+    let avant = dates();
+    session(&e, "p", "a");
+    assert_eq!(avant, dates());
+}
+
+#[test]
+fn une_memoire_dans_un_sous_dossier_retrouve_ses_anciennes_versions() {
+    let e = Essai::nouveau("sous-dossier");
+    e.projet("d/p", &[], &[]);
+    e.note("d/p/notes/source", "", "S.");
+    for i in 0..12 {
+        e.note(&format!("d/p/notes/n{i}"), "depend_de: [\"[[source]]\"]\n", &format!("Avant {i}."));
+    }
+    e.commit("d");
+    session(&e, "d/p", "a");
+    e.commit("d");
+    for i in 0..12 {
+        let c = format!("d/p/notes/n{i}.md");
+        let sans: Vec<String> = e.lire(&c).replace("Avant", "Autre").lines().filter(|l| !l.starts_with("relu_avec")).map(String::from).collect();
+        e.ecrire(&c, &sans.join("\n"));
+    }
+    session(&e, "d/p", "a");
+    let t = e.lire("d/p/notes/n3.md");
+    assert!(t.contains("maj: 2026-06-15") && !t.contains("jamais_relu"), "{t}");
+}
+
+#[test]
+fn trois_mille_notes_changees_ne_bloquent_pas_fin() {
+    let e = projet("beaucoup");
+    e.commit("p");
+    session(&e, "p", "a");
+    let ecrire = |mot: &str| (0..3000).for_each(|i| e.note(&format!("p/notes/n{i}"), "sujets: [prix]\n", &mot.repeat(20)));
+    ecrire("Texte. ");
+    e.commit("p");
+    session(&e, "p", "a");
+    ecrire("Autre. ");
+    session(&e, "p", "a");
+    assert!(e.lire("p/notes/n2999.md").contains("maj: 2026-06-15"));
+}
+
+#[test]
+fn une_parole_datee_n_est_pas_un_controle() {
+    let e = projet("parole");
+    e.note("p/notes/tarif", "preuves: [\"dit par ana le 2026-06-14\"]\n", "P.");
+    let r = dit(&e, &["verifier"]);
+    assert!(r.contains("Notes suivies : 0 sur 1"), "{r}");
+}
+
+#[test]
+fn sur_un_commit_sans_branche_l_index_attend_github() {
+    let e = projet("detachee");
+    e.ecrire("p/.github/workflows/memoire.yml", "run: memoire construire\n");
+    e.note("p/notes/tarif", "", "P.");
+    dit(&e, &["construire"]);
+    e.commit("p");
+    e.note("p/notes/b", "", "B.");
+    e.commit("p");
+    git(&e, "p", &["checkout", "-q", "--detach"]);
+    let r = dit(&e, &["verifier"]);
+    assert!(!r.contains("en retard"), "{r}");
+}

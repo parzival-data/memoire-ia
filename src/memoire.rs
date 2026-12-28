@@ -1339,7 +1339,7 @@ impl Memoire {
                 Some((*f, siens.iter().zip(modele).map(|(a, b)| a.saturating_sub(b)).collect()))
             }).collect();
         // Ce qui manque à la note la plus complète : sans cela, un mot absent passe pour trouvé.
-        let presentes = |poids: &[usize]| -> Vec<bool> { idees.iter().map(|i| poids[i.clone()].iter().any(|p| *p > 0)).collect() };
+        let presentes = |poids: &[usize]| -> Vec<bool> { idees.iter().map(|i| i.clone().any(|k| poids[k] > 0 && !famille(k))).collect() };
         let nombre_de = |v: &[bool]| v.iter().filter(|x| **x).count();
         let complete = scores.iter().take(limite).filter_map(|x| comptes[notes.iter().position(|n| std::ptr::eq(*n, x.1))?].0.get(..).map(&presentes))
             .fold(vec![], |a: Vec<bool>, b| if nombre_de(&b) > nombre_de(&a) { b } else { a });

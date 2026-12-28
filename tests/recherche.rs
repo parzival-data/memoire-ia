@@ -117,14 +117,40 @@ fn le_readme_repond_parfois_mieux_que_les_notes() {
 #[test]
 fn un_journal_plus_recent_s_annonce() {
     let e = Essai::nouveau("journal-recent");
+    e.projet("m", &[], &["p"]);
     e.projet("p", &[], &[]);
     e.ecrire("p/decisions/poids.md", "---\ntype: decision\nstatut: propose\nresume: Un dépôt pèse au plus 80 kg.\nmaj: 2026-05-01\n---\n# Poids d'un dépôt\n\nUn chariot a été acheté.\n");
     e.ecrire("p/journal/juin.md", "---\nresume: L'essieu du chariot est cassé.\nmaj: 2026-06-10\n---\n# Compte rendu de juin\n");
-    e.ecrire("p/journal/mai.md", "---\nresume: Une réunion sur le repas.\nmaj: 2026-06-12\n---\n# Compte rendu de mai\n");
+    e.ecrire("p/journal/mai.md", "---\nresume: Des tables neuves.\nmaj: 2026-06-12\n---\n# Compte rendu de mai\n");
     e.ecrire("p/journal/avril.md", "---\nresume: Le chariot arrive bientôt.\nmaj: 2026-04-10\n---\n# Compte rendu d'avril\n");
     for demande in [&["chercher", "chariot", "dépôt", "poids"][..], &["chercher", "poids", "dépôt"]] {
         let r = e.lancer("p", demande).1;
-        assert!(r.contains("dans le journal : juin (2026-06-10)") && !r.contains("mai (") && !r.contains("avril (") && !r.contains("tous les mots demandés"), "{r}");
+        assert!(r.contains("- juin:") && r.contains("L'essieu du chariot est cassé") && !r.contains("- mai:") && !r.contains("- avril:") && !r.contains("tous les mots demandés"), "{r}");
     }
-    assert!(!e.lancer("p", &["chercher", "chariot", "dépôt", "--tout"]).1.contains("Plus récent"), "déjà montré");
+    let r = e.lancer("m", &["chercher", "poids", "dépôt", "--projets"]).1;
+    assert!(r.contains("- p:juin:") && r.contains("Journal plus récent"), "{r}");
+    assert!(!e.lancer("p", &["chercher", "chariot", "dépôt", "--tout"]).1.contains("Journal plus récent"), "déjà montré");
+}
+
+/// Le mot qui rapproche est partout, ou change de forme : le compte rendu passe quand même, le plus proche d'abord.
+#[test]
+fn un_mot_courant_ne_cache_pas_un_compte_rendu() {
+    let e = Essai::nouveau("journal-courant");
+    e.projet("p", &[], &[]);
+    e.ecrire("p/decisions/serre.md", "---\ntype: decision\nstatut: propose\nresume: La serre ferme à 17 heures.\nmaj: 2026-05-01\n---\n# Serre\n\nPersonne ne peut surveiller le jardin après.\n");
+    for i in 0..40 {
+        e.note(&format!("p/notes/n{i}"), "", "Le jardin et la serre accueillent les adhérents.");
+        e.ecrire(&format!("p/journal/cr{i}.md"), &format!("---\nresume: Réunion {i}.\nmaj: 2026-06-0{}\n---\n# Réunion {i}\n\n- Le jardin est propre.\n- {}\n", 1 + i % 9, if i == 23 { "Nadia surveille la serre jusqu'à 20 heures." } else { "La serre est balayée." }));
+    }
+    let r = e.lancer("p", &["chercher", "serre", "heures"]).1;
+    assert!(r.contains("- cr23:") && r.contains("Nadia surveille la serre jusqu'à 20 heures") && r.matches("\n- cr").count() == 3 && r.contains("(37 autres : --tout)"), "{r}");
+}
+
+#[test]
+fn une_famille_de_mots_n_est_pas_le_mot() {
+    let e = Essai::nouveau("famille-exacte");
+    e.projet("p", &[], &[]);
+    e.note("p/notes/colis", "", "Le règlement du lundi pour le transporteur.");
+    let r = e.lancer("p", &["chercher", "règle", "lundi", "transporteur"]).1;
+    assert!(r.contains("Il manque à la plus complète : règle"), "{r}");
 }

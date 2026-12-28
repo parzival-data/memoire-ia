@@ -8,7 +8,8 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - A project can span several repositories.
 - An unknown setting in `memoire.toml` is reported instead of being ignored.
 - `jamais_relu` lists the sources a note cites that nobody has compared with it yet.
-- Search announces a recent report that may contradict a decision.
+- Search always shows the journal notes more recent than its answer, closest first, also across connected projects.
+- `memoire vue` says how many notes wait for a human's approval.
 
 ### Changed
 - Outside `main`, `index/` is left to GitHub.
@@ -16,7 +17,10 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 
 ### Fixed
 - `memoire fin` no longer waits forever when launched by hand.
-- `memoire fin` is faster on a large project.
+- `memoire fin` is faster on a large project, also the first time.
+- “One note has all the requested words” no longer counts a word of the same family.
+- Examples in a template to fill in are no longer reported as errors.
+- A file created then moved in the same session is followed.
 - A note whose header is not closed is reported, and `memoire revu` no longer adds a second header.
 - A table without a title is shown.
 - The status of decision records written without the tool is read.

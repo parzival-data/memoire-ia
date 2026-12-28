@@ -454,6 +454,16 @@ fn chercher_partout(mem: &Memoire, relies: Vec<&Projet>, d: &Demande, demande: &
         remplacees.push(montrer_autour(autre, *projet, demande, r, &mut siennes)?);
         autour.extend(siennes.into_iter().filter(|l| l.contains(entendu()) || [avec_tout(), autre_type(), dehors()].iter().any(|x| l.starts_with(x))).map(|l| format!("[{nom}] {l}")));
     }
+    // Le journal du projet qui répond le mieux, puis une ligne pour chacun des autres projets trouvés.
+    let mut vus: Vec<usize> = vec![];
+    for i in ordre.iter().map(|x| x.0) {
+        if !vus.contains(&i) {
+            let (_, projet, autre, r) = &reponses[i];
+            let siennes = dire_journal(autre, &projet.map_or(String::new(), |p| format!("{p}:")), r, if vus.is_empty() { usize::MAX } else { 1 });
+            lignes.extend(siennes.into_iter().skip(lignes.iter().any(|l| l.starts_with("- ")) as usize));
+            vus.push(i);
+        }
+    }
     for (place, (i, j)) in ordre.iter().enumerate() {
         let (_, projet, autre, r) = &reponses[*i];
         let detail = if bref > 0 { Detail::Partout { extrait: place == 0 } } else { Detail::Partout { extrait: d.a("max") || place < 3 } };
@@ -591,6 +601,23 @@ enum Detail {
     Partout { extrait: bool },
 }
 
+/// Les notes du journal plus récentes que la réponse, chacune avec le passage qui la touche. La première ligne les annonce.
+fn dire_journal(mem: &Memoire, tete: &str, r: &Reponse, max: usize) -> Vec<String> {
+    let montres = r.plus_recentes.len().min(max);
+    if montres == 0 {
+        return vec![];
+    }
+    let autres = r.autres_recentes + r.plus_recentes.len() - montres;
+    let reste = if autres > 0 { f!(" ({autres} autres : --tout)", " ({autres} others: --all)") } else { String::new() };
+    let mut l = vec![f!("Journal plus récent que la réponse, à lire s'il touche ta question, car il peut la contredire{reste} :", "Journal more recent than the answer, to read if it touches your question, because it may contradict it{reste}:")];
+    l.extend(r.plus_recentes[..montres].iter().map(|x| {
+        let n = &mem.notes[x.note];
+        let dit = if x.extrait.is_empty() { presentation(n, 160) } else { x.extrait.clone() };
+        f!("- {tete}{}:{} ({}) : {dit}", "- {tete}{}:{} ({}): {dit}", n.id, x.ligne, ou_rien(n.maj(), t!("sans date", "no date")))
+    }));
+    l
+}
+
 /// Ce qu'il faut savoir avant de lire les résultats : mots absents ou écartés, noms entendus, notes remplacées. Rend ces dernières.
 fn montrer_autour(mem: &Memoire, projet: Option<&str>, demande: &str, r: &Reponse, lignes: &mut Vec<String>) -> Resultat<Vec<Value>> {
     let tete = projet.map_or(String::new(), |p| format!("{p}:"));
@@ -617,16 +644,8 @@ fn montrer_autour(mem: &Memoire, projet: Option<&str>, demande: &str, r: &Repons
         let statut = if ["", "valide", "actif"].contains(&n.statut()) { String::new() } else { format!(" [{}]", n.mot_statut()) };
         lignes.push(f!("« {dit} »{}{tete}{}{statut} : {}", "“{dit}”{}{tete}{}{statut}: {}", entendu(), n.id, presentation(n, 100)));
     }
-    let montres = r.plus_recentes.len().min(if projet.is_some() { 1 } else { usize::MAX });
-    if montres > 0 {
-        let autres = r.autres_recentes + r.plus_recentes.len() - montres;
-        let reste = if autres > 0 { f!(" ({autres} autres : --tout)", " ({autres} others: --all)") } else { String::new() };
-        lignes.push(f!("Journal plus récent que la réponse, à lire s'il touche ta question, car il peut la contredire{reste} :", "Journal more recent than the answer, to read if it touches your question, because it may contradict it{reste}:"));
-        for x in &r.plus_recentes[..montres] {
-            let n = &mem.notes[x.note];
-            let dit = if x.extrait.is_empty() { presentation(n, 160) } else { x.extrait.clone() };
-            lignes.push(f!("- {tete}{}:{} ({}) : {dit}", "- {tete}{}:{} ({}): {dit}", n.id, x.ligne, ou_rien(n.maj(), t!("sans date", "no date"))));
-        }
+    if projet.is_none() {
+        lignes.extend(dire_journal(mem, "", r, usize::MAX));
     }
     let mut remplacees = vec![];
     for n in r.remplacees.iter().map(|i| &mem.notes[*i]) {
