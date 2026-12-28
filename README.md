@@ -90,13 +90,13 @@ memoire projets --etat                         # où en est chaque projet
 Une fois par machine, sans rien compiler. Sous Windows, dans PowerShell :
 
 ```powershell
-irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.2/installer.ps1 | iex
+irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.3/installer.ps1 | iex
 ```
 
 Sous Mac et Linux :
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.2/installer.sh | sh
+curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.3/installer.sh | sh
 ```
 
 Puis dans chaque projet :
@@ -118,7 +118,7 @@ Aucun fichier existant n'est remplacé. Remplis ensuite `memoire.toml` et `ETAT.
 Les deux scripts vérifient la somme de contrôle du programme. Avec [Rust](https://rustup.rs) 1.89 ou plus, tu peux aussi compiler :
 
 ```sh
-cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.5.2
+cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.5.3
 ```
 
 Pour un projet qui a déjà une mémoire : [passer à une version plus récente](docs/guide.md#passer-un-projet-à-une-version-plus-récente).
