@@ -141,7 +141,24 @@ defaut = "valide"
 
 L'entrée remplacée sort de la recherche, sans toucher à son texte. Écris `Remplace en partie :` si le reste tient encore : les deux entrées sont montrées, la plus récente d'abord. Un lien `[Règle actuelle](#titre)` dans l'ancienne entrée suffit aussi. Une phrase comme « remplacée le 3 mars » ou « Remplace la règle du 3 mars » est lue si la date mène à une seule entrée ; sinon l'entrée porte une alerte, et `verifier` liste celles à préciser. Une ligne `Statut : refusé` change le statut d'une seule entrée. Dates lues : `2026-03-12`, `12/03/2026`, `12 mars 2026`.
 
-Entre deux notes, `remplace: ["[[ancienne#Section]]"]` vise de même une seule section : `valider` laisse alors le reste de l'ancienne en vigueur.
+Le même journal en anglais se lit aussi : `Status: Proposed`, `Supersedes: [[...]]`, « Supersedes the decision of 2026-01-02 ».
+
+### Un remplacement écrit dans une note
+
+Entre deux notes, une ligne qui commence par « Remplace [[ancienne]] », « Remplacée par [[nouvelle]] », « Supersedes » ou « Superseded by » suffit, avec un lien Obsidian ou Markdown. Les dossiers de décisions au format ADR marchent donc sans retouche, et « Superseded by ADR-0004 » mène au fichier numéro 4 du même dossier. L'ancienne sort alors de la recherche. Si son en-tête déclare un autre statut, il garde le dernier mot et `verifier` signale le désaccord. Une note encore proposée ne remplace rien.
+
+Dans l'en-tête, `remplace: ["[[ancienne#Section]]"]` vise une seule section : `valider` laisse alors le reste de l'ancienne en vigueur.
+
+### Dire ce que contient un dossier
+
+Des décisions sans en-tête, rangées dans un même dossier, n'ont pas à être modifiées une par une :
+
+```toml
+[dossiers.types]
+"docs/adr" = "decision"
+```
+
+Toute note de ce dossier qui ne déclare pas de type prend celui-là. Un sous-dossier peut en recevoir un autre. Sans statut déclaré, une décision est affichée sans statut, jamais comme validée. `memoire examiner` propose ces lignes d'après le nom des dossiers.
 
 ### Garder les mots du projet
 
@@ -177,16 +194,16 @@ Pour un projet de recherche ou de finance, ajoute `chiffres = true` à un type, 
 Le programme, une fois par machine, sans rien compiler. Sous Windows, dans PowerShell :
 
 ```powershell
-irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.1/installer.ps1 | iex
+irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.2/installer.ps1 | iex
 ```
 
 Sous Mac et Linux :
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.1/installer.sh | sh
+curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.2/installer.sh | sh
 ```
 
-Les deux scripts prennent la version 0.5.1 et vérifient sa somme de contrôle. Avec [Rust](https://rustup.rs) 1.89 ou plus, tu peux aussi compiler : `cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.5.1`.
+Les deux scripts prennent la version 0.5.2 et vérifient sa somme de contrôle. Avec [Rust](https://rustup.rs) 1.89 ou plus, tu peux aussi compiler : `cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.5.2`.
 
 Puis dans chaque projet :
 
@@ -198,7 +215,15 @@ memoire construire
 memoire verifier
 ```
 
-Aucun fichier existant n'est remplacé. Pour passer de la version 0.4 à la 0.5, recopie donc à la main les nouveautés du [modèle](modele/), puis fais valider de nouveau tes décisions : `verifier` les liste. `installer` affiche ce qu'il manque dans les fichiers que tu avais déjà. À plusieurs, chacun peut recalculer `index/` sur sa branche : le fichier `.gitattributes` évite les conflits, et `memoire construire` remet l'index en ordre après la fusion.
+Aucun fichier existant n'est remplacé : `installer` affiche ce qu'il manque dans les fichiers que tu avais déjà. À plusieurs, chacun peut recalculer `index/` sur sa branche : le fichier `.gitattributes` évite les conflits, et `memoire construire` remet l'index en ordre après la fusion.
+
+### Passer un projet à une version plus récente
+
+1. Relance la commande d'installation ci-dessus : le programme est remplacé, une fois par machine.
+2. Dans chaque projet, lance `memoire verifier`. S'il signale que GitHub contrôle le projet avec une ancienne version, l'IA remplace ce numéro dans `.github/workflows/memoire.yml`.
+3. Lance `memoire construire`, puis `memoire verifier`.
+
+Les notes et `memoire.toml` ne changent pas. Un projet sans erreur en 0.5.0 le reste, ce qu'un test contrôle à chaque version ; de nouveaux avertissements peuvent apparaître. Depuis la 0.4 seulement, fais valider de nouveau tes décisions : `verifier` les liste.
 
 Dans Codex, accepte une fois le contrôle automatique avec `/hooks`.
 

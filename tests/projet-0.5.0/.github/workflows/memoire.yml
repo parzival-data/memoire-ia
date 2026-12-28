@@ -1,0 +1,50 @@
+name: memoire
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# La version de l'outil est fixée : change son numéro aux deux endroits pour en adopter une autre.
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Installer l'outil
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.0/installer.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Vérifier la mémoire
+        env:
+          BASE: ${{ github.base_ref }}
+        run: memoire verifier ${BASE:+--depuis "origin/$BASE"}
+
+  index:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: memoire-index
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Installer l'outil
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.5.0/installer.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Recalculer l'index
+        run: |
+          memoire construire
+          git add index
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Index recalculé"
+          git push || { git pull --rebase && git push; }

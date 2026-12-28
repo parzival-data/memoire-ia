@@ -4,6 +4,8 @@
 - `modele/` et `arbre-mere/` : ce que `memoire installer` dépose. Ils sont intégrés au programme : recompile après un changement.
 - `exemple/` : une petite mémoire fictive, pour essayer les commandes. Rien d'un vrai projet n'y entre.
 
+`tests/projet-0.5.0/` : une mémoire laissée par la 0.5.0, qui doit rester valide. Ne la modifie pas, corrige le programme.
+
 Changer de version : `Cargo.toml`, `installer.sh`, `installer.ps1` et `modele/.github/workflows/memoire.yml` ; un test vérifie qu'ils concordent.
 
 Avant de livrer : `cargo test`. Les réponses attendues sont dans `tests/scenarios.json`. Après un changement voulu, `MEMOIRE_ENREGISTRER=1 cargo test --test scenarios`, puis relis chaque ligne du diff.

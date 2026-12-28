@@ -6,7 +6,7 @@ use crate::installation;
 use crate::note::*;
 use crate::objet;
 use crate::texte::*;
-use crate::vocabulaire::{CHAMPS, Mots, RELATIONS};
+use crate::vocabulaire::{CHAMPS, Mots, RELATIONS, STATUTS};
 use chrono::{Datelike, NaiveDate};
 use regex::Regex;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
@@ -99,6 +99,8 @@ pub struct Config {
     pub exclus: Vec<String>,
     pub jours: i64,
     pub objets: Vec<objet::Regle>,
+    /// Le type des notes d'un dossier qui n'en déclarent pas, le dossier le plus précis d'abord.
+    pub dossiers_types: Vec<(String, String)>,
 }
 
 pub fn textes(v: Option<&toml::Value>) -> Vec<String> {
@@ -172,8 +174,12 @@ impl Config {
         }
         let objets = table.get("objets").map(|v| v.as_array().cloned().unwrap_or(vec![v.clone()])).unwrap_or_default().iter()
             .map(objet::Regle::lire).collect::<Resultat<Vec<_>>>().map_err(|e| format!("memoire.toml : {e}"))?;
+        let mut dossiers_types: Vec<(String, String)> = champ("dossiers", "types").and_then(|v| v.as_table()).into_iter().flatten()
+            .map(|(d, t)| (normaliser(&d.replace('\\', "/")), t.as_str().unwrap_or("").to_string())).collect();
+        dossiers_types.sort_by_key(|x| std::cmp::Reverse(x.0.len()));
         let config = Config {
             objets,
+            dossiers_types,
             nom,
             resume: texte("projet", "resume"),
             ignores: textes(champ("dossiers", "ignores")),
@@ -190,10 +196,27 @@ impl Config {
         if let Some(r) = config.objets.iter().find(|r| config.genre(r.genre()).is_none()) {
             return Err(format!("memoire.toml : [[objets]] emploie le type « {} », qui n'est pas déclaré", r.genre()));
         }
+        if let Some((dossier, t)) = config.dossiers_types.iter().find(|x| config.genre(&x.1).is_none()) {
+            let connus: Vec<&str> = config.types.iter().map(|t| t.nom.as_str()).collect();
+            return Err(format!("memoire.toml : [dossiers.types] donne à « {dossier} » le type « {t} », inconnu. Choisis {}", connus.join(", ")));
+        }
         if config.projets(racine).iter().any(|p| p.nom.is_empty()) {
             return Err("memoire.toml : chaque [[projets]] doit avoir un nom".into());
         }
         Ok(config)
+    }
+
+    /// Donne à une note sans type celui de son dossier. Son fichier ne change pas.
+    pub fn ranger(&self, n: &mut Note) {
+        if self.dossiers_types.is_empty() || !n.champs.texte("type").is_empty() {
+            return;
+        }
+        let Some((_, genre)) = self.dossiers_types.iter().find(|x| x.0.is_empty() || n.chemin.strip_prefix(&x.0).is_some_and(|r| r.starts_with('/'))) else { return };
+        n.champs.poser("type", Valeur::Texte(genre.clone()));
+        n.type_du_dossier = true;
+        self.mots.traduire(&mut n.champs);
+        let statut = n.champs.texte("statut");
+        n.sens = self.mots.statut(genre, &statut).map_or(statut.clone(), str::to_string);
     }
 
     pub fn budget(&self, nom: &str) -> usize {
@@ -280,6 +303,8 @@ pub struct Memoire {
     /// Les notes, puis les objets.
     pub notes: Vec<Note>,
     premier_objet: usize,
+    /// Remplacements dits par un texte, mais qu'on n'applique pas : partiels, ou contraires au statut déclaré. Nouvelle, ancienne, vrai si partiel.
+    dites: Vec<(usize, usize, bool)>,
     par_chemin: HashMap<String, usize>,
     par_nom: HashMap<String, Vec<usize>>,
     noms: Vec<String>,
@@ -328,7 +353,7 @@ pub struct Constat {
 impl Constat {
     /// Le plus grave d'abord : erreurs, installation, ce qui peut rendre une réponse fausse, puis le reste.
     pub fn rang(&self) -> u8 {
-        let doute = ["à revérifier", "s'appuie", "contradiction", "chiffre", "date ", "preuve", "validée", "se dit remplacée", "non reliée", "[["];
+        let doute = ["à revérifier", "s'appuie", "contradiction", "chiffre", "date ", "preuve", "validée", "se dit remplacée", "un texte la dit", "non reliée", "[["];
         match () {
             _ if self.erreur && self.ou == "memoire.toml" => 0, // peut causer toutes les autres
             _ if self.erreur => 1,
@@ -399,6 +424,14 @@ fn ancre(titre: &str) -> String {
     format!("#{}", sans_accents(titre).chars().filter(|c| c.is_alphanumeric()).collect::<String>())
 }
 
+/// `docs/adr/0004-use-sqlite.md` et `ADR-4.md` portent le numéro 4.
+fn numero_de_tete(chemin: &str) -> Option<u32> {
+    let nom = chemin.rsplit('/').next()?.trim_start_matches(|c: char| !c.is_ascii_digit());
+    let prefixe = chemin.rsplit('/').next()?.strip_suffix(nom)?;
+    let chiffres: String = nom.chars().take_while(char::is_ascii_digit).collect();
+    ["", "adr", "rfc", "decision"].contains(&sans_accents(prefixe).trim_end_matches(['-', '_', ' '])).then(|| chiffres.parse().ok())?
+}
+
 /// Rangée par le projet : un type, un statut ou un dossier « archive ».
 fn archivee(n: &Note) -> bool {
     let archive = |x: &str| sans_accents(x).starts_with("archiv");
@@ -408,6 +441,9 @@ fn archivee(n: &Note) -> bool {
 pub fn parent(chemin: &str) -> &str {
     chemin.rsplit_once('/').map_or("", |x| x.0)
 }
+
+/// Dans `completee_par` : le texte dit la note entièrement remplacée, mais son statut dit le contraire.
+const DITE: &str = "dite remplacée";
 
 fn quelques_noms(noms: &[&str]) -> String {
     let reste = if noms.len() > 5 { format!(" et {} autres", noms.len() - 5) } else { String::new() };
@@ -426,6 +462,7 @@ impl Memoire {
         fichiers(&racine, "", &config.ignores, &mut chemins)?;
         let lus = en_parallele(&chemins, |c| {
             let mut n = Note::analyser(&racine, c.clone(), &config.mots)?;
+            config.ranger(&mut n);
             let objets = objet::extraire(&mut n, &config.objets, &config.mots);
             Ok((n, objets))
         }).into_iter().collect::<Resultat<Vec<(Note, Vec<Note>)>>>()?;
@@ -547,7 +584,63 @@ impl Memoire {
             }
         }
         let par_chemin = notes.iter().enumerate().map(|(i, n)| (n.chemin.clone(), i)).collect();
-        Ok(Memoire { racine, config, notes, premier_objet, par_chemin, par_nom, noms, entrants: OnceLock::new(), projets: OnceLock::new(), doutes: OnceLock::new(), hors_memoire: OnceLock::new() })
+        let mut mem = Memoire { racine, config, notes, premier_objet, dites: vec![], par_chemin, par_nom, noms, entrants: OnceLock::new(), projets: OnceLock::new(), doutes: OnceLock::new(), hors_memoire: OnceLock::new() };
+        mem.lire_remplacements();
+        Ok(mem)
+    }
+
+    /// « Superseded by [[b]] » ou « Remplace [[a]] » dans le texte d'une note. Un statut déclaré dans l'en-tête garde le dernier mot.
+    fn lire_remplacements(&mut self) {
+        let mut paires: Vec<(usize, usize, bool)> = vec![];
+        let mut sans_cible: Vec<(usize, String)> = vec![];
+        for (i, n) in self.notes[..self.premier_objet].iter().enumerate().filter(|x| !x.1.dits.is_empty() && x.1.objets.is_empty() && !self.est_journal(x.1)) {
+            for dit in &n.dits {
+                let mut autres: Vec<usize> = dit.cibles.iter().filter_map(|c| match self.resoudre(c, Some(n))[..] { [j] => Some(j), _ => None }).collect();
+                if let Some(voulu) = dit.numero {
+                    let meme = |x: &Note| parent(&x.chemin) == parent(&n.chemin) && numero_de_tete(&x.chemin) == Some(voulu);
+                    let trouves: Vec<usize> = (0..self.premier_objet).filter(|j| meme(&self.notes[*j])).collect();
+                    autres.extend(Some(trouves).filter(|t| t.len() == 1).into_iter().flatten());
+                }
+                // Une décision ne remplace pas une étude : une autre sorte de note, c'est une autre phrase.
+                autres.retain(|j| *j != i && *j < self.premier_objet && self.config.sens_genre(&self.notes[*j]) == self.config.sens_genre(n));
+                if autres.is_empty() && dit.remplacee && dit.en_statut {
+                    sans_cible.push((i, dit.phrase.clone()));
+                }
+                if !dit.remplacee && (n.en_attente || ["propose", "refuse", "ouvert"].contains(&n.statut())) {
+                    continue;
+                }
+                paires.extend(autres.into_iter().map(|j| if dit.remplacee { (j, i, dit.en_partie) } else { (i, j, dit.en_partie) }));
+            }
+        }
+        paires.sort();
+        paires.dedup_by_key(|p| (p.0, p.1));
+        let entieres: HashSet<(usize, usize)> = paires.iter().filter(|p| !p.2).map(|p| (p.0, p.1)).collect();
+        for (neuve, vieille, en_partie) in paires {
+            let n = &self.notes[neuve];
+            let declaree = n.relation("remplace").any(|x| !externe(x) && self.resoudre(x, Some(n)) == [vieille]);
+            if declaree || entieres.contains(&(vieille, neuve)) {
+                continue;
+            }
+            let (id, v) = (n.id.clone(), &self.notes[vieille]);
+            let connu = STATUTS.contains(&v.statut()) && !v.remplacee_dite;
+            if en_partie || connu {
+                if !v.finie() {
+                    self.dites.push((neuve, vieille, en_partie));
+                }
+                continue;
+            }
+            let mot = self.config.mots.mot_statut(&v.genre(), "remplace").to_string();
+            let par = [v.champs.texte("remplacee_par"), id].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(", ");
+            let v = &mut self.notes[vieille];
+            (v.sens, v.remplacee_dite) = ("remplace".into(), true);
+            v.champs.poser("statut", Valeur::Texte(mot));
+            v.champs.poser("remplacee_par", Valeur::Texte(par));
+        }
+        for (i, phrase) in sans_cible {
+            if !STATUTS.contains(&self.notes[i].statut()) {
+                self.notes[i].remplacement_dit = phrase;
+            }
+        }
     }
 
     pub fn projets(&self) -> Resultat<&[Projet]> {
@@ -861,7 +954,7 @@ impl Memoire {
                 s *= 1.0 + 0.3 * (d - a).num_days() as f64 / (b - a).num_days().max(1) as f64;
             }
             // Ce que le projet a rangé, ou qui se dit remplacé, reste trouvable mais laisse passer ce qui est en vigueur.
-            let ecartee = archivee(n) || n.entree && n.statut().is_empty() && !n.remplacement_dit.is_empty();
+            let ecartee = archivee(n) || n.statut() != "valide" && !n.remplacement_dit.is_empty();
             if ecartee {
                 s *= 0.4;
             }
@@ -997,7 +1090,9 @@ impl Memoire {
         self.entrants(n).iter().filter(|e| e.0 == "remplace").map(|e| &self.notes[e.1])
             .filter(|x| ["", "valide", "actif"].contains(&x.statut()))
             .flat_map(|x| x.relation("remplace").filter(|nom| !externe(nom) && self.resoudre(nom, Some(x)).first() == self.par_chemin.get(&n.chemin))
-                .filter_map(move |nom| nom.split_once('#')).map(move |p| (x, p.1))).collect()
+                .filter_map(move |nom| nom.split_once('#')).map(move |p| (x, p.1)))
+            .chain(self.dites.iter().filter(|d| self.par_chemin.get(&n.chemin) == Some(&d.1)).map(|d| (&self.notes[d.0], if d.2 { objet::EN_PARTIE } else { DITE })))
+            .collect()
     }
 
     // ---------------------------------------------------------------- contrôles
@@ -1021,6 +1116,9 @@ impl Memoire {
             let mut formes: BTreeMap<Vec<String>, String> = BTreeMap::new();
             for s in self.actives().iter().flat_map(|n| n.sujets()) {
                 formes.insert(termes(&s), espaces_simples(&sans_accents(&s)));
+            }
+            for (d, t) in self.config.dossiers_types.iter().filter(|x| !self.racine.join(&x.0).is_dir()) {
+                dire(false, "memoire.toml", format!("[dossiers.types] : le dossier « {d} », de type {t}, est introuvable depuis la racine du projet"));
             }
             self.verifier_objets(&mut dire);
             for c in self.verifier_etat() {
@@ -1159,10 +1257,10 @@ impl Memoire {
         }
         if connu.is_some_and(|g| g.humain) {
             let par = n.champs.texte("valide_par");
-            if statut.is_empty() {
+            if statut.is_empty() && !n.type_du_dossier {
                 dire(true, ici, "statut obligatoire pour ce type".into());
             }
-            if statut == "valide" && par.is_empty() {
+            if statut == "valide" && par.is_empty() && !n.type_du_dossier {
                 dire(true, ici, "marquée valide sans valide_par".into());
             }
             let valide = n.champs.texte("texte_valide");
@@ -1174,6 +1272,12 @@ impl Memoire {
             if !par.is_empty() && !self.config.validateurs.is_empty() && !self.config.validateurs.contains(&par) {
                 dire(true, ici, format!("validée par « {par} », absent des validateurs de memoire.toml"));
             }
+        }
+        if !n.remplacement_dit.is_empty() {
+            dire(false, ici, "se dit remplacée, sans que l'autre note soit reconnue. Mets un lien : « Remplacée par [[note]] »".into());
+        }
+        for (autre, _) in self.completee_par(n).iter().filter(|x| x.1 == DITE) {
+            dire(false, ici, format!("un texte la dit remplacée par {}, mais son statut est « {} » : corrige l'un des deux", autre.id, n.mot_statut()));
         }
         let decide_par = n.champs.texte("decide_par");
         if statut == "propose" && !decide_par.is_empty() {
@@ -1232,7 +1336,7 @@ impl Memoire {
                 }
                 if relation == "depend_de" {
                     if cible.statut() == "remplace" {
-                        dire(true, ici, format!("s'appuie sur {}, qui est remplacée", cible.id));
+                        dire(!cible.remplacee_dite, ici, format!("s'appuie sur {}, qui est remplacée", cible.id));
                     } else if let Some(quand) = a_change(n, nom, cible) {
                         changees.push(format!("{} a changé {quand}", cible.id));
                     } else if let Some(amont) = self.doute(i) {
@@ -1407,6 +1511,10 @@ impl Memoire {
             sortie.push(if n.remplace_autre { format!("remplace une entrée plus ancienne, non reliée : « {dit} »") } else { format!("se dit remplacée : « {dit} ». Cherche l'entrée en vigueur") });
         }
         for (autre, partie) in self.completee_par(n) {
+            if partie == DITE {
+                sortie.push(format!("un texte la dit remplacée par {}, mais son statut est « {} » : lis les deux", autre.id, n.mot_statut()));
+                continue;
+            }
             let partie = if partie == objet::EN_PARTIE { String::new() } else { format!(" ({partie})") };
             sortie.push(format!("en partie remplacée par {}{partie} : lis les deux", autre.id));
         }

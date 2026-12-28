@@ -1,0 +1,67 @@
+[projet]
+nom = "fete-du-quartier"
+resume = "Organiser la fête du quartier : date, lieu, budget, matériel."  # une phrase, affichée en tête de l'index
+acces = []  # qui lit ce dépôt, par exemple ["ana", "luc"] ; sert à contrôler les couches
+
+[verification]
+# econome : seules les anomalies prouvées sont signalées (texte changé, preuve disparue, date dépassée).
+# equilibre, sur : signale en plus toute note non recontrôlée depuis 90 ou 30 jours.
+# Pour un seul sujet qui périme, garde econome et mets « revoir_le » dans la note ou « fraicheur » sur son type.
+niveau = "econome"
+validateurs = ["ana"]  # par exemple ["ana"] ; vide = n'importe quel humain
+
+[dossiers]
+ignores = ["index", "node_modules"]
+journal = ["journal"]  # gardé, mais jamais proposé par défaut
+
+[budgets]  # en tokens estimés
+agents = 1200
+etat = 800
+page = 2000
+note = 4000
+resultats = 6  # nombre de résultats d'une recherche
+
+[controles]
+liens_casses = "erreur"  # ou "avertissement", pour un coffre Obsidian existant
+
+# validation = "humain" : l'IA propose, un humain valide. "ia" : l'IA écrit seule.
+# fraicheur : nombre de jours avant recontrôle, 0 = jamais. Sans cette ligne : selon le niveau ci-dessus.
+[types.regle]
+dossier = "regles"
+validation = "humain"
+fraicheur = 0
+
+[types.decision]
+dossier = "decisions"
+validation = "humain"
+fraicheur = 0
+
+[types.question]
+dossier = "questions"
+validation = "ia"
+fraicheur = 0
+
+[types.note]
+dossier = "notes"
+validation = "ia"
+
+# Des connaissances appliquées à un besoin précis, avec le moyen de contrôler le résultat.
+[types.methode]
+dossier = "methodes"
+validation = "humain"
+fraicheur = 0
+
+# Un registre en tableau : chaque ligne qui commence par un identifiant devient un objet, avec son propre statut.
+[[objets]]
+type = "question"
+motif = "Q[0-9]+"
+fichiers = ["questions/a-regler.md"]
+titre = "Question"
+statut = "État"
+statuts = { "✅" = "clos", "⏳" = "ouvert" }
+
+# Pour des cours, ajoute un type qui ne périme pas :
+# [types.cours]
+# dossier = "cours"
+# validation = "ia"
+# fraicheur = 0

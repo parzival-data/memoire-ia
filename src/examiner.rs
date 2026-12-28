@@ -72,6 +72,24 @@ fn registres(mem: &Memoire) -> Vec<(String, usize, String)> {
     }).map(|(p, f)| (p, f.len(), plus_frequent(f.into_iter()))).collect()
 }
 
+/// Les dossiers dont le nom dit ce qu'ils contiennent, avec leurs notes sans type.
+fn dossiers_parlants<'a>(notes: &[&'a Note]) -> BTreeMap<(&'a str, &'static str), usize> {
+    const NOMS: [(&str, &str); 4] = [("decision", "decision decisions adr adrs"), ("question", "question questions"), ("regle", "regle regles rule rules"), ("methode", "methode methodes")];
+    let mut trouves = BTreeMap::new();
+    for n in notes.iter().filter(|n| n.champs.texte("type").is_empty() && n.objets.is_empty()) {
+        for (fin, _) in n.chemin.match_indices('/') {
+            let dossier = &n.chemin[..fin];
+            let nom = sans_accents(dossier.rsplit('/').next().unwrap());
+            if let Some(x) = NOMS.iter().find(|x| x.1.split(' ').any(|m| m == nom)) {
+                *trouves.entry((dossier, x.0)).or_insert(0) += 1;
+                break;
+            }
+        }
+    }
+    trouves.retain(|_, k| *k >= 2);
+    trouves
+}
+
 /// Les fichiers qui tiennent plusieurs entrées datées : un journal, dont chaque entrée peut compter à part.
 fn journaux(mem: &Memoire) -> Vec<(&str, usize)> {
     mem.notes.iter().filter(|n| !n.est_objet() && n.objets.is_empty())
@@ -93,7 +111,7 @@ fn essayer(mem: &Memoire, blocs: Vec<String>) -> (Vec<String>, Vec<(String, usiz
             Some(k) if k > connues => {
                 // Dans une table de mots, une seule ligne peut être en cause.
                 let lignes: Vec<&str> = bloc.lines().collect();
-                let table = ["[statuts]", "[relations]", "[champs]"].contains(&lignes[0]);
+                let table = ["[statuts]", "[relations]", "[champs]", "[dossiers.types]"].contains(&lignes[0]);
                 let mut bonnes = lignes[0].to_string();
                 for l in lignes[1..].iter().filter(|_| table) {
                     *essai.last_mut().unwrap() = format!("{bonnes}\n{l}");
@@ -180,6 +198,11 @@ pub fn examiner(mem: &Memoire) -> String {
         let dossier = plus_frequent(siennes.iter().map(|n| crate::memoire::parent(&n.chemin).to_string()));
         bloc.push(format!("[types.{}]  # {} note(s)\ndossier = {:?}\nvalidation = \"ia\"  # ou \"humain\", si toi seul peux valider", cle(nom), siennes.len(),
                           if dossier.is_empty() { "notes" } else { &dossier }));
+    }
+    let dossiers = dossiers_parlants(&notes);
+    if !dossiers.is_empty() {
+        let lignes: Vec<String> = dossiers.iter().map(|((d, t), k)| format!("{d:?} = \"{t}\"  # {k} note(s) sans type")).collect();
+        bloc.push(format!("[dossiers.types]\n{}", lignes.join("\n")));
     }
     for (fichier, k) in journaux(mem) {
         let genre = type_probable(fichier, "");

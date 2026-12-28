@@ -857,6 +857,9 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
     for (nom, manque) in installation::manques(&mem.racine) {
         constats.push(Constat { erreur: false, ou: nom.into(), message: format!("{manque}. « memoire installer . » affiche quoi ajouter") });
     }
+    if let Some(message) = installation::version_fixee(&mem.racine) {
+        constats.push(Constat { erreur: false, ou: installation::CONTROLE_GITHUB.into(), message });
+    }
     let retard = index::en_retard(mem)?;
     if retard > 0 {
         constats.push(Constat { erreur: false, ou: "index/".into(), message: format!("{retard} page(s) en retard sur les notes : « memoire construire », ou laisse GitHub le faire sur main") });
@@ -933,6 +936,7 @@ impl Avant<'_> {
         let texte = self.fichier(chemin)?;
         let texte = texte.strip_prefix('\u{feff}').unwrap_or(&texte).replace("\r\n", "\n");
         let mut n = Note::depuis(texte, chemin.into(), &self.mem.config.mots);
+        self.mem.config.ranger(&mut n);
         let objets = objet::extraire(&mut n, &self.mem.config.objets, &self.mem.config.mots);
         Some((n, objets))
     }
@@ -1173,6 +1177,7 @@ fn dire_reglages(avant: &Avant, suivi: &mut Suivi) -> Option<String> {
                 noter(format!("type {nom}, {cle} : "), t.get(cle));
             }
         }
+        noter("dossier ".into(), table.get("dossiers").and_then(|d| d.get("types")));
         noter("validateurs".into(), table.get("verification").and_then(|v| v.get("validateurs")));
         l
     };

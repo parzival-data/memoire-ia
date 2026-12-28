@@ -55,6 +55,22 @@ pub fn installer(cible: &Path, couche: bool) -> Result<String, String> {
     Ok(sortie)
 }
 
+pub const CONTROLE_GITHUB: &str = ".github/workflows/memoire.yml";
+
+/// Dit quand GitHub contrôle ce projet avec une autre version que ce programme.
+pub fn version_fixee(racine: &Path) -> Option<String> {
+    let ici = env!("CARGO_PKG_VERSION");
+    let nombres = |v: &str| v.split('.').map(|x| x.parse().unwrap_or(0)).collect::<Vec<u32>>();
+    let texte = lire_texte(&racine.join(CONTROLE_GITHUB)).ok()?;
+    let fixees = texte.split("/memoire-ia/v").skip(1).filter_map(|x| x.split('/').next()).filter(|v| v.split('.').count() == 3 && v.chars().all(|c| c.is_ascii_digit() || c == '.'));
+    let autre = fixees.into_iter().find(|v| nombres(v) != nombres(ici))?;
+    Some(if nombres(autre) < nombres(ici) {
+        format!("GitHub contrôle ce projet avec la version {autre}, et ce programme est la {ici}. Remplace v{autre} par v{ici} partout dans ce fichier")
+    } else {
+        format!("ce projet suit la version {autre}, et ce programme est la {ici}, plus ancienne : réinstalle-le")
+    })
+}
+
 /// Ce qui empêche la mémoire de servir dans un projet qui avait déjà ses fichiers.
 pub fn manques(racine: &Path) -> Vec<(&'static str, &'static str)> {
     let sans = |nom: &str, mot: &str| lire_texte(&racine.join(nom)).is_ok_and(|t| !t.contains(mot));

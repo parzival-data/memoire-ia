@@ -1,0 +1,115 @@
+//! Un projet existant : ce que disent ses notes sans qu'on y touche, et son passage à une version plus récente.
+
+mod outils;
+use outils::Essai;
+use std::path::Path;
+
+fn copier(de: &Path, vers: &Path) {
+    std::fs::create_dir_all(vers).unwrap();
+    for e in std::fs::read_dir(de).unwrap().flatten() {
+        let cible = vers.join(e.file_name());
+        if e.path().is_dir() { copier(&e.path(), &cible) } else { std::fs::copy(e.path(), cible).map(|_| ()).unwrap() }
+    }
+}
+
+/// `tests/projet-0.5.0` est la mémoire d'exemple de la 0.5.0, avec ses décisions validées. Ne la mets pas à jour : c'est sa raison d'être.
+#[test]
+fn un_projet_de_la_0_5_0_reste_valide() {
+    let e = Essai::nouveau("passage");
+    copier(&Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/projet-0.5.0"), &e.chemin("p"));
+    let notes = ["decisions/2026-12-27-fete-au-parc.md", "notes/affluence.md", "notes/budget.md", "memoire.toml"].map(|f| (f, e.lire(&format!("p/{f}"))));
+    let (code, dit) = e.lancer("p", &["verifier"]);
+    assert!(code == 0 && dit.contains(" 0 erreur(s)"), "{dit}");
+    let ici = env!("CARGO_PKG_VERSION");
+    assert!(dit.contains(&format!("GitHub contrôle ce projet avec la version 0.5.0, et ce programme est la {ici}")), "{dit}");
+    assert_eq!(e.lancer("p", &["construire"]).0, 0);
+    for (f, avant) in &notes {
+        assert_eq!(&e.lire(&format!("p/{f}")), avant, "{f}");
+    }
+    let suivi = e.lire("p/.github/workflows/memoire.yml").replace("v0.5.0", &format!("v{ici}"));
+    e.ecrire("p/.github/workflows/memoire.yml", &suivi);
+    assert!(!e.lancer("p", &["verifier"]).1.contains("GitHub contrôle"));
+    e.ecrire("p/.github/workflows/memoire.yml", &suivi.replace(&format!("v{ici}"), "v99.0.0"));
+    assert!(e.lancer("p", &["verifier"]).1.contains("plus ancienne : réinstalle-le"));
+}
+
+/// Un dossier de décisions au format ADR, sans en-tête.
+fn adr(nom: &str) -> Essai {
+    let e = Essai::nouveau(nom);
+    e.projet("p", &[], &[]);
+    let note = |f: &str, titre: &str, statut: &str, texte: &str| e.ecrire(&format!("p/docs/adr/{f}.md"), &format!("# {titre}\n\n## Status\n\n{statut}\n\n## Decision\n\n{texte}\n"));
+    note("0001-use-postgres", "1. Use Postgres", "Superseded by [4. Use SQLite](0004-use-sqlite.md)", "The database is Postgres.");
+    note("0002-use-email", "2. Use email", "Accepted", "Alerts are sent by email.");
+    note("0003-use-chat", "3. Use chat", "Accepted\n\nSupersedes [2. Use email](0002-use-email.md)", "Alerts are sent by chat.");
+    note("0004-use-sqlite", "4. Use SQLite", "Accepted", "The database is SQLite.");
+    note("0005-use-sms", "5. Use SMS", "Proposed\n\nSupersedes [3. Use chat](0003-use-chat.md)", "Alerts are sent by SMS.");
+    note("0006-use-cron", "6. Use cron", "Superseded by ADR-0007", "Jobs run with cron.");
+    note("0007-use-queue", "7. Use a queue", "Accepted", "Jobs run in a queue.");
+    note("0008-use-ftp", "8. Use FTP", "Superseded by ADR-0042", "Files are sent by FTP.");
+    e
+}
+
+#[test]
+fn un_remplacement_ecrit_dans_une_note_est_lu() {
+    let e = adr("adr");
+    let dit = |mots: &[&str]| e.lancer("p", mots).1;
+    let base = dit(&["chercher", "database"]);
+    assert!(base.starts_with("0004-use-sqlite") && !base.contains("\n0001-"), "{base}");
+    assert!(dit(&["fiche", "0001-use-postgres"]).contains("⚠ remplacée par 0004-use-sqlite"));
+    assert!(dit(&["fiche", "0002-use-email"]).contains("⚠ remplacée par 0003-use-chat"));
+    // Une simple proposition ne remplace encore rien.
+    assert!(!dit(&["fiche", "0003-use-chat"]).contains("⚠"), "{}", dit(&["fiche", "0003-use-chat"]));
+    assert!(dit(&["fiche", "0006-use-cron"]).contains("⚠ remplacée par 0007-use-queue"));
+    assert!(dit(&["fiche", "0008-use-ftp"]).contains("⚠ se dit remplacée : « Superseded by ADR-0042 »"));
+    let controle = dit(&["verifier"]);
+    assert!(controle.contains(" 0 erreur(s)") && controle.matches("se dit remplacée").count() == 1, "{controle}");
+}
+
+#[test]
+fn en_francais_l_en_tete_garde_le_dernier_mot() {
+    let e = Essai::nouveau("remplace-texte");
+    e.projet("p", &[], &[]);
+    e.note("p/notes/hebergement", "", "Le site est chez Ana.");
+    e.note("p/notes/serveur", "", "Remplace [[hebergement]].\n\nLe site est sur un serveur loué.");
+    e.note("p/notes/tarif", "statut: actif\n", "Entrée à 3 euros.");
+    e.note("p/notes/tarif-ete", "", "Cette décision remplace [[tarif]] depuis le 3 mars.");
+    e.note("p/notes/horaires", "", "Ouvert le matin et le soir.\n\nRemplacée en partie par [[horaires-ete]].");
+    e.note("p/notes/horaires-ete", "", "Fermé le soir en été.");
+    e.note("p/notes/pompe", "", "Une pompe et un filtre.");
+    e.note("p/notes/filtre", "", "Un filtre en papier.");
+    e.note("p/notes/entretien", "depend_de: [\"[[hebergement]]\"]\n", "- Remplace [[filtre]] tous les ans.\n- Remplace [[pompe]] par [[filtre]].\n- `Remplace [[pompe]].`\n\n```\nRemplace [[pompe]].\n```\n\nIl faut savoir ce qui remplace [[pompe]].");
+    let fiche = |id: &str| e.lancer("p", &["fiche", id]).1;
+    assert!(fiche("hebergement").contains("⚠ remplacée par serveur"), "{}", fiche("hebergement"));
+    assert!(fiche("tarif").contains("⚠ un texte la dit remplacée par tarif-ete, mais son statut est « actif »"), "{}", fiche("tarif"));
+    assert!(fiche("horaires").contains("⚠ en partie remplacée par horaires-ete : lis les deux"), "{}", fiche("horaires"));
+    for id in ["pompe", "filtre"] {
+        assert!(!fiche(id).contains("⚠"), "{}", fiche(id));
+    }
+    // Un projet sans erreur n'en gagne pas : ce qui n'est dit que par un texte avertit.
+    let controle = e.lancer("p", &["verifier"]).1;
+    assert!(controle.contains(" 0 erreur(s)") && controle.contains("s'appuie sur hebergement, qui est remplacée"), "{controle}");
+}
+
+#[test]
+fn une_ligne_donne_son_type_a_un_dossier() {
+    let e = adr("dossier");
+    let dit = |mots: &[&str]| e.lancer("p", mots).1;
+    let propose = dit(&["examiner"]);
+    assert!(propose.contains("[dossiers.types]\n\"docs/adr\" = \"decision\"  # 8 note(s) sans type") && !propose.contains("Rien à déclarer"), "{propose}");
+    let reglage = e.lire("p/memoire.toml");
+    e.ecrire("p/memoire.toml", &format!("{reglage}\n[dossiers]\nignores = []\n\n[dossiers.types]\n\"docs/adr\" = \"decision\"\n"));
+    e.ecrire("p/docs/adr/lisez.md", "---\ntype: note\n---\n# Lisez\n\nMode d'emploi.\n");
+    assert!(dit(&["fiche", "0004-use-sqlite"]).contains("decision · sans statut"), "{}", dit(&["fiche", "0004-use-sqlite"]));
+    assert!(dit(&["fiche", "lisez"]).contains("note · sans statut"));
+    assert_eq!(dit(&["liste", "--type", "decision"]).matches(" [decision]").count(), 5, "{}", dit(&["liste", "--type", "decision"]));
+    assert!(dit(&["verifier"]).contains(" 0 erreur(s)"), "{}", dit(&["verifier"]));
+    assert!(dit(&["examiner"]).contains("Rien à déclarer"), "{}", dit(&["examiner"]));
+    // Une validation humaine tient, et une décision marquée à la main se voit.
+    e.commit("p");
+    assert_eq!(e.lancer("p", &["valider", "0004-use-sqlite", "--par", "Ana"]).0, 0);
+    assert!(dit(&["verifier"]).contains(" 0 erreur(s)"), "{}", dit(&["verifier"]));
+    e.ecrire("p/docs/adr/0009-use-fax.md", "---\nstatut: valide\nmaj: 2026-06-15\n---\n# 9. Use fax\n\nFax.\n");
+    assert!(e.fin("p").contains("sans passer par « memoire valider »"));
+    e.ecrire("p/memoire.toml", &format!("{reglage}\n[dossiers.types]\n\"docs/adr\" = \"choix\"\n"));
+    assert!(dit(&["verifier"]).contains("le type « choix », inconnu. Choisis"), "{}", dit(&["verifier"]));
+}

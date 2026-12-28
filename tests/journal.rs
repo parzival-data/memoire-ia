@@ -251,3 +251,14 @@ fn des_fichiers_homonymes_et_des_sujets_numerotes_sont_normaux() {
     assert!(dit.contains("8 notes, 0 erreur(s), 0 avertissement(s)"), "{dit}");
     assert!(e.lancer("p", &["fiche", "sud/theme-01"]).1.contains("sud/theme-04.md"));
 }
+
+#[test]
+fn un_journal_en_anglais_se_lit_aussi() {
+    let e = club("journal-anglais");
+    e.ecrire("p/docs/CHOIX.md", "# Decisions\n\n## 2026-01-09 Boat price\n\nSupersedes the decision of 2026-01-02. The boat costs 9 euros.\n\n## 2026-01-08 Boat colour\n\nStatus: Proposed\n\nThe boat is red.\n\n\
+        ## 2026-01-07 Boat name\n\nSupersedes: [[2026-01-03 First name]]\n\nThe boat is called Zoe.\n\n## 2026-01-03 First name\n\nThe boat is called Max.\n\n## 2026-01-02 Boat fee\n\nThe boat costs 5 euros.\n");
+    let fiche = |id: &str| e.lancer("p", &["fiche", id]).1;
+    assert!(fiche("2026-01-02-boat-fee").contains("⚠ en partie remplacée par 2026-01-09-boat-price"), "{}", fiche("2026-01-02-boat-fee"));
+    assert!(fiche("2026-01-03-first-name").contains("⚠ remplacée par 2026-01-07-boat-name"), "{}", fiche("2026-01-03-first-name"));
+    assert!(fiche("2026-01-08-boat-colour").contains("⚠ proposition, pas une décision"), "{}", fiche("2026-01-08-boat-colour"));
+}

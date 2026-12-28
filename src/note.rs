@@ -29,6 +29,18 @@ regle!(CODE, r"`[^`]*`");
 regle!(HORS_TEXTE, r"`[^`]*`|\$\$.*?\$\$|\$[^\s$](?:[^$]*[^\s$])?\$");
 regle!(MISE_EN_FORME, r"[*`]|\b_+\B|\B_+\b|\[\[|\]\]|\]\([^)]*\)|\[");
 
+// « Superseded by [[b]] », « Remplacée en partie par [[b]] », « Cette décision remplace [[a]] », en début de ligne.
+regle!(DIT_REMPLACE, concat!(
+    r"(?i)^[\s>*_-]*(?:(statut|status)[\s*_]*:[\s*_]*)?(en partie |partiellement |partially |partly )?(?:",
+    r"(superseded|replaced|obsoleted|remplacée?s?|abrogée?s?)|",
+    r"(?:(?:cette (?:décision|note|règle|version)|this (?:decision|adr|note|document|record|rule)|elle|it) )?(remplace|supersedes|replaces|abroge))\b",
+    r"( en partie| partiellement| partially| partly| in part)?(.*)$"));
+regle!(PAR, r"(?i)^(?: (?:le|on|en|depuis|since) [^\[.]{1,30})? (?:by|par)\b");
+regle!(CIBLE_DITE, r"\[\[([^\]\n]+)\]\]|\[[^\]]*\]\(<?([^)\s>#]+\.md)(?:#[^)>]*)?>?\)");
+regle!(NUMERO_DIT, r"(?i)^\W*(?:(?:la|the) )?(?:adr|rfc|décision|decision)[\s#n°-]*0*(\d{1,5})\b");
+// Après la note remplacée : « Remplace [[a]] par [[b]] » ou « Remplace [[le filtre]] tous les ans » est une consigne, pas un remplacement.
+regle!(FIN_DITE, r#"^[\s*_"')]*(?:$|[.,;:(—–]|(?:du|le|on|of|qui|depuis)\b)"#);
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Valeur {
     Texte(String),
@@ -356,6 +368,57 @@ pub struct Relation {
     pub cibles: Vec<String>,
 }
 
+/// Une ligne qui dit cette note remplacée par une autre, ou l'inverse.
+pub struct Dit {
+    pub remplacee: bool,
+    pub en_partie: bool,
+    /// Vrai si la ligne est un statut, donc parle de cette note à coup sûr.
+    pub en_statut: bool,
+    pub cibles: Vec<String>,
+    /// Sans lien, le numéro de l'autre : « Superseded by ADR-0004 ».
+    pub numero: Option<u32>,
+    pub phrase: String,
+}
+
+impl Dit {
+    fn lire(ligne: &str, en_statut: bool) -> Option<Dit> {
+        // La plupart des lignes n'en parlent pas : un test rapide évite l'expression.
+        if ligne.len() > 600 || !["emplac", "uperse", "eplace", "brog", "bsolete"].iter().any(|m| ligne.contains(m)) {
+            return None;
+        }
+        let ligne = CODE.replace_all(ligne, "");
+        let c = DIT_REMPLACE.captures(&ligne)?;
+        let remplacee = c.get(3).is_some();
+        let mut suite = &c[6];
+        if remplacee {
+            suite = &suite[PAR.find(suite)?.end()..];
+        }
+        let (mut cibles, mut fin) = (vec![], 0);
+        for m in CIBLE_DITE.captures_iter(suite) {
+            let tout = m.get(0).unwrap();
+            let entre = &suite[fin..tout.start()];
+            let suivante = ["", ",", "et", "and", "&"].contains(&entre.trim().trim_matches(['*', '_']));
+            if entre.len() > 60 || entre.contains(['.', ';', '!', '?']) || !cibles.is_empty() && !suivante {
+                break;
+            }
+            cibles.push(m.get(1).or(m.get(2)).unwrap().as_str().split('|').next().unwrap().trim().replace("%20", " "));
+            fin = tout.end();
+        }
+        if !remplacee && !cibles.is_empty() && !FIN_DITE.is_match(&suite[fin..]) {
+            return None;
+        }
+        let numero = NUMERO_DIT.captures(suite).filter(|_| cibles.is_empty()).and_then(|n| n[1].parse().ok());
+        Some(Dit { remplacee, en_partie: c.get(2).or(c.get(5)).is_some(), en_statut: en_statut || c.get(1).is_some(), cibles, numero, phrase: sans_mise_en_forme(ligne.trim()) })
+    }
+}
+
+/// Un statut écrit dans le texte qui dit la note pas encore, ou jamais, adoptée.
+fn pas_adoptee(ligne: &str) -> bool {
+    let plat = sans_accents(ligne);
+    let mot = plat.trim_start_matches(|c: char| !c.is_alphanumeric());
+    ["propos", "draft", "brouillon", "reject", "rejet", "refus"].iter().any(|x| mot.starts_with(x))
+}
+
 pub struct Note {
     pub id: String,
     pub chemin: String,
@@ -385,6 +448,14 @@ pub struct Note {
     pub remplace_autre: bool,
     /// Pour une entrée, les liens « [Règle actuelle](#...) » vers celles qui la remplacent, et vrai si le reste de l'entrée tient encore.
     pub actuelles: (Vec<String>, bool),
+    /// Pour une note, les remplacements que dit son texte, avant de savoir vers quelles notes ils mènent.
+    pub dits: Vec<Dit>,
+    /// Vrai si une ligne de statut du texte la dit proposée ou refusée.
+    pub en_attente: bool,
+    /// Vrai si seul un texte la dit remplacée, sans que son en-tête le déclare.
+    pub remplacee_dite: bool,
+    /// Vrai si son type vient de son dossier, et non d'elle.
+    pub type_du_dossier: bool,
     /// Pour une note qui contient des objets, son texte sans leurs lignes.
     pub sans_objets: Option<String>,
     /// Ses objets : identifiant, première et dernière ligne.
@@ -455,6 +526,10 @@ impl Note {
             remplacement_dit: String::new(),
             remplace_autre: false,
             actuelles: (vec![], false),
+            dits: vec![],
+            en_attente: false,
+            remplacee_dite: false,
+            type_du_dossier: false,
             sans_objets: None,
             objets: vec![],
         }
@@ -621,6 +696,9 @@ impl Note {
         let (mut champs, corps, incomprise) = analyser_entete(&lignes);
         mots.traduire(&mut champs);
         let (mut sections, mut liens): (Vec<Section>, Vec<(String, usize)>) = (vec![], vec![]);
+        let statut_ecrit = ["statut", "status"].map(|c| champs.texte(c)).into_iter().find(|x| !x.is_empty()).unwrap_or_default();
+        let mut dits: Vec<Dit> = Dit::lire(&statut_ecrit, true).into_iter().collect();
+        let mut en_attente = pas_adoptee(&statut_ecrit);
         let (mut h1, mut ligne_h1, mut premier, mut dans_code) = (String::new(), 0, "", "");
         for (i, ligne) in lignes.iter().enumerate().skip(corps) {
             let nue = ligne.trim_start();
@@ -648,6 +726,9 @@ impl Note {
             } else if premier.is_empty() && !nue.is_empty() && (!nue.starts_with(['|', '-', '*', '!', '<', '{', '$', '>']) || nue.starts_with("**")) {
                 premier = nue;
             }
+            let en_statut = sections.last().is_some_and(|s| ["statut", "status"].contains(&sans_accents(&s.titre).as_str()));
+            dits.extend(Dit::lire(ligne, en_statut));
+            en_attente |= en_statut && pas_adoptee(ligne) || ligne.len() < 60 && sans_accents(ligne).trim_start_matches(['*', '_', '-', ' ', '>']).strip_prefix("stat").and_then(|x| x.split_once(':')).is_some_and(|x| ["ut", "us"].contains(&x.0.trim_matches(['*', ' '])) && pas_adoptee(x.1));
             if ligne.contains("[[") {
                 let texte = HORS_TEXTE.replace_all(ligne, "");
                 for m in LIEN.captures_iter(&texte) {
@@ -716,6 +797,6 @@ impl Note {
         let genre = ou("type", "type");
         let sens = mots.statut(if genre.is_empty() { "note" } else { &genre }, &statut).map_or(statut, str::to_string);
         let taille = tokens(&texte);
-        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, relations, sens, taille, texte, ligne: 0, entree: false, remplacement_dit: String::new(), remplace_autre: false, actuelles: (vec![], false), sans_objets: None, objets: vec![] }
+        Note { id, chemin: rel, champs, titre, resume, resume_ecrit, incomprise, corps, theme, sections, liens, relations, sens, taille, texte, ligne: 0, entree: false, remplacement_dit: String::new(), remplace_autre: false, actuelles: (vec![], false), dits, en_attente, remplacee_dite: false, type_du_dossier: false, sans_objets: None, objets: vec![] }
     }
 }

@@ -12,13 +12,16 @@ use std::sync::LazyLock;
 static LIGNE_CHAMP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[\s>*_-]*([\p{L}][\p{L}_ ]{2,25}?)[\s*_]*:[\s*_]*(\S.*)$").unwrap());
 static CROCHETS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[\[([^\]]+)\]\]").unwrap());
 /// Sans accents : « règle remplacée le 3 mars », où que ce soit. « Sera remplacée par » ou « ni remplacés » ne disent rien de l'entrée.
-static ANCIENNE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(remplace|annule|abroge)e?s?\s+(depuis )?les?\s+\d").unwrap());
+static ANCIENNE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(remplace|annule|abroge)e?s?\s+(depuis )?les?\s+\d|\b(superseded|replaced) (on|since) \d").unwrap());
 /// « Remplace la règle du 3 mars », « Cette décision remplace celle du 3 mars », mais pas « cet objet remplace le haut ».
-static NOUVELLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\W*((elle|cette (decision|regle|entree|version)|ce choix) )?(remplace|annule|abroge) (l['’]|la |les? |celles? |celui |ceux )").unwrap());
+static NOUVELLE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\W*((elle|cette (decision|regle|entree|version)|ce choix) )?(remplace|annule|abroge) (l['’]|la |les? |celles? |celui |ceux )|^\W*((it|this (decision|rule|entry|version)) )?(supersedes|replaces) (the |that |those |\d{4}-)").unwrap());
 /// Une première phrase en gras qui dit l'entrée dépassée : « **Règle initiale.** », « **Étape intermédiaire.** ».
-static DEPASSEE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\W*\*\*[^*]*\b(initiale?s?|intermediaires?|ancienn?e?s?|provisoires?|obsoletes?|perimee?s?|remplacee?s?|abandonnee?s?)\b[^*]*\*\*").unwrap());
+static DEPASSEE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\W*\*\*[^*]*\b(initiale?s?|intermediaires?|ancienn?e?s?|provisoires?|obsoletes?|perimee?s?|remplacee?s?|abandonnee?s?|superseded|deprecated|former)\b[^*]*\*\*").unwrap());
 /// Un lien vers une autre entrée du même fichier.
 static ANCRE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[([^\]]+)\]\(#([^)\s]+)\)").unwrap());
+/// Les noms de champs anglais, à côté de ceux du projet.
+const CHAMPS_ANGLAIS: [(&str, &str); 5] = [("status", "statut"), ("supersedes", "remplace"), ("replaces", "remplace"), ("superseded_by", "remplacee_par"), ("replaced_by", "remplacee_par")];
+const STATUTS_ANGLAIS: [(&str, &str); 6] = [("accepted", "valide"), ("approved", "valide"), ("proposed", "propose"), ("draft", "propose"), ("rejected", "refuse"), ("deprecated", "clos")];
 /// Ajouté à la cible d'un remplacement partiel qui ne nomme pas de section.
 pub const EN_PARTIE: &str = "en partie";
 
@@ -131,6 +134,7 @@ impl Regle {
                 continue;
             }
             let (nom, valeur) = LIGNE_CHAMP.captures(l).map_or((String::new(), String::new()), |c| (sans_accents(c[1].trim()).replace(' ', "_"), c[2].trim().to_string()));
+            let nom = CHAMPS_ANGLAIS.iter().find(|x| x.0 == nom && mots.relation(&nom).is_none()).map_or(nom.clone(), |x| x.1.into());
             if nom.is_empty() || !["statut", "remplace_par", "remplacee_par"].contains(&nom.as_str()) && mots.relation(&nom).is_none() && !nom.starts_with("remplace_") {
                 let plate = sans_accents(l);
                 if premiere && !l.trim().is_empty() {
@@ -155,7 +159,16 @@ impl Regle {
                 continue;
             }
             if nom == "statut" {
-                statut = self.sens(&valeur, mots).or(statut);
+                let plate = sans_accents(&valeur);
+                if plate.starts_with("superseded") || plate.starts_with("replaced") {
+                    statut = Some("remplace".into());
+                    if let Some(par) = ANCRE.captures(&valeur) {
+                        champs.poser("remplacee_par", Valeur::Texte(sans_mise_en_forme(&par[1])));
+                    }
+                } else {
+                    let anglais = STATUTS_ANGLAIS.iter().find(|x| plate.starts_with(x.0)).map(|x| x.1.to_string());
+                    statut = self.sens(&valeur, mots).or(anglais).or(statut);
+                }
             } else if ["remplace_par", "remplacee_par"].contains(&nom.as_str()) {
                 statut = Some("remplace".into());
                 champs.poser("remplacee_par", Valeur::Texte(sans_mise_en_forme(&valeur)));
