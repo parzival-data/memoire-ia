@@ -13,7 +13,11 @@
 0.12.0 en 82515b81f1
 0.12.0 fr-couche 9bc4c6517f
 0.12.0 en-couche 6c6fa6af4e
-0.13.0 en-couche 7d85c37fff
-0.13.0 fr-couche b7a40eb4b7
-0.13.0 fr 6b4d3b961c
-0.13.0 en b268508057
+0.13.0 fr cf73567ef3
+0.13.0 en 01c0e4d5ae
+0.13.0 fr-couche 9bc4c6517f
+0.13.0 en-couche 6c6fa6af4e
+1.0.0 fr 6b4d3b961c
+1.0.0 en b268508057
+1.0.0 fr-couche b7a40eb4b7
+1.0.0 en-couche 7d85c37fff

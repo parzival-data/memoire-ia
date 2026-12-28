@@ -92,13 +92,13 @@ memoire vue                                    # la vue d'ensemble : décisions,
 Une fois par machine, sans rien compiler. Sous Windows, dans PowerShell :
 
 ```powershell
-irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.13.0/installer.ps1 | iex
+irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v1.0.0/installer.ps1 | iex
 ```
 
 Sous Mac et Linux :
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.13.0/installer.sh | sh
+curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v1.0.0/installer.sh | sh
 ```
 
 Puis dans chaque projet :
@@ -120,7 +120,7 @@ Aucun fichier existant n'est remplacé. **Pour un projet en anglais**, commence 
 Les deux scripts vérifient la somme de contrôle du programme. Avec [Rust](https://rustup.rs) 1.89 ou plus, tu peux aussi compiler :
 
 ```sh
-cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.13.0
+cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v1.0.0
 ```
 
 Pour un projet qui a déjà une mémoire : [passer à une version plus récente](docs/guide.md#passer-un-projet-à-une-version-plus-récente).

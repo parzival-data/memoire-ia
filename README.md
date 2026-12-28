@@ -95,13 +95,13 @@ memoire overview                               # the overview: decisions, rules,
 Once per machine, nothing to compile. On Windows, in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.13.0/installer.ps1 | iex
+irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v1.0.0/installer.ps1 | iex
 ```
 
 On Mac and Linux:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.13.0/installer.sh | sh
+curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v1.0.0/installer.sh | sh
 ```
 
 Then in each project:
@@ -123,7 +123,7 @@ Replace `my-project` with your project's folder. `memoire help` lists the comman
 Both scripts verify the program's checksum. With [Rust](https://rustup.rs) 1.89 or later, you can also compile it:
 
 ```sh
-cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.13.0
+cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v1.0.0
 ```
 
 For a project that already has a memory: [move to a newer version](docs/guide.md#passer-un-projet-à-une-version-plus-récente) (in French).
