@@ -31,7 +31,7 @@ regle!(MISE_EN_FORME, r"[*`]|\b_+\B|\B_+\b|\[\[|\]\]|\]\([^)]*\)|\[");
 
 // « Superseded by [[b]] », « Remplacée en partie par [[b]] », « Cette décision remplace [[a]] », en début de ligne.
 regle!(DIT_REMPLACE, concat!(
-    r"(?i)^[\s>*_-]*(?:(statut|status)[\s*_]*:[\s*_]*)?(en partie |partiellement |partially |partly )?(?:",
+    r"(?i)^[\s*_-]*(?:(statut|status)[\s*_]*:[\s*_]*)?(en partie |partiellement |partially |partly )?(?:",
     r"(superseded|replaced|obsoleted|remplacée?s?|abrogée?s?)|",
     r"(?:(?:cette (?:décision|note|règle|version)|this (?:decision|adr|note|document|record|rule)|elle|it) )?(remplace|supersedes|replaces|abroge))\b",
     r"( en partie| partiellement| partially| partly| in part)?(.*)$"));
@@ -389,6 +389,11 @@ impl Dit {
         let ligne = CODE.replace_all(ligne, "");
         let c = DIT_REMPLACE.captures(&ligne)?;
         let remplacee = c.get(3).is_some();
+        // « - Remplace [[le filtre]]. » dans une liste est une étape à faire. « Supersedes » ne se dit que d'un texte.
+        let liste = ligne.trim_start().starts_with(['-', '*']) && !ligne.trim_start().starts_with("**");
+        if liste && !en_statut && c.get(4).is_some_and(|m| !m.as_str().eq_ignore_ascii_case("supersedes")) {
+            return None;
+        }
         let mut suite = &c[6];
         if remplacee {
             suite = &suite[PAR.find(suite)?.end()..];

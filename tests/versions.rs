@@ -79,7 +79,7 @@ fn en_francais_l_en_tete_garde_le_dernier_mot() {
     e.note("p/notes/horaires-ete", "", "Fermé le soir en été.");
     e.note("p/notes/pompe", "", "Une pompe et un filtre.");
     e.note("p/notes/filtre", "", "Un filtre en papier.");
-    e.note("p/notes/entretien", "depend_de: [\"[[hebergement]]\"]\n", "- Remplace [[filtre]] tous les ans.\n- Remplace [[pompe]] par [[filtre]].\n- `Remplace [[pompe]].`\n\n```\nRemplace [[pompe]].\n```\n\nIl faut savoir ce qui remplace [[pompe]].");
+    e.note("p/notes/entretien", "depend_de: [\"[[hebergement]]\"]\n", "- Remplace [[filtre]] tous les ans.\n- Remplace [[pompe]].\n* Replaces [[pompe]]\n\n> Remplace [[pompe]].\n\n- Remplace [[pompe]] par [[filtre]].\n- `Remplace [[pompe]].`\n\n```\nRemplace [[pompe]].\n```\n\nIl faut savoir ce qui remplace [[pompe]].");
     let fiche = |id: &str| e.lancer("p", &["fiche", id]).1;
     assert!(fiche("hebergement").contains("⚠ remplacée par serveur"), "{}", fiche("hebergement"));
     assert!(fiche("tarif").contains("⚠ un texte la dit remplacée par tarif-ete, mais son statut est « actif »"), "{}", fiche("tarif"));
@@ -87,6 +87,12 @@ fn en_francais_l_en_tete_garde_le_dernier_mot() {
     for id in ["pompe", "filtre"] {
         assert!(!fiche(id).contains("⚠"), "{}", fiche(id));
     }
+    // Le lien d'un modèle de note ne mène nulle part.
+    e.ecrire("p/memoire.toml", &(e.lire("p/memoire.toml") + "[controles]\nliens_casses = \"avertissement\"\n"));
+    e.note("p/modeles/decision", "", "Remplace [[ancienne-note]].");
+    e.note("p/notes/adresse", "", "Au 2 rue du Parc.\n\n- Superseded by [[adresse-2]]");
+    e.note("p/notes/adresse-2", "", "Au 9 rue du Lac.");
+    assert!(fiche("adresse").contains("⚠ remplacée par adresse-2"), "{}", fiche("adresse"));
     // Un projet sans erreur n'en gagne pas : ce qui n'est dit que par un texte avertit.
     let controle = e.lancer("p", &["verifier"]).1;
     assert!(controle.contains(" 0 erreur(s)") && controle.contains("s'appuie sur hebergement, qui est remplacée"), "{controle}");
