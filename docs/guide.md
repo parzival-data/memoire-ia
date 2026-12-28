@@ -2,7 +2,7 @@
 
 Tout ce que `memoire` sait faire dans un projet. Pour une première visite, commence par la [présentation](../README.fr.md). Pour relier plusieurs projets, vois [Relier des projets](relier-des-projets.md).
 
-**Sommaire :** [les notes](#les-notes) · [registres en tableau](#les-registres-en-tableau) · [journal en un fichier](#un-journal-en-un-seul-fichier) · [fiches de décision](#des-fiches-de-décision-déjà-écrites) · [remplacements](#un-remplacement-écrit-dans-une-note) · [typer un dossier](#dire-ce-que-contient-un-dossier) · [ses mots](#garder-les-mots-du-projet) · [réponses courtes](#des-réponses-plus-courtes) · [chiffres et preuves](#comparer-les-chiffres-à-leurs-preuves) · [projet existant](#dans-un-projet-existant) · [carte du code](#la-carte-du-code) · [vue d'ensemble](#voir-le-projet-entier) · [changer de version](#passer-un-projet-à-une-version-plus-récente) · [commandes](#toutes-les-commandes) · [limites](#limites-connues)
+**Sommaire :** [les notes](#les-notes) · [registres en tableau](#les-registres-en-tableau) · [journal en un fichier](#un-journal-en-un-seul-fichier) · [fiches de décision](#des-fiches-de-décision-déjà-écrites) · [remplacements](#un-remplacement-écrit-dans-une-note) · [typer un dossier](#dire-ce-que-contient-un-dossier) · [ses mots](#garder-les-mots-du-projet) · [réponses courtes](#des-réponses-plus-courtes) · [chiffres et preuves](#comparer-les-chiffres-à-leurs-preuves) · [projet existant](#dans-un-projet-existant) · [carte du code](#la-carte-du-code) · [vue d'ensemble](#voir-le-projet-entier) · [changer de version](#passer-un-projet-à-une-version-plus-récente) · [à l'essai](#ce-qui-est-à-lessai) · [commandes](#toutes-les-commandes) · [limites](#limites-connues)
 
 ## Les notes
 
@@ -206,6 +206,8 @@ Restent en français les noms des réglages de `memoire.toml`, expliqués en ang
 
 ## La carte du code
 
+*À l'essai : [ce que cela veut dire](#ce-qui-est-à-lessai).*
+
 `memoire code` montre comment le code tient ensemble, et quelles notes parlent de chaque endroit :
 
 | Commande | Ce qu'elle montre |
@@ -224,6 +226,8 @@ Un lien est donné comme sûr quand un import ou le même fichier le montre. Sin
 **« Aucune utilisation trouvée » ne prouve pas qu'une fonction est inutile** : un appel construit pendant l'exécution, ou fait par un autre programme, ne se voit pas.
 
 ## Des réponses plus courtes
+
+*À l'essai : [ce que cela veut dire](#ce-qui-est-à-lessai).*
 
 Une recherche rend jusqu'à 6 résultats. Les trois premiers montrent le passage trouvé et les lignes autour, les suivants un extrait court. Si aucune note ne réunit tous les mots demandés, la réponse dit ce qui manque. Pour un projet où chaque token compte, écris `reponse = 220` sous `[budgets]` de `memoire.toml` : la recherche s'arrête à ce nombre de tokens estimés. Le premier résultat et les alertes de ceux qui sont montrés restent entiers. `--max 6` redonne le détail. Garde la réponse normale pour un projet sérieux : l'IA y voit plus de notes d'un coup.
 
@@ -256,6 +260,10 @@ Sous Windows, si une IA reçoit des accents illisibles par PowerShell, elle doit
 
 Tu peux sauter des versions : le passage direct a été essayé depuis la 0.5.0, la 0.5.1, la 0.5.2, la 0.5.3, la 0.6.0 et la 0.8.0. Les notes et `memoire.toml` ne changent pas. Si leur format devait changer un jour, `format` dans `memoire.toml` le dirait, et un programme trop ancien refuserait de les lire au lieu de se tromper. Cette promesse vaut à partir de la 0.13.0 : un programme plus ancien prend une preuve orale, « dit par Ana le 2026-03-12 », pour un fichier introuvable. Mets donc à jour toutes tes machines. Un projet sans erreur en 0.5.0 le reste, ce qu'un test contrôle à chaque version ; de nouveaux avertissements peuvent apparaître. Dans l'autre sens, mets à jour tous les postes : une version antérieure à la 0.13.0 refuse une preuve comme `"dit par Ana le 2026-03-12"`. Depuis la 0.4 seulement, fais valider de nouveau tes décisions : `verifier` les liste.
 
+## Ce qui est à l'essai
+
+La carte du code (`memoire code`), la vue d'ensemble (`memoire vue`) et les réponses courtes (`reponse` sous `[budgets]`) s'utilisent normalement. Mais leur utilité n'est pas encore assez mesurée : leur affichage ou leur réglage peut changer, ou disparaître, dans une version 1.x. Elles n'écrivent rien dans tes notes, donc rien ne se perd. Tout le reste garde la promesse de format ci-dessus.
+
 ## Toutes les commandes
 
 `memoire aide` les liste. `--json` donne une réponse pour un programme avec `chercher`, `fiche`, `impact`, `liste`, `a-revoir`, `verifier`, `ou`, `projets`, `themes`, `vue` et `code`. Cette réponse peut encore changer d'une version à l'autre : ton programme doit accepter un champ de plus.
@@ -270,7 +278,9 @@ De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle rep
 
 ## Voir le projet entier
 
-Une recherche répond à une question précise. Elle ne propose pas les notes du dossier `journal`, mais elle ne les tait pas : celles qui sont plus récentes que la réponse sont annoncées, les trois plus proches avec leur passage, car un compte rendu peut contredire une décision.
+Une recherche répond à une question précise. Elle ne propose pas les notes du dossier `journal`, mais elle ne les tait pas : celles qui sont plus récentes que la réponse sont annoncées, avec un passage pour les deux qui disent le plus de neuf sur la question et les deux plus récentes qui la touchent, car un compte rendu peut contredire une décision.
+
+`memoire vue` est à l'essai : [ce que cela veut dire](#ce-qui-est-à-lessai).
 
 Pour un bilan, des priorités ou une stratégie, l'IA peut oublier un sujet qu'elle n'a pas pensé à chercher. Quatre niveaux, du plus court au plus long :
 

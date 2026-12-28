@@ -45,8 +45,8 @@ memoire [--racine DOSSIER] [--projet NOM] <commande>
   lire <note>[#section]    lire une note, ou une section (--tout)
   impact <note ou fichier> ce qui est à relire si cette note ou ce fichier change, et qui en parle ; plusieurs à la fois (--json)
   liste                    notes par type, statut ou champ (--type, --statut, --champ qui=ana, --max, --json)
-  vue [sujet]              vue d'ensemble du projet, ou d'un sujet : décisions, règles, questions (--max, --json)
-  code [zone]              carte du code : un dossier, un fichier ou une fonction, ce qui s'en sert et ses notes (--json)
+  vue [sujet]              à l'essai, vue d'ensemble du projet, ou d'un sujet : décisions, règles, questions (--max, --json)
+  code [zone]              à l'essai, carte du code : un dossier, un fichier ou une fonction, ce qui s'en sert et ses notes (--json)
   nouveau <type> <titre>   créer une note, complète en une fois (--resume, --texte, --sujets a,b, --depend-de, --remplace, --preuves,
                            --decide-par, --dossier)
   a-revoir                 les quelques notes les plus risquées à recontrôler (--max, --json)
@@ -78,8 +78,8 @@ memoire [--root FOLDER] [--project NAME] <command>
   read <note>[#section]    read a note, or one section (--all)
   impact <note or file>    what to read again if this note or this file changes, and what mentions it; several at once (--json)
   list                     notes by type, status or field (--type, --status, --field who=ana, --max, --json)
-  overview [topic]         the whole project, or one topic: decisions, rules, questions (--max, --json)
-  code [area]              code map: a folder, a file or a function, what uses it and its notes (--json)
+  overview [topic]         on trial, the whole project, or one topic: decisions, rules, questions (--max, --json)
+  code [area]              on trial, code map: a folder, a file or a function, what uses it and its notes (--json)
   new <type> <title>       create a note, complete in one go (--summary, --text, --topics a,b, --depends-on, --replaces, --evidence,
                            --decided-by, --folder)
   stale                    the few riskiest notes to check again (--max, --json)
@@ -609,7 +609,7 @@ fn dire_journal(mem: &Memoire, tete: &str, r: &Reponse, max: usize) -> Vec<Strin
     }
     let autres = r.autres_recentes + r.plus_recentes.len() - montres;
     let reste = if autres > 0 { f!(" ({autres} autres : --tout)", " ({autres} others: --all)") } else { String::new() };
-    let mut l = vec![f!("Journal plus récent que la réponse, à lire s'il touche ta question, car il peut la contredire{reste} :", "Journal more recent than the answer, to read if it touches your question, because it may contradict it{reste}:")];
+    let mut l = vec![f!("Journal plus récent que la réponse{reste}. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :", "Journal more recent than the answer{reste}. If it touches the question or the reason for a rule, read it and say so, even if the rule stands:")];
     l.extend(r.plus_recentes[..montres].iter().map(|x| {
         let n = &mem.notes[x.note];
         let dit = if x.extrait.is_empty() { presentation(n, 160) } else { x.extrait.clone() };

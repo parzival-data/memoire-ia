@@ -30,7 +30,7 @@ page = 2000
 note = 4000
 resultats = 6  # number of results of a search
 demarrage = 8000  # above this, "examine" reports what the rules make an AI read in each conversation
-# reponse = 220  # short search answers, for a project where every token counts. "--max 6" gives the detail
+# reponse = 220  # on trial: short search answers, for a project where every token counts. "--max 6" gives the detail
 
 [controles]
 liens_casses = "erreur"  # broken links; or "avertissement" (warning), for an existing Obsidian vault

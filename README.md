@@ -168,6 +168,7 @@ You talk to your AI as usual. It runs the commands:
 
 ## What it does not do
 
+- The code map, the overview and short answers are [on trial](docs/guide.md#ce-qui-est-à-lessai): they work, but may change in a 1.x version.
 - Opened on its own, a project sees nothing of the others. To find out that a problem is already solved elsewhere, open the conversation in the mother tree.
 - It searches for words, not meaning: "VAT" does not find "taxes", but "VAT or taxes" works. When a result is weak, it says so and suggests topics from the project to rephrase with.
 - From one project to another, the warning goes one level up when a precise piece of evidence changes, and further only once the note has changed. It is worked out from the copies on your machine.

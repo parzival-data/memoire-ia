@@ -143,7 +143,23 @@ fn un_mot_courant_ne_cache_pas_un_compte_rendu() {
         e.ecrire(&format!("p/journal/cr{i}.md"), &format!("---\nresume: Réunion {i}.\nmaj: 2026-06-0{}\n---\n# Réunion {i}\n\n- Le jardin est propre.\n- {}\n", 1 + i % 9, if i == 23 { "Nadia surveille la serre jusqu'à 20 heures." } else { "La serre est balayée." }));
     }
     let r = e.lancer("p", &["chercher", "serre", "heures"]).1;
-    assert!(r.contains("- cr23:") && r.contains("Nadia surveille la serre jusqu'à 20 heures") && r.matches("\n- cr").count() == 3 && r.contains("(37 autres : --tout)"), "{r}");
+    assert!(r.contains("- cr23:") && r.contains("Nadia surveille la serre jusqu'à 20 heures") && r.matches("\n- cr").count() == 4 && r.contains("(36 autres : --tout)"), "{r}");
+}
+
+/// Des comptes rendus redisent la règle mot pour mot : celui qui touche sa raison passe devant, même plus ancien que les bavards.
+#[test]
+fn une_regle_redite_ne_cache_pas_ce_qui_la_change() {
+    let e = Essai::nouveau("journal-redites");
+    e.projet("p", &[], &[]);
+    e.ecrire("p/decisions/serre.md", "---\ntype: decision\nstatut: propose\nresume: La serre ferme à 17 heures.\nmaj: 2026-05-01\n---\n# Serre\n\nLa serre ferme à 17 heures, car personne ne peut surveiller après.\n");
+    let jour = |nom: &str, date: &str, texte: &str| e.ecrire(&format!("p/journal/{nom}.md"), &format!("---\nresume: Réunion du {date}.\nmaj: {date}\n---\n# Réunion du {date}\n\n- {texte}\n"));
+    for i in 1..6 {
+        jour(&format!("redit{i}"), &format!("2026-06-0{i}"), "La serre ferme à 17 heures. Le café était bon.");
+        jour(&format!("bavard{i}"), &format!("2026-07-0{i}"), "Le café était bon.");
+    }
+    jour("nadia", "2026-05-20", "Nadia surveille désormais jusqu'à 20 heures.");
+    let r = e.lancer("p", &["chercher", "fermeture", "serre", "heures"]).1;
+    assert!(r.contains("- nadia:") && r.contains("Nadia surveille désormais"), "{r}");
 }
 
 #[test]

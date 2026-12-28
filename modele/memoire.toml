@@ -27,7 +27,7 @@ page = 2000
 note = 4000
 resultats = 6  # nombre de résultats d'une recherche
 demarrage = 8000  # au-delà, « examiner » signale ce que les règles font lire à chaque conversation
-# reponse = 220  # recherche en réponses courtes, pour un projet où chaque token compte. « --max 6 » donne le détail
+# reponse = 220  # à l'essai : recherche en réponses courtes, pour un projet où chaque token compte. « --max 6 » donne le détail
 
 [controles]
 liens_casses = "erreur"  # ou "avertissement", pour un coffre Obsidian existant

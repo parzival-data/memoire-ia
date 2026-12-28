@@ -70,7 +70,7 @@
         "chercher couple moteur",
         {
           "code": 0,
-          "sortie": "Journal plus récent que la réponse, à lire s'il touche ta question, car il peut la contredire :\n- j1:3 (sans date) : Le couple du moteur, au jour le jour.\nmoteur notes/moteur.md:15 § Équations (~111 tk)\n  Le couple du moteur dépend du courant.\n  > $C = K I$, le couple.\n(42 autres : précise la demande ou ajoute --max)\n",
+          "sortie": "Journal plus récent que la réponse. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :\n- j1:3 (sans date) : Le couple du moteur, au jour le jour.\nmoteur notes/moteur.md:15 § Équations (~111 tk)\n  Le couple du moteur dépend du courant.\n  > $C = K I$, le couple.\n(42 autres : précise la demande ou ajoute --max)\n",
           "erreur": ""
         }
       ],
@@ -115,7 +115,7 @@
         "chercher débit vitesse --max 1",
         {
           "code": 0,
-          "sortie": "Journal plus récent que la réponse, à lire s'il touche ta question, car il peut la contredire :\n- j1:3 (sans date) : Le couple du moteur, au jour le jour.\npompe notes/pompe.md:10 (~43 tk)\n  Pompe : Le débit suit la vitesse du moteur.\n  ⚠ à revérifier : moteur a changé le 2026-06-10\n  ⚠ contradiction ouverte avec vanne\n  > Le **débit** suit la vitesse du [moteur](moteur.md#limites).\n(1 autres : précise la demande ou ajoute --max)\n",
+          "sortie": "Journal plus récent que la réponse. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :\n- j1:3 (sans date) : Le couple du moteur, au jour le jour.\npompe notes/pompe.md:10 (~43 tk)\n  Pompe : Le débit suit la vitesse du moteur.\n  ⚠ à revérifier : moteur a changé le 2026-06-10\n  ⚠ contradiction ouverte avec vanne\n  > Le **débit** suit la vitesse du [moteur](moteur.md#limites).\n(1 autres : précise la demande ou ajoute --max)\n",
           "erreur": ""
         }
       ],
@@ -142,7 +142,7 @@
         "chercher catalogue élément",
         {
           "code": 0,
-          "sortie": "Journal plus récent que la réponse, à lire s'il touche ta question, car il peut la contredire :\n- j1:3 (sans date) : Le couple du moteur, au jour le jour.\nc00 catalogue/c00.md:5 (~25 tk)\n  Élément numéro 0 du catalogue.\n  > [[moteur]]\nc01 catalogue/c01.md:5 (~25 tk)\n  Élément numéro 1 du catalogue.\n  > [[moteur]]\nc02 catalogue/c02.md:5 (~25 tk)\n  Élément numéro 2 du catalogue.\n  > [[moteur]]\nc03 catalogue/c03.md:5 (~25 tk)\n  Élément numéro 3 du catalogue.\n  > [[moteur]]\nc04 catalogue/c04.md:5 (~25 tk)\n  Élément numéro 4 du catalogue.\n  > [[moteur]]\nc05 catalogue/c05.md:5 (~25 tk)\n  Élément numéro 5 du catalogue.\n  > [[moteur]]\n(34 autres : précise la demande ou ajoute --max)\n",
+          "sortie": "Journal plus récent que la réponse. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :\n- j1:3 (sans date) : Le couple du moteur, au jour le jour.\nc00 catalogue/c00.md:5 (~25 tk)\n  Élément numéro 0 du catalogue.\n  > [[moteur]]\nc01 catalogue/c01.md:5 (~25 tk)\n  Élément numéro 1 du catalogue.\n  > [[moteur]]\nc02 catalogue/c02.md:5 (~25 tk)\n  Élément numéro 2 du catalogue.\n  > [[moteur]]\nc03 catalogue/c03.md:5 (~25 tk)\n  Élément numéro 3 du catalogue.\n  > [[moteur]]\nc04 catalogue/c04.md:5 (~25 tk)\n  Élément numéro 4 du catalogue.\n  > [[moteur]]\nc05 catalogue/c05.md:5 (~25 tk)\n  Élément numéro 5 du catalogue.\n  > [[moteur]]\n(34 autres : précise la demande ou ajoute --max)\n",
           "erreur": ""
         }
       ],

@@ -8,10 +8,11 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - A project can span several repositories.
 - An unknown setting in `memoire.toml` is reported instead of being ignored.
 - `jamais_relu` lists the sources a note cites that nobody has compared with it yet.
-- Search always shows the journal notes more recent than its answer, closest first, also across connected projects.
+- Search always shows the journal notes more recent than its answer, first those that say something new about it, then the latest, also across connected projects.
 - `memoire vue` says how many notes wait for a human's approval.
 
 ### Changed
+- The code map, the overview and short answers are marked on trial: they may change in a 1.x version.
 - The rules an AI reads in every conversation are shorter.
 - Outside `main`, `index/` is left to GitHub.
 - Files keep the line endings of Windows.

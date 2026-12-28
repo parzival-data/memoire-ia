@@ -482,8 +482,11 @@ impl Frequences {
     }
 }
 
-/// Combien de notes du journal une recherche montre, quand elles sont plus récentes que la réponse.
-const JOURNAUX_MONTRES: usize = 3;
+/// Combien de notes du journal une recherche montre, quand elles sont plus récentes que la réponse : les plus proches, puis les plus récentes.
+const JOURNAUX_PROCHES: usize = 2;
+const JOURNAUX_RECENTS: usize = 2;
+/// La phrase qui donne la raison d'une règle, sans accents.
+static RAISON: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(raisons?|parce que|car|puisque|a cause|faute de|tant que|because|reasons?|since|due to|as long as)\b").unwrap());
 
 pub struct Trouvaille {
     pub note: usize,
@@ -1398,7 +1401,9 @@ impl Memoire {
         };
         let corps = |n: &Note| termes(&n.cherchable().split('\n').skip(n.corps).collect::<Vec<_>>().join("\n"));
         let mots = |n: &Note| cles([n.tete(), n.milieu(), corps(n)].concat());
-        let demandes = cles(voulus.to_vec());
+        // Un compte rendu dément rarement une règle mot pour mot : il touche la question, ou la raison de la règle.
+        let raisons = |n: &Note| -> Vec<String> { n.cherchable().split(['.', '\n']).filter(|l| RAISON.is_match(&sans_accents(l))).flat_map(termes).collect() };
+        let demandes = cles(voulus.iter().cloned().chain(trouvees.iter().flat_map(|n| raisons(n))).collect());
         let cherches: BTreeSet<String> = trouvees.iter().flat_map(|n| mots(n)).chain(demandes.iter().cloned()).collect();
         let entieres: Vec<&Note> = self.notes.iter().filter(|x| !x.est_objet()).collect();
         let communs: HashMap<&str, Vec<String>> = entieres.iter().map(|x| x.chemin.as_str())
@@ -1409,15 +1414,30 @@ impl Memoire {
             let rarete = (1.0 + (entieres.len() as f64 - dans + 0.5) / (dans + 0.5)).ln().powi(2);
             (m.as_str(), if demandes.contains(m) { 2.0 * rarete } else { rarete })
         }).collect();
-        let moyenne = recentes.iter().map(|x| x.taille).sum::<usize>() as f64 / recentes.len() as f64;
+        // Une phrase qui ne fait que redire la réponse n'apprend rien : chacune compte selon ce qu'elle dit de neuf, chiffres compris.
+        let deja: BTreeSet<String> = trouvees.iter().flat_map(|n| termes(n.cherchable())).map(|t| cle(&t)).collect();
+        let forces = |m: &BTreeSet<String>| m.iter().filter_map(|m| poids.get(m.as_str())).sum::<f64>();
         let mut l: Vec<(f64, &Note)> = recentes.into_iter().map(|x| {
-            let tete = cles([x.tete(), x.milieu()].concat());
-            // Un long compte rendu parle un peu de tout : ses mots comptent moins, sauf ceux de son titre et de son résumé.
-            let long = 0.5 + 0.5 * x.taille as f64 / moyenne.max(1.0);
-            (communs[x.chemin.as_str()].iter().map(|m| poids[m.as_str()] * if tete.contains(m) { 2.0 } else { 1.0 / long }).sum::<f64>(), x)
+            // La meilleure phrase décide : un long compte rendu parle un peu de tout. Son titre ne fait que la situer.
+            let titre = cles(x.tete());
+            let phrases = x.cherchable().split('\n').skip(x.corps).filter(|l| !l.starts_with("# ")).flat_map(|l| l.split(". ")).chain([x.resume.as_str()]);
+            let meilleure = phrases.map(|p| {
+                let siens: BTreeSet<String> = termes(p).iter().map(|t| cle(t)).collect();
+                let neufs = siens.iter().filter(|t| !deja.contains(*t)).count() as f64 / siens.len().max(1) as f64;
+                neufs * (forces(&cles(termes(p))) + forces(&titre) / 4.0)
+            }).fold(0.0, f64::max);
+            // Rien de neuf, mais le même sujet : il reste compté, derrière les autres.
+            (meilleure + 0.001 * communs[x.chemin.as_str()].len() as f64, x)
         }).filter(|x| x.0 > 0.0).collect();
         l.sort_by(|a, b| b.0.total_cmp(&a.0).then(date(b.1).cmp(&date(a.1))).then_with(|| a.1.chemin.cmp(&b.1.chemin)));
-        let suite = l.split_off(l.len().min(JOURNAUX_MONTRES));
+        // Les plus ressemblants redisent parfois une règle : les plus récents qui touchent la question gardent leur place.
+        let mut suite = l.split_off(l.len().min(JOURNAUX_PROCHES));
+        suite.sort_by(|a, b| {
+            let touche = |x: &Note| communs[x.chemin.as_str()].iter().any(|m| demandes.contains(m));
+            touche(b.1).cmp(&touche(a.1)).then(date(b.1).cmp(&date(a.1))).then(b.0.total_cmp(&a.0)).then_with(|| a.1.chemin.cmp(&b.1.chemin))
+        });
+        let recents = suite.drain(..suite.len().min(JOURNAUX_RECENTS)).collect::<Vec<_>>();
+        l.extend(recents);
         let autres = suite.iter().filter(|x| communs[x.1.chemin.as_str()].iter().any(|m| demandes.contains(m))).count();
         (l.into_iter().map(|(_, x)| {
             let siens: Vec<String> = corps(x).into_iter().filter(|t| poids.contains_key(cle(t).as_str())).collect::<BTreeSet<_>>().into_iter().collect();
