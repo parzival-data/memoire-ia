@@ -1,0 +1,34 @@
+[projet]
+nom = "gerance"
+resume = "Prix et marges, entre associés."
+acces = ["ana", "luc"]
+
+[verification]
+niveau = "econome"
+validateurs = ["ana"]
+
+[budgets]
+agents = 1500
+
+[types.decision]
+dossier = "decisions"
+validation = "humain"
+fraicheur = 0
+
+[types.note]
+dossier = "notes"
+validation = "ia"
+
+[[projets]]
+nom = "torrefaction"
+resume = "L'atelier : achats de café vert, torréfaction, clients."
+themes = ["travail"]
+mots = ["atelier", "café"]
+chemin = "../torrefaction"
+
+[[projets]]
+nom = "boutique"
+resume = "Le site de vente en ligne : code, livraison, hébergement."
+themes = ["travail"]
+mots = ["site", "commande"]
+chemin = "../boutique"

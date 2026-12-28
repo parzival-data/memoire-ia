@@ -1,0 +1,26 @@
+[projet]
+nom = "torrefaction"
+resume = "L'atelier : achats de café vert, torréfaction, clients."
+acces = ["ana", "luc"]
+
+[verification]
+niveau = "econome"
+validateurs = ["ana"]
+
+[types.decision]
+dossier = "decisions"
+validation = "humain"
+fraicheur = 0
+
+[types.note]
+dossier = "notes"
+validation = "ia"
+
+# Un lien direct vers un autre projet : ses lecteurs doivent aussi avoir accès à celui-là.
+[[projets]]
+nom = "boutique"
+resume = "Le site de vente en ligne."
+chemin = "../boutique"
+
+[budgets]
+agents = 1500
