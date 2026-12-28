@@ -172,6 +172,7 @@ fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
         _ if !d.projet.is_empty() && ["nouveau", "revu", "valider", "construire", "fin", "installer"].contains(&commande) => {
             return Err(refus(commande, &d.projet));
         }
+        "fin" if !d.mots.is_empty() => return Err("« fin » contrôle tout le projet où elle est lancée, pas une note. Rien n'a été fait".into()),
         "fin" => fin(d, s)?,
         "installer" => *s = installation::installer(Path::new(&d.mots[0]), d.a("couche"))?,
         _ => {

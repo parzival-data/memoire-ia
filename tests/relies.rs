@@ -49,7 +49,7 @@ fn un_projet_se_lit_sans_rien_y_ecrire() {
     assert!(e.lancer("mere", &["impact", "menuiserie:D-02"]).1.contains("plan"));
     let (code, dit) = e.lancer("mere", &["--projet", "menuiserie", "revu", "plan"]);
     assert!(code == 2 && dit.contains("peut écrire"), "{dit}");
-    for commande in [&["--projet", "menuiserie", "fin"][..], &["revu", "menuiserie:plan"]] {
+    for commande in [&["--projet", "menuiserie", "fin"][..], &["revu", "menuiserie:plan"], &["fin", "menuiserie:plan"]] {
         let (code, dit) = e.lancer("mere", commande);
         assert!(code == 2 && dit.contains("Rien n'a été fait"), "{commande:?} : {dit}");
     }
@@ -117,14 +117,19 @@ fn examiner_garde_toute_la_famille_et_ecarte_les_reponses_numerotees() {
     e.ecrire("p/besoins.md", &format!("# Besoins\n\n{}", tableau([suite("BA-", 5), suite("VI-", 4), suite("PO-", 3), suite("RA-", 1)].concat())));
     e.ecrire("p/archives/vieux.md", &format!("# Vieux\n\n{}", tableau(suite("RA-", 6))));
     e.ecrire("p/choix.md", &format!("# Choix\n\n{}", tableau(suite("D-", 30))));
+    // Une analyse qui recopie quelques lignes de chaque registre n'en devient pas un.
+    e.ecrire("p/analyse.md", &format!("# Analyse\n\n{}", tableau([suite("BA-", 2), suite("VI-", 2), suite("PO-", 2), suite("D-", 6)].concat())));
+    e.ecrire("p/liaisons.md", &format!("# Liaisons\n\n{}", tableau([suite("INT-AB-", 1), suite("INT-CD-", 2), suite("INT-EF-", 4)].concat())));
+    e.ecrire("p/decisions-equipe.md", &format!("# Équipe\n\n{}", tableau(suite("D", 5))));
+    e.ecrire("p/livre.md", "---\nstatut: à jour\n---\n# Livre\n\nVoir INT-EF-2.\n");
     e.ecrire("p/questionnaire.md", &format!("# Questionnaire\n\n{}", tableau(suite("D", 7))));
     e.ecrire("p/plan.md", "---\nstatut: a-poser\n---\n# Plan\n\nSuit VI-2.\n");
     e.ecrire("p/doute.md", "---\nstatut: question-ouverte\n---\n# Doute\n\nQuel bois ?\n");
     let dit = e.lancer("p", &["examiner"]).1;
-    for attendu in ["(BA-|PO-|RA-|VI-)[0-9]+", "fichiers = [\"besoins.md\"]", "motif = \"D-[0-9]+\"", "a-poser = \"ouvert\"", "question-ouverte = \"ouvert\"", "D1, D2"] {
+    for attendu in ["(BA-|PO-|RA-|VI-)[0-9]+", "fichiers = [\"besoins.md\"]", "motif = \"D-[0-9]+\"", "a-poser = \"ouvert\"", "question-ouverte = \"ouvert\"", "D1, D2", "fichiers = [\"choix.md\"]", "(INT-AB-|INT-CD-|INT-EF-)[0-9]+"] {
         assert!(dit.contains(attendu), "{attendu} absent de : {dit}");
     }
-    assert!(!dit.contains("motif = \"D[0-9]+\""), "{dit}");
+    assert!(!dit.contains("motif = \"D[0-9]+\"") && !dit.contains("analyse.md\"]") && !dit.contains("jour\" = \"ouvert\""), "{dit}");
 }
 
 #[test]

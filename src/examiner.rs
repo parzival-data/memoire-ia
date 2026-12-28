@@ -1,6 +1,6 @@
 //! Regarde comment un projet existant écrit ses notes, et propose de quoi compléter `memoire.toml`. N'écrit rien.
 
-use crate::memoire::{Config, Memoire};
+use crate::memoire::{archivee, Config, Memoire};
 use crate::note::Note;
 use crate::texte::*;
 use crate::vocabulaire::RELATIONS;
@@ -37,7 +37,7 @@ fn deviner<'a>(table: &[(&'a str, &str)], mot: &str, sinon: &'a str) -> &'a str 
 fn deviner_statut<'a>(mot: &str, sinon: &'a str) -> &'a str {
     let plat = sans_accents(mot).replace([' ', '_'], "-");
     match deviner(&STATUTS_COURANTS, &plat, "") {
-        "" if plat.starts_with("a-") || plat.split('-').any(|m| ["question", "ouvert", "ouverte"].contains(&m)) => "ouvert",
+        "" if (plat.starts_with("a-") && plat != "a-jour") || plat.split('-').any(|m| ["question", "ouvert", "ouverte"].contains(&m)) => "ouvert",
         "" => sinon,
         s => s,
     }
@@ -60,38 +60,31 @@ fn type_probable(fichier: &str, prefixe: &str) -> &'static str {
     indices.iter().find(|x| fichier.contains(x.0)).or_else(|| indices.iter().find(|x| x.2.split(' ').any(|p| p == prefixe))).map_or("", |x| x.1)
 }
 
-/// Des tableaux dont les lignes commencent par un identifiant : préfixe, nombre et fichier le plus fréquent.
+/// Des tableaux dont les lignes commencent par un identifiant : préfixe, nombre de lignes et fichier qui les définit.
 /// Une suite numérotée est un registre ; des numéros épars sont des références, comme un brevet ou une marque.
 fn registres(mem: &Memoire) -> Vec<(String, usize, String)> {
-    let mut numeros: BTreeMap<String, BTreeSet<u64>> = BTreeMap::new();
-    let mut trouves: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    let mut trouves: BTreeMap<String, BTreeMap<&str, BTreeSet<u64>>> = BTreeMap::new();
     for n in mem.notes.iter().filter(|n| !n.est_objet()) {
         for l in n.cherchable().split('\n').filter(|l| l.trim_start().starts_with('|')) {
             let debut = l.trim_start_matches(|c: char| !c.is_alphanumeric());
             let id: String = debut.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
             let prefixe = id.trim_end_matches(|c: char| c.is_ascii_digit());
             if prefixe.len() < id.len() && !prefixe.is_empty() && prefixe.len() <= 12 && prefixe.chars().all(|c| c.is_ascii_uppercase() || c == '-') {
-                numeros.entry(prefixe.into()).or_default().insert(id[prefixe.len()..].parse().unwrap_or(u64::MAX));
-                trouves.entry(prefixe.into()).or_default().push(n.chemin.clone());
+                trouves.entry(prefixe.into()).or_default().entry(&n.chemin).or_default().insert(id[prefixe.len()..].parse().unwrap_or(u64::MAX));
             }
         }
     }
-    let suivie = |p: &String| {
-        let n = &numeros[p];
-        n.len() >= 3 && *n.last().unwrap() <= 10 * n.len() as u64 + 20
-    };
-    // Un fichier qui tient plusieurs suites est celui de toute la famille : ses préfixes rares en sont aussi.
-    let mut suites: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
-    for (p, fichiers) in trouves.iter().filter(|x| suivie(x.0)) {
-        for f in fichiers {
-            suites.entry(f).or_default().insert(p);
-        }
-    }
-    let famille = |fichiers: &[String]| suites.iter().filter(|x| x.1.len() >= 3 && fichiers.iter().any(|f| f == x.0)).max_by_key(|x| x.1.len()).map(|x| x.0.to_string());
-    trouves.iter().filter_map(|(p, f)| {
-        let ou = famille(f).or_else(|| suivie(p).then(|| plus_frequent(f.iter().cloned())))?;
-        Some((p.clone(), f.iter().filter(|x| **x == ou).count(), ou))
-    }).collect()
+    // Une analyse ou une archive recopie des lignes : le registre est le fichier vivant qui en a le plus.
+    let passe: BTreeSet<&str> = mem.notes.iter().filter(|n| archivee(n)).map(Note::fichier).collect();
+    let maisons: Vec<(String, usize, &str, bool)> = trouves.into_iter().map(|(p, fichiers)| {
+        let tous: BTreeSet<u64> = fichiers.values().flatten().copied().collect();
+        let suivie = tous.len() >= 3 && *tous.last().unwrap() <= 10 * tous.len() as u64 + 20;
+        let (ou, lignes) = fichiers.into_iter().rev().max_by_key(|(f, n)| (!passe.contains(f), n.len())).unwrap();
+        (p, lignes.len(), ou, suivie)
+    }).collect();
+    // Les préfixes rares d'un fichier qui en réunit plusieurs, dont une vraie suite, sont de la même famille.
+    let famille = |ou: &str| maisons.iter().filter(|x| x.2 == ou && (x.3 || x.0.ends_with('-'))).count() >= 3 && maisons.iter().any(|x| x.2 == ou && x.3);
+    maisons.iter().filter(|(p, _, ou, suivie)| *suivie || (p.ends_with('-') && famille(ou))).map(|(p, k, ou, _)| (p.clone(), *k, ou.to_string())).collect()
 }
 
 /// Le sens qu'une marque a d'habitude, à défaut de légende dans le fichier.
@@ -344,7 +337,9 @@ pub fn examiner(mem: &Memoire) -> String {
     for (prefixe, k, fichier) in trouves.clone() {
         let genre = type_probable(&fichier, &prefixe);
         // « D1 à D7 » à côté d'un grand registre « D-001 » : des réponses numérotées, pas des décisions.
-        let ecrase = type_probable(&fichier, "").is_empty() && trouves.iter().any(|x| x.1 >= 3 * k && type_probable(&x.2, &x.0) == genre);
+        let lettres = |p: &str| p.replace('-', "");
+        let ecrase = trouves.iter().any(|x| x.1 >= 3 * k && x.0 != prefixe && type_probable(&x.2, &x.0) == genre
+            && (lettres(&x.0) == lettres(&prefixe) || type_probable(&fichier, "").is_empty()));
         match if ecrase { "" } else { genre } {
             "" => familles.entry(fichier).or_default().push((prefixe, k)),
             genre => bloc.push(registre(mem, genre, &[(prefixe, k)], &fichier)),

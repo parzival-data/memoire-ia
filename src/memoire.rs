@@ -445,7 +445,7 @@ fn numero_de_tete(chemin: &str) -> Option<u32> {
 }
 
 /// Rangée par le projet : un type, un statut ou un dossier « archive ».
-fn archivee(n: &Note) -> bool {
+pub fn archivee(n: &Note) -> bool {
     let archive = |x: &str| sans_accents(x).starts_with("archiv");
     archive(&n.genre()) || archive(&n.mot_statut()) || parent(n.fichier()).split('/').any(archive)
 }
