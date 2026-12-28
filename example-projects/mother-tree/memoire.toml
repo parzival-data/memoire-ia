@@ -1,0 +1,52 @@
+[projet]
+nom = "mother-tree"
+resume = "Everything Ana does, connected. Only she reads this repository."
+acces = ["ana"]
+langue = "en"
+
+[verification]
+niveau = "econome"
+validateurs = ["ana"]
+
+[budgets]
+agents = 1500
+
+[types.decision]
+dossier = "decisions"
+validation = "humain"
+fraicheur = 0
+
+[types.method]
+sens = "methode"
+dossier = "methods"
+validation = "humain"
+fraicheur = 0
+
+[types.note]
+dossier = "notes"
+validation = "ia"
+
+[[projets]]
+nom = "management"
+resume = "Prices and margins, between partners."
+themes = ["work"]
+mots = ["margin", "partners"]
+chemin = "../management"
+
+[[projets]]
+nom = "street-party"
+resume = "The party on 12 June, with the neighbours."
+themes = ["community"]
+mots = ["party", "neighbours"]
+chemin = "../street-party"
+
+[[projets]]
+nom = "design"
+resume = "What I learned about design, reusable everywhere."
+themes = ["knowledge"]
+mots = ["colour", "poster"]
+chemin = "../design"
+
+[themes.budget]
+definition = "What is planned or spent."
+synonymes = ["expenses", "costs"]

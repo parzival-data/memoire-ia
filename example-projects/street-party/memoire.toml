@@ -1,0 +1,31 @@
+[projet]
+nom = "street-party"
+resume = "Organise the street party: date, venue, equipment, budget."
+acces = []
+langue = "en"
+
+[verification]
+niveau = "econome"
+validateurs = ["ana"]
+
+[types.decision]
+dossier = "decisions"
+validation = "humain"
+fraicheur = 0
+
+[types.question]
+dossier = "questions"
+validation = "ia"
+fraicheur = 0
+
+[types.note]
+dossier = "notes"
+validation = "ia"
+
+[[objets]]
+type = "question"
+motif = "Q[0-9]+"
+fichiers = ["questions/to-settle.md"]
+titre = "Question"
+statut = "State"
+statuts = { "✅" = "clos", "⏳" = "ouvert" }

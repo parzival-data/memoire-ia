@@ -1,0 +1,27 @@
+[projet]
+nom = "roastery"
+resume = "The workshop: green coffee purchases, roasting, customers."
+acces = ["ana", "luc"]
+langue = "en"
+
+[verification]
+niveau = "econome"
+validateurs = ["ana"]
+
+[budgets]
+agents = 1500
+
+[types.decision]
+dossier = "decisions"
+validation = "humain"
+fraicheur = 0
+
+[types.note]
+dossier = "notes"
+validation = "ia"
+
+# A direct link to another project: its readers must also have access to that one.
+[[projets]]
+nom = "shop"
+resume = "The online shop."
+chemin = "../shop"

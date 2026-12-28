@@ -1,0 +1,35 @@
+[projet]
+nom = "management"
+resume = "Prices and margins, between partners."
+acces = ["ana", "luc"]
+langue = "en"
+
+[verification]
+niveau = "econome"
+validateurs = ["ana"]
+
+[budgets]
+agents = 1500
+
+[types.decision]
+dossier = "decisions"
+validation = "humain"
+fraicheur = 0
+
+[types.note]
+dossier = "notes"
+validation = "ia"
+
+[[projets]]
+nom = "roastery"
+resume = "The workshop: green coffee purchases, roasting, customers."
+themes = ["work"]
+mots = ["workshop", "coffee"]
+chemin = "../roastery"
+
+[[projets]]
+nom = "shop"
+resume = "The online shop: code, delivery, hosting."
+themes = ["work"]
+mots = ["website", "order"]
+chemin = "../shop"

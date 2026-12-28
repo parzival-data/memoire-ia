@@ -1,0 +1,18 @@
+[projet]
+nom = "shop"
+resume = "The online shop: code, delivery, hosting."
+acces = ["ana", "luc", "nadia"]
+langue = "en"
+
+[verification]
+niveau = "econome"
+validateurs = ["ana"]
+
+[types.decision]
+dossier = "decisions"
+validation = "humain"
+fraicheur = 0
+
+[types.note]
+dossier = "notes"
+validation = "ia"

@@ -1,0 +1,13 @@
+[projet]
+nom = "design"
+resume = "What I learned about design, reusable everywhere."
+acces = ["ana"]
+langue = "en"
+
+[verification]
+niveau = "econome"
+validateurs = ["ana"]
+
+[types.note]
+dossier = "notes"
+validation = "ia"
