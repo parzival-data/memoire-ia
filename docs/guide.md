@@ -297,7 +297,7 @@ notes = 100      # notes changées que rien ne surveille : audit court
 decisions = 10   # décisions ou règles nouvelles : audit complet
 ```
 
-À la fin, l'IA lance `memoire audit --fait complet`, ou `--fait court`, qui note la date au même endroit. Une note modifiée sans changer sa date compte aussi, si Git l'a vue changer. Une note sans date `maj` se montre toujours dans un audit court. Le journal et les notes closes ne sont pas relus.
+À la fin, l'IA lance `memoire audit --fait complet`, ou `--fait court`, qui note la date au même endroit. Une note modifiée sans changer sa date compte aussi, si Git l'a vue changer. Dans un dépôt cloné sans son histoire (`git clone --depth 1`), seules les modifications pas encore enregistrées se voient ainsi. Une note sans date `maj` se montre toujours dans un audit court. Le journal et les notes closes ne sont pas relus.
 
 ## Ce qui ne change pas en 1.x
 
