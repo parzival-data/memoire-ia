@@ -385,16 +385,40 @@ pub fn aiguiller<'a>(mem: &'a Memoire, demande: &str) -> Resultat<(Vec<(usize, &
 
 /// Les projets dont le nom s'entend dans cette phrase.
 pub fn projets_entendus(mem: &Memoire, demande: &str) -> Vec<String> {
-    entendus(demande, mem.projets().unwrap_or_default().iter().map(|p| p.nom.as_str())).into_iter().map(|x| x.1.into()).collect()
+    let noms = noms_d_usage(mem);
+    let dits: BTreeSet<&str> = entendus(demande, noms.iter().map(|x| x.0.as_str())).into_iter().map(|x| x.1).collect();
+    noms.iter().filter(|x| dits.contains(x.0.as_str())).map(|x| x.1.clone()).collect::<BTreeSet<_>>().into_iter().collect()
 }
+
+/// Les noms sous lesquels on parle d'un projet, et celui qu'il porte ici : son dossier s'appelle parfois tout autrement.
+fn noms_d_usage(mem: &Memoire) -> Vec<(String, String)> {
+    let mut sortie = vec![];
+    for p in mem.projets().unwrap_or_default() {
+        let mut siens = vec![p.nom.clone()];
+        for f in ["README.md", "AGENTS.md", "CLAUDE.md"] {
+            let Some(texte) = p.present().and_then(|c| crate::note::lire_texte(&c.join(f)).ok()) else { continue };
+            let titre = texte.lines().find_map(|l| l.strip_prefix("# ")).unwrap_or("");
+            // « Moulin7, le café du quartier » : le nom vient d'abord, et il est court.
+            let nom = titre.split([',', ':', '(', '—', '–', '|']).next().unwrap().split(" - ").next().unwrap().trim();
+            if nom.split_whitespace().count() <= 3 && nom.chars().count() > 4 && !GENERIQUES.contains(&sans_accents(nom).as_str()) {
+                siens.push(nom.to_string());
+            }
+        }
+        sortie.extend(siens.into_iter().map(|n| (sans_accents(&n).replace([' ', '-'], ""), p.nom.clone())));
+    }
+    sortie
+}
+const GENERIQUES: [&str; 8] = ["readme", "regles pour toute ia", "rules for any ai", "claude", "agents", "repository guidelines", "projet", "project"];
 
 /// Les mêmes, ou à défaut ceux dont le nom ressemble à une suite de mots.
 pub fn projets_voisins(mem: &Memoire, demande: &str) -> Vec<String> {
-    let noms: Vec<String> = mem.projets().unwrap_or_default().iter().map(|p| p.nom.clone()).collect();
+    let connus = noms_d_usage(mem);
+    let noms: Vec<String> = connus.iter().map(|x| x.0.clone()).collect();
     let mut sortie = projets_entendus(mem, demande);
     if sortie.is_empty() {
         // Une lettre changée, ou une syllabe du mot d'avant collée au nom.
-        sortie = suites(demande).iter().filter(|x| x.1.len() > 4).flat_map(|x| voisins(&x.0.replace(' ', ""), &noms, 1, 0.78)).collect::<BTreeSet<_>>().into_iter().take(3).collect();
+        sortie = suites(demande).iter().filter(|x| x.1.len() > 4).flat_map(|x| voisins(&x.0.replace(' ', ""), &noms, 1, 0.78))
+            .filter_map(|n| connus.iter().find(|x| x.0 == n).map(|x| x.1.clone())).collect::<BTreeSet<_>>().into_iter().take(3).collect();
     }
     sortie
 }

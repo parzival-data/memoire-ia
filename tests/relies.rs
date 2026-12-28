@@ -153,6 +153,10 @@ fn un_nom_dicte_est_reconnu_a_l_oreille() {
         let r = dit("mere", args);
         assert!(r.contains("roche") && r.contains("torrefaction"), "{args:?} : {r}");
     }
+    // Le dossier et le nom relié ne disent pas toujours comment on appelle le projet.
+    e.ecrire("t/README.md", "# BrûlerieDuPort, le café du quartier\n");
+    let r = dit("mere", &["ou", "où", "en", "est", "bruleriezuport"]);
+    assert!(r.contains("torrefaction"), "{r}");
     let r = dit("t", &["chercher", "moulin", "sept"]);
     assert!(r.contains("« moulin sept » s'entend comme moulin7") || r.starts_with("moulin7"), "{r}");
     let r = dit("t", &["chercher", "mou", "lin", "sept"]);

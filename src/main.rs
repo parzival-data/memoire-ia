@@ -202,6 +202,13 @@ fn lire_demande() -> Resultat<(String, Demande)> {
                 langue::choisir(true);
                 return Ok(("aide".into(), d));
             }
+            Some(c) if nom == "help" || nom == "aide" => {
+                if let Ok(r) = racine.clone().map_or_else(|| trouver_racine(&std::env::current_dir().unwrap_or_default()), Ok) && let Some(anglais) = Config::langue(&r) {
+                    langue::choisir(anglais);
+                }
+                d.mots = vec![c.0.into()];
+                return Ok(("aide".into(), d));
+            }
             Some(c) if c.1.contains(&nom) => {
                 d.options.insert(nom.into(), valeur_de()?);
             }
@@ -241,8 +248,17 @@ fn lire_demande() -> Resultat<(String, Demande)> {
     Ok((c.0.into(), d))
 }
 
+/// La ligne d'aide d'une seule commande.
+fn aide_de(commande: &str) -> String {
+    let nom = if langue::anglais() { COMMANDES_ANGLAISES.iter().find(|x| x.1 == commande).map_or(commande, |x| x.0) } else { commande };
+    let siennes: Vec<&str> = t!(AIDE, AIDE_EN).lines().filter(|l| l.split_whitespace().next() == Some(nom)).map(str::trim).collect();
+    let types = if commande == "nouveau" { t!("Types : decision, regle, question, methode, note, et ceux de memoire.toml.\n", "Types: decision, rule, question, method, note, and those of memoire.toml.\n") } else { "" };
+    f!("memoire {}\n{types}Toutes les commandes : memoire aide\n", "memoire {}\n{types}All commands: memoire help\n", siennes.join("\nmemoire "))
+}
+
 fn executer(commande: &str, d: &Demande, s: &mut String) -> Resultat<u8> {
     match commande {
+        "aide" if !d.mots.is_empty() => *s = aide_de(&d.mots[0]),
         "aide" => *s = format!("{}\n", t!(AIDE, AIDE_EN)),
         "version" => *s = format!("{}\n", env!("CARGO_PKG_VERSION")),
         _ if !d.projet.is_empty() && ["nouveau", "revu", "valider", "construire", "fin", "installer"].contains(&commande) => {
@@ -350,7 +366,7 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         p => p,
     };
     let nommes: Vec<String> = nommes.into_iter().filter(|n| !sans_accents(&demande).contains(&sans_accents(n))).collect();
-    let nommes = if nommes.is_empty() { vec![] } else { vec![f!("Peut-être un projet mal écrit.{}", "Maybe a misspelt project.{}", proche(&nommes))] };
+    let nommes = if nommes.is_empty() { vec![] } else { vec![f!("Un projet porte un nom proche : {}", "A project has a close name: {}", nommes.join(", "))] };
     if relies.is_empty() {
         type_connu(mem, d)?;
         let mut lignes = nommes;

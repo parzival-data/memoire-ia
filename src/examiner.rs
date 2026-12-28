@@ -396,6 +396,7 @@ fn rapport(mem: &Memoire, tete: &str) -> String {
     let mots = &mem.config.mots;
     let (mut statuts, mut relations, mut champs) = (BTreeMap::new(), BTreeMap::new(), BTreeMap::new());
     let mut suivis: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    let mut code: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let mut ecartes = vec![];
     let mut types: BTreeMap<String, Vec<&Note>> = BTreeMap::new();
     for n in &notes {
@@ -418,6 +419,13 @@ fn rapport(mem: &Memoire, tete: &str) -> String {
                 }
                 *relations.entry(nom.clone()).or_insert(0) += 1;
             } else {
+                // « src/prix.ts#total », ou un fichier du projet : c'est là que la note se vérifie.
+                let (vus, total) = code.entry(nom.clone()).or_insert((0, 0));
+                for v in v.liste() {
+                    let (fichier, suite) = v.split_once('#').unwrap_or((&v, ""));
+                    *total += 1;
+                    *vus += (!fichier.ends_with(".md") && !fichier.contains(' ') && !suite.contains(' ') && fichier.contains('.') && mem.racine.join(fichier).is_file()) as usize;
+                }
                 *champs.entry(nom.clone()).or_insert(0) += 1;
             }
         }
@@ -445,7 +453,7 @@ fn rapport(mem: &Memoire, tete: &str) -> String {
     };
     table("statuts", &statuts, &|m| deviner_statut(m, "actif"));
     table("relations", &relations, &|m| deviner(&RELATIONS_COURANTES, m, RELATIONS[3]));
-    table("champs", &champs, &|m| if partout.iter().any(|x| x == m) { "" } else { deviner(&CHAMPS_COURANTS, m, "") });
+    table("champs", &champs, &|m| if code.get(m).is_some_and(|(vus, total)| *vus >= 2 && 2 * vus > *total) { "preuves" } else if partout.iter().any(|x| x == m) { "" } else { deviner(&CHAMPS_COURANTS, m, "") });
     for (nom, siennes) in &types {
         let dossier = plus_frequent(siennes.iter().map(|n| crate::memoire::parent(&n.chemin).to_string()));
         bloc.push(f!("[types.{}]  # {} note(s)\ndossier = {:?}\nvalidation = \"ia\"  # ou \"humain\", si toi seul peux valider", "[types.{}]  # {} note(s)\ndossier = {:?}\nvalidation = \"ia\"  # or \"humain\", if only you can approve", cle(nom), siennes.len(),

@@ -175,3 +175,40 @@ fn une_note_sans_date_peut_changer() {
     let (code, dit) = e.lancer("p", &["verifier", "--depuis", "HEAD"]);
     assert!(code == 1 && dit.contains("abri.md : modifiée sans changer le champ maj") && !dit.contains("plan.md : modifiée"), "{dit}");
 }
+
+/// L'ancienne règle reste en vigueur, mais celui qui la lit doit savoir qu'une autre attend.
+#[test]
+fn un_remplacement_propose_se_voit_sur_l_ancienne() {
+    let e = Essai::nouveau("remplacement-propose");
+    e.ecrire("p/memoire.toml", "[projet]\nnom = \"p\"\n[statuts]\nadopte = \"valide\"\n");
+    e.ecrire("p/decisions/prix.md", "---\ntype: decision\nstatut: adopte\nresume: Dix euros.\n---\n# Prix du pain\n\nDix.\n");
+    e.ecrire("p/decisions/prix-2.md", "---\ntype: decision\nstatut: propose\nresume: Douze euros.\nremplace: [\"[[prix]]\"]\n---\n# Nouveau tarif\n\nDouze.\n");
+    for args in [&["chercher", "prix du pain"][..], &["fiche", "prix"]] {
+        let (_, r) = e.lancer("p", args);
+        assert!(r.contains("remplacement proposé par prix-2, pas encore validé"), "{r}");
+    }
+    // Une décision d'avant la mémoire n'est pas une faute, mais elle se compte.
+    let (code, r) = e.lancer("p", &["verifier"]);
+    assert!(code == 0 && r.contains("1 note(s) avec un statut d'avant cette mémoire") && r.contains(": prix."), "{r}");
+    e.ecrire("p/decisions/triche.md", "---\ntype: decision\nstatut: valide\nresume: Vingt.\n---\n# Triche\n");
+    let (code, r) = e.lancer("p", &["verifier"]);
+    assert!(code != 0 && r.contains("marquée valide sans valide_par"), "{r}");
+}
+
+#[test]
+fn l_aide_d_une_commande_et_un_champ_de_code() {
+    let e = Essai::nouveau("aide-et-code");
+    e.ecrire("p/memoire.toml", "[projet]\nnom = \"p\"\n");
+    e.ecrire("p/src/prix.ts", "export const TAUX = {\n  pain: 1,\n}\nexport interface Lot { a: 1 }\n");
+    e.ecrire("p/notes/a.md", "---\ncode: [\"src/prix.ts#TAUX\"]\n---\n# A\n\nLe taux.\n");
+    e.ecrire("p/notes/b.md", "---\ncode: [\"src/prix.ts#Lot\"]\n---\n# B\n\nLe lot.\n");
+    let (code, r) = e.lancer("p", &["nouveau", "--help"]);
+    assert!(code == 0 && r.starts_with("memoire nouveau <type> <titre>") && r.contains("decision") && !r.contains("chercher"), "{r}");
+    let (code, r) = e.lancer("p", &["new", "--help"]);
+    assert!(code == 0 && r.contains("nouveau") | r.contains("new <type>"), "{r}");
+    let (_, r) = e.lancer("p", &["examiner"]);
+    assert!(r.contains("code = \"preuves\""), "{r}");
+    e.ecrire("p/memoire.toml", "[projet]\nnom = \"p\"\n[champs]\ncode = \"preuves\"\n");
+    let (code, r) = e.lancer("p", &["verifier"]);
+    assert!(code == 0 && !r.contains("preuve"), "{r}");
+}

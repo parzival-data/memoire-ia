@@ -97,7 +97,7 @@
         "chercher choix --type decision",
         {
           "code": 0,
-          "sortie": "choix-a [decision · valide] decisions/choix-a.md:8 (~29 tk)\n  Choisir A.\n  > # Choix A\nchoix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > # Choix C\nchoix-b [decision · propose] decisions/choix-b.md:8 (~38 tk)\n  Choisir B.\n  ⚠ proposition, pas une décision\n  > # Choix B\n  aussi ligne 10\n",
+          "sortie": "choix-a [decision · valide] decisions/choix-a.md:8 (~29 tk)\n  Choisir A.\n  ⚠ remplacement proposé par choix-b, pas encore validé : lis les deux\n  > # Choix A\nchoix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > # Choix C\nchoix-b [decision · propose] decisions/choix-b.md:8 (~38 tk)\n  Choisir B.\n  ⚠ proposition, pas une décision\n  > # Choix B\n  aussi ligne 10\n",
           "erreur": ""
         }
       ],

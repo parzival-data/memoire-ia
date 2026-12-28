@@ -1295,6 +1295,10 @@ impl Memoire {
             if !sans_date.is_empty() {
                 dire(false, "maj", f!("{} note(s) sans date, donc d'âge inconnu : {}", "{} note(s) without a date, so of unknown age: {}", sans_date.len(), quelques_noms(&sans_date)));
             }
+            let reprises: Vec<&str> = self.notes.iter().filter(|n| self.reprise(n) && !self.est_journal(n)).map(|n| n.id.as_str()).collect();
+            if !reprises.is_empty() {
+                dire(false, "valide_par", f!("{} note(s) avec un statut d'avant cette mémoire, sans qui l'a décidé : {}. Elles s'appliquent. L'humain peut les confirmer par « memoire valider »", "{} note(s) with a status from before this memory, without who decided: {}. They apply. The human can confirm them with “memoire approve”", reprises.len(), quelques_noms(&reprises)));
+            }
             // Une seule ligne d'information : c'est un soupçon, pas une faute.
             let paires: Vec<String> = presque_pareils(&formes.into_values().collect::<Vec<_>>()).into_iter()
                 .filter(|(a, b)| !a.chars().chain(b.chars()).any(|c| c.is_ascii_digit())).map(|(a, b)| format!("{a} / {b}")).collect();
@@ -1304,7 +1308,7 @@ impl Memoire {
         }
         let mut titres: HashMap<String, Vec<&Note>> = HashMap::new();
         for n in self.notes.iter().filter(|n| seules.is_none_or(|s| s.contains(&n.chemin)) && !self.est_journal(n)) {
-            self.verifier_note(n, jour, &mut dire)?;
+            self.verifier_note(n, jour, seules.is_none(), &mut dire)?;
             if n.statut() != "remplace" && !n.est_objet() {
                 // Le même titre dans deux dossiers est courant. Avec le même résumé, c'est sans doute une copie.
                 let dossier = if n.resume_ecrit { sans_accents(&n.resume) } else { parent(&n.chemin).to_string() };
@@ -1377,7 +1381,13 @@ impl Memoire {
         }
     }
 
-    fn verifier_note(&self, n: &Note, jour: Option<NaiveDate>, dire: &mut impl FnMut(bool, &str, String)) -> Resultat<()> {
+    /// Une décision qui porte un statut d'avant cette mémoire, que personne n'a encore confirmé ici.
+    fn reprise(&self, n: &Note) -> bool {
+        n.statut() == "valide" && !n.est_objet() && n.champs.texte("valide_par").is_empty() && self.config.mots.est_maison(&n.mot_statut())
+            && !self.config.dehors && self.config.genre(&n.genre()).is_some_and(|g| g.humain)
+    }
+
+    fn verifier_note(&self, n: &Note, jour: Option<NaiveDate>, tout: bool, dire: &mut impl FnMut(bool, &str, String)) -> Resultat<()> {
         if n.est_objet() {
             return Ok(()); // sa ligne n'a ni date, ni relation, ni preuve : voir verifier_objets
         }
@@ -1396,11 +1406,12 @@ impl Memoire {
             if statut.is_empty() && !n.type_du_dossier {
                 dire(true, ici, t!("statut obligatoire pour ce type", "a status is required for this type").into());
             }
-            if statut == "valide" && par.is_empty() && !n.type_du_dossier {
+            let reprise = tout && self.reprise(n);
+            if statut == "valide" && par.is_empty() && !n.type_du_dossier && !reprise {
                 dire(true, ici, t!("marquée valide sans valide_par", "marked as approved without approved_by").into());
             }
             let valide = n.champs.texte("texte_valide");
-            if statut == "valide" && valide.is_empty() && n.statut_dit.is_empty() {
+            if statut == "valide" && valide.is_empty() && n.statut_dit.is_empty() && !reprise {
                 dire(false, ici, t!("validée sans empreinte du texte : à faire valider de nouveau par « memoire valider »", "approved without a fingerprint of the text: have it approved again with “memoire approve”").into());
             } else if statut == "valide" && !valide.is_empty() && valide != n.empreinte_validee() {
                 dire(true, ici, t!("modifiée après sa validation : rétablis le texte, ou remets « statut: propose »", "modified after its approval: restore the text, or set “status: proposed” again").into());
@@ -1672,6 +1683,16 @@ impl Memoire {
             }
             let partie = if partie == objet::EN_PARTIE { String::new() } else { format!(" ({partie})") };
             sortie.push(f!("en partie remplacée par {}{partie} : lis les deux", "partly replaced by {}{partie}: read both", autre.id));
+        }
+        if !n.finie() {
+            for autre in self.entrants(n).iter().filter(|e| e.0 == "remplace").map(|e| &self.notes[e.1]).filter(|x| x.statut() == "propose") {
+                let par = autre.champs.texte("decide_par");
+                sortie.push(if par.is_empty() {
+                    f!("remplacement proposé par {}, pas encore validé : lis les deux", "replacement proposed by {}, not approved yet: read both", autre.id)
+                } else {
+                    f!("remplacée par {}, selon {par} : applique la nouvelle, sa reprise reste à confirmer", "replaced by {}, according to {par}: apply the new one, its transfer is still to be confirmed", autre.id)
+                });
+            }
         }
         if n.statut() == "propose" {
             let par = n.champs.texte("decide_par");

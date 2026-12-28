@@ -57,7 +57,7 @@ flowchart RL
 
 Une note peut dépendre d'un seul passage : `depend_de: ["[[suites#Théorème 2.4]]"]` ne réagit qu'à ce théorème. Un passage est un titre, un paragraphe qui commence en gras, ou un encadré Obsidian. `memoire lire suites#Cesàro` le lit seul.
 
-**Une preuve peut viser une fonction du code**, `"src/prix.py#total"` ou `"src/prix.py#Panier.total"`. Changer des espaces ou une autre fonction ne déclenche rien. Le programme suit Python, R, JavaScript et TypeScript, Rust, C, Java et OCaml. Pour les autres fichiers, cite un passage.
+**Une preuve peut viser une fonction du code**, `"src/prix.py#total"` ou `"src/prix.py#Panier.total"`. Changer des espaces ou une autre fonction ne déclenche rien. Le programme suit Python, R, JavaScript et TypeScript, Rust, C, Java et OCaml. En Python, Rust, JavaScript et TypeScript, elle peut aussi viser une constante, et un type là où le langage en a. Pour les autres fichiers, cite un passage.
 
 Une fois la note relue, `memoire revu <note>` retient la version vérifiée. Dans l'autre sens, `memoire impact src/prix.py` donne les notes à relire avant de toucher à un fichier de code cité dans des `preuves`.
 
@@ -218,6 +218,10 @@ Les notes et `memoire.toml` ne changent pas. Un projet sans erreur en 0.5.0 le r
 
 De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle reprend les cinq notes les plus risquées, au lieu d'un audit complet.
 
+## Un nom mal écrit par la dictée
+
+« mem zéro » pour `mem0`, « torréfaxion » pour `torrefaction` : l'outil compare aussi les sons, et propose le nom proche, d'une note, d'un sujet ou d'un projet. Il ne remplace rien en silence, et il n'y a rien à enregistrer. Un surnom sans ressemblance ne se devine pas : ajoute-le dans `mots`, sous le bloc `[[projets]]` de l'arbre mère.
+
 ## Voir le projet entier
 
 Une recherche répond à une question précise. Pour un bilan, des priorités ou une stratégie, l'IA peut oublier un sujet qu'elle n'a pas pensé à chercher. Quatre niveaux, du plus court au plus long :
@@ -227,7 +231,7 @@ Une recherche répond à une question précise. Pour un bilan, des priorités ou
 3. `memoire vue` : le but, puis chaque grand sujet, en séparant ce qui est décidé, proposé, à trancher et écarté, et enfin ce qui est à revérifier.
 4. `memoire vue --max 1000` : la même chose sans abréger, pour un audit.
 
-Rien n'est écrit à la main ni enregistré : la vue se calcule à partir des notes. Sa taille suit le nombre de sujets et de décisions en vigueur, pas le nombre de notes. Jusqu'à 60 décisions, règles, méthodes et questions, toutes sont résumées. Au-delà, chaque sujet résume les plus citées et nomme les autres. Dans un registre de plusieurs centaines de lignes, elle dit combien il en reste et comment les voir. La première ligne donne la taille en tokens, et chaque sujet annonce la sienne avant que tu l'ouvres.
+Rien n'est écrit à la main ni enregistré : la vue se calcule à partir des notes. Sa taille suit le nombre de sujets et de décisions en vigueur, pas le nombre de notes. Jusqu'à 60 décisions, règles, méthodes et questions, toutes sont résumées. Au-delà, chaque sujet résume les plus citées et nomme les autres. Dans un projet de 60 notes ou moins, chaque note est résumée, et les longues montrent leurs titres. Dans un registre de plusieurs centaines de lignes, elle dit combien il en reste et comment les voir. La première ligne donne la taille en tokens, et chaque sujet annonce la sienne avant que tu l'ouvres.
 
 La vue range les notes par `sujets`, puis par dossier, puis par registre. Des notes sans sujet, toutes dans `decisions/`, finissent sous « Sans sujet » : quelques mots dans `sujets` suffisent à les ranger.
 

@@ -105,6 +105,12 @@ impl Mots {
         Self::chercher(&self.statuts, genre, mot).or_else(|| STATUTS.iter().find(|s| **s == mot).copied())
     }
 
+    /// Vrai si ce mot vient du projet, et non de l'outil : la note date alors sans doute d'avant lui.
+    pub fn est_maison(&self, mot: &str) -> bool {
+        let plat = sans_accents(mot);
+        plat != "approved" && !STATUTS.contains(&plat.as_str()) && self.statuts.iter().any(|m| sans_accents(&m.mot) == plat)
+    }
+
     /// Le mot qu'emploie ce projet pour un sens commun.
     pub fn mot_statut<'a>(&'a self, genre: &str, sens: &'a str) -> &'a str {
         let pour = |g: &str| self.statuts.iter().find(|m| m.genre == g && m.sens == sens).map(|m| m.mot.as_str());

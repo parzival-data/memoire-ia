@@ -100,7 +100,14 @@ fn motif(l: Langage, nom: &str, contenant: bool) -> Regex {
         Langage::OCaml if contenant => format!(r"^\s*module\s+{n}\b"),
         Langage::OCaml => format!(r"^\s*(?:let(?:\s+rec)?|and)\s+{n}\b"),
     };
-    Regex::new(&texte).unwrap()
+    // Une constante ou un type, au bord de la ligne : ailleurs, ce serait une variable de passage.
+    let nomme = match l {
+        Langage::JavaScript => format!(r"^(?:export\s+)?(?:declare\s+)?(?:const\s+enum|const|let|var|type|interface|enum|namespace)\s+{n}(?:[^\w$]|$)"),
+        Langage::Python => format!(r"^{n}\s*(?::[^=]+)?=(?:[^=]|$)"),
+        Langage::Rust => format!(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:const|static|type)\s+(?:mut\s+)?{n}\b"),
+        _ => return Regex::new(&texte).unwrap(),
+    };
+    Regex::new(&format!("{texte}|{nomme}")).unwrap()
 }
 
 /// Première et dernière lignes, à partir de 0, de ce qui commence à cette ligne.
@@ -132,13 +139,18 @@ fn etendue(lignes: &[String], debut: usize, l: Langage) -> Option<(usize, usize)
     }
     let mut corps = false; // l'accolade du corps est ouverte
     for (i, x) in lignes.iter().enumerate().skip(debut) {
-        for c in x.chars() {
+        for (k, c) in x.char_indices() {
             match c {
                 '{' if profondeur == 0 => (corps, profondeur) = (true, 1),
                 '(' | '[' | '{' => profondeur += 1,
                 ')' | ']' | '}' => {
                     profondeur -= 1;
                     if c == '}' && profondeur == 0 && corps {
+                        // En TypeScript, un type entre accolades précède parfois la valeur, ou se combine à un autre.
+                        if l == Langage::JavaScript && x[k + 1..].trim_start().starts_with(['=', '&', '|', '[']) {
+                            corps = false;
+                            continue;
+                        }
                         return Some((debut, i));
                     }
                 }
@@ -261,6 +273,11 @@ mod tests {
         assert_eq!(texte("a.ts", t, "double"), "const double = (x) => x * 2;");
         assert_eq!(texte("a.ts", t, "tri").lines().count(), 3);
         assert_eq!(texte("a.ts", t, "Panier.vider").lines().count(), 3);
+        let t = "export const TAUX: { a: number } = {\n  a: 1,\n}\nexport interface Lot extends Base {\n  prix: number\n}\nexport type Etat =\n  | 'neuf'\n  | 'vendu'\nexport type Deux = { a: 1 } & {\n  b: 2\n}\nconst listes = [\n  1,\n]\nexport const schema = z.object({\n  prix: z.number(),\n})\nexport const enum Sens { Haut }\nfunction f() {\n  const TAUX = 3\n}\n";
+        for (nom, lignes) in [("TAUX", 3), ("Lot", 3), ("Etat", 3), ("Deux", 3), ("listes", 3), ("schema", 3), ("Sens", 1)] {
+            assert_eq!(texte("a.ts", t, nom).lines().count(), lignes, "{nom} : {}", texte("a.ts", t, nom));
+        }
+        assert_ne!(e("a.ts", t, "Deux"), e("a.ts", &t.replace("b: 2", "b: 3"), "Deux"));
     }
 
     #[test]
@@ -269,6 +286,9 @@ mod tests {
         assert_eq!(texte("a.rs", t, "Panier.total").lines().count(), 4);
         assert_eq!(texte("a.rs", t, "Panier").lines().count(), 3);
         assert_eq!(texte("a.rs", t, "Vide"), "struct Vide;");
+        assert_eq!(texte("a.rs", "pub const MAX: [u8; 2] = [\n    1, 2\n];\n", "MAX").lines().count(), 3);
+        assert_eq!(texte("a.py", "TAUX: float = 0.2\nLISTE = [\n    1,\n]\nif TAUX == 3: pass\n", "LISTE").lines().count(), 3);
+        assert_eq!(texte("a.py", "TAUX: float = 0.2\nx = TAUX\n", "TAUX"), "TAUX: float = 0.2");
         assert!(trouver("a.rs", t, "total").is_err());
     }
 
