@@ -2,14 +2,14 @@
 
 What changes for users, newest first. Update with [this procedure](docs/guide.md#passer-un-projet-à-une-version-plus-récente) (in French). Versions 0.7.0 and 0.9.0 were never published on their own: they are part of 0.8.0 and 0.10.0.
 
-## Unreleased
+## 1.0.0 · 2026-12-28
 
 ### Added
 - A project can span several repositories.
 - An unknown setting in `memoire.toml` is reported instead of being ignored.
 - `jamais_relu` lists the sources a note cites that nobody has compared with it yet.
 - A report in the journal can say which rules it affects, with a plain line: `Affects [[rule]]: what changes`, or `No rule found`. The AI that writes the report is shown the rules in force and asked once. The line then appears under the rule in `memoire chercher`, `lire` and `fiche`, and `memoire verifier` asks for the rule to be read again. `memoire a-revoir journal` goes through older reports, ten at a time.
-- The rules for AIs are simpler after a decision: write the note, do one broad `grep` search with ten to twenty related words, settle each note found, then name the notes fixed and those in doubt. No command of the tool is needed any more. A note written by hand gets its date from `memoire fin`.
+- The rules for AIs are simpler after a decision: write the note, do one broad `grep` search with ten to twenty related words, settle each note found, then name the notes fixed and those in doubt. No command of the tool is needed any more. In our last trial, an AI missed no more notes this way than with plain `grep`, and the progress came from the instruction, not from the tool. A note written by hand gets its date from `memoire fin`.
 - `memoire audit` gives an AI a method to read every note again, and `memoire relire` gives it the text page by page, or only what changed since the last audit. `memoire verifier` suggests an audit when enough has changed; the tool never starts one. The thresholds are under `[audit]`, and 0 turns the suggestion off.
 - `memoire verifier` says what it cannot see: two notes that contradict each other without a link.
 - Search shows up to two lines of code or settings that give a value on the topic, since a note may hold an old one. Keys and passwords are never shown.
