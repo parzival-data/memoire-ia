@@ -30,7 +30,9 @@ pub fn parlent_aussi(mem: &Memoire, n: &Note) -> Vec<Passage> {
     if !mem.config.documents {
         return vec![];
     }
-    let voulus: BTreeSet<String> = termes(&format!("{} {}", n.titre, n.resume)).into_iter().filter(|t| t.chars().count() > 2).collect();
+    // Le résumé posé par `nouveau` en attendant le vrai ne dit rien du sujet.
+    let resume = if ["À COMPLÉTER", "TO COMPLETE"].iter().any(|x| n.resume.starts_with(x)) { "" } else { n.resume.as_str() };
+    let voulus: BTreeSet<String> = termes(&format!("{} {resume}", n.titre)).into_iter().filter(|t| t.chars().count() > 2).collect();
     // Les notes liées sont déjà signalées, et l'ancienne version sera marquée remplacée.
     let mut exclues: BTreeSet<&str> = BTreeSet::from([n.fichier()]);
     exclues.extend(mem.entrants(n).iter().filter(|e| e.0 == "depend_de").map(|e| mem.notes[e.1].fichier()));
@@ -38,11 +40,17 @@ pub fn parlent_aussi(mem: &Memoire, n: &Note) -> Vec<Passage> {
     let mut textes: Vec<(&str, String, bool)> = mem.actives().into_iter()
         .filter(|x| !x.est_objet() && !x.finie() && !exclues.contains(x.chemin.as_str()) && !mem.est_journal(x))
         .map(|x| (x.chemin.as_str(), x.texte.clone(), !mem.config.genre(&x.genre()).is_some_and(|g| g.humain))).collect();
-    // Les règles données aux IA viennent surtout du modèle : seule la présentation du projet compte ici.
-    textes.extend(["README.md", "ETAT.md"].iter().filter(|f| !exclues.contains(**f)).filter_map(|f| Some((*f, lire_texte(&mem.racine.join(f)).ok()?, *f == "ETAT.md"))));
+    // Les règles posées par l'outil dans AGENTS.md ne parlent pas du projet : seules les autres lignes comptent.
+    let posees = REGLES.map(crate::installation::modele).join("\n");
+    let presentations = presentations(mem);
+    textes.extend(presentations.iter().filter(|f| !exclues.contains(f.as_str())).filter_map(|f| {
+        let lu = lire_texte(&mem.racine.join(f)).ok()?;
+        let sien: Vec<&str> = lu.lines().map(|l| if !f.ends_with("README.md") && posees.contains(l) { "" } else { l }).collect();
+        Some((f.as_str(), sien.join("\n"), f == "ETAT.md"))
+    }));
     let lignes: Vec<(usize, usize, &str, BTreeSet<String>)> = textes.iter().enumerate().flat_map(|(i, x)| {
         // L'en-tête compte pour son résumé, le reste ligne par ligne.
-        x.1.lines().enumerate().filter(|(_, l)| l.trim().len() > 12 && !l.trim_start().starts_with(['|', '`'])).map(move |(k, l)| (i, k + 1, l))
+        x.1.lines().enumerate().filter(|(_, l)| l.trim().len() > 12 && !l.trim_start().starts_with('`')).map(move |(k, l)| (i, k + 1, l))
     }).map(|(i, k, l)| (i, k, l, termes(l).into_iter().collect::<BTreeSet<_>>())).filter(|x| !x.3.is_disjoint(&voulus)).collect();
     // Un mot que presque tous les textes emploient ne dit pas le sujet.
     let mut dans: HashMap<&str, BTreeSet<usize>> = HashMap::new();
@@ -53,21 +61,35 @@ pub fn parlent_aussi(mem: &Memoire, n: &Note) -> Vec<Passage> {
     }
     let nombre = textes.len() as f64;
     let poids = |m: &String| (1.0 + nombre / (dans.get(m.as_str()).map_or(0, BTreeSet::len) as f64 + 0.5)).ln();
-    let total: f64 = voulus.iter().map(poids).sum();
+    // Un mot que personne n'emploie est la nouveauté elle-même : il ne doit pas éloigner les textes qui disent l'ancienne version.
+    let total: f64 = voulus.iter().filter(|m| dans.contains_key(m.as_str())).map(poids).sum();
     let mut meilleurs: BTreeMap<usize, (f64, usize, &str)> = BTreeMap::new();
     for (i, k, l, mots) in &lignes {
         let communs: Vec<&String> = mots.intersection(&voulus).collect();
         let note = communs.iter().map(|m| poids(m)).sum::<f64>() / total;
-        if communs.len() >= 3.min(voulus.len()) && note >= 0.3 && meilleurs.get(i).is_none_or(|x| x.0 < note) {
+        if (communs.len() >= 3.min(voulus.len()) && note >= 0.4 || communs.len() == 2 && note >= 0.6) && meilleurs.get(i).is_none_or(|x| x.0 < note) {
             meilleurs.insert(*i, (note, *k, l));
         }
     }
     let mut tri: Vec<(usize, (f64, usize, &str))> = meilleurs.into_iter().collect();
     tri.sort_by(|a, b| b.1.0.total_cmp(&a.1.0).then(a.0.cmp(&b.0)));
-    tri.into_iter().take(MONTRES).map(|(i, (_, ligne, l))| Passage {
+    // Loin derrière le premier, un passage n'a en commun que des mots du projet.
+    let seuil = tri.first().map_or(0.0, |x| x.1.0 * 0.6);
+    tri.into_iter().filter(|x| x.1.0 >= seuil).take(MONTRES).map(|(i, (_, ligne, l))| Passage {
         chemin: textes[i].0.to_string(), ligne, libre: textes[i].2,
-        extrait: court(espaces_simples(l).trim_start_matches(['#', '-', '*', '>', ' ']), 110),
+        extrait: court(espaces_simples(l).trim_start_matches(['#', '-', '*', '>', '|', ' ']), 110),
     }).collect()
+}
+
+const REGLES: [&str; 1] = ["AGENTS.md"];
+
+/// Les textes lus par les humains et les IA sans être des notes : ceux de la racine, et le README de chaque dossier.
+fn presentations(mem: &Memoire) -> Vec<String> {
+    let mut l: Vec<String> = ["README.md", "ETAT.md", "AGENTS.md", "CLAUDE.md"].map(String::from).into();
+    if let Ok(t) = crate::git(&mem.racine, &["ls-files", "-co", "--exclude-standard", "--", "*README.md", "*AGENTS.md"]) {
+        l.extend(t.lines().filter(|f| f.contains('/') && !mem.notes.iter().any(|n| n.chemin == *f)).map(String::from));
+    }
+    l
 }
 
 /// « - docs/guide.md:12 (attend l'accord) : L'inscription est ouverte à 18 ans. »

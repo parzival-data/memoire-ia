@@ -390,6 +390,9 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         type_connu(mem, d)?;
         let mut lignes = nommes;
         let paquet = montrer_reponse(mem, None, &demande, ici, bref, &mut lignes)?;
+        if !d.a("json") {
+            lignes.extend(deja_ailleurs(mem, d, &demande)?);
+        }
         montrer(s, d, json!({ mem.config.nom.as_str(): paquet }), lignes.join("\n"));
         return Ok(());
     }
@@ -461,6 +464,40 @@ fn chercher(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     }
     montrer(s, d, Value::Object(paquets), lignes.join("\n"));
     Ok(())
+}
+
+/// Depuis une couche, le même sujet est peut-être déjà réglé dans un projet relié : on le dit sans attendre `--projets`.
+/// La meilleure note de trois projets au plus, et seulement si elle réunit l'essentiel de la demande.
+fn deja_ailleurs(mem: &Memoire, d: &Demande, demande: &str) -> Resultat<Vec<String>> {
+    if mem.projets()?.is_empty() {
+        return Ok(vec![]);
+    }
+    let voulus = termes(demande);
+    let mut trouvees = vec![];
+    for p in projets_du_theme(mem, "")? {
+        // Un projet illisible ou sans copie locale est annoncé par `--projets` et par `verifier`.
+        let Ok(Some(autre)) = p.local() else { continue };
+        let r = autre.chercher(demande, 1, false, d.option("type"))?;
+        if let Some(x) = r.resultats.first().filter(|_| !r.faible) {
+            let n = &autre.notes[x.note];
+            let lecteurs = if !autre.config.acces.is_empty() {
+                f!(" (réservé à {})", " (reserved for {})", autre.config.acces.join(", "))
+            } else if autre.config.dehors {
+                format!(" ({})", prive())
+            } else {
+                String::new()
+            };
+            let siens = termes(&format!("{} {}", n.titre, n.resume));
+            let precise = voulus.iter().filter(|t| siens.contains(t)).count();
+            trouvees.push((precise, format!("- {}:{}{lecteurs} : {}", p.nom, n.id, presentation(n, 100))));
+        }
+    }
+    if trouvees.is_empty() {
+        return Ok(vec![]);
+    }
+    trouvees.sort_by_key(|x| std::cmp::Reverse(x.0));
+    let titre = t!("Dans d'autres projets (tout voir : --projets) :", "In other projects (see all: --projects):").to_string();
+    Ok([titre].into_iter().chain(trouvees.into_iter().take(3).map(|x| x.1)).collect())
 }
 
 fn prive() -> &'static str {
@@ -973,7 +1010,10 @@ fn a_revoir(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
 }
 
 fn nouveau(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
-    let Some(genre) = mem.config.genre(&d.mots[0]) else {
+    let voulu = d.mots[0].to_lowercase();
+    // `new rule` et `nouveau regle` se comprennent dans les deux langues, quel que soit le mot du projet.
+    let traduit = memoire::TYPES_ANGLAIS.iter().find_map(|x| if x.0 == voulu { Some(x.1) } else if x.1 == voulu { Some(x.0) } else { None });
+    let Some(genre) = mem.config.genre(&d.mots[0]).or_else(|| mem.config.genre(traduit?)) else {
         let types: Vec<&str> = mem.config.types.iter().map(|t| t.nom.as_str()).collect();
         return Err(f!("Type inconnu. Types possibles : {}", "Unknown type. Possible types: {}", types.join(", ")));
     };
@@ -1025,7 +1065,7 @@ fn nouveau(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
     note::creer(&mem.racine.join(&chemin),
                 &format!("---\ntype: {}\n{statut}{}: {resume}\n{champs}{}: {jour}\n---\n# {titre}\n\n{texte}{}", genre.nom, mots_du_projet.nom_ecrit("resume", |_| false), mots_du_projet.nom_ecrit("maj", |_| false), if texte.is_empty() { "" } else { "\n" }))?;
     *s += &format!("{chemin}\n");
-    if ["decision", "regle"].contains(&genre.sens.as_str()) || !champs.is_empty() {
+    if ["decision", "regle"].contains(&genre.sens.as_str()) || !champs.is_empty() || !texte.is_empty() {
         let mem = Memoire::ouvrir(&mem.racine)?;
         if let Some(i) = mem.numero(&chemin) {
             // Retenu dès maintenant, pour ne rien écrire dans la note après son enregistrement dans Git.
@@ -1033,7 +1073,12 @@ fn nouveau(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
             if !connues.is_empty() {
                 modifier_entete(&mem.racine.join(&chemin), &mem.config.mots, &[("relu_avec", &liste_relu(&connues))])?;
             }
-            dire_documents(&mem, &[&mem.notes[i]], &mut Suivi::du_projet(&mem), |l| *s += &format!("{l}\n"));
+            let mut suivi = Suivi::du_projet(&mem);
+            dire_documents(&mem, &[&mem.notes[i]], &mut suivi, proches.is_empty(), |l| *s += &format!("{l}\n"));
+            if let Some(l) = dire_appuis(&mem, &[&mem.notes[i]], &mut suivi) {
+                *s += &format!("{l}\n");
+            }
+            let _ = suivi.enregistrer();
         }
     }
     if !proches.is_empty() {
@@ -1440,12 +1485,8 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
     raisons.extend(dire_ebranlees(&mem, &mut suivi, |nouvelle| notes.contains(&nouvelle.chemin)));
     let nouvelles: Vec<&Note> = modifiees.iter().copied().chain(mem.objets().iter().filter(|o| notes.contains(o.fichier())))
         .filter(|n| propager::engage(&mem, n) && avant.amont(n).is_none_or(|a| (&a.titre, &a.resume) != (&n.titre, &n.resume))).take(5).collect();
-    dire_documents(&mem, &nouvelles, &mut suivi, |l| raisons.push(l));
-    let appuis: Vec<String> = modifiees.iter().filter(|n| !n.finie()).flat_map(|n| propager::dependances_ecrites(&mem, n).into_iter().map(|x| (n.id.clone(), x)))
-        .filter(|(n, x)| suivi.premiere_fois(&format!("appui:{n}:{x}"))).map(|(n, x)| f!("- {n} s'appuie sur [[{x}]]", "- {n} relies on [[{x}]]")).collect();
-    if !appuis.is_empty() {
-        raisons.push(f!("Ces textes disent dépendre d'une note, sans la déclarer. Si c'est vrai, ajoute-la à « depend_de », pour être prévenu quand elle changera :\n{}", "These texts say they depend on a note, without declaring it. If so, add it to “depend_de”, to be told when it changes:\n{}", quelques(&appuis)));
-    }
+    dire_documents(&mem, &nouvelles, &mut suivi, false, |l| raisons.push(l));
+    raisons.extend(dire_appuis(&mem, &modifiees, &mut suivi));
     raisons.extend(dire_validees(&validees));
     if noms.contains("memoire.toml") {
         raisons.extend(dire_reglages(&avant, &mut suivi));
@@ -1498,11 +1539,14 @@ fn fin_sans_git(d: &Demande, mut mem: Memoire, session: &str, s: &mut String) ->
 }
 
 /// Les textes qui parlent du sujet de ces règles et décisions nouvelles. Chaque version d'une note n'est dite qu'une fois.
-fn dire_documents(mem: &Memoire, nouvelles: &[&Note], suivi: &mut Suivi, mut dire: impl FnMut(String)) {
-    let mut l = vec![];
+fn dire_documents(mem: &Memoire, nouvelles: &[&Note], suivi: &mut Suivi, a_la_creation: bool, mut dire: impl FnMut(String)) {
+    let (mut l, mut vides) = (vec![], vec![]);
     for n in nouvelles.iter().filter(|n| propager::engage(mem, n)) {
         if suivi.premiere_fois(&format!("documents:{}:{}", n.id, empreinte(&sans_accents(&format!("{} {}", n.titre, n.resume))))) {
             let passages = propager::parlent_aussi(mem, n);
+            if passages.is_empty() && mem.config.documents {
+                vides.push(&n.titre);
+            }
             if !passages.is_empty() {
                 l.push(f!("« {} » :", "“{}”:", n.titre));
                 l.extend(propager::dire(&passages));
@@ -1511,8 +1555,11 @@ fn dire_documents(mem: &Memoire, nouvelles: &[&Note], suivi: &mut Suivi, mut dir
     }
     let _ = suivi.enregistrer();
     if !l.is_empty() {
-        dire(f!("Ces textes parlent du même sujet et disent peut-être encore autre chose. Lis-les. Corrige ceux qui ne sont plus vrais ; pour ceux qui attendent l'accord, propose le nouveau texte à l'humain, tous en une fois, à la fin de ta réponse. Rien à changer : n'en parle pas.\n{}",
-                "These texts are about the same topic and may still say something else. Read them. Fix those that are no longer true; for those that need approval, propose the new text to the human, all at once, at the end of your answer. Nothing to change: do not mention it.\n{}", l.join("\n")));
+        dire(f!("Ces textes parlent du même sujet et disent peut-être encore autre chose. Lis-les. Corrige ceux qui ne sont plus vrais ; pour ceux qui attendent l'accord, propose le nouveau texte à l'humain, tous en une fois, à la fin de ta réponse. Rien à changer : n'en parle pas. La liste est incomplète : cherche aussi, avec d'autres mots, ce qui dit encore le contraire.\n{}",
+                "These texts are about the same topic and may still say something else. Read them. Fix those that are no longer true; for those that need approval, propose the new text to the human, all at once, at the end of your answer. Nothing to change: do not mention it. The list is incomplete: also search, with other words, for what still says the opposite.\n{}", l.join("\n")));
+    }
+    if a_la_creation && !vides.is_empty() {
+        dire(t!("Aucun texte du même sujet n'a été trouvé. Si cette règle change une habitude, cherche avec d'autres mots ce qui dit encore le contraire.", "No text about the same topic was found. If this rule changes a habit, search with other words for what still says the opposite.").into());
     }
 }
 
@@ -1528,14 +1575,27 @@ fn dire_erreurs(erreurs: &[String], ou: &str) -> Option<String> {
     (!erreurs.is_empty()).then(|| f!("La mémoire a des erreurs{ou}. Corrige-les :\n{}", "The memory has errors{ou}. Fix them:\n{}", quelques(erreurs)))
 }
 
+/// « Possible grâce à [[x]] » sans `depend_de` : le changement de x passerait inaperçu.
+fn dire_appuis(mem: &Memoire, notes: &[&Note], suivi: &mut Suivi) -> Option<String> {
+    let l: Vec<String> = notes.iter().filter(|n| !n.finie()).flat_map(|n| propager::dependances_ecrites(mem, n).into_iter().map(|x| (n.id.clone(), x)))
+        .filter(|(n, x)| suivi.premiere_fois(&format!("appui:{n}:{x}"))).map(|(n, x)| f!("- {n} s'appuie sur [[{x}]]", "- {n} relies on [[{x}]]")).collect();
+    (!l.is_empty()).then(|| f!("Ces textes disent dépendre d'une note, sans la déclarer. Si c'est vrai, ajoute-la à « depend_de », pour être prévenu quand elle changera :\n{}", "These texts say they depend on a note, without declaring it. If so, add it to “depend_de”, to be told when it changes:\n{}", quelques(&l)))
+}
+
 /// Une proposition veut remplacer une note dont d'autres dépendent : leur fondement tombera avec elle. Dit une seule fois.
 fn dire_ebranlees(mem: &Memoire, suivi: &mut Suivi, recente: impl Fn(&Note) -> bool) -> Option<String> {
     let mut l = vec![];
     for ancienne in &mem.notes {
         for nouvelle in mem.remplacantes_proposees(ancienne).filter(|x| recente(x)) {
-            for n in mem.entrants(ancienne).iter().filter(|e| e.0 == "depend_de").map(|e| &mem.notes[e.1]).filter(|n| !n.finie() && n.chemin != nouvelle.chemin) {
+            // Une décision ou une règle qui cite seulement l'ancienne en vit peut-être aussi. Une simple note, rarement.
+            let touchees = mem.entrants(ancienne).iter().map(|e| (e.0 == "depend_de", &mem.notes[e.1])).filter(|(s, n)| *s || propager::engage(mem, n));
+            for (sure, n) in touchees.filter(|(_, n)| !n.finie() && n.chemin != nouvelle.chemin) {
                 if suivi.premiere_fois(&format!("ebranlee:{}:{}:{}", n.chemin, ancienne.chemin, nouvelle.chemin)) {
-                    l.push(f!("- {} s'appuie sur {}, que {} propose de remplacer", "- {} relies on {}, which {} proposes to replace", n.id, ancienne.id, nouvelle.id));
+                    l.push(if sure {
+                        f!("- {} s'appuie sur {}, que {} propose de remplacer", "- {} relies on {}, which {} proposes to replace", n.id, ancienne.id, nouvelle.id)
+                    } else {
+                        f!("- {} cite {}, que {} propose de remplacer", "- {} mentions {}, which {} proposes to replace", n.id, ancienne.id, nouvelle.id)
+                    });
                 }
             }
         }

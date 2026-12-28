@@ -467,7 +467,7 @@
         "nouveau decision Moteur à courant alternatif",
         {
           "code": 0,
-          "sortie": "decisions/2026-06-15-moteur-a-courant-alternatif.md\nDéjà proche, à compléter plutôt que dupliquer ? notes/moteur.md\n",
+          "sortie": "decisions/2026-06-15-moteur-a-courant-alternatif.md\nCes textes parlent du même sujet et disent peut-être encore autre chose. Lis-les. Corrige ceux qui ne sont plus vrais ; pour ceux qui attendent l'accord, propose le nouveau texte à l'humain, tous en une fois, à la fin de ta réponse. Rien à changer : n'en parle pas. La liste est incomplète : cherche aussi, avec d'autres mots, ce qui dit encore le contraire.\n« Moteur à courant alternatif » :\n- notes/moteur.md:2 : resume: Le couple du moteur dépend du courant.\nDéjà proche, à compléter plutôt que dupliquer ? notes/moteur.md\n",
           "erreur": ""
         }
       ],
@@ -1031,7 +1031,7 @@
         "chercher charte",
         {
           "code": 0,
-          "sortie": "methode-charte [methode · propose] notes/methode-charte.md:8 (~55 tk)\n  Résumé de Charte de l'entreprise\n  ⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n  ⚠ proposition, pas une décision\n  > # Charte de l'entreprise\n  aussi ligne 10\n",
+          "sortie": "methode-charte [methode · propose] notes/methode-charte.md:8 (~55 tk)\n  Résumé de Charte de l'entreprise\n  ⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n  ⚠ proposition, pas une décision\n  > # Charte de l'entreprise\n  aussi ligne 10\nDans d'autres projets (tout voir : --projets) :\n- entreprise:charte (réservé à ana, luc, zoe) : Résumé de Charte graphique\n",
           "erreur": ""
         }
       ],

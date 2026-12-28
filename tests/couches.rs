@@ -195,3 +195,17 @@ fn une_preuve_qui_change_previent_un_etage_au_dessus() {
     e.ecrire("bas/notes/bois.md", &texte);
     assert!(fiche("haut", "sur-bois").contains("à revérifier : bas:bois a changé"), "{}", fiche("haut", "sur-bois"));
 }
+
+#[test]
+fn une_recherche_dans_la_couche_dit_ce_qui_est_deja_regle_ailleurs() {
+    let e = foret("deja");
+    e.note("graphisme/notes/relance", "resume: Une relance de secours part si la première échoue.\n", "Relance de secours après dix minutes.");
+    e.note("mere/notes/relance-mail", "resume: Le mail du matin manque parfois.\n", "Il faudrait une relance.");
+    let dit = e.lancer("mere", &["chercher", "relance", "secours"]).1;
+    assert!(dit.contains("Dans d'autres projets") && dit.contains("- graphisme:relance (réservé à ana) : Une relance de secours"), "{dit}");
+    // Rien d'inutile : ni un mot sur deux, ni un projet seul, ni ce qui se trouve au-dessus.
+    assert!(!e.lancer("mere", &["chercher", "secours", "inondation"]).1.contains("Dans d'autres projets"));
+    assert!(!e.lancer("entreprise", &["chercher", "relance", "secours"]).1.contains("graphisme"));
+    // La réponse pour un programme ne change pas.
+    assert!(!e.lancer("mere", &["chercher", "relance", "secours", "--json"]).1.contains("graphisme"));
+}

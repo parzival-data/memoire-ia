@@ -75,6 +75,18 @@ fn un_appui_ecrit_dans_le_texte_est_propose() {
     let fin = e.fin("p");
     assert!(fin.contains("- tournoi s'appuie sur [[materiel]]") && !fin.contains("[[accueil]]"), "{fin}");
     assert!(!e.fin("p").contains("[[materiel]]"));
+    // Dit dès la création, et dans les deux langues pour le type.
+    let (code, dit) = e.lancer("p", &["new", "rule", "Prêt du soir", "--texte", "Possible grâce à [[materiel]]."]);
+    assert!(code == 0 && dit.contains("regles/pret-du-soir.md") && dit.contains("- pret-du-soir s'appuie sur [[materiel]]"), "{dit}");
+    // La note citée va être remplacée : la règle qui la cite est nommée, pas une simple note.
+    e.note("p/regles/salle", "type: regle\nstatut: propose\n", "La salle ferme tard.");
+    e.note("p/regles/soiree", "type: regle\nstatut: propose\n", "Une soirée par mois, voir [[salle]].");
+    e.note("p/notes/plan", "type: note\n", "Voir [[salle]].");
+    e.fin("p");
+    e.commit("p");
+    e.lancer("p", &["nouveau", "regle", "Fermeture avancée", "--remplace", "salle"]);
+    let fin = e.fin("p");
+    assert!(fin.contains("- soiree cite salle, que fermeture-avancee propose de remplacer") && !fin.contains("- plan "), "{fin}");
 }
 
 #[test]
@@ -99,4 +111,16 @@ fn un_projet_lu_du_dehors_sans_note_montre_sa_presentation() {
     let (_, dit) = e.lancer("mere", &["chercher", "jardinage", "--projets"]);
     assert!(dit.contains("README"), "{dit}");
     assert_eq!(e.lancer("mere", &["lire", "page:README"]).0, 0);
+}
+
+#[test]
+fn les_tableaux_et_les_regles_des_ia_comptent_aussi() {
+    let e = club("tableaux");
+    e.note("p/notes/exigences", "type: note\n", "| N | Exigence |\n| --- | --- |\n| 1 | L'inscription au club est ouverte à 18 ans |");
+    e.ecrire("p/AGENTS.md", "# Règles\n\nL'inscription au club est ouverte à 18 ans, vérifie-le.\n");
+    let dit = e.lancer("p", &NOUVELLE).1;
+    assert!(dit.contains("- AGENTS.md:3 (attend l'accord)") && dit.contains("- notes/exigences.md:") && dit.contains("La liste est incomplète"), "{dit}");
+    // Rien de proche : l'outil le dit, au lieu de laisser croire que tout est à jour.
+    let dit = e.lancer("p", &["nouveau", "decision", "Peindre le portail en vert"]).1;
+    assert!(dit.contains("Aucun texte du même sujet n'a été trouvé"), "{dit}");
 }

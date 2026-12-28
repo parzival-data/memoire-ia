@@ -3,7 +3,7 @@
 //! Elle est calculée à la demande et ne s'écrit nulle part. Le code est lu sans analyseur complet : un lien n'est dit
 //! sûr que si un import, ou le même fichier, le prouve. Les autres sont marqués « peut-être ».
 
-use crate::fonction::{Definition, Langage, Source, langage};
+use crate::fonction::{Definition, Genre, Langage, Mot, Source, langage};
 use crate::memoire::{Memoire, en_parallele, normaliser, parent};
 use crate::note::{Note, lire_texte};
 use crate::oreille::voisins;
@@ -26,6 +26,8 @@ struct Entree {
     /// Fichiers dont tous les noms sont visibles.
     ouverts: BTreeSet<usize>,
     fichiers: BTreeSet<usize>,
+    /// Imports qui visent ce projet, mais dont le fichier n'a pas été retrouvé.
+    perdus: BTreeSet<String>,
     /// Lignes d'import : un nom qui s'y trouve n'est pas encore employé.
     lignes: BTreeSet<usize>,
 }
@@ -35,6 +37,55 @@ struct Fichier {
     langage: Option<Langage>,
     source: Source,
     definitions: Vec<Definition>,
+}
+
+impl Fichier {
+    /// Les noms des paramètres d'une fonction, en Python et en JavaScript. Ni les types ni les valeurs par défaut.
+    fn parametres(&self, d: &Definition) -> BTreeSet<String> {
+        let mut noms = BTreeSet::new();
+        if !matches!(self.langage, Some(Langage::Python | Langage::JavaScript)) || matches!(d.genre, Genre::Classe | Genre::Bloc) {
+            return noms;
+        }
+        let texte: String = self.source.sans_commentaires.lines().skip(d.ligne).take(d.fin - d.ligne + 1).flat_map(|l| [l, "\n"]).collect();
+        let suite = texte.find(d.nom.as_str()).map_or("", |i| &texte[i + d.nom.len()..]);
+        // `const total = PRIX.map((x) => …)` n'a pas de paramètres : la parenthèse doit suivre le nom, ou `=`.
+        let Some(debut) = suite.find('(').filter(|i| !suite[..*i].contains([';', '{', '.', '\n']) || suite.starts_with('<')) else { return noms };
+        let entre = suite[..debut].rsplit('=').next().unwrap_or("").trim();
+        if suite[..debut].contains('=') && !["", "async", "function", "async function"].contains(&entre) {
+            return noms;
+        }
+        let (mut fermer, mut mot, mut muet): (Vec<char>, String, Option<usize>) = (vec![], String::new(), None);
+        // La flèche d'un type `() => void` ne ferme rien.
+        for c in suite[debut..].replace("=>", "  ").chars() {
+            if c.is_alphanumeric() || c == '_' || c == '$' {
+                mot.push(c);
+                continue;
+            }
+            // `{ a: b }` nomme `b`, mais `x: Type` nomme `x`.
+            let defait = fermer.len() > 1 && muet.is_none();
+            if !mot.is_empty() && muet.is_none() && !(c == ':' && defait) && !mot.starts_with(|x: char| x.is_ascii_digit()) {
+                noms.insert(std::mem::take(&mut mot));
+            }
+            mot.clear();
+            match c {
+                '(' | '{' | '[' | '<' => fermer.push(c),
+                ')' | '}' | ']' | '>' => {
+                    fermer.pop();
+                    if muet.is_some_and(|m| fermer.len() < m) {
+                        muet = None;
+                    }
+                    if fermer.is_empty() {
+                        break;
+                    }
+                }
+                ',' if muet == Some(fermer.len()) => muet = None,
+                ':' if !defait && muet.is_none() => muet = Some(fermer.len()),
+                '=' if muet.is_none() => muet = Some(fermer.len()),
+                _ => {}
+            }
+        }
+        noms
+    }
 }
 
 /// Une définition : son fichier, et sa place dedans. `None` : le fichier hors de toute fonction.
@@ -53,8 +104,8 @@ const COURANTES: [&str; 34] = [
     "append", "insert", "keys", "values", "items", "next", "load", "save", "parse", "format", "clone", "render", "reset",
 ];
 
-/// Les fichiers de code du projet, sans ce que Git ignore.
-fn lister(mem: &Memoire) -> Vec<String> {
+/// Tous les fichiers du projet, sans ce que Git ignore ni les bibliothèques.
+fn fichiers_du_projet(mem: &Memoire) -> Vec<String> {
     fn parcourir(dossier: &Path, prefixe: &str, sortie: &mut Vec<String>) {
         for e in std::fs::read_dir(dossier).into_iter().flatten().flatten() {
             let nom = e.file_name().to_string_lossy().into_owned();
@@ -76,10 +127,17 @@ fn lister(mem: &Memoire) -> Vec<String> {
     };
     noms.retain(|n| {
         let sauf = |d: &str| ["node_modules", "target", "vendor", "dist", "build", "__pycache__", "venv"].contains(&d);
-        (langage(n).is_some() || est_page(n)) && !n.ends_with(".min.js") && !parent(n).split('/').any(sauf) && mem.racine.join(n).is_file()
+        !parent(n).split('/').any(sauf)
     });
     noms.sort();
     noms.dedup();
+    noms
+}
+
+/// Ses fichiers de code et ses pages.
+fn lister(mem: &Memoire) -> Vec<String> {
+    let mut noms = fichiers_du_projet(mem);
+    noms.retain(|n| (langage(n).is_some() || est_page(n)) && !n.ends_with(".min.js") && mem.racine.join(n).is_file());
     noms
 }
 
@@ -97,6 +155,68 @@ struct Annuaire<'a> {
     exacts: HashMap<&'a str, usize>,
     par_nom: HashMap<&'a str, Vec<usize>>,
     chemins: Vec<&'a str>,
+    paquets: Vec<Paquet>,
+}
+
+/// Un paquet JavaScript de ce dépôt, que les autres importent par son nom : `@atelier/prix`.
+struct Paquet {
+    nom: String,
+    dossier: String,
+    /// Ce qu'il ouvre aux autres, et les fichiers qui peuvent l'être : `./calcul` mène à `src/calcul.ts`.
+    portes: Vec<(String, Vec<String>)>,
+}
+
+/// Toutes les adresses d'une entrée d'`exports`, quelle que soit la condition (`import`, `types`…).
+fn adresses(v: &Value, l: &mut Vec<String>) {
+    match v {
+        Value::String(x) => l.push(x.clone()),
+        Value::Array(x) => x.iter().for_each(|x| adresses(x, l)),
+        Value::Object(x) => x.values().for_each(|x| adresses(x, l)),
+        _ => {}
+    }
+}
+
+fn paquets(mem: &Memoire) -> Vec<Paquet> {
+    let mut trouves: Vec<Paquet> = fichiers_du_projet(mem).iter().filter(|n| n.rsplit('/').next() == Some("package.json")).filter_map(|n| {
+        let v: Value = serde_json::from_str(&lire_texte(&mem.racine.join(n)).ok()?).ok()?;
+        let toutes = |v: &Value| { let mut l = vec![]; adresses(v, &mut l); l };
+        let mut portes = match &v["exports"] {
+            Value::Object(o) if o.keys().any(|k| k.starts_with('.')) => o.iter().map(|(k, x)| (k.clone(), toutes(x))).collect(),
+            Value::Null => vec![],
+            x => vec![(".".to_string(), toutes(x))],
+        };
+        let entrees: Vec<String> = ["source", "types", "module", "main"].iter().filter_map(|c| v[*c].as_str().map(String::from)).collect();
+        portes.push((".".into(), entrees));
+        Some(Paquet { nom: v["name"].as_str()?.to_string(), dossier: parent(n).to_string(), portes })
+    }).collect();
+    // `@atelier/prix-net` ne doit pas passer pour `@atelier/prix`.
+    trouves.sort_by_key(|p| std::cmp::Reverse(p.nom.len()));
+    trouves
+}
+
+impl Paquet {
+    /// Les fichiers possibles derrière `@atelier/prix/calcul`, du plus sûr au moins sûr.
+    fn derriere(&self, importe: &str) -> Option<Vec<String>> {
+        let suite = importe.strip_prefix(&self.nom)?;
+        if !suite.is_empty() && !suite.starts_with('/') {
+            return None;
+        }
+        let voulue = format!(".{suite}");
+        let mut l: Vec<String> = vec![];
+        for (porte, cibles) in &self.portes {
+            if *porte == voulue {
+                l.extend(cibles.iter().cloned());
+            } else if let Some((avant, apres)) = porte.split_once('*') && let Some(milieu) = voulue.strip_prefix(avant).and_then(|x| x.strip_suffix(apres)) {
+                l.extend(cibles.iter().map(|c| c.replace('*', milieu)));
+            }
+        }
+        // Ce qui est publié est souvent compilé ailleurs : la source porte le même nom sous `src`.
+        let sources: Vec<String> = l.iter().flat_map(|c| ["dist", "build", "lib"].map(|d| c.replacen(&format!("{d}/"), "src/", 1))).collect();
+        l.extend(sources);
+        let nue = suite.trim_start_matches('/');
+        l.extend(if nue.is_empty() { ["src/index".into(), "index".into()] } else { [nue.to_string(), format!("src/{nue}")] });
+        Some(l.iter().map(|c| normaliser(&format!("{}/{}", self.dossier, c.trim_end_matches(".d.ts")))).collect())
+    }
 }
 
 impl Annuaire<'_> {
@@ -137,7 +257,7 @@ macro_rules! motif {
     };
 }
 
-fn entrees(a: &Annuaire, f: &Fichier) -> Entree {
+fn entrees(racine: &Path, a: &Annuaire, f: &Fichier) -> Entree {
     motif!(PY_DE, r"(?m)^[ \t]*from\s+([.\w]+)\s+import\s+(\([^)]*\)|[^\n]+)");
     motif!(PY, r"(?m)^[ \t]*import\s+([^\n(]+)");
     motif!(JS, r#"(?:^|[;\n])\s*(?:import|export)\s+(?:type\s+)?([^'"`;]*?)\s*from\s*['"]([^'"\n]+)['"]"#);
@@ -161,14 +281,30 @@ fn entrees(a: &Annuaire, f: &Fichier) -> Entree {
         let passe = texte[r.start..r.start + vide].matches('\n').count();
         lignes.extend(debut + passe..=debut + texte[r].matches('\n').count());
     };
+    let essayer = |base: &str, trouver: &dyn Fn(&str) -> Option<usize>| {
+        let sans = base.strip_suffix(".js").or_else(|| base.strip_suffix(".jsx")).unwrap_or(base);
+        let essais = [base.to_string(), format!("{sans}.ts"), format!("{sans}.tsx"), format!("{sans}.js"), format!("{sans}.jsx"), format!("{sans}.mjs"), format!("{base}.ts"), format!("{base}.js"),
+                      format!("{base}/index.ts"), format!("{base}/index.tsx"), format!("{base}/index.js"), format!("{base}/index.jsx")];
+        essais.iter().find_map(|c| trouver(c))
+    };
     let js = |x: &str| {
         let nu = x.split(['?', '#']).next().unwrap();
-        let base = if nu.starts_with('.') { pres(nu) } else { nu.trim_start_matches(['@', '~', '/']).to_string() };
-        let sans = base.strip_suffix(".js").or_else(|| base.strip_suffix(".jsx")).unwrap_or(&base).to_string();
-        let essais = [base.clone(), format!("{sans}.ts"), format!("{sans}.tsx"), format!("{sans}.js"), format!("{sans}.jsx"), format!("{sans}.mjs"), format!("{base}.ts"), format!("{base}.js"),
-                      format!("{base}/index.ts"), format!("{base}/index.tsx"), format!("{base}/index.js"), format!("{base}/index.jsx")];
+        if nu.starts_with('.') {
+            return essayer(&pres(nu), &|c| a.exact(c));
+        }
+        if let Some(derriere) = a.paquets.iter().find_map(|p| p.derriere(nu)) {
+            return derriere.iter().find_map(|b| essayer(b, &|c| a.exact(c)));
+        }
         // « @/logique/prix » : un raccourci du projet. « react » : une bibliothèque, qu'aucun fichier ne porte.
-        essais.iter().find_map(|c| if nu.starts_with('.') { a.exact(c) } else if nu.contains('/') { a.finit(ici, c) } else { None })
+        if nu.contains('/') { essayer(nu.trim_start_matches(['@', '~', '/']), &|c| a.finit(ici, c)) } else { None }
+    };
+    // Un import du projet resté sans fichier : à annoncer, sinon la liste des utilisations paraîtrait complète.
+    let perdu = |x: &str| {
+        let nu = x.split(['?', '#']).next().unwrap();
+        let sien = nu.starts_with('.') || nu.starts_with("@/") || nu.starts_with("~/") || a.paquets.iter().any(|p| p.derriere(nu).is_some());
+        // Une image, une feuille de style ou des données ne sont pas du code.
+        let autre = nu.rsplit('/').next().unwrap().rsplit_once('.').is_some_and(|(_, e)| ["css", "scss", "json", "svg", "png", "jpg", "webp", "glb", "gltf", "mp3", "mp4", "woff2", "txt", "md", "html", "wasm", "glsl"].contains(&e));
+        sien && !autre && js(x).is_none() && !(nu.starts_with('.') && racine.join(pres(nu)).is_file())
     };
     match f.langage {
         Some(Langage::Python) => {
@@ -232,6 +368,7 @@ fn entrees(a: &Annuaire, f: &Fichier) -> Entree {
             }
             e.fichiers.extend(JS.captures_iter(texte).filter_map(|c| js(&c[2])));
             e.fichiers.extend(JS_NU.captures_iter(texte).filter_map(|c| js(&c[1])));
+            e.perdus.extend(JS.captures_iter(texte).map(|c| c[2].to_string()).chain(JS_NU.captures_iter(texte).map(|c| c[1].to_string())).filter(|x| perdu(x)));
         }
         Some(Langage::Rust) => {
             for c in RS_MOD.captures_iter(texte) {
@@ -314,12 +451,12 @@ impl Carte {
             let source = Source::lire(chemin, &texte);
             Fichier { langage: langage(chemin), definitions: source.definitions(), source, chemin: chemin.clone() }
         });
-        let mut a = Annuaire { exacts: HashMap::new(), par_nom: HashMap::new(), chemins: fichiers.iter().map(|f| f.chemin.as_str()).collect() };
+        let mut a = Annuaire { exacts: HashMap::new(), par_nom: HashMap::new(), chemins: fichiers.iter().map(|f| f.chemin.as_str()).collect(), paquets: paquets(mem) };
         for (i, c) in a.chemins.iter().enumerate() {
             a.exacts.insert(c, i);
             a.par_nom.entry(c.rsplit('/').next().unwrap()).or_default().push(i);
         }
-        let entrees = en_parallele(&fichiers, |f| entrees(&a, f));
+        let entrees = en_parallele(&fichiers, |f| entrees(&mem.racine, &a, f));
         // Chaque nom, avec ses définitions : seul, et après sa classe.
         let mut simples: HashMap<&str, Vec<(usize, usize)>> = HashMap::new();
         let mut methodes: HashMap<&str, Vec<(usize, usize)>> = HashMap::new();
@@ -354,7 +491,12 @@ impl Carte {
             let noms: HashMap<&str, (usize, &str)> = e.noms.iter().map(|x| (x.0.as_str(), (x.1, x.2.as_str()))).collect();
             let prefixes: HashMap<&str, usize> = e.prefixes.iter().map(|x| (x.0.as_str(), x.1)).collect();
             let locale = |nom: &str| f.definitions.iter().position(|d| d.classe.is_empty() && d.nom == nom).map(|k| (i, k));
+            let peut_etre = |m: &Mot| {
+                let possibles: Vec<_> = methodes.get(m.nom).into_iter().flatten().filter(meme).filter(|_| m.appel && m.nom.len() > 3 && !COURANTES.contains(&m.nom)).collect();
+                if let [x] = possibles[..] { Some(((x.0, Some(x.1)), false)) } else { None }
+            };
             let methode = |j: usize, classe: &str, nom: &str| fichiers[j].definitions.iter().position(|d| d.classe == classe && d.nom == nom).map(|k| (j, k));
+            let parametres: Vec<BTreeSet<String>> = f.definitions.iter().map(|d| f.parametres(d)).collect();
             f.source.mots(&mut |ligne, m| {
                 if e.lignes.contains(&ligne) {
                     return;
@@ -363,8 +505,12 @@ impl Carte {
                 if chez.is_some_and(|(_, d)| ligne == d.ligne && d.nom == m.nom) {
                     return;
                 }
+                // Un paramètre qui porte le nom d'un import le cache dans toute la fonction.
+                let cache = |nom: &str| f.definitions.iter().zip(&parametres).any(|(d, p)| d.debut <= ligne && ligne <= d.fin && p.contains(nom));
                 let capitale = m.nom.starts_with(|c: char| c.is_uppercase());
-                let vers = if m.avant.is_empty() {
+                let vers = if m.avant.is_empty() && cache(m.nom) {
+                    None
+                } else if m.avant.is_empty() {
                     if let Some((j, la)) = noms.get(m.nom) {
                         // Le nom vient de là : à défaut de définition reconnue, le lien va au fichier.
                         Some((origine(*j, la).map_or((*j, None), |x| (x.0, Some(x.1))), true))
@@ -384,6 +530,8 @@ impl Carte {
                     }
                 } else if ["self", "this", "cls", "Self"].contains(&m.avant) {
                     chez.map(|(_, d)| if d.classe.is_empty() { d.nom.as_str() } else { d.classe.as_str() }).and_then(|c| methode(i, c, m.nom)).map(|x| ((x.0, Some(x.1)), true))
+                } else if cache(m.avant) {
+                    peut_etre(&m)
                 } else if let Some(j) = prefixes.get(m.avant).filter(|_| !m.apres_membre) && let Some(x) = origine(*j, m.nom) {
                     Some(((x.0, Some(x.1)), true))
                 } else if let Some((j, la)) = noms.get(m.avant) && let Some(x) = entrees[*j].prefixes.iter().find(|p| p.0 == *la).and_then(|p| origine(p.1, m.nom)) {
@@ -393,11 +541,8 @@ impl Carte {
                     Some(((x.0, Some(x.1)), true))
                 } else if let Some(j) = module_nomme(&a, f, l, m.avant) && let Some(x) = origine(j, m.nom).or_else(|| methode(j, m.avant, m.nom)) {
                     Some(((x.0, Some(x.1)), true))
-                } else if m.appel && m.nom.len() > 3 && !COURANTES.contains(&m.nom) {
-                    let possibles: Vec<_> = methodes.get(m.nom).into_iter().flatten().filter(meme).collect();
-                    if let [x] = possibles[..] { Some(((x.0, Some(x.1)), false)) } else { None }
                 } else {
-                    None
+                    peut_etre(&m)
                 };
                 let ici = (i, chez.map(|x| x.0));
                 if let Some((la, sur)) = vers && la != ici {
@@ -455,6 +600,7 @@ impl Carte {
                 let reste = if noms.len() > k { format!(", +{}", noms.len() - k) } else { String::new() };
                 let liste = noms[..k].join(", ");
                 match (*i == ici, noms.is_empty()) {
+                    (true, true) => t!("ici (hors fonction)", "here (outside any function)").into(),
                     (true, _) => f!("ici ({liste}{reste})", "here ({liste}{reste})"),
                     (_, true) => self.fichiers[*i].chemin.clone(),
                     _ => format!("{} ({liste}{reste})", self.fichiers[*i].chemin),
@@ -479,6 +625,10 @@ impl Carte {
         }
         if surs.is_empty() && doutes.is_empty() {
             l.push(t!("Aucune utilisation trouvée. Un appel construit pendant l'exécution ne se voit pas.", "No use found. A call built at run time cannot be seen.").into());
+        }
+        let perdus: BTreeSet<&str> = self.entrees.iter().flat_map(|e| &e.perdus).map(String::as_str).collect();
+        if self.fichiers[i].langage == Some(Langage::JavaScript) && !perdus.is_empty() {
+            l.push(f!("⚠ Liste peut-être incomplète : {} imports du projet n'ont pas été retrouvés, dont {}.", "⚠ The list may be incomplete: {} imports of the project were not found, such as {}.", perdus.len(), perdus.iter().take(3).copied().collect::<Vec<_>>().join(", ")));
         }
         let (tests, loin) = self.tests(i);
         if !tests.is_empty() || loin > 0 {
@@ -527,11 +677,17 @@ fn module_nomme(a: &Annuaire, f: &Fichier, l: Langage, avant: &str) -> Option<us
     }
 }
 
+/// Vrai si le texte cite `total(` ou `calculTotal`. Un mot courant seul, comme `prix`, ne compte que si le fichier est cité aussi.
+fn cite_fonction(texte: &str, nom: &str, fichier: &str) -> bool {
+    let courant = !nom.contains(['_', '.', '$']) && !nom.chars().skip(1).any(|c| c.is_uppercase());
+    texte.contains(&format!("`{nom}(")) || texte.contains(&format!("`{nom}`")) && (!courant || citations(texte, fichier) > 0)
+}
+
 /// Les notes qui citent ce fichier en preuve ou dans leur texte. Avec un nom, celles qui parlent de cette fonction.
 fn notes<'a>(mem: &'a Memoire, fichier: &str, nom: Option<&str>) -> Vec<&'a Note> {
     let vise = |n: &&Note| match nom {
         None => citations(&n.texte, fichier) > 0 || n.champs.liste("preuves").iter().any(|p| normaliser(p.split(['#']).next().unwrap().split("::").next().unwrap().trim()) == fichier),
-        Some(nom) => n.champs.liste("preuves").iter().any(|p| p.trim() == format!("{fichier}#{nom}")) || nom.len() > 3 && n.texte.contains(&format!("`{nom}")),
+        Some(nom) => n.champs.liste("preuves").iter().any(|p| p.trim() == format!("{fichier}#{nom}")) || cite_fonction(&n.texte, nom, fichier),
     };
     mem.actives().into_iter().filter(vise).collect()
 }

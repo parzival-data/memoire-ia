@@ -84,7 +84,7 @@ memoire nouveau regle "Arrondir au centime" --resume "Tout prix est arrondi au c
 
 `--depend-de`, `--remplace`, `--preuves` et `--decide-par` remplissent les autres champs. Rien n'est obligatoire après le titre.
 
-**Une règle nouvelle met les autres textes à jour.** Quand tu fixes une règle ou une décision, même au passage, l'IA crée la note. L'outil lui montre alors jusqu'à cinq textes du même sujet, `README.md` compris, et elle propose en une seule fois la correction de ceux qui deviennent faux. Un texte que tu as validé attend ton accord. Le rappel vient une fois par version de la règle. Pour l'éteindre : `documents = false` sous `[controles]`. Les textes proches se trouvent par leurs mots : un document qui en emploie d'autres peut manquer.
+**Une règle nouvelle met les autres textes à jour.** Quand tu fixes une règle ou une décision, même au passage, l'IA crée la note. L'outil lui montre alors jusqu'à cinq textes du même sujet, tableaux, `README.md` et `AGENTS.md` compris, et elle propose en une seule fois la correction de ceux qui deviennent faux. Un texte que tu as validé attend ton accord. Le rappel vient une fois par version de la règle. Pour l'éteindre : `documents = false` sous `[controles]`. **Cette liste est une aide, pas une garantie.** Les textes proches se trouvent par leurs mots : certains proposés n'ont rien à changer, et un document qui emploie d'autres mots peut manquer. L'IA cherche donc aussi de son côté.
 
 **L'humain tranche.** L'IA propose les décisions et les règles, une personne les valide : `memoire valider <note> --par <nom>`. Le fichier `memoire.toml` dit, type par type, ce qui demande une validation, et le niveau de vérification : `econome`, `equilibre` ou `sur`.
 
@@ -203,7 +203,9 @@ Restent en français les noms des réglages de `memoire.toml`, expliqués en ang
 
 La carte se calcule à chaque demande, en moins d'une seconde sur quelques centaines de fichiers. Rien n'est enregistré, et un projet sans code n'en voit rien. Elle lit les langages que suivent les preuves : Python, R, JavaScript et TypeScript, Rust, C, Java et OCaml.
 
-Un lien est donné comme sûr quand un import ou le même fichier le montre. Sinon il est rangé sous « Peut-être utilisé par » : seul le nom est le même, et l'IA doit vérifier. Comparée à une analyse exacte sur un projet réel, elle a trouvé plus de 99 % des appels en Python et 94 % en TypeScript, et 2 à 3 % des liens dits sûrs n'ont pas été confirmés. Les autres langages n'ont pas été mesurés.
+Dans un dépôt JavaScript à plusieurs paquets, un import par nom de paquet est suivi. Si un import du projet n'est pas retrouvé, la carte dit que sa liste est peut-être incomplète.
+
+Un lien est donné comme sûr quand un import ou le même fichier le montre. Sinon il est rangé sous « Peut-être utilisé par » : seul le nom est le même, et l'IA doit vérifier. Comparée à une analyse exacte sur un projet réel, elle a trouvé plus de 99 % des appels en Python et 95 % en TypeScript, où 2 % des liens dits sûrs n'ont pas été confirmés. Les autres langages n'ont pas été mesurés.
 
 **« Aucune utilisation trouvée » ne prouve pas qu'une fonction est inutile** : un appel construit pendant l'exécution, ou fait par un autre programme, ne se voit pas.
 

@@ -101,3 +101,34 @@ fn les_autres_langages_suivis() {
         dit(&e, &["code", nom], &[&format!("Utilisé par : {chez}")], &[]);
     }
 }
+
+/// Un dépôt à plusieurs paquets : un import par nom de paquet se suit, et un import perdu s'annonce.
+#[test]
+fn les_paquets_d_un_meme_depot() {
+    let e = projet("carte-paquets");
+    e.ecrire("p/packages/prix/package.json", r#"{"name": "@atelier/prix", "exports": {".": {"types": "./dist/index.d.ts", "default": "./dist/index.js"}, "./calcul/*": "./src/calcul/*.ts"}}"#);
+    e.ecrire("p/packages/prix/src/index.ts", "export const TAUX = 2;\nexport { remise } from \"./calcul/remise\";\n");
+    e.ecrire("p/packages/prix/src/calcul/remise.ts", "export function remise(x: number) { return x; }\n");
+    e.ecrire("p/packages/nu/package.json", r#"{"name": "nu"}"#);
+    e.ecrire("p/packages/nu/index.js", "export function vide() {}\n");
+    e.ecrire("p/apps/site/ecran.tsx", "import { TAUX, remise } from \"@atelier/prix\";\nimport { vide } from \"nu\";\nimport image from \"./logo.png\";\nexport function Ecran() { vide(); return remise(TAUX); }\n");
+    e.ecrire("p/apps/site/panneau.ts", "import { remise as r } from \"@atelier/prix/calcul/remise\";\nexport function panneau() { return r(1); }\n");
+    dit(&e, &["code", "TAUX"], &["Utilisé par : apps/site/ecran.tsx (Ecran)"], &["incomplète"]);
+    dit(&e, &["code", "remise"], &["apps/site/ecran.tsx (Ecran) ; apps/site/panneau.ts (panneau)"], &["incomplète"]);
+    dit(&e, &["code", "vide"], &["apps/site/ecran.tsx (Ecran)"], &[]);
+    e.ecrire("p/apps/site/autre.ts", "import { x } from \"@atelier/prix/absent\";\nimport { y } from \"react\";\nimport { z } from \"@radix/menu\";\nx(y, z);\n");
+    dit(&e, &["code", "TAUX"], &["1 imports du projet n'ont pas été retrouvés, dont @atelier/prix/absent"], &[]);
+}
+
+#[test]
+fn un_parametre_cache_l_import_du_meme_nom() {
+    let e = projet("carte-parametres");
+    e.ecrire("p/prix.py", "def total(x):\n    return x\n\n\ndef remise(x):\n    return x\n");
+    e.ecrire("p/caisse.py", "from prix import total, remise\n\n\ndef recu(total: int, taux=remise(1)):\n    return total(3)\n\n\ndef payer(x):\n    return total(x)\n");
+    e.ecrire("p/a.ts", "export function total(x) { return x; }\nexport function remise(x) { return x; }\n");
+    e.ecrire("p/b.ts", "import { total, remise } from \"./a\";\nexport const recu = ({ total, n: remise }: { a: string }, fin: () => void) => {\n  return total(remise(1));\n};\nexport const payer = (x: number) => total(x);\n");
+    dit(&e, &["code", "prix.py#total"], &["Utilisé par : caisse.py (payer)"], &["recu"]);
+    dit(&e, &["code", "prix.py#remise"], &["caisse.py (recu)"], &[]);
+    dit(&e, &["code", "a.ts#total"], &["Utilisé par : b.ts (payer)"], &["recu"]);
+    dit(&e, &["code", "a.ts#remise"], &["Aucune utilisation trouvée"], &["recu"]);
+}

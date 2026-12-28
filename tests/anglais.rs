@@ -47,7 +47,7 @@ fn installer_ecrire_et_controler_en_anglais() {
     e.commit("p");
     e.dit("p", &["new", "note", "Door size", "--summary", "The door is 2 m high."]);
     let regle = e.dit("p", &["new", "rule", "Two coats", "--summary", "Always two coats of paint."]);
-    assert_eq!(regle, "rules/two-coats.md\n");
+    assert!(regle.starts_with("rules/two-coats.md\nNo text about the same topic was found."), "{regle}");
     let texte = e.lire("p/rules/two-coats.md");
     assert!(texte.contains("status: proposed\nsummary: ") && texte.contains("\nupdated: "), "{texte}");
     e.ecrire("p/rules/two-coats.md", &texte.replace("type: rule\n", "type: rule\ndepends_on: [\"[[door-size]]\"]\n"));

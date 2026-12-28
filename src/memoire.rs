@@ -32,7 +32,7 @@ static JOUR_ECRIT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b\d{1,2}(er)
 const SUJETS_PROPOSES: usize = 15;
 const HORS_NOTES: [&str; 5] = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "ETAT.md", "README.md"];
 /// Dans un projet en anglais : le type commun, son nom et son dossier.
-const TYPES_ANGLAIS: [(&str, &str, &str); 2] = [("regle", "rule", "rules"), ("methode", "method", "methods")];
+pub const TYPES_ANGLAIS: [(&str, &str, &str); 2] = [("regle", "rule", "rules"), ("methode", "method", "methods")];
 const DEFAUTS: &str = r#"
 [projet]
 nom = ""
