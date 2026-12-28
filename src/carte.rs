@@ -107,7 +107,7 @@ const COURANTES: [&str; 34] = [
 ];
 
 /// Tous les fichiers du projet, sans ce que Git ignore ni les bibliothèques.
-fn fichiers_du_projet(mem: &Memoire) -> Vec<String> {
+pub fn fichiers_du_projet(mem: &Memoire) -> Vec<String> {
     fn parcourir(dossier: &Path, prefixe: &str, sortie: &mut Vec<String>) {
         for e in std::fs::read_dir(dossier).into_iter().flatten().flatten() {
             let nom = e.file_name().to_string_lossy().into_owned();
@@ -147,7 +147,7 @@ fn est_page(nom: &str) -> bool {
     nom.ends_with(".html") || nom.ends_with(".htm")
 }
 
-fn est_test(chemin: &str) -> bool {
+pub fn est_test(chemin: &str) -> bool {
     static TEST: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(^|/)(tests?|__tests__|spec)/|(^|/)test_[^/]*$|[._-](test|spec)\.\w+$|Test\.java$").unwrap());
     TEST.is_match(chemin)
 }

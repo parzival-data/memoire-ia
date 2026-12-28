@@ -520,6 +520,8 @@ pub struct Reponse {
     pub plus_recentes: Vec<Trouvaille>,
     /// Combien d'autres notes de ce journal, elles aussi plus récentes, emploient un mot demandé.
     pub autres_recentes: usize,
+    /// Remplies par la commande `chercher` : les lire dans tous les projets reliés coûterait pour rien.
+    pub valeurs: Vec<crate::valeur::Valeur>,
     /// Vrai si aucune note montrée ne réunit l'essentiel de la demande.
     pub faible: bool,
     /// Dans ce cas, les sujets du projet, pour reformuler avec ses mots.
@@ -1379,7 +1381,7 @@ impl Memoire {
         let engagee = resultats.iter().map(|x| &self.notes[x.note]).find(|n| crate::propager::engage(self, n));
         let reponses: Vec<&Note> = resultats.first().map(|x| &self.notes[x.note]).into_iter().chain(engagee).collect();
         let (plus_recentes, autres_recentes) = self.journal_plus_recent(&reponses, &voulus, &montrees);
-        Ok(Reponse { total: scores.len(), absents, entendues, ecartes, ou_ecartes, dehors, autre_type, remplacees, resultats, plus_recentes, autres_recentes, faible, sujets, manque, mieux })
+        Ok(Reponse { total: scores.len(), absents, entendues, ecartes, ou_ecartes, dehors, autre_type, remplacees, resultats, plus_recentes, autres_recentes, valeurs: vec![], faible, sujets, manque, mieux })
     }
 
     /// Un compte rendu récent peut contredire une réponse. La recherche ne montre pas le journal, mais elle ne le tait jamais :

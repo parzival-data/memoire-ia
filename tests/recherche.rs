@@ -162,6 +162,28 @@ fn une_regle_redite_ne_cache_pas_ce_qui_la_change() {
     assert!(r.contains("- nadia:") && r.contains("Nadia surveille désormais"), "{r}");
 }
 
+/// La note dit 40, le code dit 60 : la recherche montre les deux. Jamais une clé, un test ni une phrase.
+#[test]
+fn le_code_qui_donne_une_valeur_se_montre() {
+    let e = Essai::nouveau("valeur-du-code");
+    e.projet("m", &[], &["p"]);
+    e.projet("p", &[], &[]);
+    e.ecrire("p/decisions/session.md", "---\ntype: decision\nstatut: propose\nresume: Une session expire après 40 minutes.\nmaj: 2026-05-01\n---\n# Durée de session\n");
+    e.ecrire("p/src/compte.py", "# Durée de vie de la session, en minutes\nMAXIMUM = 60\nSESSION_TOKEN = \"abc\"\nsession_password = 1234\nprint(\"La durée de la session est de 3 heures\")\n");
+    e.ecrire("p/tests/test_compte.py", "duree_session = 5\n");
+    e.ecrire("p/src/envoi.yaml", "envoiMaxMo: 25\n");
+    let r = e.lancer("p", &["chercher", "durée", "session"]).1;
+    assert!(r.contains("- src/compte.py:2 : MAXIMUM = 60 # Durée de vie") && r.contains("40 minutes") && !r.contains("réunit tous les mots"), "{r}");
+    assert!(!r.contains("abc") && !r.contains("1234") && !r.contains("3 heures") && !r.contains("test_compte"), "{r}");
+    assert!(e.lancer("p", &["chercher", "envoi", "maximal"]).1.contains("- src/envoi.yaml:1 : envoiMaxMo: 25"));
+    assert!(!e.lancer("p", &["chercher", "couleur", "session", "logo", "affiche"]).1.contains("Dans le code"), "trop loin de la demande");
+    e.ecrire("p/src/livraison.js", "export function fraisDeLivraison(panier) {\n  if (panier.total >= 45) return 0;\n}\n");
+    assert!(e.lancer("p", &["chercher", "livraison", "offerte"]).1.contains("- src/livraison.js:2 : if (panier.total >= 45) return 0; (dans « export function fraisDeLivraison(panier) »)"));
+    let r = e.lancer("m", &["chercher", "durée", "session", "--projets"]).1;
+    assert!(r.contains("- p:src/compte.py:2 : MAXIMUM = 60"), "{r}");
+    assert!(e.lancer("p", &["chercher", "durée", "session", "--json"]).1.contains("\"code\":[{"));
+}
+
 #[test]
 fn une_famille_de_mots_n_est_pas_le_mot() {
     let e = Essai::nouveau("famille-exacte");

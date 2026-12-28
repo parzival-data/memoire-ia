@@ -9,6 +9,7 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - An unknown setting in `memoire.toml` is reported instead of being ignored.
 - `jamais_relu` lists the sources a note cites that nobody has compared with it yet.
 - Search always shows the journal notes more recent than its answer, first those that say something new about it, then the latest, also across connected projects.
+- Search shows up to two lines of code or settings that give a value on the topic, since a note may hold an old one. Keys and passwords are never shown.
 - `memoire vue` says how many notes wait for a human's approval.
 
 ### Changed

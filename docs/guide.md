@@ -280,6 +280,8 @@ De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle rep
 
 Une recherche répond à une question précise. Elle ne propose pas les notes du dossier `journal`, mais elle ne les tait pas : celles qui sont plus récentes que la réponse sont annoncées, avec un passage pour les deux qui disent le plus de neuf sur la question et les deux plus récentes qui la touchent, car un compte rendu peut contredire une décision.
 
+Elle montre aussi, au plus, deux lignes du code ou des réglages qui donnent une valeur sur le sujet (`MAX_ENVOI = 25`), car une note peut porter une ancienne valeur. L'outil ne dit pas qui a raison. Il laisse de côté les tests, les exemples et les traductions, et toute ligne qui ressemble à une clé ou à un mot de passe. Une valeur calculée, ou nommée avec d'autres mots que ta question, lui échappe.
+
 `memoire vue` est à l'essai : [ce que cela veut dire](#ce-qui-est-à-lessai).
 
 Pour un bilan, des priorités ou une stratégie, l'IA peut oublier un sujet qu'elle n'a pas pensé à chercher. Quatre niveaux, du plus court au plus long :
