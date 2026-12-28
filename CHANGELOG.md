@@ -12,6 +12,7 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - `memoire vue` says how many notes wait for a human's approval.
 
 ### Changed
+- The rules an AI reads in every conversation are shorter.
 - Outside `main`, `index/` is left to GitHub.
 - Files keep the line endings of Windows.
 
