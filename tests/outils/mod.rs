@@ -85,3 +85,18 @@ impl Drop for Essai {
         let _ = fs::remove_dir_all(&self.0);
     }
 }
+
+/// Git dans un dossier de l'essai.
+pub fn git(e: &Essai, dossier: &str, mots: &[&str]) {
+    let r = Command::new("git").args(["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.autocrlf=false"])
+        .args(mots).current_dir(e.chemin(dossier)).output().unwrap();
+    assert!(r.status.success(), "{mots:?} {}", String::from_utf8_lossy(&r.stderr));
+}
+
+/// La fin d'une réponse, dans une conversation nommée.
+pub fn session(e: &Essai, nom: &str, session: &str) -> String {
+    let mut p = programme().arg("--racine").arg(e.chemin(nom)).arg("fin").env("MEMOIRE_JOUR", "2026-06-15")
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    p.stdin.take().unwrap().write_all(format!("{{\"session_id\": \"{session}\"}}").as_bytes()).unwrap();
+    String::from_utf8(p.wait_with_output().unwrap().stdout).unwrap()
+}

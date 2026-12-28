@@ -10,7 +10,7 @@ use crate::texte::sans_accents;
 pub const STATUTS: [&str; 7] = ["propose", "valide", "remplace", "ouvert", "clos", "refuse", "actif"];
 /// `depend_de` propage le doute, `cite` relie sans conséquence.
 pub const RELATIONS: [&str; 4] = ["depend_de", "remplace", "contredit", "cite"];
-pub const CHAMPS: [&str; 15] = ["type", "titre", "resume", "statut", "maj", "verifie", "revoir_le", "doute", "sujets", "aliases", "id", "theme", "preuves", "valide_par", "decide_par"];
+pub const CHAMPS: [&str; 16] = ["type", "titre", "resume", "statut", "maj", "verifie", "revoir_le", "doute", "sujets", "aliases", "id", "theme", "preuves", "valide_par", "decide_par", "origine"];
 
 /// Les mots d'un projet en anglais, compris et écrits sans réglage. Le premier de chaque sens est celui que l'outil écrit.
 const STATUTS_EN: [(&str, &str); 14] = [
@@ -18,9 +18,9 @@ const STATUTS_EN: [(&str, &str); 14] = [
     ("open", "ouvert"), ("closed", "clos"), ("done", "clos"), ("rejected", "refuse"), ("refused", "refuse"), ("active", "actif"),
 ];
 const RELATIONS_EN: [(&str, &str); 5] = [("depends_on", "depend_de"), ("replaces", "remplace"), ("supersedes", "remplace"), ("contradicts", "contredit"), ("cites", "cite")];
-const CHAMPS_EN: [(&str, &str); 12] = [
+const CHAMPS_EN: [(&str, &str); 13] = [
     ("title", "titre"), ("summary", "resume"), ("status", "statut"), ("updated", "maj"), ("checked", "verifie"), ("review_on", "revoir_le"), ("doubt", "doute"), ("topics", "sujets"),
-    ("evidence", "preuves"), ("approved_by", "valide_par"), ("decided_by", "decide_par"), ("alias", "aliases"),
+    ("evidence", "preuves"), ("approved_by", "valide_par"), ("decided_by", "decide_par"), ("alias", "aliases"), ("origin", "origine"),
 ];
 
 /// Le sens commun d'un statut, tel qu'il s'affiche.

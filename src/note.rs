@@ -538,6 +538,10 @@ impl Note {
     pub fn vue(&self) -> Option<NaiveDate> {
         self.maj().max(self.champs.date("verifie"))
     }
+    /// Vrai si le texte vient d'ailleurs : page web, message, document reçu.
+    pub fn externe(&self) -> bool {
+        ["externe", "external"].contains(&sans_accents(&self.champs.texte("origine")).as_str())
+    }
     /// Vrai si la note se dit elle-même incertaine, par son champ `doute`.
     pub fn marquee_incertaine(&self) -> bool {
         let doute = self.champs.texte("doute");

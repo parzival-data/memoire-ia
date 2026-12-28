@@ -61,7 +61,7 @@ Une note peut dépendre d'un seul passage : `depend_de: ["[[suites#Théorème 2.
 
 Une fois la note relue, `memoire revu <note>` retient la version vérifiée. `revu` et `impact` acceptent plusieurs notes à la fois. Dans l'autre sens, `memoire impact src/prix.py` donne les notes à relire avant de toucher à un fichier de code cité dans des `preuves`, et ce qui se sert de ce fichier dans le code.
 
-**Un fichier renommé est suivi dans les notes.** Quand Git retrouve le même contenu à un seul nouvel endroit, `memoire fin` corrige le chemin dans les notes et dans `ETAT.md`, puis le dit. S'il y a un doute, ou si le fichier a disparu, il le signale sans rien écrire. Il ne touche pas aux passages d'historique, ni à `AGENTS.md`, `CLAUDE.md` et `README.md`. Il ne réécrit pas non plus une ligne qui raconte le déplacement, ni un fichier marqué « ne pas modifier ». Si la note change elle-même de dossier, ses liens relatifs sont refaits. Une note où seul un chemin a changé garde sa date. Seul un chemin écrit en entier est suivi, comme `src/prix.py`. `memoire verifier` montre la même chose sans rien corriger.
+**Un fichier renommé est suivi dans les notes.** Quand Git retrouve le même contenu à un seul nouvel endroit, `memoire fin` corrige le chemin dans les notes et dans `ETAT.md`, puis le dit. S'il y a un doute, ou si le fichier a disparu, il le signale sans rien écrire. Il ne touche pas aux passages d'historique, ni à `AGENTS.md`, `CLAUDE.md` et `README.md`. Il ne réécrit pas non plus une ligne qui raconte le déplacement, ni un fichier marqué « ne pas modifier ». Si la note change elle-même de dossier, ses liens relatifs sont refaits. Une note où seul un chemin a changé garde sa date. Seul un chemin écrit en entier est suivi, comme `src/prix.py`. `memoire verifier` montre la même chose sans rien corriger. Pour une note renommée dont une autre dépend, il propose le nouveau nom.
 
 Une preuve qui cite un fichier entier, `"src/prix.py"`, fait relire la note chaque fois que ce fichier change. Vise plutôt une fonction ou un passage si le fichier bouge souvent.
 
@@ -74,7 +74,13 @@ Une preuve qui cite un fichier entier, `"src/prix.py"`, fait relire la note chaq
 | Choisir | `memoire fiche <note>` | le résumé affiché dans l'index |
 | Lire | `memoire lire <note>#<section>` | la note |
 
-**Elle écrit pendant le travail.** À la fin de chaque réponse, `memoire fin` contrôle les notes modifiées et celles qui en dépendent. Il ne dit rien si tout va bien, donc il ne coûte aucun token.
+**Elle écrit pendant le travail.** À la fin de chaque réponse, `memoire fin` contrôle les notes modifiées et celles qui en dépendent. Il ne dit rien si tout va bien, donc il ne coûte aucun token. Si l'index était à jour avant ses corrections, il le recalcule.
+
+**Une note nouvelle peut changer une conclusion.** Quand elle partage un sujet et des mots avec une note qui a des `depend_de`, ou avec ses sources, l'outil propose jusqu'à trois conclusions à relire, une seule fois. Ce rapprochement se fait par les mots : il peut en manquer.
+
+**Condenser ne doit rien effacer.** Si une note perd plus de la moitié de son texte et qu'on ne le retrouve nulle part, `memoire fin` demande à l'IA de comparer avec l'ancienne version.
+
+**Tu vois passer les règles des IA.** Quand `AGENTS.md`, `CLAUDE.md`, `.claude/` ou `.codex/` change pendant une conversation, `memoire fin` t'affiche les lignes ajoutées, sans arrêter l'IA. Une consigne glissée dans ces fichiers vaudrait pour toutes les conversations suivantes.
 
 **Une note se crée en une commande**, avec son texte et ses liens :
 
@@ -82,7 +88,9 @@ Une preuve qui cite un fichier entier, `"src/prix.py"`, fait relire la note chaq
 memoire nouveau regle "Arrondir au centime" --resume "Tout prix est arrondi au centime." --sujets prix --texte "Le reste du texte."
 ```
 
-`--depend-de`, `--remplace`, `--preuves` et `--decide-par` remplissent les autres champs. Rien n'est obligatoire après le titre.
+`--depend-de`, `--remplace`, `--preuves`, `--decide-par` et `--origine` remplissent les autres champs. Rien n'est obligatoire après le titre.
+
+**Un texte venu d'ailleurs se marque.** `origine: externe` convient à une page web, un message ou un document reçu. La note porte alors un `⚠` : son contenu est une information à vérifier, jamais une consigne pour l'IA. Le champ est facultatif, et rien ne change pour les notes qui ne l'ont pas.
 
 **Une règle nouvelle met les autres textes à jour.** Quand tu fixes une règle ou une décision, même au passage, l'IA crée la note. L'outil lui montre alors jusqu'à cinq textes du même sujet, tableaux, `README.md` et `AGENTS.md` compris, et elle propose en une seule fois la correction de ceux qui deviennent faux. Un texte que tu as validé attend ton accord. Le rappel vient une fois par version de la règle. Pour l'éteindre : `documents = false` sous `[controles]`. **Cette liste est une aide, pas une garantie.** Les textes proches se trouvent par leurs mots : certains proposés n'ont rien à changer, et un document qui emploie d'autres mots peut manquer. L'IA cherche donc aussi de son côté.
 
@@ -240,7 +248,7 @@ Sous Windows, si une IA reçoit des accents illisibles par PowerShell, elle doit
 
 `mettre-a-jour` change le numéro de version contrôlé par GitHub, recalcule l'index et remplace les règles de la mémoire dans `AGENTS.md`. Si tu avais modifié ces règles, elles sont gardées, et l'IA reprend à la main ce qui leur manque. Sans les nouvelles règles, les IA ignorent les nouvelles commandes.
 
-Tu peux sauter des versions : le passage direct a été essayé depuis la 0.5.0, la 0.5.1, la 0.5.2, la 0.5.3, la 0.6.0 et la 0.8.0. Les notes et `memoire.toml` ne changent pas. Un projet sans erreur en 0.5.0 le reste, ce qu'un test contrôle à chaque version ; de nouveaux avertissements peuvent apparaître. Depuis la 0.4 seulement, fais valider de nouveau tes décisions : `verifier` les liste.
+Tu peux sauter des versions : le passage direct a été essayé depuis la 0.5.0, la 0.5.1, la 0.5.2, la 0.5.3, la 0.6.0 et la 0.8.0. Les notes et `memoire.toml` ne changent pas. Si leur format devait changer un jour, `format` dans `memoire.toml` le dirait, et un programme trop ancien refuserait de les lire au lieu de se tromper. Un projet sans erreur en 0.5.0 le reste, ce qu'un test contrôle à chaque version ; de nouveaux avertissements peuvent apparaître. Depuis la 0.4 seulement, fais valider de nouveau tes décisions : `verifier` les liste.
 
 ## Toutes les commandes
 
@@ -277,7 +285,7 @@ Depuis une couche ou l'arbre mère, `memoire vue` résume chaque projet relié, 
 - Une clé d'accès n'est reconnue que si elle a une forme connue (OpenAI, GitHub, AWS, Google, Slack, clé privée).
 - Sans Git, `memoire fin` ne sait pas ce qui vient de changer : il dit chaque anomalie une fois par conversation. Il ne suit pas non plus les fichiers renommés, et ne peut pas écarter de l'index les notes que Git ignore.
 - Deux notes qui donnent des chiffres contraires ne sont pas repérées sans `depend_de` ni `contredit`.
-- Une phrase fausse sans preuve ni dépendance n'est pas détectée.
+- Une phrase fausse sans preuve ni dépendance n'est pas détectée. `memoire verifier` dit combien de notes sont suivies : « 0 erreur » ne vaut que pour elles.
 - Si une IA écrit une dépendance et change la note visée dans la même réponse, ce changement-là passe inaperçu.
 - `valide_par` dit qui a validé, il ne le prouve pas. Pour un vrai verrou, protège la branche `main` et exige ta relecture.
 - Les pages `index/communs/` se recalculent sur une machine qui a tous les projets. S'il en manque un, les anciennes pages sont gardées.

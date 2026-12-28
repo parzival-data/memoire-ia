@@ -83,6 +83,28 @@ pub fn parlent_aussi(mem: &Memoire, n: &Note) -> Vec<Passage> {
 
 const REGLES: [&str; 1] = ["AGENTS.md"];
 
+/// Les conclusions qu'une note nouvelle peut remettre en cause : même sujet, et des mots communs avec elles ou avec leurs sources.
+/// Aucun lien ne peut le dire, puisque la note n'existait pas quand ils ont été écrits.
+pub fn conclusions_proches<'a>(mem: &'a Memoire, n: &Note) -> Vec<&'a Note> {
+    let mots = |x: &Note| -> BTreeSet<String> { termes(&format!("{} {}", x.titre, x.resume)).into_iter().filter(|t| t.chars().count() > 2).collect() };
+    let plats = |x: &Note| -> BTreeSet<String> { x.sujets().iter().map(|s| crate::texte::sans_accents(s)).collect() };
+    let (sujets, voulus) = (plats(n), mots(n));
+    if !mem.config.documents || sujets.is_empty() || n.finie() || n.est_objet() || mem.est_journal(n) {
+        return vec![];
+    }
+    let liees: BTreeSet<&str> = n.relations.iter().flat_map(|r| r.cibles.iter()).filter_map(|x| mem.amont(n, x)).map(|x| x.chemin.as_str())
+        .chain(mem.entrants(n).iter().map(|e| mem.notes[e.1].chemin.as_str())).collect();
+    let mut l: Vec<(usize, &Note)> = mem.actives().into_iter()
+        .filter(|x| x.chemin != n.chemin && !x.finie() && !x.est_objet() && !liees.contains(x.chemin.as_str()) && !plats(x).is_disjoint(&sujets)).filter_map(|x| {
+            let sources: Vec<&Note> = x.relation("depend_de").filter_map(|s| mem.amont(x, s)).collect();
+            let siens: BTreeSet<String> = sources.iter().flat_map(|s| mots(s)).chain(mots(x)).collect();
+            let communs = siens.intersection(&voulus).count();
+            (!sources.is_empty() && communs >= 3).then_some((communs, x))
+        }).collect();
+    l.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.chemin.cmp(&b.1.chemin)));
+    l.into_iter().take(3).map(|x| x.1).collect()
+}
+
 /// Les textes lus par les humains et les IA sans être des notes : ceux de la racine, et le README de chaque dossier.
 fn presentations(mem: &Memoire) -> Vec<String> {
     let mut l: Vec<String> = ["README.md", "ETAT.md", "AGENTS.md", "CLAUDE.md"].map(String::from).into();

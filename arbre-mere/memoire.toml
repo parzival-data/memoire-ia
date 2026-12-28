@@ -1,5 +1,7 @@
 # À placer dans un dépôt PRIVÉ : ce catalogue nomme les projets qu'il relie, eux ignorent qu'il existe.
 
+format = 1  # ne change que si les notes ne se lisent plus de la même façon
+
 [projet]
 nom = ""
 resume = ""

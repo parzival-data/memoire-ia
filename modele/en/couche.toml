@@ -1,6 +1,8 @@
 # To be placed in a PRIVATE repository: this catalogue names the projects it links, they do not know it exists.
 # The setting names are in French, their meaning is explained here in English.
 
+format = 1  # changes only if notes are no longer read the same way
+
 [projet]
 langue = "en"
 nom = ""  # name of this layer

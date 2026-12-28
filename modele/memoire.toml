@@ -1,3 +1,5 @@
+format = 1  # ne change que si les notes ne se lisent plus de la même façon
+
 [projet]
 nom = ""
 resume = ""  # une phrase, affichée en tête de l'index

@@ -1,8 +1,7 @@
 //! Ce que voit le contrôle de fin une fois le travail enregistré, et les contrôles qu'un projet choisit.
 
 mod outils;
-use outils::{Essai, programme};
-use std::process::Command;
+use outils::{git, session, Essai};
 
 fn projet(nom: &str) -> Essai {
     let e = Essai::nouveau(nom);
@@ -11,20 +10,6 @@ fn projet(nom: &str) -> Essai {
     e.note("p/notes/budget", "depend_de: [\"[[tarif]]\"]\n", "On vend à 10.");
     e.commit("p");
     e
-}
-
-fn git(e: &Essai, dossier: &str, mots: &[&str]) {
-    let r = Command::new("git").args(["-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "core.autocrlf=false"])
-        .args(mots).current_dir(e.chemin(dossier)).output().unwrap();
-    assert!(r.status.success(), "{mots:?} {}", String::from_utf8_lossy(&r.stderr));
-}
-
-fn session(e: &Essai, nom: &str, session: &str) -> String {
-    use std::io::Write;
-    let mut p = programme().arg("--racine").arg(e.chemin(nom)).arg("fin").env("MEMOIRE_JOUR", "2026-06-15")
-        .stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn().unwrap();
-    p.stdin.take().unwrap().write_all(format!("{{\"session_id\": \"{session}\"}}").as_bytes()).unwrap();
-    String::from_utf8(p.wait_with_output().unwrap().stdout).unwrap()
 }
 
 #[test]
@@ -124,7 +109,7 @@ fn des_espaces_ne_perdent_pas_une_preuve() {
     let e = projet("espaces");
     e.ecrire("p/page.html", "<h1 class = \"titre\">Bonjour\n  à tous</h1>\n");
     e.note("p/notes/page", "preuves: [\"page.html :: <h1 class=\\\"titre\\\">Bonjour à tous\"]\n", "Le titre.");
-    assert!(!e.lancer("p", &["verifier"]).1.contains("preuve"), "{}", e.lancer("p", &["verifier"]).1);
+    assert!(!e.lancer("p", &["verifier"]).1.contains("preuve périmée"), "{}", e.lancer("p", &["verifier"]).1);
     e.ecrire("p/page.html", "<h1 class=\"titre\">Au revoir</h1>\n");
     assert!(e.lancer("p", &["verifier"]).1.contains("preuve périmée"));
 }

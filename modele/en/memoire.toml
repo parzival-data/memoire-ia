@@ -1,5 +1,7 @@
 # The setting names are in French, their meaning is explained here in English.
 
+format = 1  # changes only if notes are no longer read the same way
+
 [projet]
 langue = "en"  # what the tool says and writes, and the words used in the notes
 nom = ""  # name of the project
