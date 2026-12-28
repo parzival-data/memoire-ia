@@ -1,3 +1,25 @@
 memoire
 Copyright 2026 Timo Nogier
 https://github.com/parzival-data/memoire-ia
+
+Licence GNU Affero General Public License, version 3 seulement (AGPL-3.0-only) : voir LICENSE.
+Cette mention d'auteur est à conserver (section 7, point b).
+
+Exception : les fichiers de modele/ et arbre-mere/, et ceux que le programme écrit dans un projet, sont sous
+CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Aucune condition ne s'applique au projet qui les reçoit.
+
+La version 0.5.3 a été publiée sous licence Apache 2.0 et le reste.
+Pour une autre licence, écrire à l'auteur : https://github.com/parzival-data/memoire-ia/issues
+
+---
+
+English translation
+
+License: GNU Affero General Public License, version 3 only (AGPL-3.0-only), see LICENSE.
+This author notice must be kept (section 7, item b).
+
+Exception: the files in modele/ and arbre-mere/, and those the program writes in a project, are under
+CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). No condition applies to the project that receives them.
+
+Version 0.5.3 was released under the Apache 2.0 license and remains so.
+For a different license, write to the author: https://github.com/parzival-data/memoire-ia/issues

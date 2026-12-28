@@ -5,7 +5,8 @@ title: "Feedback: "
 ---
 <!-- This message is public. Do not share any name, code, path or content from your project. Two lines are enough, and any question can stay empty. -->
 
-- **What you use it for, and why**, in general terms (product for sale, personal use, research…):
+- **Why do you use it?**
+- **What you use it for**, in general terms (product for sale, personal use, research…):
 - **What you modified**, if anything:
 - **What works**:
 - **What gets in the way or is missing**:
