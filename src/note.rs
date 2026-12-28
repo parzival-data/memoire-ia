@@ -23,7 +23,9 @@ regle!(PUCE, r"^\s*-\s+");
 regle!(COMMENTAIRE, r"\s+#.*$");
 regle!(TITRE, r"^(#{1,6})\s+(.+?)\s*#*$");
 regle!(LIEN, r"!?\[\[([^\]\n]+)\]\]");
-regle!(LIEN_MD, r"\]\(<?([^)\s>#]+\.md)(?:#[^)>]*)?>?\)");
+regle!(LIEN_MD, r"\]\(<?([^)\s>#]+\.md)(?:#([^)>]*))?>?\)");
+// `#L12` ou `#L12-L20` vise des lignes, pas un titre.
+regle!(LIGNE_VISEE, r"^L\d+([-C]L?\d+)*$");
 regle!(CODE, r"`[^`]*`");
 // Le code et les formules : `$[[1,m]]$` n'est pas un lien. « 5 $ » n'ouvre pas une formule.
 regle!(HORS_TEXTE, r"`[^`]*`|\$\$.*?\$\$|\$[^\s$](?:[^$]*[^\s$])?\$");
@@ -700,11 +702,16 @@ impl Note {
 
     /// Une section, ou à défaut un théorème, une définition ou un encadré, d'après un bout de son titre.
     /// Vrai si un lien « note#titre » mène quelque part : un titre, son ancre, un repère `<a id>` ou un bloc `^nom`.
+    /// Vrai si une ancre Markdown, `#mon-titre` ou `#mon-titre-1`, mène à un titre de cette note.
+    pub fn a_l_ancre(&self, ancre: &str) -> bool {
+        self.a_le_titre(ancre) || ancre.rsplit_once('-').is_some_and(|(debut, k)| k.parse::<u32>().is_ok() && self.a_le_titre(debut))
+    }
+
     pub fn a_le_titre(&self, titre: &str) -> bool {
         let lettres = |x: &str| sans_accents(x).chars().filter(|c| c.is_alphanumeric()).collect::<String>();
         let dernier = titre.rsplit('#').next().unwrap().trim(); // Obsidian écrit « note#partie#sous-partie »
         self.passage(dernier).is_some() || self.sections.iter().any(|s| lettres(&s.titre) == lettres(dernier))
-            || self.texte.contains(dernier) && [format!("id=\"{dernier}\""), format!("name=\"{dernier}\""), dernier.to_string()].iter().any(|x| (x != dernier || x.starts_with('^')) && self.texte.contains(x.as_str()))
+            || lettres(&self.titre) == lettres(dernier) || self.texte.contains(dernier) && [format!("id=\"{dernier}\""), format!("name=\"{dernier}\""), dernier.to_string()].iter().any(|x| (x != dernier || x.starts_with('^')) && self.texte.contains(x.as_str()))
     }
 
     pub fn passage(&self, nom: &str) -> Option<Section> {
@@ -822,7 +829,11 @@ impl Note {
             if ligne.contains(".md") {
                 for m in LIEN_MD.captures_iter(&CODE.replace_all(ligne, "")) {
                     if !m[1].contains("://") {
-                        liens.push((m[1].replace("%20", " "), i + 1));
+                        let cible = m[1].replace("%20", " ");
+                        if let Some(ancre) = m.get(2).map(|x| x.as_str().split(" \"").next().unwrap().trim()).filter(|a| !a.is_empty() && !LIGNE_VISEE.is_match(a)) {
+                            titres_vises.push((cible.clone(), decoder(ancre), i + 1));
+                        }
+                        liens.push((cible, i + 1));
                     }
                 }
             }

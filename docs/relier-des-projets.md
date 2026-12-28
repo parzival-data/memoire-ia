@@ -50,6 +50,8 @@ Aucune note n'est déplacée ni copiée : la couche lit les projets là où ils 
 
 Pour lire ou contrôler un seul de ces projets sans quitter la couche : `memoire lire entreprise:tarifs`, ou `memoire --projet entreprise verifier`.
 
+**Un seul classement.** Avec `--projets`, les notes de tous les projets sont comparées ensemble : les dix meilleures au plus, d'où qu'elles viennent. Un projet moins bien placé, mais qui répond, garde une ligne. L'adresse affichée s'ouvre telle quelle : `memoire lire entreprise:tarifs:12`.
+
 **Un thème ouvre toutes ses branches.** Avec `synonymes = ["dépenses", "coûts"]` sous `[themes.budget]`, chercher « budget » dans les projets reliés trouve aussi leurs notes sur les dépenses et les coûts. Le mot demandé passe devant.
 
 **Un problème déjà réglé ailleurs.** Depuis une couche, une simple recherche montre aussi la meilleure note de trois projets reliés au plus, si elle réunit l'essentiel de la demande. Avec `memoire --projet entreprise chercher …`, les autres projets n'apparaissent que si sa réponse est jugée faible : s'il répond à côté, rien ne le signale. Des mots techniques trouvent mieux que la phrase de départ. L'IA doit tout de même penser à chercher. Depuis un projet ouvert seul, elle ne voit rien des autres : pour en profiter, ouvre la conversation dans l'arbre mère. Un projet ne sait pas ce qui se trouve au-dessus de lui.

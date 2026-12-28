@@ -596,6 +596,17 @@ pub fn contient_passage(texte: &str, passage: &str) -> bool {
     })
 }
 
+/// Une adresse où les accents sont écrits `%C3%A9`, telle qu'on la lit.
+pub fn decoder(adresse: &str) -> String {
+    let (o, mut sortie, mut i) = (adresse.as_bytes(), vec![], 0);
+    while i < o.len() {
+        let lu = (o[i] == b'%').then(|| adresse.get(i + 1..i + 3).and_then(|x| u8::from_str_radix(x, 16).ok())).flatten();
+        sortie.push(lu.unwrap_or(o[i]));
+        i += if lu.is_some() { 3 } else { 1 };
+    }
+    String::from_utf8_lossy(&sortie).into_owned()
+}
+
 pub fn court(texte: &str, n: usize) -> String {
     let texte = espaces_simples(texte);
     if texte.chars().count() <= n {

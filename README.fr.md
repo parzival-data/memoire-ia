@@ -67,8 +67,7 @@ Luc note un nouveau prix du café vert. Une fois sa copie à jour, l'IA d'Ana es
 
 ```console
 $ memoire chercher prix paquet --projets
-[gerance] réservé à ana, luc
-gerance:prix-du-paquet
+gerance:prix-du-paquet:9
   12 euros le paquet de 250 g, dont 2,32 de café vert.
   ⚠ à revérifier : torrefaction:cafe-vert a changé depuis sa dernière relecture
 ```
@@ -93,13 +92,13 @@ memoire vue                                    # la vue d'ensemble : décisions,
 Une fois par machine, sans rien compiler. Sous Windows, dans PowerShell :
 
 ```powershell
-irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.11.0/installer.ps1 | iex
+irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.12.0/installer.ps1 | iex
 ```
 
 Sous Mac et Linux :
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.11.0/installer.sh | sh
+curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.12.0/installer.sh | sh
 ```
 
 Puis dans chaque projet :
@@ -121,7 +120,7 @@ Aucun fichier existant n'est remplacé. **Pour un projet en anglais**, commence 
 Les deux scripts vérifient la somme de contrôle du programme. Avec [Rust](https://rustup.rs) 1.89 ou plus, tu peux aussi compiler :
 
 ```sh
-cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.11.0
+cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.12.0
 ```
 
 Pour un projet qui a déjà une mémoire : [passer à une version plus récente](docs/guide.md#passer-un-projet-à-une-version-plus-récente).

@@ -70,8 +70,7 @@ Luc writes down a new price for green coffee. Once her copy is up to date, Ana's
 
 ```console
 $ memoire search bag price --projects
-[management] reserved for ana, luc
-management:bag-price
+management:bag-price:9
   12 euros for a 250 g bag, including 2.32 of green coffee.
   ⚠ to recheck: roastery:green-coffee has changed since it was last read
 ```
@@ -96,13 +95,13 @@ memoire overview                               # the overview: decisions, rules,
 Once per machine, nothing to compile. On Windows, in PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.11.0/installer.ps1 | iex
+irm https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.12.0/installer.ps1 | iex
 ```
 
 On Mac and Linux:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.11.0/installer.sh | sh
+curl -fsSL https://raw.githubusercontent.com/parzival-data/memoire-ia/v0.12.0/installer.sh | sh
 ```
 
 Then in each project:
@@ -124,7 +123,7 @@ Replace `my-project` with your project's folder. `memoire help` lists the comman
 Both scripts verify the program's checksum. With [Rust](https://rustup.rs) 1.89 or later, you can also compile it:
 
 ```sh
-cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.11.0
+cargo install --locked --git https://github.com/parzival-data/memoire-ia --tag v0.12.0
 ```
 
 For a project that already has a memory: [move to a newer version](docs/guide.md#passer-un-projet-à-une-version-plus-récente) (in French).

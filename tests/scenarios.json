@@ -97,7 +97,7 @@
         "chercher choix --type decision",
         {
           "code": 0,
-          "sortie": "choix-a [decision · valide] decisions/choix-a.md:8 (~29 tk)\n  Choisir A.\n  ⚠ remplacement proposé par choix-b, pas encore validé : lis les deux\n  > # Choix A\nchoix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > # Choix C\nchoix-b [decision · propose] decisions/choix-b.md:8 (~38 tk)\n  Choisir B.\n  ⚠ proposition, pas une décision\n  > # Choix B\n  aussi ligne 10\n",
+          "sortie": "choix-a [decision · valide] decisions/choix-a.md:8 (~29 tk)\n  Choisir A.\n  ⚠ remplacement proposé par choix-b, pas encore validé : lis les deux\nchoix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > [[autre:note]]\nchoix-b [decision · propose] decisions/choix-b.md:8 (~38 tk)\n  Choisir B.\n  ⚠ proposition, pas une décision\n  > B, voir [[choix-a]].\n  aussi ligne 10\n",
           "erreur": ""
         }
       ],
@@ -124,7 +124,7 @@
         "chercher moteur --json",
         {
           "code": 0,
-          "sortie": "{\"essai\":{\"demande\":\"moteur\",\"total\":43,\"absents\":{},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[{\"id\":\"moteur\",\"titre\":\"Moteur à courant continu\",\"etiquette\":\"\",\"chemin\":\"notes/moteur.md\",\"ligne\":9,\"section\":\"\",\"resume\":\"Le couple du moteur dépend du courant.\",\"extrait\":\"# Moteur à courant continu\",\"tokens\":111,\"alertes\":[],\"aussi\":[]},{\"id\":\"pompe\",\"titre\":\"Pompe\",\"etiquette\":\"\",\"chemin\":\"notes/pompe.md\",\"ligne\":10,\"section\":\"\",\"resume\":\"Le débit suit la vitesse du moteur.\",\"extrait\":\"Le **débit** suit la vitesse du [moteur](moteur.md#limites).\",\"tokens\":43,\"alertes\":[\"à revérifier : moteur a changé le 2026-06-10\",\"contradiction ouverte avec vanne\"],\"aussi\":[]},{\"id\":\"sans-entete\",\"titre\":\"Sans en-tête\",\"etiquette\":\"\",\"chemin\":\"notes/sans-entete.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Première phrase avec un moteur|lien et du code.\",\"extrait\":\"Première phrase avec un [[moteur|lien]] et du `code`.\",\"tokens\":26,\"alertes\":[],\"aussi\":[]},{\"id\":\"c00\",\"titre\":\"Élément 00\",\"etiquette\":\"\",\"chemin\":\"catalogue/c00.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Élément numéro 0 du catalogue.\",\"extrait\":\"[[moteur]]\",\"tokens\":25,\"alertes\":[],\"aussi\":[]},{\"id\":\"c01\",\"titre\":\"Élément 01\",\"etiquette\":\"\",\"chemin\":\"catalogue/c01.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Élément numéro 1 du catalogue.\",\"extrait\":\"[[moteur]]\",\"tokens\":25,\"alertes\":[],\"aussi\":[]},{\"id\":\"c02\",\"titre\":\"Élément 02\",\"etiquette\":\"\",\"chemin\":\"catalogue/c02.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Élément numéro 2 du catalogue.\",\"extrait\":\"[[moteur]]\",\"tokens\":25,\"alertes\":[],\"aussi\":[]}],\"faible\":false,\"sujets\":[]}}\n",
+          "sortie": "{\"essai\":{\"demande\":\"moteur\",\"total\":43,\"absents\":{},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[{\"id\":\"moteur\",\"titre\":\"Moteur à courant continu\",\"etiquette\":\"\",\"chemin\":\"notes/moteur.md\",\"ligne\":9,\"section\":\"\",\"resume\":\"Le couple du moteur dépend du courant.\",\"extrait\":\"Voir [[pompe]] et [[inconnue]].\",\"tokens\":111,\"alertes\":[],\"aussi\":[]},{\"id\":\"pompe\",\"titre\":\"Pompe\",\"etiquette\":\"\",\"chemin\":\"notes/pompe.md\",\"ligne\":10,\"section\":\"\",\"resume\":\"Le débit suit la vitesse du moteur.\",\"extrait\":\"Le **débit** suit la vitesse du [moteur](moteur.md#limites).\",\"tokens\":43,\"alertes\":[\"à revérifier : moteur a changé le 2026-06-10\",\"contradiction ouverte avec vanne\"],\"aussi\":[]},{\"id\":\"sans-entete\",\"titre\":\"Sans en-tête\",\"etiquette\":\"\",\"chemin\":\"notes/sans-entete.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Première phrase avec un moteur|lien et du code.\",\"extrait\":\"- puce Première phrase avec un [[moteur|lien]] et du `code`.\",\"tokens\":26,\"alertes\":[],\"aussi\":[]},{\"id\":\"c00\",\"titre\":\"Élément 00\",\"etiquette\":\"\",\"chemin\":\"catalogue/c00.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Élément numéro 0 du catalogue.\",\"extrait\":\"[[moteur]]\",\"tokens\":25,\"alertes\":[],\"aussi\":[]},{\"id\":\"c01\",\"titre\":\"Élément 01\",\"etiquette\":\"\",\"chemin\":\"catalogue/c01.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Élément numéro 1 du catalogue.\",\"extrait\":\"[[moteur]]\",\"tokens\":25,\"alertes\":[],\"aussi\":[]},{\"id\":\"c02\",\"titre\":\"Élément 02\",\"etiquette\":\"\",\"chemin\":\"catalogue/c02.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Élément numéro 2 du catalogue.\",\"extrait\":\"[[moteur]]\",\"tokens\":25,\"alertes\":[],\"aussi\":[]}],\"faible\":false,\"sujets\":[],\"manque\":[],\"mieux\":null}}\n",
           "erreur": ""
         }
       ],
@@ -133,7 +133,7 @@
         "chercher école été",
         {
           "code": 0,
-          "sortie": "accents notes/accents.md:5 (~25 tk)\n  Œuvre à l'été : ÉCOLE\n  > # Œuvre d'été\n  aussi ligne 7\n",
+          "sortie": "accents notes/accents.md:5 (~25 tk)\n  Œuvre à l'été : ÉCOLE\n  > À l'école, naïf.\n  aussi ligne 7\n",
           "erreur": ""
         }
       ],
@@ -142,7 +142,7 @@
         "chercher catalogue élément",
         {
           "code": 0,
-          "sortie": "c00 catalogue/c00.md:5 (~25 tk)\n  Élément numéro 0 du catalogue.\n  > # Élément 00\nc01 catalogue/c01.md:5 (~25 tk)\n  Élément numéro 1 du catalogue.\n  > # Élément 01\nc02 catalogue/c02.md:5 (~25 tk)\n  Élément numéro 2 du catalogue.\n  > # Élément 02\nc03 catalogue/c03.md:5 (~25 tk)\n  Élément numéro 3 du catalogue.\n  > # Élément 03\nc04 catalogue/c04.md:5 (~25 tk)\n  Élément numéro 4 du catalogue.\n  > # Élément 04\nc05 catalogue/c05.md:5 (~25 tk)\n  Élément numéro 5 du catalogue.\n  > # Élément 05\n(34 autres : précise la demande ou ajoute --max)\n",
+          "sortie": "c00 catalogue/c00.md:5 (~25 tk)\n  Élément numéro 0 du catalogue.\n  > [[moteur]]\nc01 catalogue/c01.md:5 (~25 tk)\n  Élément numéro 1 du catalogue.\n  > [[moteur]]\nc02 catalogue/c02.md:5 (~25 tk)\n  Élément numéro 2 du catalogue.\n  > [[moteur]]\nc03 catalogue/c03.md:5 (~25 tk)\n  Élément numéro 3 du catalogue.\n  > [[moteur]]\nc04 catalogue/c04.md:5 (~25 tk)\n  Élément numéro 4 du catalogue.\n  > [[moteur]]\nc05 catalogue/c05.md:5 (~25 tk)\n  Élément numéro 5 du catalogue.\n  > [[moteur]]\n(34 autres : précise la demande ou ajoute --max)\n",
           "erreur": ""
         }
       ],
@@ -585,7 +585,7 @@
         "chercher choix",
         {
           "code": 0,
-          "sortie": "choix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > # Choix C\nchoix-b [decision · valide] decisions/choix-b.md:11 (~55 tk)\n  Choisir B.\n  > # Choix B\n  aussi ligne 13\n",
+          "sortie": "choix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > [[autre:note]]\nchoix-b [decision · valide] decisions/choix-b.md:11 (~55 tk)\n  Choisir B.\n  > B, voir [[choix-a]].\n  aussi ligne 13\n",
           "erreur": ""
         }
       ],
@@ -995,7 +995,7 @@
         "chercher rendement --theme finances",
         {
           "code": 0,
-          "sortie": "synthese notes/synthese.md:7 (~35 tk)\n  Résumé de Synthèse\n  > [[bourse:fantome]] et [[inconnu:x]] et [[bourse:rendement]]\n[bourse] réservé à ana\nbourse:rendement <RACINE>/bourse/notes/rendement.md:6 (~35 tk)\n  Résumé de Rendement\n  > # Rendement\n  aussi ligne 8\nimmo:loyers <RACINE>/immo/notes/loyers.md:8 (~39 tk)\n  Résumé de Loyers\n  > Le rendement locatif. [[bourse:rendement]]\n",
+          "sortie": "bourse:rendement:6 (~35 tk)\n  Résumé de Rendement\n  > Le rendement net du portefeuille.\nimmo:loyers:8 (~39 tk)\n  Résumé de Loyers\n  > Le rendement locatif. [[bourse:rendement]]\nsynthese:7 (~35 tk)\n  Résumé de Synthèse\n  > [[bourse:fantome]] et [[inconnu:x]] et [[bourse:rendement]]\n[bourse] réservé à ana\n",
           "erreur": ""
         }
       ],
@@ -1004,7 +1004,7 @@
         "chercher rendement --projets --json",
         {
           "code": 0,
-          "sortie": "{\"mere\":{\"demande\":\"rendement\",\"total\":1,\"absents\":{},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[{\"id\":\"synthese\",\"titre\":\"Synthèse\",\"etiquette\":\"\",\"chemin\":\"notes/synthese.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Résumé de Synthèse\",\"extrait\":\"[[bourse:fantome]] et [[inconnu:x]] et [[bourse:rendement]]\",\"tokens\":35,\"alertes\":[],\"aussi\":[]}],\"faible\":false,\"sujets\":[]},\"direction\":{\"demande\":\"rendement\",\"total\":0,\"absents\":{\"rendement\":[]},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[],\"faible\":true,\"sujets\":[\"dépenses\",\"notes\"]},\"graphisme\":{\"demande\":\"rendement\",\"total\":0,\"absents\":{\"rendement\":[]},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[],\"faible\":true,\"sujets\":[\"notes\",\"couleur\",\"identité\"]},\"bourse\":{\"demande\":\"rendement\",\"total\":1,\"absents\":{},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[{\"id\":\"rendement\",\"titre\":\"Rendement\",\"etiquette\":\"\",\"chemin\":\"notes/rendement.md\",\"ligne\":6,\"section\":\"\",\"resume\":\"Résumé de Rendement\",\"extrait\":\"# Rendement\",\"tokens\":35,\"alertes\":[],\"aussi\":[8]}],\"faible\":false,\"sujets\":[]},\"immo\":{\"demande\":\"rendement\",\"total\":1,\"absents\":{},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[{\"id\":\"loyers\",\"titre\":\"Loyers\",\"etiquette\":\"\",\"chemin\":\"notes/loyers.md\",\"ligne\":8,\"section\":\"\",\"resume\":\"Résumé de Loyers\",\"extrait\":\"Le rendement locatif. [[bourse:rendement]]\",\"tokens\":39,\"alertes\":[],\"aussi\":[]}],\"faible\":false,\"sujets\":[]},\"cours\":{\"demande\":\"rendement\",\"total\":0,\"absents\":{\"rendement\":[]},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[],\"faible\":true,\"sujets\":[\"impôts\",\"notes\"]},\"entreprise\":{\"demande\":\"rendement\",\"total\":0,\"absents\":{\"rendement\":[]},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[],\"faible\":true,\"sujets\":[\"notes\",\"coûts\",\"identité\"]}}\n",
+          "sortie": "{\"mere\":{\"demande\":\"rendement\",\"total\":1,\"absents\":{},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[{\"id\":\"synthese\",\"titre\":\"Synthèse\",\"etiquette\":\"\",\"chemin\":\"notes/synthese.md\",\"ligne\":7,\"section\":\"\",\"resume\":\"Résumé de Synthèse\",\"extrait\":\"[[bourse:fantome]] et [[inconnu:x]] et [[bourse:rendement]]\",\"tokens\":35,\"alertes\":[],\"aussi\":[],\"place\":3}],\"faible\":false,\"sujets\":[],\"manque\":[],\"mieux\":null},\"direction\":{\"demande\":\"rendement\",\"total\":0,\"absents\":{\"rendement\":[]},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[],\"faible\":true,\"sujets\":[\"dépenses\",\"notes\"],\"manque\":[],\"mieux\":null},\"graphisme\":{\"demande\":\"rendement\",\"total\":0,\"absents\":{\"rendement\":[]},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[],\"faible\":true,\"sujets\":[\"notes\",\"couleur\",\"identité\"],\"manque\":[],\"mieux\":null},\"bourse\":{\"demande\":\"rendement\",\"total\":1,\"absents\":{},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[{\"id\":\"rendement\",\"titre\":\"Rendement\",\"etiquette\":\"\",\"chemin\":\"notes/rendement.md\",\"ligne\":6,\"section\":\"\",\"resume\":\"Résumé de Rendement\",\"extrait\":\"Le rendement net du portefeuille.\",\"tokens\":35,\"alertes\":[],\"aussi\":[8],\"place\":1}],\"faible\":false,\"sujets\":[],\"manque\":[],\"mieux\":null},\"immo\":{\"demande\":\"rendement\",\"total\":1,\"absents\":{},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[{\"id\":\"loyers\",\"titre\":\"Loyers\",\"etiquette\":\"\",\"chemin\":\"notes/loyers.md\",\"ligne\":8,\"section\":\"\",\"resume\":\"Résumé de Loyers\",\"extrait\":\"Le rendement locatif. [[bourse:rendement]]\",\"tokens\":39,\"alertes\":[],\"aussi\":[],\"place\":2}],\"faible\":false,\"sujets\":[],\"manque\":[],\"mieux\":null},\"cours\":{\"demande\":\"rendement\",\"total\":0,\"absents\":{\"rendement\":[]},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[],\"faible\":true,\"sujets\":[\"impôts\",\"notes\"],\"manque\":[],\"mieux\":null},\"entreprise\":{\"demande\":\"rendement\",\"total\":0,\"absents\":{\"rendement\":[]},\"entendues\":[],\"ecartes\":[],\"dehors\":[],\"autre_type\":[],\"remplacees\":[],\"resultats\":[],\"faible\":true,\"sujets\":[\"notes\",\"coûts\",\"identité\"],\"manque\":[],\"mieux\":null}}\n",
           "erreur": ""
         }
       ],
@@ -1013,7 +1013,7 @@
         "chercher charte --projets",
         {
           "code": 0,
-          "sortie": "methode-charte [methode · propose] notes/methode-charte.md:8 (~55 tk)\n  Résumé de Charte de l'entreprise\n  ⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n  ⚠ proposition, pas une décision\n  > # Charte de l'entreprise\n  aussi ligne 10\n[entreprise] réservé à ana, luc, zoe\nentreprise:charte <RACINE>/entreprise/notes/charte.md:6 (~39 tk)\n  Résumé de Charte graphique\n  > # Charte graphique\nRien dans : direction, graphisme, bourse, immo, cours\n",
+          "sortie": "entreprise:charte:6 (~39 tk)\n  Résumé de Charte graphique\n  > Bleu nuit et beaucoup d'espace.\nmethode-charte:8 [methode · propose] (~55 tk)\n  Résumé de Charte de l'entreprise\n  ⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n  ⚠ proposition, pas une décision\n  > Résultat : [[entreprise:charte]].\n[entreprise] réservé à ana, luc, zoe\nRien dans : direction, graphisme, bourse, immo, cours\n",
           "erreur": ""
         }
       ],
@@ -1022,7 +1022,7 @@
         "chercher confidentiels --projets",
         {
           "code": 0,
-          "sortie": "[direction] réservé à ana, luc\ndirection:salaires <RACINE>/direction/notes/salaires.md:8 (~38 tk)\n  Résumé de Salaires\n  > Montants confidentiels, voir [[entreprise:equipe]].\nRien dans : mere, graphisme, bourse, immo, cours, entreprise\n",
+          "sortie": "direction:salaires:8 (~38 tk)\n  Résumé de Salaires\n  > Montants confidentiels, voir [[entreprise:equipe]].\n[direction] réservé à ana, luc\nRien dans : mere, graphisme, bourse, immo, cours, entreprise\n",
           "erreur": ""
         }
       ],
@@ -1031,7 +1031,7 @@
         "chercher charte",
         {
           "code": 0,
-          "sortie": "methode-charte [methode · propose] notes/methode-charte.md:8 (~55 tk)\n  Résumé de Charte de l'entreprise\n  ⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n  ⚠ proposition, pas une décision\n  > # Charte de l'entreprise\n  aussi ligne 10\nDans d'autres projets (tout voir : --projets) :\n- entreprise:charte (réservé à ana, luc, zoe) : Résumé de Charte graphique\n",
+          "sortie": "methode-charte [methode · propose] notes/methode-charte.md:8 (~55 tk)\n  Résumé de Charte de l'entreprise\n  ⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n  ⚠ proposition, pas une décision\n  > Résultat : [[entreprise:charte]].\n  aussi ligne 10\nDans d'autres projets (tout voir : --projets) :\n- entreprise:charte (réservé à ana, luc, zoe) : Résumé de Charte graphique\n",
           "erreur": ""
         }
       ],
@@ -1298,7 +1298,7 @@
         "chercher couleurs --projets",
         {
           "code": 0,
-          "sortie": "[graphisme] réservé à ana\ngraphisme:couleurs <RACINE>/graphisme/notes/couleurs.md:6 (~33 tk)\n  Résumé de Couleurs\n  > # Couleurs\n  aussi ligne 8\ngraphisme:typographie <RACINE>/graphisme/notes/typographie.md:7 (~30 tk)\n  Résumé de Typographie\n  > Deux polices au plus. [[couleurs]]\nRien dans : trouee\nNon consultés, sans copie locale : loin, nulle\n",
+          "sortie": "graphisme:couleurs:6 (~33 tk)\n  Résumé de Couleurs\n  > Préférer peu de couleurs.\ngraphisme:typographie:7 (~30 tk)\n  Résumé de Typographie\n  > Deux polices au plus. [[couleurs]]\n[graphisme] réservé à ana\nRien dans : trouee\nNon consultés, sans copie locale : loin, nulle\n",
           "erreur": ""
         }
       ],

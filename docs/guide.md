@@ -211,7 +211,7 @@ Un lien est donné comme sûr quand un import ou le même fichier le montre. Sin
 
 ## Des réponses plus courtes
 
-Une recherche rend jusqu'à 6 résultats avec un extrait. Pour un projet où chaque token compte, écris `reponse = 220` sous `[budgets]` de `memoire.toml` : la recherche s'arrête à ce nombre de tokens estimés. Le premier résultat et les alertes de ceux qui sont montrés restent entiers. `--max 6` redonne le détail. Garde la réponse normale pour un projet sérieux : l'IA y voit plus de notes d'un coup.
+Une recherche rend jusqu'à 6 résultats. Les trois premiers montrent le passage trouvé et les lignes autour, les suivants un extrait court. Si aucune note ne réunit tous les mots demandés, la réponse dit ce qui manque. Pour un projet où chaque token compte, écris `reponse = 220` sous `[budgets]` de `memoire.toml` : la recherche s'arrête à ce nombre de tokens estimés. Le premier résultat et les alertes de ceux qui sont montrés restent entiers. `--max 6` redonne le détail. Garde la réponse normale pour un projet sérieux : l'IA y voit plus de notes d'un coup.
 
 ## Comparer les chiffres à leurs preuves
 
@@ -273,6 +273,7 @@ Depuis une couche ou l'arbre mère, `memoire vue` résume chaque projet relié, 
 
 - L'outil ne lit comme notes que le Markdown, pas les pages HTML. `memoire examiner` le dit si la documentation est surtout écrite autrement (`.rst`, `.adoc`, `.org`).
 - La recherche porte sur les mots, pas sur le sens : « TVA » ne trouve pas « taxes ». Donne les deux, « TVA ou taxes », et l'un suffit. Les mots d'une même famille se rapprochent seuls, comme « livrer » et « livraison », mais pas toujours. Ce rapprochement ne suffit jamais à présenter un résultat comme sûr. Quand aucune note ne réunit l'essentiel de la demande, l'outil le dit et montre les sujets du projet, pour que l'IA reformule.
+- `README.md`, `AGENTS.md` et `ETAT.md` ne sont pas des notes. La recherche y renvoie si l'un d'eux réunit plus de mots demandés que toutes les notes.
 - Une clé d'accès n'est reconnue que si elle a une forme connue (OpenAI, GitHub, AWS, Google, Slack, clé privée).
 - Sans Git, `memoire fin` ne sait pas ce qui vient de changer : il dit chaque anomalie une fois par conversation. Il ne suit pas non plus les fichiers renommés, et ne peut pas écarter de l'index les notes que Git ignore.
 - Deux notes qui donnent des chiffres contraires ne sont pas repérées sans `depend_de` ni `contredit`.

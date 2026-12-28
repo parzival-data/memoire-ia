@@ -379,7 +379,6 @@ fn chercher(mem: &Memoire, depuis: Option<(&Memoire, &str)>, d: &Demande, s: &mu
     let bref = if d.a("max") { 0 } else { mem.config.budget("reponse") };
     let theme = d.option("theme");
     let relies = if d.a("projets") || !theme.is_empty() { projets_du_theme(mem, theme)? } else { vec![] };
-    let mut paquets = serde_json::Map::new();
     // Le nom d'un projet mal écrit ne se trouve dans aucune note.
     let nommes = match projets_entendus(mem, &demande) {
         p if p.is_empty() && ici.total == 0 => projets_voisins(mem, &demande),
@@ -391,7 +390,7 @@ fn chercher(mem: &Memoire, depuis: Option<(&Memoire, &str)>, d: &Demande, s: &mu
         type_connu(mem, d)?;
         let mut lignes = nommes;
         let (vide, faible) = (ici.total == 0 && ici.entendues.is_empty(), ici.faible || ici.total == 0);
-        let paquet = montrer_reponse(mem, None, &demande, ici, bref, &mut lignes)?;
+        let paquet = montrer_reponse(mem, &demande, ici, bref, &mut lignes)?;
         // Dans un seul projet choisi exprès, les autres n'aident que si lui ne répond pas.
         let ailleurs = match depuis {
             _ if d.a("json") => vec![],
@@ -408,64 +407,95 @@ fn chercher(mem: &Memoire, depuis: Option<(&Memoire, &str)>, d: &Demande, s: &mu
         montrer(s, d, json!({ mem.config.nom.as_str(): paquet }), lignes.join("\n"));
         return Ok(());
     }
-    // Plusieurs mémoires : ce qui n'a rien donné tient en une ligne.
-    let mut reponses = vec![(mem.config.nom.as_str(), None, Some((mem, ici)))];
-    let mut illisibles = vec![];
-    let large = avec_themes(mem, &demande);
+    chercher_partout(mem, relies, d, &demande, nommes, s)
+}
+
+/// Un seul classement pour les notes de tous les projets : les meilleures d'abord, d'où qu'elles viennent.
+fn chercher_partout(mem: &Memoire, relies: Vec<&Projet>, d: &Demande, demande: &str, nommes: Vec<String>, s: &mut String) -> Resultat<()> {
+    let limite = d.max(mem.config.budget("resultats").max(PARTOUT));
+    let bref = if d.a("max") { 0 } else { mem.config.budget("reponse") };
+    let large = avec_themes(mem, demande);
+    let (mut illisibles, mut loin) = (vec![], vec![]);
+    let mut comptees = vec![(mem.config.nom.as_str(), None, mem, demande, mem.compter_demande(demande, d.a("tout"), d.option("type"))?)];
     for p in relies {
-        let r = match p.local().unwrap_or_else(|_| { illisibles.push(p.nom.as_str()); None }) {
-            Some(autre) => Some((autre, autre.chercher(&large, (limite / 2).max(3), d.a("tout"), d.option("type"))?)),
-            None => None,
-        };
-        reponses.push((&p.nom, Some(p.nom.as_str()), r));
+        match p.local() {
+            Ok(Some(autre)) => comptees.push((p.nom.as_str(), Some(p.nom.as_str()), autre, &large, autre.compter_demande(&large, d.a("tout"), d.option("type"))?)),
+            Ok(None) => loin.push(p.nom.as_str()),
+            Err(_) => illisibles.push(p.nom.as_str()),
+        }
     }
-    let mut absents: Option<Vec<String>> = None;
-    for (_, r) in reponses.iter().filter_map(|x| x.2.as_ref()) {
-        let siens = r.absents.iter().map(|x| x.0.clone());
-        absents = Some(match absents {
-            None => siens.collect(),
-            Some(deja) => siens.filter(|m| deja.contains(m)).collect(),
-        });
-    }
+    let mut frequences = Frequences::default();
+    comptees.iter().for_each(|x| frequences.ajouter(&x.4));
+    let reponses = comptees.into_iter().map(|(nom, projet, autre, demande, c)| Ok((nom, projet, autre, autre.classer(c, &frequences, demande, limite, d.option("type"))?)))
+        .collect::<Resultat<Vec<_>>>()?;
+
+    // Le même tri que dans un seul projet, puis la même coupe : la queue faible coûte sans servir.
+    let cle = |x: &Trouvaille| (std::cmp::Reverse(x.rang), -x.score);
+    let mut ordre: Vec<(usize, usize)> = reponses.iter().enumerate().flat_map(|(i, x)| (0..x.3.resultats.len()).map(move |j| (i, j))).collect();
+    ordre.sort_by(|a, b| {
+        let (x, y) = (cle(&reponses[a.0].3.resultats[a.1]), cle(&reponses[b.0].3.resultats[b.1]));
+        x.0.cmp(&y.0).then(x.1.total_cmp(&y.1))
+    });
+    let meilleur = reponses.iter().flat_map(|x| &x.3.resultats).map(|x| x.score).fold(0.0, f64::max);
+    ordre.retain(|(i, j)| { let x = &reponses[*i].3.resultats[*j]; x.rang > 0 || x.score >= 0.25 * meilleur });
+    ordre.truncate(limite);
+
+    // Un mot absent d'un projet mais présent dans un autre n'apprend rien.
+    let absents: Vec<String> = reponses[0].3.absents.iter().map(|x| x.0.clone())
+        .filter(|m| reponses.iter().all(|x| x.3.absents.iter().any(|a| a.0 == *m))).collect();
     let mut lignes = nommes;
-    lignes.extend(absents.unwrap_or_default().iter().map(|m| {
-        let noms: BTreeSet<&str> = reponses.iter().filter_map(|x| x.2.as_ref()).flat_map(|x| &x.1.absents).filter(|x| x.0 == *m).flat_map(|x| x.1.iter().map(String::as_str)).collect();
+    lignes.extend(absents.iter().map(|m| {
+        let noms: BTreeSet<&str> = reponses.iter().flat_map(|x| &x.3.absents).filter(|x| x.0 == *m).flat_map(|x| x.1.iter().map(String::as_str)).collect();
         f!("« {m} » n'existe nulle part.{}", "“{m}” does not exist anywhere.{}", proche(&noms.into_iter().take(4).map(String::from).collect::<Vec<_>>()))
     }));
-    let toutes_faibles = reponses.iter().filter_map(|x| x.2.as_ref()).all(|x| x.1.faible);
-    let part = bref.div_ceil(reponses.iter().filter_map(|x| x.2.as_ref()).filter(|x| x.1.total > 0).count().max(1));
-    let (mut vides, mut loin) = (vec![], vec![]);
-    for (nom, projet, r) in reponses {
-        let paquet = match r {
-            None => {
-                if !illisibles.contains(&nom) {
-                    loin.push(nom);
-                }
-                Value::Null
-            }
-            Some((autre, r)) => {
-                let mut siennes = vec![];
-                let vide = r.total == 0;
-                let paquet = montrer_reponse(autre, projet, &demande, r, part, &mut siennes)?;
-                if vide {
-                    lignes.extend(siennes.into_iter().filter(|l| l.contains(entendu()) || [avec_tout(), autre_type(), dehors()].iter().any(|d| l.starts_with(d))).map(|l| format!("[{nom}] {l}")));
-                    vides.push(nom);
-                } else {
-                    if projet.is_some() && !autre.config.acces.is_empty() {
-                        lignes.push(f!("[{nom}] réservé à {}", "[{nom}] reserved for {}", autre.config.acces.join(", ")));
-                    } else if autre.config.dehors {
-                        lignes.push(format!("[{nom}] {}", prive()));
-                    }
-                    lignes.extend(siennes.into_iter().filter(|l| l.contains(entendu()) || !["« ", "“", dire_faible().split(' ').next().unwrap(), sujets()].iter().any(|d| l.starts_with(d))));
-                }
-                paquet
-            }
-        };
-        paquets.insert(nom.into(), paquet);
+    let (mut remplacees, mut montrees, mut autour) = (vec![], vec![vec![]; reponses.len()], vec![]);
+    for (nom, projet, autre, r) in &reponses {
+        let mut siennes = vec![];
+        remplacees.push(montrer_autour(autre, *projet, demande, r, &mut siennes)?);
+        autour.extend(siennes.into_iter().filter(|l| l.contains(entendu()) || [avec_tout(), autre_type(), dehors()].iter().any(|x| l.starts_with(x))).map(|l| format!("[{nom}] {l}")));
     }
-    if toutes_faibles {
+    for (place, (i, j)) in ordre.iter().enumerate() {
+        let (_, projet, autre, r) = &reponses[*i];
+        let detail = if bref > 0 { Detail::Partout { extrait: place == 0 } } else { Detail::Partout { extrait: d.a("max") || place < 3 } };
+        let (siennes, mut donnee) = montrer_resultat(autre, *projet, &r.resultats[*j], detail)?;
+        if bref > 0 && place > 0 && tokens(&lignes.join("\n")) + tokens(&siennes.join("\n")) > bref {
+            break;
+        }
+        lignes.extend(siennes);
+        donnee["place"] = json!(place + 1);
+        montrees[*i].push(donnee);
+    }
+    // Un projet dont aucune note n'est montrée garde une ligne pour sa meilleure note, si elle répond à l'essentiel.
+    for ((_, projet, autre, r), siennes_montrees) in reponses.iter().zip(&mut montrees).filter(|x| x.1.is_empty() && !x.0.3.faible) {
+        let Some(x) = r.resultats.first() else { continue };
+        let (siennes, donnee) = montrer_resultat(autre, *projet, x, Detail::Partout { extrait: false })?;
+        lignes.push(siennes.iter().map(|l| l.trim()).collect::<Vec<_>>().join(" · "));
+        siennes_montrees.push(donnee);
+    }
+    let restes: Vec<(&str, usize)> = reponses.iter().zip(&montrees).map(|(x, m)| (x.0, x.3.total - m.len())).filter(|x| x.1 > 0).collect();
+    if !restes.is_empty() {
+        let l: Vec<String> = restes.iter().map(|(nom, k)| format!("{nom} {k}")).collect();
+        lignes.push(f!("(autres notes : {}. Précise la demande, ou ajoute --max)", "(other notes: {}. Narrow the request, or add --max)", l.join(", ")));
+    }
+    lignes.extend(autour);
+    let mut prives = vec![];
+    for (nom, projet, autre, _) in reponses.iter().zip(&montrees).filter(|x| !x.1.is_empty()).map(|x| x.0) {
+        if projet.is_some() && !autre.config.acces.is_empty() {
+            lignes.push(f!("[{nom}] réservé à {}", "[{nom}] reserved for {}", autre.config.acces.join(", ")));
+        } else if autre.config.dehors {
+            prives.push(*nom);
+        }
+    }
+    if !prives.is_empty() {
+        lignes.push(format!("[{}] {}", prives.join(", "), prive()));
+    }
+    if let Some(l) = reponses.iter().filter(|x| x.3.total > 0).min_by_key(|x| x.3.manque.len()).and_then(|x| manque(&x.3)) {
+        lignes.push(l);
+    }
+    if reponses.iter().all(|x| x.3.faible) {
         lignes.push([dire_faible(), reformuler()].concat());
     }
+    let vides: Vec<&str> = reponses.iter().filter(|x| x.3.total == 0).map(|x| x.0).collect();
     if !vides.is_empty() {
         lignes.push(f!("Rien dans : {}", "Nothing in: {}", vides.join(", ")));
     }
@@ -474,6 +504,10 @@ fn chercher(mem: &Memoire, depuis: Option<(&Memoire, &str)>, d: &Demande, s: &mu
     }
     if !loin.is_empty() {
         lignes.push(f!("Non consultés, sans copie locale : {}", "Not searched, no local copy: {}", loin.join(", ")));
+    }
+    let mut paquets: serde_json::Map<String, Value> = illisibles.iter().chain(&loin).map(|nom| (nom.to_string(), Value::Null)).collect();
+    for (((nom, _, autre, r), remplacees), donnees) in reponses.into_iter().zip(remplacees).zip(montrees) {
+        paquets.insert(nom.into(), paquet(autre, demande, r, remplacees, donnees));
     }
     montrer(s, d, Value::Object(paquets), lignes.join("\n"));
     Ok(())
@@ -544,9 +578,22 @@ fn reformuler() -> &'static str {
     t!("Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais. Dans le doute, donne deux mots : « TVA ou taxes ».", "Rephrase with 2 to 4 other words before concluding: synonym, technical term, the language of the notes. If unsure, give two words: “VAT or taxes”.")
 }
 
-fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Reponse, bref: usize, lignes: &mut Vec<String>) -> Resultat<Value> {
-    let (tete, base) = projet.map_or((String::new(), String::new()), |p| (format!("{p}:"), format!("{}/", affiche(&mem.racine))));
-    let mut donnees = vec![];
+/// Combien de notes au plus, pour une recherche dans plusieurs projets.
+const PARTOUT: usize = 10;
+
+/// Ce qu'une note trouvée montre d'elle.
+#[derive(Clone, Copy, PartialEq)]
+enum Detail {
+    Entier,
+    /// La réponse courte d'un projet. Vrai pour la première note.
+    Bref(bool),
+    /// Parmi d'autres projets : l'adresse à donner à `lire` remplace le chemin du fichier.
+    Partout { extrait: bool },
+}
+
+/// Ce qu'il faut savoir avant de lire les résultats : mots absents ou écartés, noms entendus, notes remplacées. Rend ces dernières.
+fn montrer_autour(mem: &Memoire, projet: Option<&str>, demande: &str, r: &Reponse, lignes: &mut Vec<String>) -> Resultat<Vec<Value>> {
+    let tete = projet.map_or(String::new(), |p| format!("{p}:"));
     for (mot, proches) in r.absents.iter().filter(|(m, _)| !r.entendues.iter().any(|x| x.0.split(' ').any(|d| d == m))) {
         let suite = if proches.is_empty() { String::new() } else { f!(" Proche : {}", " Close: {}", proches.join(", ")) };
         lignes.push(f!("« {mot} » n'existe nulle part.{suite}", "“{mot}” does not exist anywhere.{suite}"));
@@ -558,6 +605,9 @@ fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Repons
     }
     for (mot, fichier) in &r.dehors {
         lignes.push(f!("{}{fichier} pour {mot} : absent des notes", "{}{fichier} for {mot}: absent from the notes", dehors()));
+    }
+    if let Some((fichier, mots)) = &r.mieux {
+        lignes.push(f!("{}{fichier} : il réunit {}, mieux que les notes", "{}{fichier}: it has {}, better than the notes", dehors(), mots.join(", ")));
     }
     if !r.autre_type.is_empty() {
         lignes.push(f!("{}{} : seulement dans des notes d'un autre type", "{}{}: only in notes of another type", autre_type(), r.autre_type.join(", ")));
@@ -578,34 +628,57 @@ fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Repons
         lignes.push(f!("{}« {} » ({}) : {alerte}", "{}“{}” ({}): {alerte}", avec_tout(), court(&n.titre, 80), n.id));
         remplacees.push(json!({"id": n.id, "alerte": alerte}));
     }
-    let mut montres = 0;
+    Ok(remplacees)
+}
+
+fn montrer_resultat(mem: &Memoire, projet: Option<&str>, x: &Trouvaille, detail: Detail) -> Resultat<(Vec<String>, Value)> {
+    let n = &mem.notes[x.note];
+    // Hors de son projet, un mot ne suffit pas : on ajoute son sens commun.
+    let etiquette = if projet.is_some() { mem.config.etiquette_commune(n) } else { n.etiquette() };
+    let alertes = mem.alertes(n, date_du_jour())?;
+    let e = if etiquette.is_empty() { String::new() } else { format!(" [{etiquette}]") };
+    let section = if x.section.is_empty() { String::new() } else { format!(" § {}", x.section) };
+    let adresse = if let Detail::Partout { .. } = detail {
+        // Un nom que deux notes portent ne s'ouvre pas : le chemin, lui, n'en désigne qu'une.
+        let nom = if mem.une(&n.id).is_ok() { n.id.as_str() } else { n.fichier() };
+        format!("{}{nom}:{}{e}", projet.map_or(String::new(), |p| format!("{p}:")), x.ligne)
+    } else {
+        format!("{}{e} {}:{}", n.id, n.fichier(), x.ligne)
+    };
+    let court = matches!(detail, Detail::Bref(false) | Detail::Partout { extrait: false });
+    let mut lignes = vec![format!("{adresse}{section} (~{} tk)\n  {}", n.taille, presentation(n, if court { 80 } else { 120 }))];
+    lignes.extend(alertes.iter().map(|m| format!("  ⚠ {m}")));
+    if !court && !x.extrait.is_empty() && !n.resume.contains(&x.extrait.chars().take(60).collect::<String>()) {
+        lignes.push(format!("  > {}", x.extrait));
+    }
+    if detail == Detail::Entier && !x.aussi.is_empty() {
+        lignes.push(f!("  aussi ligne {}", "  also line {}", x.aussi.iter().map(|l| l.to_string()).collect::<Vec<_>>().join(", ")));
+    }
+    let donnee = json!({"id": n.id, "titre": n.titre, "etiquette": etiquette, "chemin": n.fichier(), "ligne": x.ligne,
+        "section": x.section, "resume": n.resume, "extrait": x.extrait, "tokens": n.taille, "alertes": alertes, "aussi": x.aussi});
+    Ok((lignes, donnee))
+}
+
+fn montrer_reponse(mem: &Memoire, demande: &str, r: Reponse, bref: usize, lignes: &mut Vec<String>) -> Resultat<Value> {
+    let remplacees = montrer_autour(mem, None, demande, &r, lignes)?;
+    let (mut montres, mut donnees) = (0, vec![]);
     for x in &r.resultats {
-        let n = &mem.notes[x.note];
         let avant = lignes.len();
-        // Hors de son projet, un mot ne suffit pas : on ajoute son sens commun.
-        let etiquette = if projet.is_some() { mem.config.etiquette_commune(n) } else { n.etiquette() };
-        let alertes = mem.alertes(n, date_du_jour())?;
-        let e = if etiquette.is_empty() { String::new() } else { format!(" [{etiquette}]") };
-        let section = if x.section.is_empty() { String::new() } else { format!(" § {}", x.section) };
-        lignes.push(format!("{tete}{}{e} {base}{}:{}{section} (~{} tk)\n  {}", n.id, n.fichier(), x.ligne, n.taille, presentation(n, if bref > 0 && montres > 0 { 80 } else { 120 })));
-        lignes.extend(alertes.iter().map(|m| format!("  ⚠ {m}")));
-        if (bref == 0 || montres == 0) && !x.extrait.is_empty() && !n.resume.contains(&x.extrait.chars().take(60).collect::<String>()) {
-            lignes.push(format!("  > {}", x.extrait));
-        }
-        if bref == 0 && !x.aussi.is_empty() {
-            lignes.push(f!("  aussi ligne {}", "  also line {}", x.aussi.iter().map(|l| l.to_string()).collect::<Vec<_>>().join(", ")));
-        }
+        let (siennes, donnee) = montrer_resultat(mem, None, x, if bref > 0 { Detail::Bref(montres == 0) } else { Detail::Entier })?;
+        lignes.extend(siennes);
         // Le premier résultat se montre toujours. Un résultat entier ou rien : une alerte ne se perd pas.
         if bref > 0 && montres > 0 && tokens(&lignes.join("\n")) > bref {
             lignes.truncate(avant);
             break;
         }
         montres += 1;
-        donnees.push(json!({"id": n.id, "titre": n.titre, "etiquette": etiquette, "chemin": n.fichier(), "ligne": x.ligne,
-            "section": x.section, "resume": n.resume, "extrait": x.extrait, "tokens": n.taille, "alertes": alertes, "aussi": x.aussi}));
+        donnees.push(donnee);
     }
     if r.total > montres {
         lignes.push(if bref > 0 { f!("({} autres : --max 6)", "({} autres: --max 6)", r.total - montres) } else { f!("({} autres : précise la demande ou ajoute --max)", "({} others: narrow the request or add --max)", r.total - montres) });
+    }
+    if let Some(l) = manque(&r) {
+        lignes.push(l);
     }
     if r.total == 0 && !r.entendues.is_empty() {
         // Le bon nom est proposé : pas de quoi reformuler.
@@ -617,9 +690,20 @@ fn montrer_reponse(mem: &Memoire, projet: Option<&str>, demande: &str, r: Repons
     if !r.sujets.is_empty() && bref == 0 {
         lignes.push(format!("{}{}", sujets(), r.sujets.join(", ")));
     }
+    Ok(paquet(mem, demande, r, remplacees, donnees))
+}
+
+/// Dit quels mots ne sont pas dans la note la plus complète, sauf s'il est déjà dit qu'ils ne sont dans aucune.
+fn manque(r: &Reponse) -> Option<String> {
+    let dits = |m: &String| r.absents.iter().any(|x| x.0 == *m) || r.ecartes.contains(m) || r.autre_type.contains(m) || r.dehors.iter().any(|x| x.0 == *m);
+    let mots: Vec<&str> = r.manque.iter().filter(|m| !dits(m)).map(String::as_str).collect();
+    (!mots.is_empty() && !r.faible).then(|| f!("Aucune note ne réunit tous les mots. Il manque à la plus complète : {}", "No note gathers all the words. The most complete one lacks: {}", mots.join(", ")))
+}
+
+fn paquet(mem: &Memoire, demande: &str, r: Reponse, remplacees: Vec<Value>, donnees: Vec<Value>) -> Value {
     let entendues: Vec<Value> = r.entendues.iter().map(|(dit, i)| json!({"dit": dit, "id": mem.notes[*i].id})).collect();
     let absents: serde_json::Map<String, Value> = r.absents.into_iter().map(|(k, v)| (k, json!(v))).collect();
-    Ok(json!({"demande": demande, "total": r.total, "absents": absents, "entendues": entendues, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "remplacees": remplacees, "resultats": donnees, "faible": r.faible, "sujets": r.sujets}))
+    json!({"demande": demande, "total": r.total, "absents": absents, "entendues": entendues, "ecartes": r.ecartes, "dehors": r.dehors.iter().map(|(m, f)| json!({"mot": m, "fichier": f})).collect::<Vec<_>>(), "autre_type": r.autre_type, "remplacees": remplacees, "resultats": donnees, "faible": r.faible, "sujets": r.sujets, "manque": r.manque, "mieux": r.mieux.map(|(f, m)| json!({"fichier": f, "mots": m}))})
 }
 
 /// Le résumé, précédé du titre s'il n'a pas été écrit : une première phrase ne suffit pas à reconnaître la note.
@@ -780,6 +864,17 @@ fn fiche(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         let nom = if *r == "cite" { t!("cité par", "cited by").into() } else { format!("← {r}") };
         let reste = if xs.len() > 10 { f!(" et {} autres", " and {} others", xs.len() - 10) } else { String::new() };
         l.push(f!("{nom} : {}{reste}", "{nom}: {}{reste}", xs[..xs.len().min(10)].join(", ")));
+    }
+    // Citer une décision remplacée est souvent normal, dans un historique : `verifier` n'en parle pas, mais qui lit la note le voit.
+    let mut vues = BTreeSet::new();
+    let depassees: Vec<String> = n.liens.iter().filter(|x| !externe(&x.0) && !n.finie()).filter_map(|x| match mem.resoudre(&x.0, Some(n))[..] {
+        [i] if mem.notes[i].statut() == "remplace" && !n.relations.iter().any(|r| r.cibles.contains(&x.0)) && vues.insert(i) => Some(&mem.notes[i]),
+        _ => None,
+    }).map(|c| Ok((c, mem.alertes(c, date_du_jour())?.join(" ; ")))).collect::<Resultat<Vec<_>>>()?.into_iter()
+        // Celle qui en remplace une autre la cite forcément.
+        .filter(|(_, alerte)| !alerte.split([' ', ',']).any(|mot| mot == n.id)).map(|(c, alerte)| format!("{} ({alerte})", c.id)).collect();
+    if !depassees.is_empty() {
+        l.push(f!("⚠ cite ce qui n'est plus en vigueur : {}", "⚠ cites what is no longer in force: {}", depassees.join(", ")));
     }
     if !n.sections.is_empty() {
         l.push(t!("plan :", "outline:").into());

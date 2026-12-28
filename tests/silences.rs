@@ -185,3 +185,29 @@ fn un_brouillon_ignore_par_git_ne_se_publie_pas() {
     e.ecrire("a/.gitignore", "brouillons/\nindex/\n");
     assert!(pages("a").contains("secrète"));
 }
+
+#[test]
+fn un_lien_markdown_vers_un_titre_disparu_se_voit() {
+    let e = Essai::nouveau("ancres");
+    e.projet("p", &[], &[]);
+    e.note("p/notes/tarifs", "resume: Les tarifs.\n", "## L'été, à 12 € (TTC)\n\nCher.\n\n## Hiver\n\nMoins.\n\n## Hiver\n\nEncore.");
+    let bons = "[a](tarifs.md#lété-à-12--ttc) [b](tarifs.md#hiver-1) [c](tarifs.md#l%C3%A9t%C3%A9-%C3%A0-12--ttc) [d](tarifs.md#L3) [e](tarifs.md) [f](tarifs.md#tarifs)";
+    e.note("p/notes/devis", "resume: Un devis.\n", bons);
+    let texte = dit(&e, "p", &["verifier"]);
+    assert!(!texte.contains("titre"), "{texte}");
+    e.note("p/notes/devis", "resume: Un devis.\n", &format!("{bons} [g](tarifs.md#automne)"));
+    let (code, texte) = e.lancer("p", &["verifier"]);
+    assert!(code == 0 && texte.contains("tarifs.md#automne : ce titre n'est pas dans notes/tarifs.md"), "{texte}");
+}
+
+#[test]
+fn la_fiche_dit_ce_qui_n_est_plus_en_vigueur() {
+    let e = Essai::nouveau("cite-remplacee");
+    e.projet("p", &[], &[]);
+    e.note("p/decisions/un", "type: decision\nstatut: remplace\nresume: Un.\n", "Un.");
+    e.note("p/decisions/deux", "type: decision\nstatut: propose\nresume: Deux.\nremplace: [\"[[un]]\"]\n", "Deux.");
+    e.note("p/notes/guide", "resume: Un guide.\n", "On suit [[un]].");
+    let texte = dit(&e, "p", &["fiche", "guide"]);
+    assert!(texte.contains("⚠ cite ce qui n'est plus en vigueur : un (remplacée par deux)"), "{texte}");
+    assert!(!dit(&e, "p", &["fiche", "deux"]).contains("plus en vigueur"), "celle qui remplace la cite forcément");
+}

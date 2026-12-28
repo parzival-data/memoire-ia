@@ -30,6 +30,8 @@ static DATE_ECRITE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\d{4}-\d{2}-
 static JOUR_ECRIT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b\d{1,2}(er)? (janv|fevr|mars|avr|mai|juin|juil|aout|sept|oct|nov|dec)[a-z]*").unwrap());
 /// Assez pour reformuler, sans alourdir une réponse.
 const SUJETS_PROPOSES: usize = 15;
+/// Longueur du passage montré pour les premières notes trouvées.
+const PASSAGE: usize = 320;
 const HORS_NOTES: [&str; 5] = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "ETAT.md", "README.md"];
 /// Dans un projet en anglais : le type commun, son nom et son dossier.
 pub const TYPES_ANGLAIS: [(&str, &str, &str); 2] = [("regle", "rule", "rules"), ("methode", "method", "methods")];
@@ -385,8 +387,43 @@ pub struct Memoire {
     hors_memoire: OnceLock<HashSet<String>>,
 }
 
+/// Une demande comptée dans les notes d'un projet, avant tout classement.
+pub struct Comptee<'a> {
+    notes: Vec<&'a Note>,
+    identifiants: Vec<String>,
+    voulus: Vec<String>,
+    valeurs: Vec<f64>,
+    /// Chaque idée est une suite de termes voulus : l'un d'eux suffit.
+    idees: Vec<std::ops::Range<usize>>,
+    comptes: Vec<Compte>,
+}
+
+/// Pour une note : le poids de chaque terme, sa longueur, la taille de son titre, les idées qui s'y trouvent, et si elle définit l'identifiant demandé.
+type Compte = (Vec<usize>, usize, usize, usize, bool);
+
+/// Ce qui rend un mot rare ou courant, dans un projet ou dans plusieurs : sans ce compte commun, leurs notes ne se comparent pas.
+#[derive(Default)]
+pub struct Frequences {
+    par_mot: HashMap<String, usize>,
+    notes: usize,
+    longueur: usize,
+}
+
+impl Frequences {
+    pub fn ajouter(&mut self, c: &Comptee) {
+        self.notes += c.notes.len();
+        self.longueur += c.comptes.iter().map(|x| x.1).sum::<usize>();
+        for (i, mot) in c.voulus.iter().enumerate() {
+            *self.par_mot.entry(mot.clone()).or_default() += c.comptes.iter().filter(|x| x.0[i] > 0).count();
+        }
+    }
+}
+
 pub struct Trouvaille {
     pub note: usize,
+    /// Sa place : d'abord le rang (la note qui définit le mot demandé, ou dont le titre a tous les mots), puis le score.
+    pub rang: u8,
+    pub score: f64,
     pub ligne: usize,
     pub section: String,
     pub extrait: String,
@@ -414,6 +451,10 @@ pub struct Reponse {
     pub faible: bool,
     /// Dans ce cas, les sujets du projet, pour reformuler avec ses mots.
     pub sujets: Vec<String>,
+    /// Les mots demandés qu'on ne trouve pas dans la note la plus complète.
+    pub manque: Vec<String>,
+    /// Un fichier lu au démarrage qui réunit plus de mots demandés que toute note, et ces mots.
+    pub mieux: Option<(&'static str, Vec<String>)>,
 }
 
 pub struct Constat {
@@ -1068,6 +1109,13 @@ impl Memoire {
 
     /// Classement BM25 au niveau de la note, puis meilleur passage de chaque note retenue.
     pub fn chercher(&self, demande: &str, limite: usize, tout: bool, genre: &str) -> Resultat<Reponse> {
+        let comptee = self.compter_demande(demande, tout, genre)?;
+        let mut frequences = Frequences::default();
+        frequences.ajouter(&comptee);
+        self.classer(comptee, &frequences, demande, limite, genre)
+    }
+
+    pub fn compter_demande(&self, demande: &str, tout: bool, genre: &str) -> Resultat<Comptee<'_>> {
         let mut notes: Vec<&Note> = if tout { self.notes.iter().collect() } else { self.utiles() };
         // Un objet remplacé demandé par son nom se montre, avec son alerte.
         let demandes = identifiants(demande);
@@ -1116,11 +1164,18 @@ impl Memoire {
             (poids, plat.chars().count(), tete.len(), idees.iter().filter(|i| (**i).clone().any(|i| valeurs[i] == 1.0 && tete.contains(&voulus[i]))).count(),
              !identifiants.is_empty() && plat.split('\n').any(|l| identifiants.iter().any(|x| definit(l, x))))
         });
+        Ok(Comptee { notes, identifiants, voulus, valeurs, idees, comptes })
+    }
+
+    /// `frequences` couvre au moins ce projet, et tous ceux dont les notes seront classées avec les siennes.
+    pub fn classer(&self, comptee: Comptee, frequences: &Frequences, demande: &str, limite: usize, genre: &str) -> Resultat<Reponse> {
+        let Comptee { notes, identifiants, voulus, valeurs, idees, comptes } = comptee;
+        let famille = |i: usize| voulus[i].starts_with('~');
         let freq: Vec<usize> = (0..voulus.len()).map(|i| comptes.iter().filter(|c| c.0[i] > 0).count()).collect();
-        let total: usize = comptes.iter().map(|c| c.1).sum();
-        let nombre = notes.len() as f64;
-        let moyenne = if total == 0 { 1.0 } else { total as f64 / nombre };
-        let raretes: Vec<f64> = freq.iter().zip(&valeurs).map(|(f, v)| v * (1.0 + (nombre - *f as f64 + 0.5) / (*f as f64 + 0.5)).ln()).collect();
+        let communes = voulus.iter().map(|m| frequences.par_mot.get(m).copied().unwrap_or(0));
+        let nombre = frequences.notes as f64;
+        let moyenne = if frequences.longueur == 0 { 1.0 } else { frequences.longueur as f64 / nombre };
+        let raretes: Vec<f64> = communes.zip(&valeurs).map(|(f, v)| v * (1.0 + (nombre - f as f64 + 0.5) / (f as f64 + 0.5)).ln()).collect();
         // Dans un journal, à réponse égale, l'entrée la plus récente a plus de chances d'être en vigueur.
         let jours: Vec<NaiveDate> = notes.iter().filter(|n| n.entree).filter_map(|n| n.maj()).collect();
         let (debut, fin) = (jours.iter().min().copied(), jours.iter().max().copied());
@@ -1173,7 +1228,11 @@ impl Memoire {
         let meilleur = scores.iter().map(|x| x.0).fold(0.0, f64::max);
         let resultats: Vec<Trouvaille> = scores.iter().take(limite)
             .filter(|x| x.2 > 0 || x.0 >= 0.25 * meilleur) // la queue faible coûte sans servir
-            .map(|x| self.meilleur_passage(x.1, &voulus, &raretes, &identifiants)).collect();
+            .enumerate().map(|(i, x)| {
+                // Le passage des premières notes suffit souvent : il se montre plus largement.
+                let taille = if i < 3 { PASSAGE } else { 120 };
+                Trouvaille { score: x.0, rang: x.2, ..self.meilleur_passage(x.1, &voulus, &raretes, &identifiants, taille) }
+            }).collect();
         let montrees: HashSet<&str> = notes.iter().map(|n| n.chemin.as_str()).collect();
         let remplacees = self.notes.iter().enumerate()
             .filter(|(_, n)| idees.len() > 1 && n.statut() == "remplace" && !montrees.contains(n.chemin.as_str()) && self.config.est_du_type(n, genre))
@@ -1181,14 +1240,24 @@ impl Memoire {
             .map(|x| x.0).take(3).collect();
         let (mut absents, mut ecartes, mut autre_type) = (vec![], vec![], vec![]);
         let (mut ou_ecartes, mut dehors) = (BTreeSet::new(), vec![]);
+        let demarrage: Vec<(&'static str, Vec<usize>)> = HORS_NOTES.iter()
+            .filter_map(|f| {
+                // Les exemples donnés par le modèle ne disent rien du projet.
+                let modele = compter(&sans_accents(&installation::modele(f)), &voulus);
+                let siens = compter(&sans_accents(&lire_texte(&self.racine.join(f)).ok()?), &voulus);
+                Some((*f, siens.iter().zip(modele).map(|(a, b)| a.saturating_sub(b)).collect()))
+            }).collect();
+        // Ce qui manque à la note la plus complète : sans cela, un mot absent passe pour trouvé.
+        let presentes = |poids: &[usize]| -> Vec<bool> { idees.iter().map(|i| poids[i.clone()].iter().any(|p| *p > 0)).collect() };
+        let nombre_de = |v: &[bool]| v.iter().filter(|x| **x).count();
+        let complete = scores.iter().take(limite).filter_map(|x| comptes[notes.iter().position(|n| std::ptr::eq(*n, x.1))?].0.get(..).map(&presentes))
+            .fold(vec![], |a: Vec<bool>, b| if nombre_de(&b) > nombre_de(&a) { b } else { a });
+        let noms = |v: &[bool]| -> Vec<String> { idees.iter().zip(v).filter(|x| *x.1).map(|x| mot_demande(demande, &voulus[x.0.start])).collect() };
+        let manque = noms(&complete.iter().map(|x| !x).collect::<Vec<_>>());
+        // README.md, AGENTS.md ou ETAT.md ne sont pas des notes, mais l'un d'eux répond parfois mieux qu'elles.
+        let mieux = demarrage.iter().map(|x| (x.0, presentes(&x.1))).filter(|x| nombre_de(&x.1) > nombre_de(&complete) && 3 * nombre_de(&x.1) >= 2 * idees.len())
+            .max_by_key(|x| nombre_de(&x.1)).map(|x| (x.0, noms(&x.1)));
         if freq.contains(&0) {
-            let demarrage: Vec<(&str, Vec<usize>)> = HORS_NOTES.iter()
-                .filter_map(|f| {
-                    // Les exemples donnés par le modèle ne disent rien du projet.
-                    let modele = compter(&sans_accents(&installation::modele(f)), &voulus);
-                    let siens = compter(&sans_accents(&lire_texte(&self.racine.join(f)).ok()?), &voulus);
-                    Some((*f, siens.iter().zip(modele).map(|(a, b)| a.saturating_sub(b)).collect()))
-                }).collect();
             let demandees: HashSet<&str> = notes.iter().map(|n| n.chemin.as_str()).collect();
             let autres: Vec<&Note> = self.notes.iter().filter(|n| !demandees.contains(n.chemin.as_str())).collect();
             let vus = en_parallele(&autres, |n| compter(&sans_accents(&n.texte), &voulus));
@@ -1212,7 +1281,7 @@ impl Memoire {
             }
         }
         let entendues = self.entendues(demande, &resultats);
-        Ok(Reponse { total: scores.len(), absents, entendues, ecartes, ou_ecartes, dehors, autre_type, remplacees, resultats, faible, sujets })
+        Ok(Reponse { total: scores.len(), absents, entendues, ecartes, ou_ecartes, dehors, autre_type, remplacees, resultats, faible, sujets, manque, mieux })
     }
 
     /// Les sujets et les thèmes du projet, ceux des notes les plus proches de la demande d'abord.
@@ -1232,10 +1301,10 @@ impl Memoire {
     }
 
     /// La ligne qui réunit les mots les plus rares de la demande.
-    fn meilleur_passage(&self, n: &Note, voulus: &[String], raretes: &[f64], identifiants: &[String]) -> Trouvaille {
+    fn meilleur_passage(&self, n: &Note, voulus: &[String], raretes: &[f64], identifiants: &[String], taille: usize) -> Trouvaille {
         let decalage = n.ligne.saturating_sub(1);
         if n.est_objet() && !n.entree {
-            return Trouvaille { note: self.par_chemin[&n.chemin], ligne: n.ligne, section: String::new(), extrait: String::new(), aussi: vec![] };
+            return Trouvaille { note: self.par_chemin[&n.chemin], rang: 0, score: 0.0, ligne: n.ligne, section: String::new(), extrait: String::new(), aussi: vec![] };
         }
         let lignes: Vec<&str> = n.cherchable().split('\n').collect();
         let section = |ligne: usize| n.sections.iter().rev().find(|s| s.ligne <= ligne);
@@ -1273,10 +1342,21 @@ impl Memoire {
         }
         let section = section(ligne).map(|s| n.adresse(s)).unwrap_or_default();
         let extrait = if meilleur > 0.0 {
-            court_autour(lignes[ligne - 1], 120, |t| compter(&sans_accents(t), voulus).iter().zip(raretes).filter(|x| *x.0 > 0).map(|x| x.1).sum())
+            // Un titre répète la demande. Ce qui est écrit dessous y répond.
+            let est_titre = |l: &&&str| l.starts_with('#');
+            let vide = |l: &str| l.trim().is_empty() || l.trim_start().starts_with("```") || objet::separateur(l);
+            let titre = est_titre(&&lignes[ligne - 1]);
+            let mut suite = lignes[ligne..].iter().take_while(|l| !est_titre(l)).filter(|l| !vide(l));
+            let avant = lignes[n.corps.min(ligne - 1)..ligne - 1].iter().rev().take_while(|l| !est_titre(l)).find(|l| !vide(l));
+            let passage: Vec<&str> = match (taille >= PASSAGE, titre) {
+                (_, true) => { let l: Vec<&str> = suite.by_ref().take(if taille >= PASSAGE { 3 } else { 1 }).copied().collect(); if l.is_empty() { vec![lignes[ligne - 1]] } else { l } }
+                (true, false) => avant.into_iter().chain([&lignes[ligne - 1]]).chain(suite.take(2)).copied().collect(),
+                (false, false) => vec![lignes[ligne - 1]],
+            };
+            court_autour(&passage.join("\n"), taille, |t| compter(&sans_accents(t), voulus).iter().zip(raretes).filter(|x| *x.0 > 0).map(|x| x.1).sum())
         } else { String::new() };
         aussi.iter_mut().for_each(|l| *l += decalage);
-        Trouvaille { note: self.par_chemin[&n.chemin], ligne: ligne + decalage, section, extrait, aussi }
+        Trouvaille { note: self.par_chemin[&n.chemin], rang: 0, score: 0.0, ligne: ligne + decalage, section, extrait, aussi }
     }
 
     /// Les notes en vigueur qui remplacent une partie de celle-ci, et la partie visée si elle a un nom.
@@ -1593,9 +1673,15 @@ impl Memoire {
         }
         for (nom, titre, ligne) in n.titres_vises.iter().filter(|x| !externe(&x.0)) {
             if let [i] = self.resoudre(nom, Some(n))[..]
-                && !self.notes[i].est_objet() && !self.notes[i].a_le_titre(titre)
+                && !self.notes[i].est_objet()
             {
-                dire(false, &format!("{ici}:{ligne}"), f!("[[{nom}#{titre}]] : ce titre n'est pas dans {}", "[[{nom}#{titre}]]: this title is not in {}", self.notes[i].chemin));
+                let markdown = nom.ends_with(".md");
+                let mene = if markdown { self.notes[i].a_l_ancre(titre) } else { self.notes[i].a_le_titre(titre) };
+                if mene {
+                    continue;
+                }
+                let vise = if markdown { format!("{nom}#{titre}") } else { format!("[[{nom}#{titre}]]") };
+                dire(false, &format!("{ici}:{ligne}"), f!("{vise} : ce titre n'est pas dans {}", "{vise}: this title is not in {}", self.notes[i].chemin));
             }
         }
         if n.texte.contains("\n<<<<<<< ") && n.texte.contains("\n>>>>>>> ") {

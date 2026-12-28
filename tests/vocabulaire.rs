@@ -109,8 +109,8 @@ fn des_projets_aux_mots_differents_restent_relies() {
     let e = foret("foret");
     for depuis in ["maison", "mere"] {
         let dit = e.lancer(depuis, &["chercher", "pois", "--projets"]).1;
-        assert!(dit.contains("verger:pois [choix (decision) · relu (propose)]") && dit.contains("⚠ proposition, pas une décision"), "{depuis} : {dit}");
-        assert!(dit.contains("cuisine:soupe [recette · a-tester (ouvert)]"), "{depuis} : {dit}");
+        assert!(dit.contains("verger:pois:7 [choix (decision) · relu (propose)]") && dit.contains("⚠ proposition, pas une décision"), "{depuis} : {dit}");
+        assert!(dit.contains("cuisine:soupe:12 [recette · a-tester (ouvert)]"), "{depuis} : {dit}");
         // Le type commun trouve les décisions, quel que soit leur nom dans le projet.
         let dit = e.lancer(depuis, &["chercher", "pois", "--projets", "--type", "decision"]).1;
         assert!(dit.contains("verger:pois") && !dit.contains("cuisine:soupe"), "{depuis} : {dit}");

@@ -68,3 +68,48 @@ fn un_theme_de_la_couche_amene_ses_synonymes() {
     let (_, texte) = premiere(&e, "mere", &["fiscalité"]);
     assert!(texte.contains("p:taxes"), "sans --projets aussi : {texte}");
 }
+
+#[test]
+fn plusieurs_projets_un_seul_classement() {
+    let e = Essai::nouveau("classement");
+    for p in ["a", "b", "c"] {
+        e.projet(p, &[], &[]);
+    }
+    e.projet("mere", &[], &["a", "b", "c"]);
+    for i in 0..6 {
+        e.note(&format!("a/notes/facture-{i}"), &format!("resume: La facture numéro {i}.\n"), "Un caractère mal affiché, sans importance.");
+    }
+    e.note("b/notes/accents", "resume: Les caractères accentués mal affichés.\n", "Un caractère accentué mal affiché vient de l'encodage : passer en UTF-8.");
+    e.note("c/notes/accents", "resume: Un caractère affiché en carré.\n", "Police manquante.");
+    let (_, texte) = premiere(&e, "mere", &["caractère", "accentué", "mal", "affiché", "--projets"]);
+    assert!(texte.starts_with("b:accents:"), "la meilleure note d'abord, d'où qu'elle vienne : {texte}");
+    assert!(!texte.contains("c:accents:") && texte.contains("c 1"), "une réponse faible se compte sans se montrer : {texte}");
+    // L'adresse donnée s'ouvre telle quelle.
+    let adresse = texte.split_whitespace().next().unwrap();
+    assert!(e.lancer("mere", &["lire", adresse]).1.contains("UTF-8"), "{adresse}");
+    let json: serde_json::Value = serde_json::from_str(&e.lancer("mere", &["chercher", "caractère", "accentué", "mal", "affiché", "--projets", "--json"]).1).unwrap();
+    assert_eq!(json["b"]["resultats"][0]["place"], 1);
+}
+
+#[test]
+fn ce_qui_manque_se_dit() {
+    let e = cafe("manque");
+    e.note("p/notes/colis", "resume: Le colis part le lundi.\n", "Le transporteur passe à midi.\n\nLe carton pèse deux kilos.");
+    let (_, texte) = premiere(&e, "p", &["colis", "lundi", "transporteur", "jours"]);
+    assert!(texte.contains("Il manque à la plus complète : jours"), "{texte}");
+    let (_, texte) = premiere(&e, "p", &["colis", "lundi"]);
+    assert!(!texte.contains("Il manque"), "{texte}");
+    // Autour de la phrase trouvée, celles qui l'entourent.
+    let (_, texte) = premiere(&e, "p", &["transporteur"]);
+    assert!(texte.contains("> Le transporteur passe à midi. Le carton pèse deux kilos."), "{texte}");
+}
+
+#[test]
+fn le_readme_repond_parfois_mieux_que_les_notes() {
+    let e = cafe("readme");
+    e.ecrire("p/README.md", "# Projet\n\nPour lancer le site en local : ouvrir le port 8080.\n");
+    let (_, texte) = e.lancer("p", &["chercher", "site", "port", "local"]);
+    assert!(texte.contains("Lis README.md"), "{texte}");
+    let (_, texte) = e.lancer("p", &["chercher", "livraison", "site"]);
+    assert!(!texte.contains("README.md"), "{texte}");
+}
