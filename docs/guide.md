@@ -94,6 +94,8 @@ memoire nouveau regle "Arrondir au centime" --resume "Tout prix est arrondi au c
 
 **Une règle nouvelle met les autres textes à jour.** Quand tu fixes une règle ou une décision, même au passage, l'IA crée la note. L'outil lui montre alors jusqu'à cinq textes du même sujet, tableaux, `README.md` et `AGENTS.md` compris, et elle propose en une seule fois la correction de ceux qui deviennent faux. Un texte que tu as validé attend ton accord. Le rappel vient une fois par version de la règle. Pour l'éteindre : `documents = false` sous `[controles]`. **Cette liste est une aide, pas une garantie.** Les textes proches se trouvent par leurs mots : certains proposés n'ont rien à changer, et un document qui emploie d'autres mots peut manquer. L'IA cherche donc aussi de son côté.
 
+**Une décision que tu dictes s'applique tout de suite.** « En réunion, on a décidé que… » : l'IA crée la note avec `decide_par` et une preuve datée, `"dit par Ana le 2026-03-12"`. La nouvelle décision passe devant l'ancienne dans les recherches, et l'ancienne renvoie vers elle. Elle reste `propose` tant que tu ne l'as pas validée, et tu vois donc ce que l'IA t'a attribué.
+
 **L'humain tranche.** L'IA propose les décisions et les règles, une personne les valide : `memoire valider <note> --par <nom>`. Le fichier `memoire.toml` dit, type par type, ce qui demande une validation, et le niveau de vérification : `econome`, `equilibre` ou `sur`.
 
 Une décision modifiée après sa validation devient une erreur, comme un `statut: valide` écrit à la main. Si une IA lance `valider`, Claude Code et Codex te demandent d'abord ton accord, et l'IA doit te le dire en fin de réponse.

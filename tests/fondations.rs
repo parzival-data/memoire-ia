@@ -172,3 +172,35 @@ fn une_note_qui_retrecit_se_signale() {
     assert!(r.contains("moitié") && r.contains("releves.md : 20 lignes"), "{r}");
     assert!(!session(&e, "p", "a").contains("moitié"), "dit une seule fois");
 }
+
+#[test]
+fn une_decision_dite_par_l_humain_s_applique() {
+    let e = projet("dictee");
+    e.note("p/decisions/delai", "type: decision\nstatut: valide\nvalide_par: ana\n", "Le délai de rendu est de 30 jours. Délai de rendu, délai de rendu.");
+    let r = dit(&e, &["nouveau", "decision", "Rendu en deux semaines", "--resume", "Le délai de rendu passe à 14 jours.", "--remplace", "delai"]);
+    assert!(r.contains("Un humain l'a décidé ?"), "{r}");
+    let nouvelle = r.lines().next().unwrap().to_string();
+    let premiere = || dit(&e, &["chercher", "délai", "rendu"]).lines().next().unwrap().to_string();
+    assert!(premiere().starts_with("delai"), "une simple proposition reste derrière : {}", premiere());
+    std::fs::remove_file(e.chemin("p").join(&nouvelle)).unwrap();
+    let r = dit(&e, &["nouveau", "decision", "Rendu en deux semaines", "--resume", "Le délai de rendu passe à 14 jours.", "--remplace", "delai",
+                      "--decide-par", "ana", "--preuves", "dit par ana le 2026-06-14"]);
+    assert!(!r.contains("Un humain l'a décidé ?"), "{r}");
+    assert!(premiere().contains("rendu-en-deux-semaines"), "{}", premiere());
+    let r = dit(&e, &["chercher", "délai", "rendu"]);
+    assert!(r.contains("décidée par ana : applique-la") && r.contains("applique la nouvelle"), "{r}");
+    let (code, r) = e.lancer("p", &["verifier"]);
+    assert!(code == 0 && !r.contains("introuvable"), "une parole datée est une source : {r}");
+    e.note("p/notes/budget", "preuves: [\"dit par ana\", \"notes prises 2026-06-14.md\"]\n", "Budget.");
+    assert_eq!(dit(&e, &["verifier"]).matches("preuve introuvable").count(), 2, "sans date, ou avec un nom de fichier, rien ne change");
+}
+
+#[test]
+fn une_regle_generale_dit_combien_de_cas_restent() {
+    let e = projet("cas");
+    for i in 0..9 {
+        e.note(&format!("p/regles/atelier-{i}"), "type: regle\nstatut: propose\n", &format!("La réservation de l'atelier {i} ferme deux heures avant."));
+    }
+    let r = dit(&e, &["nouveau", "regle", "Réservation des ateliers", "--resume", "La réservation de chaque atelier ferme trois heures avant."]);
+    assert!(r.contains("et 4 autres textes proches"), "{r}");
+}

@@ -2,13 +2,13 @@
 
 ## Mémoire
 
-Ce dépôt contient la mémoire du projet : des notes Markdown, une par sujet. Ne lis pas tout.
+Ce dépôt contient la mémoire du projet : des notes Markdown, une par sujet. Ne liste pas les dossiers et n'y lance pas `grep` : `memoire chercher` suffit.
 
 1. Au début : `ETAT.md`, rien d'autre.
 2. Pour trouver : `memoire chercher <2 à 4 mots-clés>`. « Résultat faible » ou rien d'utile ? Reformule (terme technique, sujet affiché, `TVA ou taxes`) avant de conclure.
-3. Pour lire : `memoire fiche <note>` (statut, liens, plan), puis `memoire lire <note>#<section>`, ou `<note>:<ligne>` pour un seul passage.
+3. Pour lire : `memoire fiche <note>` (statut, liens, plan), puis `memoire lire <note>#<section>`, ou `<note>:<ligne>` pour un passage.
 4. Question large (bilan, stratégie) : `memoire vue [sujet]`.
-5. Code : `memoire code [dossier, fichier ou fonction]` dit ce qui s'en sert et les notes liées. Vérifie un lien « peut-être ».
+5. Code : `memoire code [dossier, fichier ou fonction]` dit ce qui s'en sert et les notes liées.
 6. Sans la commande `memoire` : ouvre `index/accueil.md`. Avant d'écrire, lis `index/sans-terminal.md`.
 
 Accents illisibles (PowerShell) : `[Console]::OutputEncoding = [Text.Encoding]::UTF8`.
@@ -34,15 +34,13 @@ Un `⚠` signale une note douteuse. Vérifie-la à la source avant d'affirmer.
 
 ### Méthodes
 
-Avant une tâche courante : `memoire chercher <tâche> --type methode`. Fais le contrôle demandé. Si tu as trouvé mieux, propose de la corriger.
+Avant une tâche courante : `memoire chercher <tâche> --type methode`. Fais le contrôle demandé. Tu as mieux ? Propose de la corriger.
 
 ### Décisions, règles et méthodes
 
-**L'humain fixe une règle ou fait un choix, même au passage ?** Crée la note tout de suite, sans demander. L'outil liste les textes du même sujet : en fin de réponse, propose en une fois le nouveau texte de ceux qui deviennent faux.
+**L'humain fixe une règle, fait un choix ou en rapporte un, même au passage ?** Crée la note aussitôt, sans demander, avec `--decide-par <nom>` et `--preuves "dit par <nom> le <date>"` (ou sa source écrite). Elle s'applique, il la confirmera. Jamais `decide_par` pour ta propre idée. L'outil liste les textes du même sujet : propose en une fois, à la fin, le nouveau texte de ceux devenus faux.
 
-Tu les écris avec `statut: propose`. Seul un humain les valide : ne lance `memoire valider` que s'il vient de te le demander pour cette note. Une décision ne se modifie pas : on en crée une nouvelle avec `remplace: ["[[ancienne]]"]`, ou `"[[ancienne#Section]]"` si le reste tient encore.
-
-Décision déjà prise par l'humain, reprise d'une ancienne mémoire : `statut: propose`, `decide_par: <nom>` et sa source dans `preuves`. Elle s'applique, il la confirmera.
+Tu écris `statut: propose`, seul un humain valide : ne lance `memoire valider` que s'il vient de le demander pour cette note. Une décision ne se modifie pas : on en crée une nouvelle avec `remplace: ["[[ancienne]]"]`, ou `"[[ancienne#Section]]"` si le reste tient encore.
 
 ### Contradiction
 

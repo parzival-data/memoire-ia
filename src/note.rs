@@ -507,6 +507,13 @@ pub struct Note {
     pub objets: Vec<(String, usize, usize)>,
 }
 
+/// « dit par Ana le 2026-03-12 », « réunion du 12 mars 2026 » : une parole datée se cite, mais ne se contrôle pas.
+pub fn orale(preuve: &str) -> bool {
+    static DATE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}/\d{1,2}/\d{4}\b|\b\d{1,2}(er)? \p{L}+ \d{4}\b|\b\p{L}+ \d{1,2}, \d{4}\b").unwrap());
+    static FICHIER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"::|#|\.\w{1,8}$").unwrap());
+    preuve.trim().contains(' ') && !FICHIER.is_match(preuve.trim()) && DATE.is_match(preuve)
+}
+
 impl Note {
     pub fn genre(&self) -> String {
         let t = self.champs.texte("type");
@@ -537,6 +544,10 @@ impl Note {
     }
     pub fn vue(&self) -> Option<NaiveDate> {
         self.maj().max(self.champs.date("verifie"))
+    }
+    /// Vrai si une des preuves peut se contrôler d'ici.
+    pub fn a_une_preuve(&self) -> bool {
+        self.champs.liste("preuves").iter().any(|p| !p.starts_with("http://") && !p.starts_with("https://") && !orale(p))
     }
     /// Vrai si le texte vient d'ailleurs : page web, message, document reçu.
     pub fn externe(&self) -> bool {

@@ -693,9 +693,13 @@ fn montrer_reponse(mem: &Memoire, demande: &str, r: Reponse, bref: usize, lignes
     Ok(paquet(mem, demande, r, remplacees, donnees))
 }
 
-/// Dit quels mots ne sont pas dans la note la plus complète, sauf s'il est déjà dit qu'ils ne sont dans aucune.
+/// Dit si la recherche suffit, ou quels mots ne sont pas dans la note la plus complète, sauf s'il est déjà dit qu'ils ne sont dans aucune.
 fn manque(r: &Reponse) -> Option<String> {
     let dits = |m: &String| r.absents.iter().any(|x| x.0 == *m) || r.ecartes.contains(m) || r.autre_type.contains(m) || r.dehors.iter().any(|x| x.0 == *m);
+    // Dit à l'IA de s'arrêter là : elle relançait sinon la même recherche avec grep.
+    if r.total > 0 && !r.faible && r.manque.is_empty() && r.absents.is_empty() && r.mieux.is_none() {
+        return Some(t!("Une note réunit tous les mots demandés : grep n'en dirait pas plus.", "One note has all the requested words: grep would not tell more.").into());
+    }
     let mots: Vec<&str> = r.manque.iter().filter(|m| !dits(m)).map(String::as_str).collect();
     (!mots.is_empty() && !r.faible).then(|| f!("Aucune note ne réunit tous les mots. Il manque à la plus complète : {}", "No note gathers all the words. The most complete one lacks: {}", mots.join(", ")))
 }
@@ -1020,8 +1024,8 @@ fn impact_de(mem: &Memoire, demande: &str) -> Resultat<(Vec<String>, Vec<Value>)
     }
     if est_note {
         let n = mem.une(demande)?;
-        let passages = if propager::engage(mem, n) { propager::parlent_aussi(mem, n) } else { vec![] };
-        if !passages.is_empty() {
+        let passages = if propager::engage(mem, n) { propager::parlent_aussi(mem, n) } else { (vec![], 0) };
+        if !passages.0.is_empty() {
             lignes.push(t!("Parlent du même sujet, à relire si le fond change :", "About the same topic, to read again if the substance changes:").into());
             lignes.extend(propager::dire(&passages));
         }
@@ -1207,6 +1211,9 @@ fn nouveau(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
             }
             let _ = suivi.enregistrer();
         }
+    }
+    if ["decision", "regle"].contains(&genre.sens.as_str()) && genre.humain && !d.a("decide_par") {
+        *s += &f!("Un humain l'a décidé ? Ajoute « decide_par: <nom> » et « preuves: [\"dit par <nom> le {jour}\"] » : elle s'appliquera tout de suite. Sinon, elle reste une proposition.\n", "Did a human decide it? Add “decided_by: <name>” and “evidence: [\"said by <name> on {jour}\"]”: it will apply right away. Otherwise it stays a proposal.\n");
     }
     if !proches.is_empty() {
         *s += &f!("Déjà proche, à compléter plutôt que dupliquer ? {}\n", "Already close, complete it rather than duplicate? {}\n", proches.join(", "));
@@ -1737,10 +1744,10 @@ fn dire_documents(mem: &Memoire, nouvelles: &[&Note], suivi: &mut Suivi, a_la_cr
     for n in nouvelles.iter().filter(|n| propager::engage(mem, n)) {
         if suivi.premiere_fois(&format!("documents:{}:{}", n.id, empreinte(&sans_accents(&format!("{} {}", n.titre, n.resume))))) {
             let passages = propager::parlent_aussi(mem, n);
-            if passages.is_empty() && mem.config.documents {
+            if passages.0.is_empty() && mem.config.documents {
                 vides.push(&n.titre);
             }
-            if !passages.is_empty() {
+            if !passages.0.is_empty() {
                 l.push(f!("« {} » :", "“{}”:", n.titre));
                 l.extend(propager::dire(&passages));
             }

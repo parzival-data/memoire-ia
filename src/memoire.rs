@@ -930,7 +930,7 @@ impl Memoire {
     /// Les notes en vigueur, et parmi elles celles que l'outil peut suivre : une dépendance, ou une preuve qui se contrôle d'ici.
     pub fn suivies(&self) -> (usize, usize) {
         let vives: Vec<&Note> = self.actives().into_iter().filter(|n| !n.finie()).collect();
-        let suivie = |n: &&&Note| n.relation("depend_de").next().is_some() || n.champs.liste("preuves").iter().any(|p| !p.starts_with("http://") && !p.starts_with("https://"));
+        let suivie = |n: &&&Note| n.relation("depend_de").next().is_some() || n.a_une_preuve();
         (vives.iter().filter(suivie).count(), vives.len())
     }
 
@@ -1231,11 +1231,12 @@ impl Memoire {
         }
         // La note qui définit un identifiant passe avant celles qui le citent, puis celles dont le titre a tous les mots.
         scores.sort_by(|a, b| b.2.cmp(&a.2).then(b.0.total_cmp(&a.0)).then_with(|| a.1.chemin.cmp(&b.1.chemin)));
-        // Une règle en partie remplacée ne passe pas avant celle qui la complète.
+        // Une règle en partie remplacée ne passe pas avant celle qui la complète, ni avant celle qu'un humain a déjà choisie à sa place.
         let mut i = 0;
         while i < scores.len().min(limite) {
-            let nouvelles = self.completee_par(scores[i].1);
-            if let Some(j) = (i + 1..scores.len()).find(|j| nouvelles.iter().any(|x| x.0.chemin == scores[*j].1.chemin)) {
+            let nouvelles: Vec<&str> = self.completee_par(scores[i].1).iter().map(|x| x.0.chemin.as_str())
+                .chain(self.remplacantes_proposees(scores[i].1).filter(|x| !x.champs.texte("decide_par").is_empty()).map(|x| x.chemin.as_str())).collect();
+            if let Some(j) = (i + 1..scores.len()).find(|j| nouvelles.contains(&scores[*j].1.chemin.as_str())) {
                 let mut x = scores.remove(j);
                 (x.0, x.2) = (x.0.max(scores[i].0), scores[i].2);
                 scores.insert(i, x);
@@ -1749,6 +1750,9 @@ impl Memoire {
                 continue; // une source en ligne se cite, mais ne se contrôle pas d'ici
             }
             let f = self.racine.join(fichier);
+            if crate::note::orale(&preuve) && !f.exists() {
+                continue;
+            }
             if passage.is_empty() && f.is_dir() {
                 continue; // un dossier entier se cite, son contenu ne se compare pas
             }
@@ -1905,13 +1909,13 @@ impl Memoire {
                 sortie.push(if par.is_empty() {
                     f!("remplacement proposé par {}, pas encore validé : lis les deux", "replacement proposed by {}, not approved yet: read both", autre.id)
                 } else {
-                    f!("remplacée par {}, selon {par} : applique la nouvelle, sa reprise reste à confirmer", "replaced by {}, according to {par}: apply the new one, its transfer is still to be confirmed", autre.id)
+                    f!("remplacée par {}, selon {par} : applique la nouvelle, sa validation reste à demander", "replaced by {}, according to {par}: apply the new one, its approval is still to be asked for", autre.id)
                 });
             }
         }
         if n.statut() == "propose" {
             let par = n.champs.texte("decide_par");
-            sortie.push(if par.is_empty() { t!("proposition, pas une décision", "a proposal, not a decision").into() } else { f!("décidée par {par} avant cette mémoire : applique-la, sa reprise reste à confirmer", "decided by {par} before this memory: apply it, its transfer is still to be confirmed") });
+            sortie.push(if par.is_empty() { t!("proposition, pas une décision", "a proposal, not a decision").into() } else { f!("décidée par {par} : applique-la, sa validation reste à demander", "decided by {par}: apply it, its approval is still to be asked for") });
         }
         let age = self.trop_vieille(n, jour);
         if age > 0 && sortie.is_empty() {

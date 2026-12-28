@@ -25,10 +25,10 @@ pub fn engage(mem: &Memoire, n: &Note) -> bool {
     ["decision", "regle"].contains(&mem.config.sens_genre(n).as_str()) && !n.finie()
 }
 
-/// Les passages qui parlent du même sujet que cette note, les plus proches d'abord.
-pub fn parlent_aussi(mem: &Memoire, n: &Note) -> Vec<Passage> {
+/// Les passages qui parlent du même sujet que cette note, les plus proches d'abord, et le nombre de textes laissés de côté.
+pub fn parlent_aussi(mem: &Memoire, n: &Note) -> (Vec<Passage>, usize) {
     if !mem.config.documents {
-        return vec![];
+        return (vec![], 0);
     }
     // Le résumé posé par `nouveau` en attendant le vrai ne dit rien du sujet.
     let resume = if ["À COMPLÉTER", "TO COMPLETE"].iter().any(|x| n.resume.starts_with(x)) { "" } else { n.resume.as_str() };
@@ -75,10 +75,12 @@ pub fn parlent_aussi(mem: &Memoire, n: &Note) -> Vec<Passage> {
     tri.sort_by(|a, b| b.1.0.total_cmp(&a.1.0).then(a.0.cmp(&b.0)));
     // Loin derrière le premier, un passage n'a en commun que des mots du projet.
     let seuil = tri.first().map_or(0.0, |x| x.1.0 * 0.6);
-    tri.into_iter().filter(|x| x.1.0 >= seuil).take(MONTRES).map(|(i, (_, ligne, l))| Passage {
+    tri.retain(|x| x.1.0 >= seuil);
+    let reste = tri.len().saturating_sub(MONTRES);
+    (tri.into_iter().take(MONTRES).map(|(i, (_, ligne, l))| Passage {
         chemin: textes[i].0.to_string(), ligne, libre: textes[i].2,
         extrait: court(espaces_simples(l).trim_start_matches(['#', '-', '*', '>', '|', ' ']), 110),
-    }).collect()
+    }).collect(), reste)
 }
 
 const REGLES: [&str; 1] = ["AGENTS.md"];
@@ -115,11 +117,12 @@ fn presentations(mem: &Memoire) -> Vec<String> {
 }
 
 /// « - docs/guide.md:12 (attend l'accord) : L'inscription est ouverte à 18 ans. »
-pub fn dire(passages: &[Passage]) -> Vec<String> {
+pub fn dire((passages, reste): &(Vec<Passage>, usize)) -> Vec<String> {
+    let suite = (*reste > 0).then(|| f!("- et {reste} autres textes proches. Des cas particuliers ? Demande à l'humain si la nouvelle règle vaut aussi pour eux, avant de les changer", "- and {reste} other close texts. Special cases? Ask the human whether the new rule also applies to them, before changing them"));
     passages.iter().map(|p| {
         let attend = if p.libre { "" } else { t!(" (attend l'accord)", " (needs approval)") };
         f!("- {}:{}{attend} : {}", "- {}:{}{attend}: {}", p.chemin, p.ligne, p.extrait)
-    }).collect()
+    }).chain(suite).collect()
 }
 
 /// Les notes citées juste après « grâce à », « tant que »… sans être déclarées dans `depend_de` : leur changement passerait inaperçu.

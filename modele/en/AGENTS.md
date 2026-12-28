@@ -2,13 +2,13 @@
 
 ## Memory
 
-This repository holds the memory of the project: Markdown notes, one per topic. Do not read everything.
+This repository holds the memory of the project: Markdown notes, one per topic. Do not list the folders or run `grep` in them: `memoire search` is enough.
 
 1. At the start: `ETAT.md` (the current state), nothing else.
 2. To find: `memoire search <2 to 4 keywords>`, not a full sentence. "Weak result" or nothing useful? Rephrase (technical term, a topic it shows, `VAT or taxes`) before concluding.
 3. To read: `memoire card <note>` (status, links, outline), then `memoire read <note>#<section>`, or `<note>:<line>` for a single passage.
 4. Broad question (review, strategy): `memoire overview [topic]`.
-5. Code: `memoire code [folder, file or function]` tells what uses it and the linked notes. Check a "maybe" link.
+5. Code: `memoire code [folder, file or function]` tells what uses it and the linked notes.
 6. Without the `memoire` command: open `index/accueil.md`. Before writing, read `index/sans-terminal.md`.
 
 A `⚠` marks a doubtful note. Check it at the source before asserting anything.
@@ -36,11 +36,9 @@ Before a common task: `memoire search <task> --type method`. Do the check the me
 
 ### Decisions, rules and methods
 
-**The human sets a rule or makes a choice, even in passing?** Create the note right away, without asking. The tool lists the texts about the same topic: at the end of your answer, propose all at once the new text of those that become false.
+**The human sets a rule, makes a choice or reports one, even in passing?** Create the note right away, without asking, with `--decided-by <name>` and `--evidence "said by <name> on <date>"` (or its written source). It applies, they will confirm it. Never `decided_by` for your own idea. The tool lists the texts about the same topic: at the end of your answer, propose all at once the new text of those that become false.
 
 You write them with `status: proposed`. Only a human approves them: run `memoire approve` only if they have just asked you to for that note. A decision is not edited: create a new one with `replaces: ["[[old]]"]`, or `"[[old#Section]]"` if the rest still holds.
-
-Decision already made by the human, taken from an older memory: `status: proposed`, `decided_by: <name>` and its source in `evidence`. It applies, they will confirm it.
 
 ### Contradiction
 
