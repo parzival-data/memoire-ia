@@ -200,9 +200,9 @@ fn un_compte_rendu_neuf_demande_les_regles_qu_il_touche() {
     e.ecrire("p/decisions/machines.md", "---\ntype: decision\nstatut: valide\nvalide_par: ana\nresume: Les machines s'arrêtent à midi.\nmaj: 2026-05-01\n---\n# Machines\n\nRaison : la voisine dort le jour.\n");
     e.ecrire("p/journal/mai.md", "---\nresume: Réunion de mai.\nmaj: 2026-05-20\n---\n# Mai\n\nRien.\n");
     e.commit("p");
-    let r = e.lancer("p", &["nouveau", "note", "Réunion de juin", "--dossier", "journal", "--resume", "Réunion de juin.", "--texte", "Mme Roux a déménagé."]).1;
-    assert!(r.contains("Touche [[nom]]") && r.contains("- [[machines]] : Les machines s'arrêtent à midi. (Raison : la voisine dort le jour.)"), "{r}");
+    e.lancer("p", &["nouveau", "note", "Réunion de juin", "--dossier", "journal", "--resume", "Réunion de juin.", "--texte", "Mme Roux a déménagé."]);
     let r = e.fin("p");
+    assert!(r.contains("Touche [[nom]]") && r.contains("- [[machines]] : Les machines s'arrêtent à midi. (Raison : la voisine dort le jour.)"), "{r}");
     assert!(r.contains("Compte rendu : reunion-de-juin\\n") && !r.contains(", mai"), "{r}");
     let texte = e.lire("p/journal/reunion-de-juin.md");
     e.ecrire("p/journal/reunion-de-juin.md", &format!("{texte}\nTouche [[machines]] : plus de voisine.\n"));
@@ -215,32 +215,27 @@ fn un_compte_rendu_neuf_demande_les_regles_qu_il_touche() {
     e.ecrire("p/journal/aout.md", "---\nresume: Août.\nmaj: 2026-08-01\n---\n# Août\n\nTouche [[sirene]] : plus de voisine.\n");
     assert!(e.lancer("p", &["a-revoir", "journal"]).1.contains("- [[sirene]] : idée refusée : Une sirène à midi. (Raison : trop de bruit pour la voisine.)"));
     assert!(e.lancer("p", &["lire", "sirene"]).1.contains("- aout:7 (2026-08-01) : plus de voisine."));
+    // Dans la même conversation, la liste des règles ne se répète pas.
+    e.note("p/journal/septembre", "", "Rien.");
+    let r = e.fin("p");
+    assert!(r.contains("septembre") && r.contains("Celles déjà montrées") && !r.contains("[[sirene]]"), "{r}");
     // Une autre note n'est pas un compte rendu.
-    assert!(!e.lancer("p", &["nouveau", "note", "Peinture", "--texte", "Bleue."]).1.contains("Touche [["));
+    e.lancer("p", &["nouveau", "note", "Peinture", "--texte", "Bleue."]);
+    assert!(!e.fin("p").contains("Touche [["));
 }
 
-/// Une décision rend fausses des notes qui n'emploient aucun de ses mots : l'outil demande une recherche large, et la rend possible.
+/// Une décision rend fausses des notes qui n'emploient aucun de ses mots : l'outil le dit une fois, au lieu de « Aucun texte du même sujet ».
 #[test]
-fn une_decision_dictee_demande_une_recherche_large() {
-    let e = Essai::nouveau("large");
+fn une_decision_dictee_demande_une_recherche_avec_d_autres_mots() {
+    let e = Essai::nouveau("voisines");
     e.projet("p", &[], &[]);
     e.note("p/notes/fauteuils", "", "On peut rouler partout avec un fauteuil.");
-    e.note("p/notes/caisses", "", "Un agent suffit pour monter une caisse au deuxième.");
-    e.note("p/notes/peinture", "", "Bleue.");
-    e.note("p/notes/vieille", "statut: clos\n", "Monter à pied.");
-    e.note("p/journal/mai", "", "Monté à pied.");
+    e.commit("p");
     let nouvelle = |titre: &str, option: &[&str]| e.lancer("p", &[&["nouveau", "decision", titre, "--resume", "L'ascenseur est condamné."][..], option].concat()).1;
-    assert!(!nouvelle("Ascenseur condamné", &[]).contains("--large"), "une proposition ne rend encore rien faux");
+    assert!(!nouvelle("Ascenseur condamné", &[]).contains("grep"), "une proposition ne rend encore rien faux");
     let r = nouvelle("Ascenseur en panne", &["--decide-par", "ana", "--preuves", "dit par ana le 2026-06-01"]);
-    assert!(r.contains("« memoire chercher --large <mots> »") && !r.contains("Aucun texte"), "{r}");
-    let r = e.lancer("p", &["chercher", "--large", "étage", "montée", "rouler", "fauteuils"]).1;
-    assert!(r.starts_with("- fauteuils:7 : On peut rouler partout") && r.contains("- caisses:7 : Un agent suffit pour monter") && r.lines().count() == 2, "{r}");
-    // Demandée en créant la décision, elle épargne une étape et ne se redemande pas.
-    let r = nouvelle("Escalier fermé", &["--decide-par", "ana", "--large", "étage montée rouler fauteuils"]);
-    assert!(r.contains("devenues fausses :\n- fauteuils:7 : ") && r.contains("- caisses:7 : ") && !r.contains("chercher --large"), "{r}");
-    assert!(!e.fin("p").contains("Escalier"));
-    assert!(e.lancer("p", &["chercher", "--large", "zzz"]).1.contains("Aucune note en vigueur"));
-    assert_eq!(e.lancer("p", &["chercher", "--large", "étage", "--projets"]).0, 2);
+    assert!(r.contains("« Ascenseur en panne » s'applique dès maintenant") && r.contains("grep") && !r.contains("Aucun texte"), "{r}");
+    assert!(!e.fin("p").contains("grep"));
 }
 
 /// La note dit 40, le code dit 60 : la recherche montre les deux. Jamais une clé, un test ni une phrase.

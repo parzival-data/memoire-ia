@@ -86,3 +86,20 @@ fn sans_declaration_un_tableau_reste_du_texte() {
     assert!(e.lancer("p", &["chercher", "D-012"]).1.starts_with("registre pilotage/registre.md:10"));
     assert!(e.lancer("p", &["verifier"]).1.contains("5 notes, 0 erreur(s)"));
 }
+
+/// Des lignes vraies mais inutiles cachent les autres : un tableau sans statut tient en une ligne, un titre définit aussi un identifiant.
+#[test]
+fn un_registre_sans_statut_ne_remplit_pas_les_controles() {
+    let e = Essai::nouveau("registre-muet");
+    e.projet("p", &[], &[]);
+    let base = e.lire("p/memoire.toml");
+    e.ecrire("p/memoire.toml", &format!("{base}\n[[objets]]\ntype = \"decision\"\nmotif = \"D-[0-9]{{3}}\"\n"));
+    let lignes: String = (1..9).map(|i| format!("| D-00{i} | Choix {i} |\n")).collect();
+    e.note("p/notes/registre", "", &format!("| N° | Décision |\n| --- | --- |\n{lignes}"));
+    e.note("p/notes/suite", "", "## D-020 : un choix en titre\n\n- **D-021** : un choix en gras.");
+    e.note("p/notes/usage", "", "Voir D-020, D-021 et D-099.");
+    let r = e.lancer("p", &["verifier"]).1;
+    assert_eq!(r.matches("notes/registre.md").count(), 1, "{r}");
+    assert!(r.contains("notes/registre.md : aucune ligne de ce tableau n'a de statut"), "{r}");
+    assert!(!r.contains("D-020") && !r.contains("D-021") && r.contains("D-099 n'est défini nulle part"), "{r}");
+}

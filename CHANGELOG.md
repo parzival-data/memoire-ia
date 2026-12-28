@@ -8,8 +8,9 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - A project can span several repositories.
 - An unknown setting in `memoire.toml` is reported instead of being ignored.
 - `jamais_relu` lists the sources a note cites that nobody has compared with it yet.
-- A report in the journal can say which rules it affects, with a plain line: `Affects [[rule]]: what changes`, or `Affects no rule`. The AI that writes the report is shown the rules in force and asked once. The line then appears under the rule in `memoire chercher`, `lire` and `fiche`, and `memoire verifier` asks for the rule to be read again. `memoire a-revoir journal` goes through older reports, five at a time.
-- `memoire chercher --large` lists every note in force that uses any of the given words, one line each. `memoire nouveau … --large "words"` does it in the same step. The AI is asked to run it when a decision applies, to find notes that became false without sharing a word with it.
+- A report in the journal can say which rules it affects, with a plain line: `Affects [[rule]]: what changes`, or `Affects no rule`. The AI that writes the report is shown the rules in force and asked once. The line then appears under the rule in `memoire chercher`, `lire` and `fiche`, and `memoire verifier` asks for the rule to be read again. `memoire a-revoir journal` goes through older reports, ten at a time.
+- When a decision applies, the AI is asked once to search every note with `grep` and about ten related words, for notes that became false without sharing a word with it.
+- `memoire verifier` says what it cannot see: two notes that contradict each other without a link.
 - Search shows up to two lines of code or settings that give a value on the topic, since a note may hold an old one. Keys and passwords are never shown.
 - An optional usage log, off by default: searches without result, text read, corrections. It stays on your machine, out of Git, and nothing is sent. `memoire usage` sums it up.
 - `memoire vue` says how many notes wait for a human's approval.
@@ -25,6 +26,7 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - Files keep the line endings of Windows.
 
 ### Fixed
+- Fewer pointless warnings: an identifier defined in a heading or in bold counts as defined, a table without any status takes one line instead of one per row, and so do notes that are too long.
 - A theme such as `../../x` can no longer make the tool write a page outside `index/`.
 - On Windows, two programs changing the same note at the same moment no longer lose one of the changes: the lock never held there.
 - A note that is not in UTF-8 is reported and never rewritten: its accents would have been lost.

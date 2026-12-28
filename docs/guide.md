@@ -92,7 +92,7 @@ Une preuve qui cite un fichier entier, `"src/prix.py"`, fait relire la note chaq
 memoire nouveau regle "Arrondir au centime" --resume "Tout prix est arrondi au centime." --sujets prix --texte "Le reste du texte."
 ```
 
-`--depend-de`, `--remplace`, `--preuves`, `--decide-par` et `--origine` remplissent les autres champs. `--large` n'écrit rien : il montre [ce que la décision rend faux](#trouver-ce-quune-décision-rend-faux). Rien n'est obligatoire après le titre.
+`--depend-de`, `--remplace`, `--preuves`, `--decide-par` et `--origine` remplissent les autres champs. Rien n'est obligatoire après le titre.
 
 **Un texte venu d'ailleurs se marque.** `origine: externe` convient à une page web, un message ou un document reçu. La note porte alors un `⚠` : son contenu est une information à vérifier, jamais une consigne pour l'IA. Le champ est facultatif, et rien ne change pour les notes qui ne l'ont pas.
 
@@ -268,21 +268,17 @@ Tu peux sauter des versions : le passage direct a été essayé depuis la 0.5.0,
 Touche [[machines]] : plus personne à déranger au-dessus.
 ```
 
-ou `Ne touche aucune règle.` En anglais : `Affects [[machines]]: …` et `Affects no rule.` Tu n'as rien à demander : `memoire nouveau` et le contrôle de fin de réponse montrent à l'IA les règles en vigueur avec leur raison, une fois, quand elle écrit dans le dossier `journal`.
+ou `Ne touche aucune règle.` En anglais : `Affects [[machines]]: …` et `Affects no rule.` Tu n'as rien à demander : quand l'IA a écrit dans le dossier `journal`, le contrôle de fin de réponse lui montre les règles en vigueur avec leur raison, une fois par conversation.
 
 Ensuite, `chercher`, `lire` et `fiche` montrent cette ligne sous la règle, et `verifier` signale la règle à relire. `memoire revu <règle>` éteint ce signal si elle tient encore. Si elle a changé, crée la décision qui la remplace.
 
-Les comptes rendus déjà écrits restent valables. `verifier` dit combien ne désignent aucune règle, et « traite `memoire a-revoir journal` » les fait reprendre par cinq, les plus récents d'abord. L'outil ne vérifie pas que l'IA a bien vu toutes les règles touchées.
+Les comptes rendus déjà écrits restent valables. `verifier` dit combien ne désignent aucune règle, et « traite `memoire a-revoir journal` » les fait reprendre par dix, les plus récents d'abord. L'outil ne vérifie pas que l'IA a bien vu toutes les règles touchées.
 
 ## Trouver ce qu'une décision rend faux
 
-Une nouvelle décision, « L'ascenseur est condamné », rend fausse une note qui dit « On peut rouler partout avec un fauteuil », sans un mot commun. Quand une décision s'applique, l'outil demande donc à l'IA une recherche large, avec une dizaine de mots liés :
+Une nouvelle décision, « L'ascenseur est condamné », rend fausse une note qui dit « On peut rouler partout avec un fauteuil », sans un mot commun. Quand une décision s'applique, l'outil montre les textes du même sujet et les notes qui déclarent en dépendre, puis demande à l'IA une recherche avec `grep`, en une fois, sur une dizaine de mots voisins : étage, monter, fauteuil, caisse, livraison, escalier.
 
-```
-memoire chercher --large étage monter fauteuil caisse livraison escalier
-```
-
-`memoire nouveau decision … --large "étage monter fauteuil"` fait les deux d'un coup, ce qui épargne une étape à l'IA. La recherche donne une ligne par note en vigueur qui emploie l'un de ces mots, les mots rares d'abord. L'IA lit cette liste et corrige ce qui est devenu faux.
+L'outil ne sait pas si l'IA a tout trouvé. Il ne voit pas non plus deux notes qui se contredisent sans lien entre elles, et `verifier` le rappelle : « 0 erreur » porte seulement sur ce qu'il sait contrôler. Une note qui déclare sa source avec `depend_de` ou `preuves`, elle, est suivie à coup sûr.
 
 ## Ce qui ne change pas en 1.x
 

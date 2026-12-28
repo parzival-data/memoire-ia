@@ -488,11 +488,6 @@ pub fn termes(texte: &str) -> Vec<String> {
     sortie
 }
 
-/// Un mot sous toutes ses formes comparables : sa racine, et sa famille s'il en a une.
-pub fn familles(racine: &str) -> std::collections::BTreeSet<String> {
-    [Some(racine.to_string()), famille(racine)].into_iter().flatten().collect()
-}
-
 /// Le mot tel qu'il a été demandé, plutôt que sa racine : « salle » et non « sall ».
 pub fn mot_demande(demande: &str, terme: &str) -> String {
     demande.split_whitespace().find(|m| termes(m).iter().any(|t| t == terme)).map_or(terme, |m| m.trim_matches(|c: char| !c.is_alphanumeric())).into()

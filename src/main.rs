@@ -4,7 +4,6 @@
 
 #[macro_use]
 mod langue;
-mod large;
 
 mod carte;
 mod couche;
@@ -45,7 +44,7 @@ Mémoire de projet en Markdown pour les IA et les humains.
 memoire [--racine DOSSIER] [--projet NOM] <commande>
 
   chercher <mots>          trouver où lire (--max, --type, --tout, --json)
-  chercher --large <mots>  après une décision : une ligne par note qui emploie l'un de ces mots (--max, --json)
+
   fiche <note>             statut, liens et plan d'une note, sans son texte (--json)
   lire <note>[#section]    lire une note, ou une section (--tout)
   impact <note ou fichier> ce qui est à relire si cette note ou ce fichier change, et qui en parle ; plusieurs à la fois (--json)
@@ -54,7 +53,7 @@ memoire [--racine DOSSIER] [--projet NOM] <commande>
   code [zone]              à l'essai, carte du code : un dossier, un fichier ou une fonction, ce qui s'en sert et ses notes (--json)
   usage [phrase]           le journal local des recherches et des corrections, s'il est allumé (--json)
   nouveau <type> <titre>   créer une note, complète en une fois (--resume, --texte, --sujets a,b, --depend-de, --remplace, --preuves,
-                           --decide-par, --dossier, --large <mots voisins> pour voir les notes devenues fausses)
+                           --decide-par, --dossier)
   a-revoir [journal]       les notes les plus risquées à recontrôler, ou les comptes rendus à relier aux règles (--max, --json)
   fin                      contrôle automatique de fin de réponse (appelé par les hooks)
   revu <note…>             noter que des notes relues sont toujours vraies
@@ -80,7 +79,7 @@ Project memory in Markdown for AIs and humans.
 memoire [--root FOLDER] [--project NAME] <command>
 
   search <words>           find where to read (--max, --type, --all, --json)
-  search --wide <words>    after a decision: one line per note that uses one of these words (--max, --json)
+
   card <note>              status, links and outline of a note, without its text (--json)
   read <note>[#section]    read a note, or one section (--all)
   impact <note or file>    what to read again if this note or this file changes, and what mentions it; several at once (--json)
@@ -89,7 +88,7 @@ memoire [--root FOLDER] [--project NAME] <command>
   code [area]              on trial, code map: a folder, a file or a function, what uses it and its notes (--json)
   usage [sentence]         the local log of searches and corrections, if it is on (--json)
   new <type> <title>       create a note, complete in one go (--summary, --text, --topics a,b, --depends-on, --replaces, --evidence,
-                           --decided-by, --folder, --wide <related words> to see the notes that became false)
+                           --decided-by, --folder)
   stale [journal]          the riskiest notes to check again, or the reports to link to the rules (--max, --json)
   done                     automatic check at the end of an answer (called by the hooks)
   reviewed <note…>         record that notes were read again and are still true
@@ -117,8 +116,7 @@ const COMMANDES_ANGLAISES: [(&str, &str); 18] = [
     ("stale", "a-revoir"), ("done", "fin"), ("reviewed", "revu"), ("approve", "valider"), ("check", "verifier"), ("build", "construire"),
     ("examine", "examiner"), ("upgrade", "mettre-a-jour"), ("install", "installer"), ("help", "aide"),
 ];
-const OPTIONS_ANGLAISES: [(&str, &str); 23] = [
-    ("wide", "large"),
+const OPTIONS_ANGLAISES: [(&str, &str); 22] = [
     ("root", "racine"), ("project", "projet"), ("all", "tout"), ("projects", "projets"), ("status", "statut"), ("field", "champ"), ("summary", "resume"),
     ("folder", "dossier"), ("by", "par"), ("since", "depuis"), ("layer", "couche"), ("language", "langue"), ("state", "etat"),
     ("topics", "sujets"), ("text", "texte"), ("depends-on", "depend_de"), ("depend-de", "depend_de"), ("replaces", "remplace"), ("evidence", "preuves"), ("decided-by", "decide_par"), ("origin", "origine"), ("decide-par", "decide_par"),
@@ -130,7 +128,7 @@ fn en_francais<'a>(noms: &[(&str, &'a str)], nom: &'a str) -> &'a str {
 
 /// Commande, options à valeur, options simples, mots attendus au moins.
 const COMMANDES: [(&str, &[&str], &[&str], usize); 21] = [
-    ("chercher", &["max", "type", "theme"], &["tout", "projets", "large", "json"], 1),
+    ("chercher", &["max", "type", "theme"], &["tout", "projets", "json"], 1),
     ("ou", &[], &["json"], 1),
     ("themes", &["max"], &["json"], 0),
     ("projets", &["theme"], &["etat", "json"], 0),
@@ -141,7 +139,7 @@ const COMMANDES: [(&str, &[&str], &[&str], usize); 21] = [
     ("vue", &["max"], &["json"], 0),
     ("code", &[], &["json"], 0),
     ("usage", &[], &["json"], 0),
-    ("nouveau", &["resume", "dossier", "sujets", "texte", "depend_de", "remplace", "preuves", "decide_par", "origine", "large"], &[], 2),
+    ("nouveau", &["resume", "dossier", "sujets", "texte", "depend_de", "remplace", "preuves", "decide_par", "origine"], &[], 2),
     ("a-revoir", &["max"], &["json"], 0),
     ("fin", &[], &[], 0),
     ("revu", &[], &[], 1),
@@ -388,9 +386,6 @@ fn ou_rien(date: Option<chrono::NaiveDate>, sinon: &str) -> String {
 /// `depuis` : la couche d'où l'on cherche dans un seul de ses projets, et le nom de ce projet.
 fn chercher(mem: &Memoire, depuis: Option<(&Memoire, &str)>, d: &Demande, s: &mut String) -> Resultat<()> {
     let demande = d.mots.join(" ");
-    if d.a("large") {
-        return chercher_large(mem, d, &demande, s);
-    }
     let limite = d.max(mem.config.budget("resultats"));
     let mut ici = mem.chercher(&demande, limite, d.a("tout"), d.option("type"))?;
     // « --max » demande le détail : la réponse courte ne vaut que par défaut.
@@ -624,36 +619,6 @@ enum Detail {
     Bref(bool),
     /// Parmi d'autres projets : l'adresse à donner à `lire` remplace le chemin du fichier.
     Partout { extrait: bool },
-}
-
-/// Une ligne par note qui emploie l'un des mots : pour trouver ce qu'une décision rend faux, pas pour répondre à une question.
-/// Lignes montrées par une recherche large : tenir la liste en une lecture, sans noyer la conversation.
-const LARGE: usize = 40;
-
-fn chercher_large(mem: &Memoire, d: &Demande, demande: &str, s: &mut String) -> Resultat<()> {
-    if d.a("projets") || d.a("theme") || d.a("type") || d.a("tout") {
-        return Err(t!("« --large » cherche dans un seul projet, sans autre filtre.", "“--wide” searches a single project, without any other filter.").into());
-    }
-    let l = large::chercher(mem, demande);
-    let montrees = &l[..l.len().min(d.max(LARGE))];
-    let donnees: Vec<Value> = montrees.iter().map(|x| json!({"id": x.note.id, "chemin": x.note.chemin, "ligne": x.ligne, "extrait": x.texte})).collect();
-    montrer(s, d, json!({"demande": demande, "total": l.len(), "resultats": donnees}), dire_large(mem, &l, montrees.len()).join("\n"));
-    Ok(())
-}
-
-fn dire_large(mem: &Memoire, l: &[large::Ligne], max: usize) -> Vec<String> {
-    let montrees = &l[..l.len().min(max)];
-    let mut lignes: Vec<String> = montrees.iter().map(|x| {
-        let e = x.note.etiquette();
-        let e = if e.is_empty() { e } else { format!(" [{e}{}]", mem.precision(x.note)) };
-        f!("- {}:{}{e} : {}", "- {}:{}{e}: {}", x.note.id, x.ligne, x.texte)
-    }).collect();
-    if l.is_empty() {
-        lignes.push(t!("Aucune note en vigueur n'emploie ces mots.", "No note in force uses these words.").into());
-    } else if l.len() > montrees.len() {
-        lignes.push(f!("({} autres, plus éloignées : --max {})", "({} others, less close: --max {})", l.len() - montrees.len(), l.len()));
-    }
-    lignes
 }
 
 /// Les notes du journal plus récentes que la réponse, chacune avec le passage qui la touche. La première ligne les annonce.
@@ -1374,15 +1339,8 @@ fn nouveau(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
                 modifier_entete(&mem.racine.join(&chemin), &mem.config.mots, &[("relu_avec", &liste_relu(&connues)), ("jamais_relu", &jamais)])?;
             }
             let mut suivi = Suivi::du_projet(&mem);
-            // Demandée d'avance, la recherche large épargne une étape : chacune relit toute la conversation.
-            if d.a("large") {
-                suivi.premiere_fois(&format!("large:{}", mem.notes[i].id));
-                let mut l = large::chercher(&mem, d.option("large"));
-                l.retain(|x| x.note.chemin != chemin);
-                *s += &f!("Notes en vigueur avec ces mots. Corrige aussitôt les simples notes devenues fausses :\n{}\n", "Notes in force with these words. Fix right away the plain notes that became false:\n{}\n", dire_large(&mem, &l, LARGE).join("\n"));
-            }
             dire_documents(&mem, &[&mem.notes[i]], &mut suivi, proches.is_empty(), |l| *s += &format!("{l}\n"));
-            for l in [dire_rendus(&mem, &[&mem.notes[i]], "", &mut suivi), dire_appuis(&mem, &[&mem.notes[i]], &mut suivi), dire_conclusions(&mem, &[&mem.notes[i]], &mut suivi)].into_iter().flatten() {
+            for l in [dire_appuis(&mem, &[&mem.notes[i]], &mut suivi), dire_conclusions(&mem, &[&mem.notes[i]], &mut suivi)].into_iter().flatten() {
                 *s += &format!("{l}\n");
             }
             let _ = suivi.enregistrer();
@@ -1638,10 +1596,10 @@ fn verifier(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<u8> {
         l.push(f!("({reste} autres : ajoute --max)", "({reste} others: add --max)"));
     }
     l.extend(fins);
-    // « 0 erreur » ne dit rien des notes que rien ne relie à une source.
+    // « 0 erreur » ne dit rien des notes que rien ne relie à une source, ni de deux notes qui se contredisent.
     let (suivies, vives) = mem.suivies();
     if suivies < vives {
-        l.push(f!("Notes suivies : {suivies} sur {vives}. Les autres n'ont ni dépendance ni preuve que l'outil puisse contrôler : rien ne dira qu'elles sont devenues fausses.", "Notes followed: {suivies} out of {vives}. The others have neither a dependency nor evidence the tool can check: nothing will tell that they have become false."));
+        l.push(f!("Notes suivies : {suivies} sur {vives}. Les autres n'ont ni dépendance ni preuve : l'outil ne voit ni qu'elles sont devenues fausses, ni que deux notes se contredisent. Seule une relecture le dira.", "Notes followed: {suivies} out of {vives}. The others have neither a dependency nor evidence: the tool cannot see that they have become false, nor that two notes contradict each other. Only a reading will tell."));
     }
     let rendus = rendus_a_revoir(mem);
     if !rendus.is_empty() && !recent::a_rapprocher(mem, &rendus).is_empty() {
@@ -2043,10 +2001,11 @@ fn dire_documents(mem: &Memoire, nouvelles: &[&Note], suivi: &mut Suivi, a_la_cr
         dire(t!("Aucun texte du même sujet n'a été trouvé. Si cette règle change une habitude, cherche avec d'autres mots ce qui dit encore le contraire.", "No text about the same topic was found. If this rule changes a habit, search with other words for what still says the opposite.").into());
     }
     // Ce qu'une décision rend faux n'emploie souvent aucun de ses mots : seule l'IA sait lesquels chercher.
-    let appliquees: Vec<&str> = nouvelles.iter().filter(|n| propager::engage(mem, n) && appliquee(n) && suivi.premiere_fois(&format!("large:{}", n.id))).map(|n| n.titre.as_str()).collect();
+    let appliquees: Vec<&str> = nouvelles.iter().filter(|n| propager::engage(mem, n) && appliquee(n) && suivi.premiere_fois(&format!("voisines:{}", n.id))).map(|n| n.titre.as_str()).collect();
     let _ = suivi.enregistrer();
     if !appliquees.is_empty() && mem.config.documents {
-        dire(f!("« {} » s'applique dès maintenant et peut rendre fausses des notes qui n'emploient aucun de ses mots. Cherche-les en une fois, avec au moins 10 mots voisins (lieux, objets, personnes, gestes, horaires touchés) : « memoire chercher --large <mots> ». Corrige aussitôt les simples notes devenues fausses.", "“{}” applies from now on and may make false some notes that use none of its words. Look for them in one go, with at least 10 related words (places, objects, people, actions, times affected): “memoire search --wide <words>”. Fix right away the plain notes that became false.", appliquees.join(" », « ")));
+        dire(f!("« {} » s'applique dès maintenant et peut rendre fausses des notes qui n'emploient aucun de ses mots. Cherche-les avec grep dans le texte de toutes les notes, en une fois, avec une dizaine de mots voisins (lieux, objets, personnes, gestes, horaires touchés). Corrige aussitôt les simples notes devenues fausses.",
+                "“{}” applies from now on and may make false some notes that use none of its words. Look for them with grep in the text of every note, in one go, with about ten related words (places, objects, people, actions, times affected). Fix right away the plain notes that became false.", appliquees.join(" », « ")));
     }
 }
 
@@ -2130,7 +2089,8 @@ fn dire_reduites(avant: &Avant, modifiees: &[&Note], suivi: &mut Suivi) -> Optio
     (!l.is_empty()).then(|| f!("Ces notes ont perdu plus de la moitié de leur texte. Compare avec « git diff » : chaque fait encore vrai doit rester, ici ou dans une autre note.\n{}", "These notes lost more than half of their text. Compare with “git diff”: every fact that is still true must remain, here or in another note.\n{}", quelques(&l)))
 }
 
-/// Un compte rendu dément rarement une règle avec ses mots : celui qui l'écrit dit lesquelles il touche. Demandé une fois par conversation.
+/// Un compte rendu dément rarement une règle avec ses mots : celui qui l'écrit dit lesquelles il touche.
+/// Demandé une fois par conversation, à la fin : la liste des règles, longue, y est relue le moins souvent.
 fn dire_rendus(mem: &Memoire, rendus: &[&Note], session: &str, suivi: &mut Suivi) -> Option<String> {
     let l: Vec<&Note> = rendus.iter().copied().filter(|n| mem.est_journal(n) && !n.est_objet() && !n.modele_a_remplir()).collect();
     let regles = if l.is_empty() { vec![] } else { recent::a_rapprocher(mem, &l) };
@@ -2138,7 +2098,13 @@ fn dire_rendus(mem: &Memoire, rendus: &[&Note], session: &str, suivi: &mut Suivi
         return None;
     }
     let l: Vec<&str> = l.into_iter().filter(|n| suivi.premiere_fois(&format!("rendu:{session}:{}", n.chemin))).map(|n| n.id.as_str()).collect();
-    (!l.is_empty()).then(|| f!("{}\nCompte rendu : {}\nRègles en vigueur :\n{}", "{}\nReport: {}\nRules in force:\n{}", consigne_des_rendus(), l.join(", "), regles.join("\n")))
+    if l.is_empty() {
+        return None;
+    }
+    let regles = if suivi.premiere_fois(&format!("regles:{session}")) { regles.join("\n") } else {
+        t!("Celles déjà montrées dans cette conversation. « memoire a-revoir journal » les redonne.", "Those already shown in this conversation. “memoire stale journal” gives them again.").into()
+    };
+    Some(f!("{}\nCompte rendu : {}\nRègles en vigueur :\n{regles}", "{}\nReport: {}\nRules in force:\n{regles}", consigne_des_rendus(), l.join(", ")))
 }
 
 fn consigne_des_rendus() -> &'static str {
@@ -2155,7 +2121,7 @@ fn rendus_a_revoir(mem: &Memoire) -> Vec<&Note> {
 
 fn revoir_les_rendus(mem: &Memoire, d: &Demande, s: &mut String) {
     let tous = rendus_a_revoir(mem);
-    let l = &tous[..tous.len().min(d.max(5))];
+    let l = &tous[..tous.len().min(d.max(10))];
     let regles = recent::a_rapprocher(mem, l);
     let mut lignes = vec![];
     if l.is_empty() || regles.is_empty() {

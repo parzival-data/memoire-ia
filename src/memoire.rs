@@ -1694,10 +1694,17 @@ impl Memoire {
                 t!("se dit remplacée, sans lien vers l'entrée en vigueur. Dans celle-ci, écris « Remplace : [[titre entier de l'ancienne]] »", "says it is replaced, without a link to the entry in force. In that one, write “Replaces: [[full title of the old one]]”").into()
             });
         }
+        let muet = |o: &Note| o.statut().is_empty() && o.remplacement_dit.is_empty() && self.config.genre(&o.genre()).is_some_and(|g| g.humain);
+        // Un tableau sans aucun statut n'a rien d'illisible : il manque un seul réglage, pas un par ligne.
+        let lisibles: BTreeSet<&str> = self.objets().iter().filter(|o| !muet(o)).map(|o| o.fichier()).collect();
+        let sans_statut: BTreeSet<&str> = self.objets().iter().map(|o| o.fichier()).filter(|f| !lisibles.contains(f)).collect();
+        for f in &sans_statut {
+            dire(false, f, t!("aucune ligne de ce tableau n'a de statut. Écris dans [[objets]] celui qui vaut pour toutes, comme « defaut = \"valide\" »", "no row of this table has a status. Write in [[objets]] the one that holds for all, such as “defaut = \"valide\"”").into());
+        }
         let mut lieux: BTreeMap<String, Vec<&Note>> = BTreeMap::new();
         for o in self.objets() {
             lieux.entry(sans_accents(&o.id)).or_default().push(o);
-            if o.statut().is_empty() && o.remplacement_dit.is_empty() && self.config.genre(&o.genre()).is_some_and(|g| g.humain) {
+            if muet(o) && !sans_statut.contains(o.fichier()) {
                 dire(false, &o.chemin, f!("{} : statut illisible, vois « statut » et « statuts » dans [[objets]]", "{}: unreadable status, see “statut” and “statuts” in [[objets]]", o.id));
             }
         }
@@ -1705,10 +1712,16 @@ impl Memoire {
             let autres: Vec<&str> = g[1..].iter().take(3).map(|o| o.chemin.as_str()).collect();
             dire(true, &g[0].chemin, f!("{} est aussi défini dans {}. Une copie ? Limite « fichiers » dans [[objets]]", "{} is also defined in {}. A copy? Limit “fichiers” in [[objets]]", g[0].id, autres.join(", ")));
         }
+        // Un identifiant peut être défini hors d'un tableau : « ## D-012 : … » ou « - **D-012** : … ».
+        let ailleurs: HashSet<&str> = self.notes.iter().filter(|n| !n.est_objet()).flat_map(|n| n.cherchable().split('\n')).filter_map(|l| {
+            let debut = l.trim_start_matches([' ', '-', '*', '#', '>', '_']);
+            let tete = &l[..l.len() - debut.len()];
+            (tete.contains('#') || tete.contains("**")).then(|| self.config.objets.iter().find_map(|r| r.cites(debut).next().filter(|id| debut.starts_with(id)))).flatten()
+        }).collect();
         for n in &self.notes {
             let mut vus = HashSet::new();
             for (c, ligne) in self.objets_cites(n) {
-                if let Err(id) = c && !perdus.iter().any(|r| r.cites(id).next().is_some()) && vus.insert(id) {
+                if let Err(id) = c && !ailleurs.contains(id) && !perdus.iter().any(|r| r.cites(id).next().is_some()) && vus.insert(id) {
                     dire(false, &format!("{}:{ligne}", n.fichier()), f!("{id} n'est défini nulle part", "{id} is not defined anywhere"));
                 }
             }
@@ -1999,7 +2012,7 @@ impl Memoire {
         }
         let budget = self.config.budget("note");
         if n.taille > budget {
-            dire(false, ici, f!("environ {} tokens, à découper (budget {budget})", "about {} tokens, to split (budget {budget})", n.taille));
+            dire(false, ici, f!("plus de {budget} tokens, à découper", "more than {budget} tokens, to split"));
         }
         Ok(())
     }

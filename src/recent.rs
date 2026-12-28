@@ -17,8 +17,7 @@ use std::sync::LazyLock;
 const POUR_LA_REPONSE: usize = 2;
 const POUR_UNE_AUTRE: usize = 1;
 /// Combien de règles on montre en entier à qui écrit un compte rendu, et combien par leur nom.
-const REGLES_DITES: usize = 12;
-const REGLES_NOMMEES: usize = 30;
+const REGLES_DITES: usize = 100;
 
 static TOUCHE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[\s>*_-]*(?i:touche|affects)\b[\s*_:]*((?:\[\[[^\]]+\]\][\s,]*(?:et\b|and\b)?\s*)+)[\s*_:.]*(.*)$").unwrap());
 static AUCUNE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^[\s>*_-]*(?:ne touche aucune r[èe]gle|affects no rule)\b").unwrap());
@@ -159,11 +158,8 @@ pub fn a_rapprocher(mem: &Memoire, rendus: &[&Note]) -> Vec<String> {
         let refusee = if r.statut() == "refuse" { t!("idée refusée : ", "rejected idea: ") } else { "" };
         f!("- [[{}]] : {refusee}{}{raison}", "- [[{}]]: {refusee}{}{raison}", r.id, court(&r.resume, 140))
     }).collect();
-    let noms: Vec<&str> = l.iter().skip(REGLES_DITES).take(REGLES_NOMMEES).map(|x| x.1.id.as_str()).collect();
-    if !noms.is_empty() {
-        let reste = l.len() - REGLES_DITES - noms.len();
-        let reste = if reste > 0 { f!(", et {reste} autres : « memoire liste »", ", and {reste} others: “memoire list”") } else { String::new() };
-        sortie.push(f!("- et aussi : {}{reste}", "- and also: {}{reste}", noms.join(", ")));
+    if l.len() > REGLES_DITES {
+        sortie.push(f!("({} autres, dont les mots sont plus éloignés : « memoire liste --type decision --max {} »)", "({} others, whose words are less close: “memoire list --type decision --max {}”)", l.len() - REGLES_DITES, l.len()));
     }
     sortie
 }
