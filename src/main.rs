@@ -667,7 +667,7 @@ fn dire_touchee(mem: &Memoire, tete: &str, (siennes, autres): &(Vec<Trouvaille>,
     }
     let autres = autres + siennes.len().saturating_sub(max);
     let reste = if autres > 0 { f!(" ({autres} autres dans « lire »)", " ({autres} others in “read”)") } else { String::new() };
-    let annonce = f!("Un compte rendu plus récent vise cette règle{reste}. Dis-le dans ta réponse, même si elle tient :", "A more recent report targets this rule{reste}. Say so in your answer, even if it stands:");
+    let annonce = f!("Un texte plus récent vise cette règle{reste}. Dis-le dans ta réponse, même si elle tient :", "A more recent text targets this rule{reste}. Say so in your answer, even if it stands:");
     std::iter::once(annonce).chain(siennes.iter().take(max).map(|x| ligne_du_journal(mem, tete, x))).collect()
 }
 
@@ -1041,14 +1041,19 @@ fn lire(mem: &Memoire, d: &Demande, s: &mut String) -> Resultat<()> {
         && let Ok(ligne) = ligne.parse::<usize>()
     {
         let mut n = mem.une(note)?;
-        let visee = n;
+        // La ligne d'une entrée de registre : c'est la décision qu'on lit, pas le fichier.
+        let visee = mem.objets().iter().find(|o| !n.est_objet() && o.fichier() == n.chemin && n.objets.iter().any(|(id, a, b)| *id == o.id && *a == o.ligne && (*a..=*b).contains(&ligne))).unwrap_or(n);
         for m in mem.alertes(n, date_du_jour())? {
             *s += &format!("⚠ {m}\n");
         }
         if let Some(i) = mem.numero(n.fichier()).filter(|_| n.est_objet()) {
             n = &mem.notes[i]; // les lignes se comptent dans le fichier
         }
-        *s += &format!("{}:{ligne}\n{}\n", n.chemin, n.autour(ligne, mem.config.budget("note")).ok_or(f!("{} n'a pas de ligne {ligne}", "{} has no line {ligne}", n.chemin))?);
+        let texte = n.autour(ligne, mem.config.budget("note")).ok_or(f!("{} n'a pas de ligne {ligne}", "{} has no line {ligne}", n.chemin))?;
+        *s += &format!("{}:{ligne}\n{texte}\n", n.chemin);
+        for l in n.renvois(ligne).iter().filter(|l| !texte.contains(**l)).take(3) {
+            *s += &format!("{}\n", court(l, 200));
+        }
         for l in journal_sur(mem, visee) {
             *s += &format!("{l}\n");
         }

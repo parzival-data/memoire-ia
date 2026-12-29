@@ -78,11 +78,20 @@ pub fn examine(n: &Note) -> bool {
 }
 
 /// Tous les liens du journal vers des règles en vigueur, par règle : celles qu'il dit toucher d'abord, puis les plus récentes.
+/// Une autre note cite des règles à tout propos : chez elle, seul « Touche [[regle]] » compte.
 pub fn liens(mem: &Memoire) -> HashMap<usize, Vec<Dit<'_>>> {
     let mut l: HashMap<usize, Vec<Dit>> = HashMap::new();
-    for n in mem.notes.iter().filter(|n| mem.est_journal(n) && !n.est_objet()) {
+    for n in mem.notes.iter().filter(|n| (!n.est_objet() || n.entree) && !n.modele_a_remplir()) {
+        let journal = mem.est_journal(n) && !n.est_objet();
+        let debut = n.ligne.max(1); // une entrée de registre commence au milieu de son fichier
+        if !journal && n.finie() {
+            continue;
+        }
         for (i, ligne) in n.cherchable().split('\n').enumerate().skip(n.corps).filter(|(_, l)| l.contains("[[")) {
             let marque = TOUCHE.captures(ligne);
+            if !journal && marque.is_none() {
+                continue;
+            }
             let (visees, dit) = marque.as_ref().map_or((ligne, ""), |c| (c.get(1).unwrap().as_str(), c.get(2).unwrap().as_str()));
             let texte = match (&marque, dit.is_empty()) {
                 (Some(_), true) => &n.resume,
@@ -95,8 +104,8 @@ pub fn liens(mem: &Memoire) -> HashMap<usize, Vec<Dit<'_>>> {
                 let recente = date(n).is_none_or(|d| date(regle).is_none_or(|a| if marque.is_some() { d >= a } else { d > a }));
                 let Some(i_regle) = place(mem, regle) else { continue };
                 let siens = l.entry(i_regle).or_default();
-                if recente && !siens.iter().any(|x| x.note.chemin == n.chemin && x.ligne == i + 1) {
-                    siens.push(Dit { note: n, ligne: i + 1, texte: court(texte, 200), touche: marque.is_some() });
+                if recente && !siens.iter().any(|x| x.note.chemin == n.chemin && x.ligne == i + debut) {
+                    siens.push(Dit { note: n, ligne: i + debut, texte: court(texte, 200), touche: marque.is_some() });
                 }
             }
         }

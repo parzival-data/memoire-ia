@@ -182,11 +182,11 @@ fn un_compte_rendu_se_montre_sous_la_regle_qu_il_dit_toucher() {
     assert!(!e.lancer("p", &["chercher", "livraisons", "mardi"]).1.contains("juin"));
     for commande in ["lire", "fiche"] {
         let r = e.lancer("p", &[commande, "machines"]).1;
-        assert!(r.contains("Un compte rendu plus récent vise cette règle") && r.contains("- juin:9") && !r.contains("- avril"), "{r}");
+        assert!(r.contains("Un texte plus récent vise cette règle") && r.contains("- juin:9") && !r.contains("- avril"), "{r}");
         assert!(!e.lancer("p", &[commande, "livraisons"]).1.contains("vise cette règle"));
     }
     // La règle est à relire, jusqu'à ce que quelqu'un la relise.
-    assert!(e.lancer("p", &["verifier"]).1.contains("decisions/machines.md : à revérifier : le compte rendu juin dit la toucher"));
+    assert!(e.lancer("p", &["verifier"]).1.contains("decisions/machines.md : à revérifier : juin dit la toucher"));
     assert_eq!(e.lancer("p", &["revu", "machines"]).0, 0);
     let r = e.lancer("p", &["verifier"]).1;
     assert!(!r.contains("dit la toucher") && !r.contains("ne disent pas quelles règles"), "{r}");
@@ -273,4 +273,28 @@ fn une_famille_de_mots_n_est_pas_le_mot() {
     e.note("p/notes/colis", "", "Le règlement du lundi pour le transporteur.");
     let r = e.lancer("p", &["chercher", "règle", "lundi", "transporteur"]).1;
     assert!(r.contains("Il manque à la plus complète : règle"), "{r}");
+}
+
+/// Un lien écrit vaut partout : dans une note ordinaire comme dans un registre. Une simple citation, elle, n'annonce rien.
+#[test]
+fn toute_note_peut_dire_quelle_regle_elle_touche() {
+    let e = Essai::nouveau("touche-partout");
+    e.projet("p", &[], &[]);
+    e.ecrire("p/memoire.toml", &(e.lire("p/memoire.toml") + "[[objets]]\ntype = \"decision\"\nforme = \"journal\"\nfichiers = [\"DECISIONS.md\"]\ndefaut = \"valide\"\n"));
+    e.ecrire("p/DECISIONS.md", "# Décisions\n\n## 2026-05-01 Serre fermée le soir\n\nLa serre ferme à 17 heures.\n\nPersonne ne surveille.\n\nÀ lire avec : [[suite]]\n\n## 2026-05-02 Eau\n\nOn arrose un jour sur deux.\n\n## 2026-06-01 Cuve neuve\n\nOn a 1 500 litres.\n\nTouche [[cuve]] : elle ne limite plus.\n");
+    e.ecrire("p/decisions/cuve.md", "---\ntype: decision\nstatut: valide\nresume: La cuve suffit pour deux rangs.\nmaj: 2026-05-01\n---\n# Cuve\n\nLa cuve suffit pour deux rangs.\n");
+    e.ecrire("p/decisions/outils.md", "---\ntype: decision\nstatut: valide\nresume: Les outils se rendent propres.\nmaj: 2026-05-01\n---\n# Outils\n\nLes outils se rendent propres.\n");
+    let suite = |statut: &str| e.ecrire("p/notes/suite.md", &format!("---\nresume: Suite des travaux.\n{statut}---\n# Suite\n\n## À valider\n\nVoir [[outils]] pour le détail.\n\n- Touche [[cuve]] : un troisième rang est prévu.\n"));
+    suite("");
+    let r = e.lancer("p", &["chercher", "cuve", "rangs"]).1;
+    assert!(r.contains("Un texte plus récent vise cette règle") && r.contains("- suite:10 (sans date) : un troisième rang est prévu.") && r.contains("(2026-06-01) : elle ne limite plus."), "{r}");
+    assert!(!e.lancer("p", &["lire", "outils"]).1.contains("vise cette règle"));
+    // Une note close ne parle plus du présent.
+    suite("statut: clos\n");
+    assert!(!e.lancer("p", &["lire", "cuve"]).1.contains("troisième rang"));
+    // Lire une seule ligne montre le renvoi écrit plus bas dans la même entrée, pas ceux des voisines.
+    let r = e.lancer("p", &["lire", "DECISIONS:5"]).1;
+    assert!(r.contains("La serre ferme à 17 heures.\nÀ lire avec : [[suite]]\n") && !r.contains("surveille"), "{r}");
+    let r = e.lancer("p", &["lire", "DECISIONS:13"]).1;
+    assert!(r.contains("un jour sur deux") && !r.contains("À lire avec") && !r.contains("Touche"), "{r}");
 }

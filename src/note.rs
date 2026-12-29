@@ -784,6 +784,15 @@ impl Note {
         Some(if tokens(&texte) > budget { lignes[i].into() } else { texte })
     }
 
+    /// Les renvois de la partie qui contient cette ligne : « À lire avec : [[autre]] », « Touche [[regle]] : … ». Lire un seul paragraphe les cacherait.
+    pub fn renvois(&self, ligne: usize) -> Vec<&str> {
+        static RENVOI: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[\s>*_-]*(?:[^:|\[\]]{1,40}:[\s*_]*|(?i:touche|affects)\s+)\[\[").unwrap());
+        let partie = self.objets.iter().map(|x| (x.1, x.2)).chain(self.sections.iter().map(|s| (s.ligne, s.fin)))
+            .filter(|(a, b)| (*a..=*b).contains(&ligne)).min_by_key(|(a, b)| b - a);
+        let Some((a, b)) = partie else { return vec![] };
+        self.texte.split('\n').skip(a - 1).take(b + 1 - a).map(str::trim).filter(|l| RENVOI.is_match(l)).collect()
+    }
+
     /// Les titres sous lesquels se trouve une section, du plus large au plus proche.
     pub fn parents(&self, s: &Section) -> Vec<&Section> {
         let mut sortie: Vec<&Section> = vec![];

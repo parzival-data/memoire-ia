@@ -272,9 +272,19 @@ Touche [[machines]] : plus personne à déranger au-dessus.
 
 ou `Aucune règle trouvée.` En anglais : `Affects [[machines]]: …` et `No rule found.` Tu n'as rien à demander : quand l'IA a écrit dans le dossier `journal`, le contrôle de fin de réponse lui montre les règles en vigueur avec leur raison, une fois par conversation.
 
+La même ligne vaut dans n'importe quelle note ou entrée de registre, par exemple une liste de propositions. Un lien `[[machines]]` sans « Touche » n'y est qu'une citation.
+
 Ensuite, `chercher`, `lire` et `fiche` montrent cette ligne sous la règle, et `verifier` signale la règle à relire. `memoire revu <règle>` éteint ce signal si elle tient encore. Si elle a changé, crée la décision qui la remplace.
 
 Les comptes rendus déjà écrits restent valables. `verifier` dit combien ne désignent aucune règle, et « traite `memoire a-revoir journal` » les fait reprendre par dix, les plus récents d'abord. L'outil ne vérifie pas que l'IA a bien vu toutes les règles touchées.
+
+### Relier une mémoire existante
+
+Des notes écrites avant l'outil changent parfois une décision sans la nommer. Pour les relier en une fois, demande à ton IA :
+
+> Lis toutes les décisions et règles en vigueur, puis les autres notes. Quand un passage plus récent change une décision, la remet en cause ou lui retire sa raison, ajoute juste dessous, sur une ligne seule entourée de lignes vides : `Touche [[nom de la décision]] : ce qui change`. Ne modifie aucun texte existant. Dans le doute, n'ajoute rien et mets le passage dans une liste à part. Finis par `memoire verifier`, puis donne-moi les liens ajoutés et la liste des doutes.
+
+Fais-le sur une branche et relis la différence avant de la garder. `verifier` demandera de relire les décisions touchées : c'est voulu. Cette passe lit toute la mémoire, donc elle coûte : une fois suffit, les notes suivantes se relient quand on les écrit.
 
 ## Trouver ce qu'une décision rend faux
 
@@ -344,7 +354,7 @@ De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle rep
 
 Une recherche répond à une question précise. Elle ne propose pas les notes du dossier `journal`, mais elle ne les tait pas : ceux qui sont plus récents que la réponse et qui emploient tes mots sont annoncés, quatre au plus, et le nombre des autres est dit. [Un compte rendu peut aussi désigner la règle qu'il touche](#dire-quelle-règle-un-compte-rendu-touche), et c'est plus sûr.
 
-Un changement noté dans une autre note, sans lien vers la décision, n'est pas annoncé : les mots seuls le confondent trop souvent avec autre chose. Cherche alors avec `grep`, ou ajoute le lien `[[decision]]` dans cette note.
+Un changement noté dans une autre note, sans lien vers la décision, n'est pas annoncé : les mots seuls le confondent trop souvent avec autre chose. Cherche alors avec `grep`, ou écris [`Touche [[decision]] : …`](#relier-une-mémoire-existante) dans cette note.
 
 Tes comptes rendus sont dans un autre dossier, comme `reunions/` ? `memoire examiner` le voit et donne la ligne `journal = [...]` à mettre dans `memoire.toml`.
 

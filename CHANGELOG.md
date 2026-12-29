@@ -7,6 +7,7 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 ### Added
 - Our tests and comparisons are public, with their faults, limits and raw answers: [`mesures/`](mesures/README.md).
 - A project can span several repositories.
+- `Affects [[rule]]: what changes` now counts in any note or register entry, not only in reports. Reading one line of an entry also shows the links written elsewhere in that entry. The guide has a request to link an existing memory in one pass.
 - `memoire examiner` recognises folders of reports or meeting notes kept elsewhere than in `journal/`, and gives the line to put in `memoire.toml`.
 - An unknown setting in `memoire.toml` is reported instead of being ignored.
 - `jamais_relu` lists the sources a note cites that nobody has compared with it yet.

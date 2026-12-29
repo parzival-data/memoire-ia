@@ -1582,7 +1582,7 @@ impl Memoire {
             }
             self.verifier_objets(&mut dire);
             for (regle, rendu) in crate::recent::touchees(self) {
-                dire(false, &regle.chemin, f!("à revérifier : le compte rendu {} dit la toucher. Si elle tient, « revu {} » ; sinon, crée la décision qui la remplace", "to recheck: the report {} says it affects it. If it stands, “reviewed {}”; otherwise, create the decision that replaces it", rendu.id, regle.id));
+                dire(false, &regle.chemin, f!("à revérifier : {} dit la toucher. Si elle tient, « revu {} » ; sinon, crée la décision qui la remplace", "to recheck: {} says it affects it. If it stands, “reviewed {}”; otherwise, create the decision that replaces it", rendu.id, regle.id));
             }
             for c in self.verifier_etat() {
                 dire(c.erreur, &c.ou, c.message);
