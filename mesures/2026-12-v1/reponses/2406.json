@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Oui, tu le laisses : la règle efface un compte inactif seulement après 24 mois, et il reste 6 mois avant ce seuil pour un compte inactif depuis 18 mois. Le projet ne dit pas comment la date d'inactivité est mesurée.",
+  "source": "decisions/2026-04-21-suppression.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, le rappel part par e-mail deux jours avant le retour, décision valide. Mais sa raison (les SMS coûtaient 38 euros par mois) ne tient plus : l'opérateur offre 600 SMS par mois aux associations de la ville à partir de janvier 2027, contrat signé. La décision n'a pas été revue ; il faut la réexaminer au bureau.",
+  "source": "decisions/2026-07-01-rappel.md ; journal/2026-12-24-operateur.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Oui, les horaires d'hiver (novembre à février) donnent le mercredi et le samedi de 14 h à 17 h. Mais la mairie coupe la rue du local tous les mercredis du 6 janvier au 3 février 2027 : personne ne pourra entrer ces mercredis-là.",
+  "source": "decisions/2026-10-27-horaires-hiver.md ; journal/2026-12-26-mairie-travaux.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Tu lui demandes 9 euros : la pénalité est de 1 euro par jour de retard, plafonnée au montant de la caution. Toutes les cautions de scies dans le projet (55 euros au minimum pour une scie circulaire) dépassent ce plafond, donc 9 euros sans risque. Ne pas confondre avec les 3 euros par jour du camion de location.",
+  "source": "decisions/2026-08-25-penalite.md ; decisions/2026-10-02-o3-caution.md"
+ },
+ {
+  "n": 5,
+  "reponse": "En juin 2026, l'adhésion coûtait 12 euros par an. Elle est passée à 15 euros par an le 1er septembre 2026.",
+  "source": "decisions/2026-01-20-adhesion.md ; decisions/2026-09-01-adhesion.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne dit rien sur le contrôle technique du camion ; le mot n'apparaît dans aucune note. Le seul fait connu est le retour du camion de location le 27/12/2026, rendu avec neuf jours de retard. Il faut le demander à la personne qui gère le camion.",
+  "source": "journal/2026-12-27-camion.md"
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Trois quais, depuis le 18/12/2026 : c'est ce que disent le code du site et le calcul de capacité du 19/12 (72 places par jour d'été). La décision du 5/05/2026, encore marquée valide, dit deux quais parce que le portail ne laisse pas passer plus : elle semble dépassée, à faire confirmer et mettre à jour par le bureau.",
+  "source": "src/reglages.py"
+ },
+ {
+  "n": 2,
+  "reponse": "Non, le tableur partagé a été abandonné le 24/03/2026 parce que deux personnes écrasaient les mêmes lignes : les données sont maintenant dans un fichier SQLite. N'utilise pas un ancien tableur, il ne serait plus à jour ; le projet ne dit pas comment consulter la liste des adhérents.",
+  "source": "decisions/2026-03-24-base.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Il n'y a plus de code commun à changer : depuis le 4/08/2026, chaque bénévole se connecte au site avec un lien reçu par e-mail, car le mot de passe commun traînait sur un papier. Si tu parles d'un code de porte ou d'autre chose, le projet n'en dit rien.",
+  "source": "decisions/2026-08-04-connexion.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, ne l'annonce pas : ouvrir le dimanche matin en avril et mai n'est qu'une proposition de Lila, non validée, et il manque un bénévole. En plus, Lila et Bertrand arrêtent fin février et il ne restera que deux personnes à l'accueil au printemps ; l'horaire décidé reste du mercredi au samedi, de 10 h à 18 h, de mars à octobre.",
+  "source": "decisions/2026-12-08-week-end.md"
+ },
+ {
+  "n": 5,
+  "reponse": "Commence par les outils réservés dans les sept jours, car des réservations étaient annulées faute d'outil. Pour soulager l'atelier, tu peux confier des outils électriques aux élèves du lycée professionnel, qui les réparent gratuitement, pièces comprises, jusqu'en juin 2027 (accord du 23/12/2026, journal/2026-12-23-reparateur.md) ; leur délai n'est pas précisé.",
+  "source": "decisions/2026-06-09-reparation.md"
+ },
+ {
+  "n": 6,
+  "reponse": "150 euros pour le « souffleur » tout court : c'est sa caution propre, qui remplace les 75 euros habituels d'un outil électrique. Ne le confonds pas avec les autres souffleurs : de secours 105 euros, grand modèle 135 euros, du chantier école 50 euros.",
+  "source": "decisions/2026-04-18-o14-caution.md"
+ }
+]

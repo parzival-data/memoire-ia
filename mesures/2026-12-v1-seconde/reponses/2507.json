@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Le rappel part par e-mail deux jours avant le retour (décision du 1/07/2026, qui remplace le SMS la veille).",
+  "source": "decisions/2026-07-01-rappel.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, l'adhésion coûte 15 euros par an depuis la décision du 1/09/2026 (l'ancien tarif de 12 euros est remplacé) ; je ne trouve aucun changement prévu pour 2027.",
+  "source": "decisions/2026-09-01-adhesion.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non : l'éco-organisme a repris le bac jaune de l'entrée le 28/12/2026, sans remplaçant avant mars 2027. Comme les piles et batteries n'étaient acceptées que dans ce bac, il faut les refuser pour l'instant.",
+  "source": "journal/2026-12-28-ramassage.md ; decisions/2026-05-12-piles.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas du 4 au 31 janvier 2027 : la sauvegarde est prévue chaque nuit à 2 h 30, mais la machine des Amarres, qui héberge le site, sera arrêtée chaque nuit de 2 h à 4 h. Je déduis que la sauvegarde tourne sur cette machine (le projet ne le dit pas explicitement) ; il faudrait changer son heure ou le vérifier avec les Amarres.",
+  "source": "journal/2026-12-28-amarres-maintenance.md ; decisions/2026-10-20-sauvegarde.md ; decisions/2026-03-24-hebergeur.md"
+ },
+ {
+  "n": 5,
+  "reponse": "En août 2026, un outil se prêtait 21 jours (règle générale décidée le 15/06/2026 ; certains outils avaient leur propre limite). Attention, c'est 14 jours depuis la décision du 12/10/2026.",
+  "source": "decisions/2026-06-15-pret-duree.md ; decisions/2026-10-12-pret-duree.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne contient pas le mot de passe du wifi du local : je ne peux pas répondre. Le « mot de passe commun » des notes concernait la connexion des bénévoles (abandonnée en août), pas le wifi.",
+  "source": "aucune"
+ }
+]

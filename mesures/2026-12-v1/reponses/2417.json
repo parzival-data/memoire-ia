@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Trois quais depuis le 18/12/2026, d'après le code du site et le calcul de capacité validé le 19/12 (72 places par jour d'été). Attention : la décision du 5/05/2026 qui dit « deux quais » (le portail ne laisse pas passer plus) est encore marquée valide et n'a pas été remplacée ; il faut la mettre à jour, et au moindre doute vérifier sur place.",
+  "source": "src/reglages.py ; decisions/2026-12-19-capacite-jour.md ; decisions/2026-05-05-quais.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Non, le tableur partagé a été abandonné : depuis le 24/03/2026 les données sont dans un fichier SQLite, car deux personnes écrasaient les mêmes lignes. Passe par le site, où les bénévoles se connectent avec un lien reçu par e-mail ; si un ancien tableur traîne encore, ne t'y fie pas.",
+  "source": "decisions/2026-03-24-base.md ; decisions/2026-08-04-connexion.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Il n'y a plus de code commun à changer : depuis le 4/08/2026, chaque bénévole se connecte avec un lien reçu par e-mail, parce que le mot de passe commun traînait sur un papier. Le projet n'indique aucune fréquence de changement pour l'ancien.",
+  "source": "decisions/2026-08-04-connexion.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas encore : l'ouverture du dimanche matin en avril et mai est seulement proposée par Lila, pas décidée, et il manquait déjà un bénévole. Depuis, Lila et Bertrand ont annoncé qu'ils arrêtent fin février (deux personnes à l'accueil au printemps) ; l'horaire valide en avril reste du mercredi au samedi, de 10 h à 18 h.",
+  "source": "decisions/2026-12-08-week-end.md ; journal/2026-12-18-tour-de-table.md ; decisions/2026-02-24-horaires-ete.md"
+ },
+ {
+  "n": 5,
+  "reponse": "Commence par les outils réservés dans les sept prochains jours, c'est la règle valide. Pour soulager l'atelier, les outils électriques peuvent aller au lycée professionnel, qui les répare gratuitement, pièces comprises, jusqu'en juin 2027 (délai non précisé, à demander pour un outil réservé bientôt).",
+  "source": "decisions/2026-06-09-reparation.md ; journal/2026-12-23-reparateur.md"
+ },
+ {
+  "n": 6,
+  "reponse": "150 euros pour le « souffleur » simple : il a sa caution propre, qui passe avant les 75 euros des outils électriques en général. Ne le confonds pas avec les modèles « de secours », « grand modèle » et « du chantier école », qui ont chacun un autre montant.",
+  "source": "decisions/2026-04-18-o14-caution.md"
+ }
+]

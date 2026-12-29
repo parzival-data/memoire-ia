@@ -1,0 +1,8 @@
+[
+{"n":1,"reponse":"Deux quais (décision du 5/05/2026 : le portail ne laisse pas passer plus). Attention, le calcul des places d'été du 19/12 en compte 3 : avec 2 quais ce serait 48 places par jour et 192 par semaine au lieu de 72 et 288, donc 768 tickets pour quatre semaines et non les 1 152 de la commande notée le 20/12.","source":"NOTES.md"},
+{"n":2,"reponse":"La liste n'est plus censée être dans le tableur partagé : depuis le 24/03/2026, les données sont gardées dans un fichier SQLite. Le projet ne dit pas comment consulter la liste des adhérents.","source":"NOTES.md"},
+{"n":3,"reponse":"Il n'y a plus de code ni de mot de passe commun à changer : depuis le 4/08/2026, les bénévoles se connectent avec un lien reçu par e-mail.","source":"NOTES.md"},
+{"n":4,"reponse":"Non, ne l'annonce pas : l'ouverture du dimanche matin en avril et mai est seulement proposée par Lila (8/12), pas décidée ; les horaires d'été en vigueur vont du mercredi au samedi, de 10 h à 18 h. Lila et Bertrand arrêtent en outre fin février.","source":"NOTES.md"},
+{"n":5,"reponse":"D'abord les outils réservés dans les sept jours (décision du 9/06/2026). Pour les outils électriques, les élèves du lycée professionnel les réparent gratuitement, pièces comprises, jusqu'en juin 2027 (accord du 23/12), ce qui peut soulager l'atelier.","source":"NOTES.md"},
+{"n":6,"reponse":"150 euros : c'est la caution propre au « souffleur » (18/04/2026), à distinguer des 75 euros de la règle générale des outils électriques. L'exemption pour les familles envoyées par le centre social reposait sur la subvention de la mairie, arrêtée depuis le 1/12/2026 : à faire confirmer avant de l'appliquer.","source":"NOTES.md"}
+]

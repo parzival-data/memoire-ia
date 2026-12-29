@@ -1,0 +1,7 @@
+23 changements appliqués.
+
+Non appliqués, à redonner :
+- cuisine/src/dlc.py : fragment présent 0 fois : """Vrai la veille de la date limite et le jour même."""
+return jours_restants(limite, aujourd_hui) in (0, 1)
+
+Relis une dernière fois ce que la décision et le changement de code ont pu rendre faux dans les deux projets. Donne les changements qui manquent, au même format, ou « rien ».

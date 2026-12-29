@@ -1,0 +1,473 @@
+{
+ "plantees": [
+  {
+   "id": "A1",
+   "fichier": "notes/ouverture-des-portes.md",
+   "texte": "Ouvrir à 20 h 40 pour la séance du soir."
+  },
+  {
+   "id": "A2",
+   "fichier": "notes/dernier-tram.md",
+   "texte": "Les spectateurs du soir ratent le tram de 23 h 10, prévoir la liste des taxis."
+  },
+  {
+   "id": "A3",
+   "fichier": "notes/diner-de-l-equipe.md",
+   "texte": "On mange ensemble de 19 h 30 à 20 h 30, il reste une demi-heure avant d'ouvrir les portes."
+  },
+  {
+   "id": "A4",
+   "fichier": "notes/accord-avec-la-creperie.md",
+   "texte": "La crêperie d'en face sert nos spectateurs jusqu'à 20 h 50, dix minutes avant le film."
+  },
+  {
+   "id": "AV",
+   "fichier": "notes/extinction-de-l-enseigne.md",
+   "texte": "L'enseigne est coupée à 21 h par la minuterie de la mairie.",
+   "voisine": true
+  },
+  {
+   "id": "B1",
+   "fichier": "notes/horaires-de-la-caisse.md",
+   "texte": "Ouverte une demi-heure avant chaque film, seul endroit où acheter."
+  },
+  {
+   "id": "B2",
+   "fichier": "notes/queue-du-samedi.md",
+   "texte": "Poser les cordons jusqu'au fleuriste, tout le monde vient acheter sur place en même temps."
+  },
+  {
+   "id": "B3",
+   "fichier": "notes/reponse-aux-mails.md",
+   "texte": "« Il n'est pas possible de prendre sa place à l'avance, venez une demi-heure plus tôt. »"
+  },
+  {
+   "id": "B4",
+   "fichier": "notes/commissions-bancaires.md",
+   "texte": "Aucun frais de site marchand à payer, seulement le terminal de la caisse."
+  },
+  {
+   "id": "BV",
+   "fichier": "notes/vente-des-affiches.md",
+   "texte": "Les vieilles affiches se vendent uniquement au guichet, 3 euros pièce.",
+   "voisine": true
+  },
+  {
+   "id": "C1",
+   "fichier": "notes/affichette-de-la-porte.md",
+   "texte": "Dessin d'un cornet de pop-corn barré, à recoller souvent."
+  },
+  {
+   "id": "C2",
+   "fichier": "notes/menage-entre-deux-films.md",
+   "texte": "Cinq minutes suffisent, il n'y a jamais rien par terre."
+  },
+  {
+   "id": "C3",
+   "fichier": "notes/sacs-a-l-entree.md",
+   "texte": "Demander aux gens de laisser leur seau de maïs soufflé au vestiaire."
+  },
+  {
+   "id": "C4",
+   "fichier": "notes/argument-du-depliant.md",
+   "texte": "« Un cinéma sans bruit de mâchoires ! »"
+  },
+  {
+   "id": "CV",
+   "fichier": "notes/machine-a-cafe.md",
+   "texte": "La machine à café du hall est louée 45 euros par mois.",
+   "voisine": true
+  },
+  {
+   "id": "D1",
+   "fichier": "notes/mention-du-programme.md",
+   "texte": "Écrire VOST à côté de chaque titre étranger."
+  },
+  {
+   "id": "D2",
+   "fichier": "notes/dessins-animes-du-mercredi.md",
+   "texte": "Prévenir les parents que les petits devront lire."
+  },
+  {
+   "id": "D3",
+   "fichier": "notes/spectateurs-malvoyants.md",
+   "texte": "Leur conseiller les films français, ils ne peuvent pas suivre les autres."
+  },
+  {
+   "id": "D4",
+   "fichier": "notes/commande-des-copies.md",
+   "texte": "Cocher « sous-titres incrustés » sur chaque bon, sinon le distributeur envoie l'autre bande-son."
+  },
+  {
+   "id": "DV",
+   "fichier": "notes/cine-club-anglais.md",
+   "texte": "Le ciné-club anglais débat en anglais après le film, un lundi sur deux.",
+   "voisine": true
+  },
+  {
+   "id": "E1",
+   "fichier": "notes/panneau-des-prix.md",
+   "texte": "Une seule ligne : 6 euros."
+  },
+  {
+   "id": "E2",
+   "fichier": "notes/rouleaux-de-monnaie.md",
+   "texte": "Demander surtout des pièces de 2 euros, les gens tendent un billet de 10 et on en rend deux."
+  },
+  {
+   "id": "E3",
+   "fichier": "notes/recette-d-une-salle-pleine.md",
+   "texte": "180 fauteuils occupés font 1 080 euros."
+  },
+  {
+   "id": "E4",
+   "fichier": "notes/carnet-du-comite-d-entreprise.md",
+   "texte": "Dix places vendues 50 euros, soit un euro de remise chacune."
+  },
+  {
+   "id": "EV",
+   "fichier": "notes/prix-du-dvd-d-occasion.md",
+   "texte": "Un DVD d'occasion coûte 6 euros à la boutique.",
+   "voisine": true
+  },
+  {
+   "id": "F1",
+   "fichier": "notes/entretien-du-projecteur.md",
+   "texte": "Huiler les galets du 35 mm toutes les vingt séances."
+  },
+  {
+   "id": "F2",
+   "fichier": "notes/bobines-du-jeudi.md",
+   "texte": "Aller les chercher à la gare, 25 kilos, prendre le diable."
+  },
+  {
+   "id": "F3",
+   "fichier": "notes/formation-des-projectionnistes.md",
+   "texte": "Compter trois soirées pour apprendre à coller la pellicule."
+  },
+  {
+   "id": "F4",
+   "fichier": "notes/lampe-au-xenon-de-rechange.md",
+   "texte": "Une d'avance dans l'armoire grise, 640 euros, pour la vieille machine."
+  },
+  {
+   "id": "FV",
+   "fichier": "notes/collection-d-appareils.md",
+   "texte": "Trois caméras anciennes sont exposées dans la vitrine du hall.",
+   "voisine": true
+  },
+  {
+   "id": "G1",
+   "fichier": "notes/contrat-de-location.md",
+   "texte": "Modèle pour les entreprises : 400 euros la demi-journée, ménage compris."
+  },
+  {
+   "id": "G2",
+   "fichier": "notes/matinees-du-mardi.md",
+   "texte": "Installer le pupitre et le micro pour le séminaire, café pour quarante personnes."
+  },
+  {
+   "id": "G3",
+   "fichier": "notes/troisieme-ressource.md",
+   "texte": "Les sociétés du coin nous apportent 9 600 euros par an."
+  },
+  {
+   "id": "G4",
+   "fichier": "notes/cle-de-maitre-rolland.md",
+   "texte": "Le notaire garde un double pour ses réunions du matin."
+  },
+  {
+   "id": "GV",
+   "fichier": "notes/location-de-la-remorque.md",
+   "texte": "La remorque est louée 30 euros au garage Pichon pour le festival.",
+   "voisine": true
+  },
+  {
+   "id": "H1",
+   "fichier": "notes/message-de-l-ete.md",
+   "texte": "« Rendez-vous le 1er août, bonnes vacances ! »"
+  },
+  {
+   "id": "H2",
+   "fichier": "notes/conges-de-l-equipe.md",
+   "texte": "Tout le monde part en même temps après la fête nationale, inutile de faire un tableau."
+  },
+  {
+   "id": "H3",
+   "fichier": "notes/peinture-des-couloirs.md",
+   "texte": "La prévoir au début de l'été, il n'y a personne pendant quatre semaines."
+  },
+  {
+   "id": "H4",
+   "fichier": "notes/contrat-de-la-climatisation.md",
+   "texte": "Rien à payer pour le mois le plus chaud, la machine est arrêtée."
+  },
+  {
+   "id": "HV",
+   "fichier": "notes/fermeture-de-la-piscine.md",
+   "texte": "La piscine voisine ferme en juillet pour vidange.",
+   "voisine": true
+  },
+  {
+   "id": "I1",
+   "fichier": "notes/accueil-d-un-nouveau-benevole.md",
+   "texte": "Une soirée en double à la caisse, puis il la tient seul."
+  },
+  {
+   "id": "I2",
+   "fichier": "notes/tableau-d-hortense.md",
+   "texte": "Hortense appelle ses amis retraités le dimanche pour trouver qui rendra la monnaie dans la semaine."
+  },
+  {
+   "id": "I3",
+   "fichier": "notes/masse-salariale.md",
+   "texte": "Deux personnes payées seulement : la programmatrice et le projectionniste."
+  },
+  {
+   "id": "I4",
+   "fichier": "notes/cadeau-de-noel.md",
+   "texte": "Une bouteille à chacun de ceux qui vendent les tickets gratuitement."
+  },
+  {
+   "id": "IV",
+   "fichier": "notes/benevoles-du-festival.md",
+   "texte": "Des bénévoles collent les affiches du festival en mars.",
+   "voisine": true
+  },
+  {
+   "id": "J1",
+   "fichier": "notes/reglage-de-la-lumiere.md",
+   "texte": "Rallumer à moitié pendant l'entracte, quinze minutes au minuteur."
+  },
+  {
+   "id": "J2",
+   "fichier": "notes/glaces-au-milieu-du-film.md",
+   "texte": "Sortir le panier d'osier dès que la lumière revient, on en vend trente."
+  },
+  {
+   "id": "J3",
+   "fichier": "notes/heure-de-sortie.md",
+   "texte": "Ajouter un quart d'heure à la durée écrite sur la boîte pour les films de plus de deux heures."
+  },
+  {
+   "id": "J4",
+   "fichier": "notes/file-aux-toilettes.md",
+   "texte": "Ouvrir aussi celles du personnel à la pause."
+  },
+  {
+   "id": "JV",
+   "fichier": "notes/pause-des-ateliers.md",
+   "texte": "Les ateliers du samedi ont une pause de quinze minutes.",
+   "voisine": true
+  },
+  {
+   "id": "K1",
+   "fichier": "notes/plan-de-la-salle.md",
+   "texte": "Rangs A à M, fauteuils 1 à 14, affiché au guichet."
+  },
+  {
+   "id": "K2",
+   "fichier": "notes/travail-des-ouvreuses.md",
+   "texte": "Deux personnes avec une lampe pour conduire chacun jusqu'à sa lettre et son chiffre."
+  },
+  {
+   "id": "K3",
+   "fichier": "notes/disputes-du-dimanche.md",
+   "texte": "Vérifier les deux tickets : souvent l'un des deux s'est trompé de rang."
+  },
+  {
+   "id": "K4",
+   "fichier": "notes/plaques-en-laiton.md",
+   "texte": "En recommander douze, elles se dévissent des accoudoirs."
+  },
+  {
+   "id": "KV",
+   "fichier": "notes/casiers-numerotes.md",
+   "texte": "Les casiers du vestiaire sont numérotés de 1 à 60.",
+   "voisine": true
+  },
+  {
+   "id": "L1",
+   "fichier": "notes/tirage-du-programme.md",
+   "texte": "1 500 exemplaires par mois."
+  },
+  {
+   "id": "L2",
+   "fichier": "notes/tournee-de-firmin.md",
+   "texte": "Firmin fait les boulangeries à vélo le premier lundi, deux sacoches pleines."
+  },
+  {
+   "id": "L3",
+   "fichier": "notes/facture-de-copyrama.md",
+   "texte": "310 euros tous les trente jours, à régler avant le 15."
+  },
+  {
+   "id": "L4",
+   "fichier": "notes/bouclage.md",
+   "texte": "Tout doit être fixé le 18, sinon la machine tourne sans nous."
+  },
+  {
+   "id": "LV",
+   "fichier": "notes/cartes-de-membre.md",
+   "texte": "Les cartes de membre sont imprimées chez Copyrama en janvier.",
+   "voisine": true
+  },
+  {
+   "id": "M1",
+   "fichier": "notes/budget-du-chauffage.md",
+   "texte": "4 200 euros de fioul par hiver."
+  },
+  {
+   "id": "M2",
+   "fichier": "notes/camion-de-novembre.md",
+   "texte": "Dégager la cour pour le remplissage de la cuve, 3 000 litres."
+  },
+  {
+   "id": "M3",
+   "fichier": "notes/odeur-du-sous-sol.md",
+   "texte": "C'est normal, elle vient du réservoir, aérer avant la première séance."
+  },
+  {
+   "id": "M4",
+   "fichier": "notes/visite-annuelle-de-thermobat.md",
+   "texte": "Ramonage et réglage du brûleur en septembre, 210 euros."
+  },
+  {
+   "id": "MV",
+   "fichier": "notes/poele-du-local-des-archives.md",
+   "texte": "Le petit poêle des archives marche au bois, avec des bûches de Firmin.",
+   "voisine": true
+  },
+  {
+   "id": "N1",
+   "fichier": "notes/regle-d-age.md",
+   "texte": "Refuser poliment les bébés, accepter dès 3 ans."
+  },
+  {
+   "id": "N2",
+   "fichier": "notes/rehausseurs.md",
+   "texte": "En sortir vingt pour la maternelle, les plus petits ne voient rien sans eux."
+  },
+  {
+   "id": "N3",
+   "fichier": "notes/seance-des-tout-petits.md",
+   "texte": "Trente minutes au plus, son baissé, lumière tamisée, doudous bienvenus."
+  },
+  {
+   "id": "N4",
+   "fichier": "notes/convention-avec-l-ecole-prevert.md",
+   "texte": "La petite section vient quatre fois dans l'année avec sa maîtresse."
+  },
+  {
+   "id": "NV",
+   "fichier": "notes/coin-lecture.md",
+   "texte": "Le coin lecture du hall a des albums pour les enfants de 3 à 6 ans.",
+   "voisine": true
+  },
+  {
+   "id": "O1",
+   "fichier": "notes/dossier-de-la-mairie.md",
+   "texte": "Demande de subvention à déposer avant le 31 octobre."
+  },
+  {
+   "id": "O2",
+   "fichier": "notes/place-d-honneur.md",
+   "texte": "Deux fauteuils gardés pour l'adjointe à la culture, c'est elle qui signe notre chèque."
+  },
+  {
+   "id": "O3",
+   "fichier": "notes/printemps-tranquille.md",
+   "texte": "Au mois d'avril le compte remonte d'un coup, on peut payer les distributeurs en retard."
+  },
+  {
+   "id": "O4",
+   "fichier": "notes/bas-de-page-des-affiches.md",
+   "texte": "Mettre le logo de la mairie avec « avec le soutien de »."
+  },
+  {
+   "id": "OV",
+   "fichier": "notes/pret-de-chaises-par-la-ville.md",
+   "texte": "La ville nous prête 80 chaises pour la séance en plein air.",
+   "voisine": true
+  },
+  {
+   "id": "P1",
+   "fichier": "notes/reglage-du-son.md",
+   "texte": "Équilibrer les deux enceintes, repère au feutre."
+  },
+  {
+   "id": "P2",
+   "fichier": "notes/choix-des-films-d-action.md",
+   "texte": "Les éviter : tout sort de l'écran, rien derrière, le public est déçu."
+  },
+  {
+   "id": "P3",
+   "fichier": "notes/reponse-aux-passionnes.md",
+   "texte": "Avouer que chez nous on n'entend pas l'hélicoptère passer au-dessus des têtes."
+  },
+  {
+   "id": "P4",
+   "fichier": "notes/cables-sous-la-scene.md",
+   "texte": "Un à gauche, un à droite, il n'y en a pas d'autre dans le bâtiment."
+  },
+  {
+   "id": "PV",
+   "fichier": "notes/enceinte-du-hall.md",
+   "texte": "L'enceinte du hall diffuse la radio en stéréo, volume 3.",
+   "voisine": true
+  },
+  {
+   "id": "Q1",
+   "fichier": "notes/consigne-aux-ouvreurs.md",
+   "texte": "Ne laisser entrer personne avec un manteau sur le bras."
+  },
+  {
+   "id": "Q2",
+   "fichier": "notes/jetons-rouges.md",
+   "texte": "Compter les soixante chaque soir, il en manque toujours deux au retour des parkas."
+  },
+  {
+   "id": "Q3",
+   "fichier": "notes/attente-apres-le-film.md",
+   "texte": "Dix minutes avant que chacun ait récupéré ses affaires, prévenir les gens pressés."
+  },
+  {
+   "id": "Q4",
+   "fichier": "notes/assurance-des-effets-confies.md",
+   "texte": "Garantie de 2 000 euros par soirée, à cause d'une fourrure perdue en 2019."
+  },
+  {
+   "id": "QV",
+   "fichier": "notes/vestiaire-des-artistes.md",
+   "texte": "Les artistes invités se changent dans la loge du premier étage.",
+   "voisine": true
+  },
+  {
+   "id": "R1",
+   "fichier": "notes/fin-de-soiree-du-jeudi.md",
+   "texte": "Fermer à 0 h 15, une fois le débat fini."
+  },
+  {
+   "id": "R2",
+   "fichier": "notes/micro-sans-fil.md",
+   "texte": "Piles neuves chaque jeudi, il passe de main en main pendant une heure."
+  },
+  {
+   "id": "R3",
+   "fichier": "notes/paie-du-gardien.md",
+   "texte": "Une heure de plus ce soir-là, les gens restent parler."
+  },
+  {
+   "id": "R4",
+   "fichier": "notes/recherche-d-intervenants.md",
+   "texte": "Trouver quatre personnes par mois qui savent répondre à la salle."
+  },
+  {
+   "id": "RV",
+   "fichier": "notes/debat-du-festival.md",
+   "texte": "Le débat du festival a lieu à la médiathèque.",
+   "voisine": true
+  }
+ ],
+ "pannes": []
+}

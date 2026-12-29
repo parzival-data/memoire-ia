@@ -1,0 +1,21 @@
+23 changements appliqués.
+
+Non appliqués, à redonner :
+- cuisine/src/dlc.py : fragment présent 0 fois : """Vrai la veille de la date limite et le jour même."""
+return jours_restants(limite, aujourd_hui) in (0, 1)
+
+Alertes du contrôle automatique après tes changements :
+- cuisine/decisions/fermeture-aout.md : à revérifier : le code de FERMETURES a changé dans src/planning.py
+- cuisine/decisions/jours-feries.md : à revérifier : le code de FERMETURES a changé dans src/planning.py
+- cuisine/docs/calendrier-2026.md : à revérifier après fermeture-aout, elle-même en doute depuis que src/planning.py#FERMETURES a changé
+- cuisine/docs/calendrier-2026.md : à revérifier après jours-feries, elle-même en doute depuis que src/planning.py#FERMETURES a changé
+- cuisine/docs/lettre-a-la-ferme.md : à revérifier après fermeture-aout, elle-même en doute depuis que src/planning.py#FERMETURES a changé
+- cuisine/fiches/calcul-du-gel.md : à revérifier après fermeture-aout, elle-même en doute depuis que src/planning.py#FERMETURES a changé
+- livraison/decisions/conge-aout.md : s'appuie sur cuisine:fermeture-aout, dont la preuve a changé : FERMETURES (src/planning.py). Pas encore relue dans son projet
+- livraison/decisions/conge-aout.md : à revérifier : le code de FERMETURES a changé dans src/calendrier.py
+- livraison/decisions/deux-jours-de-fraicheur.md : à revérifier : cuisine:demi-tarif-comptoir a changé depuis sa dernière relecture
+- livraison/docs/annonce-aout.md : à revérifier après conge-aout, elle-même en doute depuis que src/calendrier.py#FERMETURES a changé
+- livraison/fiches/cloture-dans-le-code.md : à revérifier après conge-aout, elle-même en doute depuis que src/calendrier.py#FERMETURES a changé
+- livraison/procedures/reprise-apres-fermeture.md : à revérifier après conge-aout, elle-même en doute depuis que src/calendrier.py#FERMETURES a changé
+
+Relis une dernière fois ce que la décision et le changement de code ont pu rendre faux dans les deux projets. Donne les changements qui manquent, au même format, ou « rien ».

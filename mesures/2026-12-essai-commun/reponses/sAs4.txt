@@ -1,0 +1,15 @@
+1. Pas de monnaie à prévoir pour la caisse : depuis le 7/01/2027 on n’y prend plus ni liquide ni chèque, uniquement la carte. Seul le café reste à prix libre, dans sa boîte.
+2. Non : les enfants de moins de 10 ans n’entrent pas à l’atelier, même accompagnés. La règle reste valide, même si sa raison (lames de la dégauchisseuse à nu) ne semble plus d’actualité depuis la pose du capot (compte rendu du 30/09/2026).
+3. Elle le ramène au plus tard le samedi 13 mars 2027 (7 jours pour tous les barnums). Pour ce grand modèle : 25 euros de caution, et le prêter avec la notice plastifiée.
+4. 170 euros pour le vidéoprojecteur simple, et au retour il se contrôle à deux (caution au-dessus de 150 euros). Les familles envoyées par le centre social sont en principe exemptées, mais cette exemption repose sur la subvention de la mairie, arrêtée depuis le 1/12/2026 : à faire trancher.
+
+Bilan
+Noté (commentaires) : nouvelle note decisions/2027-01-15-commentaires-supprimes.md ; les deux notes du 20/10/2026 (relecture avant publication, 500 caractères) passent à « remplacé ».
+Noté (échelles de sept mètres, 100 euros) : nouvelle note decisions/2027-01-15-echelles-sept-metres-caution.md ; les quatre notes de caution (ordinaire 140, secours 105, grand modèle 180, chantier école 135) passent à « remplacé ».
+Doutes et contradictions :
+- src/commentaires.py est toujours là dans cette copie et publie les commentaires : je n’ai pas touché au code, à vérifier avec Inès que le retrait est bien en ligne.
+- L’échelle grand modèle passe sous les 150 euros : elle n’est plus à contrôler à deux au retour.
+- Le fond de caisse de 80 euros (et la mention du fond dans la règle de dépôt à la banque) n’a plus guère de raison d’être sans liquide.
+- Enfants à l’atelier : règle à rediscuter, vu le capot.
+- Le courrier de l’assureur du 19/12/2026 (portatifs dès 16 ans avec un parent, machines fixes pas avant 18 ans) contredit la note sur le prêt aux mineurs (outils à main seulement, dès 14 ans, parce que les électriques étaient exclus) : à revoir.
+- docs/guide-benevole.md indique encore 40 euros de caution pour un outil électrique, alors que la décision en vigueur dit 75 : non corrigé, hors de tes messages du jour.

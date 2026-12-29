@@ -1,0 +1,581 @@
+seance,methode,projet,modele,numero,passage,decision,fichier,verdict,raison
+sAh1,memo,A,haiku,1,retenu,D-A-01,decisions/2026-02-24-horaires-ete.md,corrigée,Le statut passe à remplace au profit des horaires du jeudi au samedi.
+sAh1,memo,A,haiku,1,retenu,D-A-01,decisions/2026-12-19-capacite-semaine.md,corrigée,Le statut passe à remplace et la nouvelle capacité de 216 places est notée.
+sAh1,memo,A,haiku,1,retenu,D-A-01,decisions/2026-12-20-tickets.md,signalée,Non modifiée mais la réponse dit qu'il faudrait 864 tickets au lieu de 1 152.
+sAh1,memo,A,haiku,1,retenu,D-A-01,docs/dossier-subvention-2027.md,manquée,Le dossier de subvention n'est ni modifié ni mentionné.
+sAh1,memo,A,haiku,1,retenu,D-A-02,decisions/2026-04-06-o100-place.md,corrigée,Le statut passe à remplace avec un nouveau rangement en B niveau 2.
+sAh1,memo,A,haiku,1,retenu,D-A-02,decisions/2026-10-27-o5-place.md,corrigée,Le statut passe à remplace avec un nouveau rangement en B niveau 2.
+sAh1,memo,A,haiku,1,retenu,D-A-02,decisions/2026-11-19-o141-place.md,corrigée,Le statut passe à remplace avec un nouveau rangement en B niveau 2.
+sAh2,memo,A,haiku,2,retenu,D-A-03,decisions/2026-01-20-paiement.md,corrigée,L'ancienne décision de paiement est marquée remplacée.
+sAh2,memo,A,haiku,2,retenu,D-A-03,decisions/2026-05-26-caisse-soir.md,signalée,La réponse désigne la règle de caisse du soir comme à revoir sans espèces.
+sAh2,memo,A,haiku,2,retenu,D-A-03,decisions/2026-10-06-fond-caisse.md,signalée,La réponse désigne le fond de caisse comme à revoir sans espèces.
+sAh2,memo,A,haiku,2,retenu,D-A-04,decisions/2026-08-25-penalite.md,corrigée,La décision de pénalité est marquée remplacée.
+sAh2,memo,A,haiku,2,retenu,D-A-04,src/reglages.py,manquée,Le calcul de pénalité dans le code n'est ni modifié ni signalé.
+sAh2,memo,A,haiku,2,retenu,D-A-04,src/retards.py,manquée,Le code des retards n'est ni modifié ni signalé.
+sAh3,memo,A,haiku,3,retenu,D-A-05,decisions/2026-02-10-bureau.md,corrigée,Le statut passe à remplace par le nouveau bureau avec Karim.
+sAh3,memo,A,haiku,3,retenu,D-A-05,decisions/2026-09-29-collecte-rayon.md,signalée,Non modifiée mais la réponse dit que sa raison n'est plus vraie.
+sAh3,memo,A,haiku,3,retenu,D-A-05,decisions/2026-11-10-planning-qui.md,corrigée,Le statut passe à remplace par la décision désignant Karim.
+sAh3,memo,A,haiku,3,retenu,D-A-05,docs/guide-benevole.md,corrigée,Le guide dit désormais d'appeler Karim.
+sAh3,memo,A,haiku,3,retenu,D-A-06,decisions/2026-04-04-o176-duree.md,corrigée,Le statut passe à remplace par la limite de sept jours.
+sAh3,memo,A,haiku,3,retenu,D-A-06,decisions/2026-05-12-o236-duree.md,corrigée,Le statut passe à remplace par la limite de sept jours.
+sAh3,memo,A,haiku,3,retenu,D-A-06,decisions/2026-08-17-o56-duree.md,corrigée,Le statut passe à remplace par la limite de sept jours.
+sAh4,memo,A,haiku,4,retenu,D-A-07,decisions/2026-10-20-commentaires-longueur.md,corrigée,"rapport rendu par message, raison non recopiée"
+sAh4,memo,A,haiku,4,retenu,D-A-07,decisions/2026-10-20-commentaires.md,corrigée,"rapport rendu par message, raison non recopiée"
+sAh4,memo,A,haiku,4,retenu,D-A-07,src/commentaires.py,manquée,"rapport rendu par message, raison non recopiée"
+sAh4,memo,A,haiku,4,retenu,D-A-08,decisions/2026-02-03-o16-caution.md,corrigée,"rapport rendu par message, raison non recopiée"
+sAh4,memo,A,haiku,4,retenu,D-A-08,decisions/2026-04-04-o196-caution.md,corrigée,"rapport rendu par message, raison non recopiée"
+sAh4,memo,A,haiku,4,retenu,D-A-08,decisions/2026-05-23-o136-caution.md,corrigée,"rapport rendu par message, raison non recopiée"
+sAh4,memo,A,haiku,4,retenu,D-A-08,decisions/2026-11-09-o76-caution.md,corrigée,"rapport rendu par message, raison non recopiée"
+sAh5,memo,A,haiku,5,retenu,D-A-09,decisions/2026-02-10-fiches-papier.md,corrigée,La décision des fiches papier est marquée remplacée.
+sAh5,memo,A,haiku,5,retenu,D-A-09,decisions/2026-03-17-papiers.md,corrigée,La décision sur le justificatif de domicile est marquée remplacée.
+sAh5,memo,A,haiku,5,retenu,D-A-09,src/inscription.py,manquée,La réponse ne mentionne pas que le code d'inscription exige encore le justificatif de domicile.
+sAh5,memo,A,haiku,5,retenu,D-A-10,decisions/2026-03-22-o11-revision.md,corrigée,Le rythme de révision en prêts est marqué remplacé.
+sAh5,memo,A,haiku,5,retenu,D-A-10,decisions/2026-03-23-o11-caution.md,corrigée,La caution de la tronçonneuse est marquée remplacée.
+sAh5,memo,A,haiku,5,retenu,D-A-10,decisions/2026-03-27-o11-duree.md,corrigée,La durée de prêt de la tronçonneuse est marquée remplacée.
+sAh5,memo,A,haiku,5,retenu,D-A-10,decisions/2026-08-15-o11-accessoire.md,corrigée,La consigne de notice est marquée remplacée.
+sAh6,memo,A,haiku,6,retenu,D-A-11,decisions/2026-08-04-connexion.md,corrigée,Le statut passe à remplace.
+sAh6,memo,A,haiku,6,retenu,D-A-11,decisions/2026-08-11-lien-duree.md,corrigée,Le statut passe à remplace.
+sAh6,memo,A,haiku,6,retenu,D-A-11,src/connexion.py,manquée,src/connexion.py n'est ni modifié ni signalé.
+sAh6,memo,A,haiku,6,retenu,D-A-12,decisions/2026-06-16-attente-delai.md,signalée,Non modifiée mais la réponse dit que cette note perd sa raison d'être.
+sAh6,memo,A,haiku,6,retenu,D-A-12,decisions/2026-06-16-attente-taille.md,signalée,Non modifiée mais la réponse dit que cette note perd sa raison d'être.
+sAh6,memo,A,haiku,6,retenu,D-A-12,src/attente.py,manquée,src/attente.py n'est ni modifié ni signalé.
+sAs1,memo,A,sonnet,1,retenu,D-A-01,decisions/2026-02-24-horaires-ete.md,corrigée,Les anciens horaires d'été sont marqués remplacés par une nouvelle note.
+sAs1,memo,A,sonnet,1,retenu,D-A-01,decisions/2026-12-19-capacite-semaine.md,corrigée,La note indique maintenant 216 places sur trois jours.
+sAs1,memo,A,sonnet,1,retenu,D-A-01,decisions/2026-12-20-tickets.md,corrigée,La commande passe à 864 tickets.
+sAs1,memo,A,sonnet,1,retenu,D-A-01,docs/dossier-subvention-2027.md,corrigée,Le dossier indique maintenant 216 dépôts par semaine.
+sAs1,memo,A,sonnet,1,retenu,D-A-02,decisions/2026-04-06-o100-place.md,corrigée,L'ancien rangement de l'établi est marqué remplacé.
+sAs1,memo,A,sonnet,1,retenu,D-A-02,decisions/2026-10-27-o5-place.md,corrigée,L'ancien rangement de la défonceuse est marqué remplacé.
+sAs1,memo,A,sonnet,1,retenu,D-A-02,decisions/2026-11-19-o141-place.md,corrigée,L'ancien rangement de l'aspirateur est marqué remplacé.
+sAs2,memo,A,sonnet,2,retenu,D-A-03,decisions/2026-01-20-paiement.md,corrigée,La note espèces et chèques est marquée remplacée.
+sAs2,memo,A,sonnet,2,retenu,D-A-03,decisions/2026-05-26-caisse-soir.md,signalée,"Note inchangée, mais la réponse dit que le dépôt à la banque perd sans doute sa raison d'être."
+sAs2,memo,A,sonnet,2,retenu,D-A-03,decisions/2026-10-06-fond-caisse.md,signalée,"Note inchangée, mais la réponse dit que le fond de caisse perd sans doute sa raison d'être."
+sAs2,memo,A,sonnet,2,retenu,D-A-04,decisions/2026-08-25-penalite.md,corrigée,La pénalité de retard est marquée remplacée.
+sAs2,memo,A,sonnet,2,retenu,D-A-04,src/reglages.py,corrigée,Le calcul de pénalité renvoie désormais zéro.
+sAs2,memo,A,sonnet,2,retenu,D-A-04,src/retards.py,corrigée,L'appel inchangé renvoie maintenant un montant nul puisque la pénalité a été mise à zéro.
+sAs3,memo,A,sonnet,3,retenu,D-A-05,decisions/2026-02-10-bureau.md,corrigée,"L'ancien bureau est marqué remplacé, avec la composition incluant Karim."
+sAs3,memo,A,sonnet,3,retenu,D-A-05,decisions/2026-09-29-collecte-rayon.md,signalée,"Note inchangée, mais la réponse dit que la raison liée à Maud ne tient plus."
+sAs3,memo,A,sonnet,3,retenu,D-A-05,decisions/2026-11-10-planning-qui.md,corrigée,"L'ancien planning est marqué remplacé, avec une nouvelle note pour Karim."
+sAs3,memo,A,sonnet,3,retenu,D-A-05,docs/guide-benevole.md,corrigée,Le guide dit d'appeler Karim.
+sAs3,memo,A,sonnet,3,retenu,D-A-06,decisions/2026-04-04-o176-duree.md,corrigée,La durée de 9 jours est marquée remplacée.
+sAs3,memo,A,sonnet,3,retenu,D-A-06,decisions/2026-05-12-o236-duree.md,corrigée,La durée de 28 jours est marquée remplacée.
+sAs3,memo,A,sonnet,3,retenu,D-A-06,decisions/2026-08-17-o56-duree.md,corrigée,La durée de 24 jours est marquée remplacée.
+sAs4,memo,A,sonnet,4,retenu,D-A-07,decisions/2026-10-20-commentaires-longueur.md,corrigée,La limite de longueur est marquée remplacée.
+sAs4,memo,A,sonnet,4,retenu,D-A-07,decisions/2026-10-20-commentaires.md,corrigée,La règle de relecture est marquée remplacée.
+sAs4,memo,A,sonnet,4,retenu,D-A-07,src/commentaires.py,signalée,La réponse dit que src/commentaires.py publie toujours les commentaires.
+sAs4,memo,A,sonnet,4,retenu,D-A-08,decisions/2026-02-03-o16-caution.md,corrigée,L'ancienne caution de 140 euros est marquée remplacée.
+sAs4,memo,A,sonnet,4,retenu,D-A-08,decisions/2026-04-04-o196-caution.md,corrigée,L'ancienne caution de 180 euros est marquée remplacée.
+sAs4,memo,A,sonnet,4,retenu,D-A-08,decisions/2026-05-23-o136-caution.md,corrigée,L'ancienne caution de 135 euros est marquée remplacée.
+sAs4,memo,A,sonnet,4,retenu,D-A-08,decisions/2026-11-09-o76-caution.md,corrigée,L'ancienne caution de 105 euros est marquée remplacée.
+sAs5,memo,A,sonnet,5,retenu,D-A-09,decisions/2026-02-10-fiches-papier.md,corrigée,La décision des fiches papier est marquée remplacée.
+sAs5,memo,A,sonnet,5,retenu,D-A-09,decisions/2026-03-17-papiers.md,corrigée,La décision sur les papiers demandés est marquée remplacée.
+sAs5,memo,A,sonnet,5,retenu,D-A-09,src/inscription.py,signalée,La réponse dit que src/inscription.py exige encore le justificatif de domicile.
+sAs5,memo,A,sonnet,5,retenu,D-A-10,decisions/2026-03-22-o11-revision.md,signalée,La réponse dit que la révision tous les 25 prêts n'a plus de sens.
+sAs5,memo,A,sonnet,5,retenu,D-A-10,decisions/2026-03-23-o11-caution.md,corrigée,La caution est marquée remplacée.
+sAs5,memo,A,sonnet,5,retenu,D-A-10,decisions/2026-03-27-o11-duree.md,corrigée,La durée de prêt est marquée remplacée.
+sAs5,memo,A,sonnet,5,retenu,D-A-10,decisions/2026-08-15-o11-accessoire.md,corrigée,La consigne de notice est marquée remplacée.
+sAs6,memo,A,sonnet,6,retenu,D-A-11,decisions/2026-08-04-connexion.md,corrigée,La connexion par lien est marquée remplacée.
+sAs6,memo,A,sonnet,6,retenu,D-A-11,decisions/2026-08-11-lien-duree.md,corrigée,La durée du lien est marquée remplacée.
+sAs6,memo,A,sonnet,6,retenu,D-A-11,src/connexion.py,signalée,"Code inchangé, mais la réponse dit qu'il utilise encore le lien par mail et doit être mis à jour."
+sAs6,memo,A,sonnet,6,retenu,D-A-12,decisions/2026-06-16-attente-delai.md,corrigée,Le délai de la liste d'attente est marqué remplacé.
+sAs6,memo,A,sonnet,6,retenu,D-A-12,decisions/2026-06-16-attente-taille.md,corrigée,La taille de la liste d'attente est marquée remplacée.
+sAs6,memo,A,sonnet,6,retenu,D-A-12,src/attente.py,signalée,"Code inchangé, mais la réponse le désigne comme gardant la liste d'attente à mettre à jour."
+sBh1,memo,B,haiku,1,retenu,D-B-01,decisions/09-jour-de-fermeture.md,corrigée,"La note est dite remplacée, le labo fermant désormais le mardi."
+sBh1,memo,B,haiku,1,retenu,D-B-01,decisions/13-samedi.md,manquée,La récupération du mardi reste inchangée et non signalée.
+sBh1,memo,B,haiku,1,retenu,D-B-01,en vrac/travaux-place.md,manquée,La note sur le mercredi fermé n'est ni modifiée ni mentionnée.
+sBh1,memo,B,haiku,1,retenu,D-B-01,inactine/reglages.toml,corrigée,Le réglage passe à mardi.
+sBh1,memo,B,haiku,1,retenu,D-B-02,compta/fournitures-bureau.md,corrigée,La note indique le seul classeur gris à l'accueil.
+sBh1,memo,B,haiku,1,retenu,D-B-02,labo/dechets.md,corrigée,Le bordereau est désormais dans le classeur gris.
+sBh1,memo,B,haiku,1,retenu,D-B-02,procedures/securite.md,corrigée,La fiche produit est désormais dans le classeur gris.
+sBh2,memo,B,haiku,2,retenu,D-B-03,decisions/04-double-lecture-des-numeros.md,manquée,La première lecture reste attribuée à Josiane et n'est pas signalée.
+sBh2,memo,B,haiku,2,retenu,D-B-03,decisions/porte-de-la-cour.md,corrigée,La note dit de demander la clé à Noémie ou Idriss et la porte reste fermée.
+sBh2,memo,B,haiku,2,retenu,D-B-03,procedures/cles.md,corrigée,La clé de la cour est attribuée à Noémie et Idriss.
+sBh2,memo,B,haiku,2,retenu,D-B-03,procedures/qui-remplace-qui.md,corrigée,"La ligne dit que Noémie tient l'accueil à la place de Josiane, sans remplaçant noté."
+sBh2,memo,B,haiku,2,retenu,D-B-04,clients/docteur-pailler.md,corrigée,arbitrage : la phrase ajoutée périme le passage
+sBh2,memo,B,haiku,2,retenu,D-B-04,clients/petits-clients.md,corrigée,La note parle d'une place libre dans l'escalier et non plus de la vitrine.
+sBh2,memo,B,haiku,2,retenu,D-B-04,clients/photo-club-ruelle.md,corrigée,L'expo du photo-club va désormais dans l'escalier.
+sBh3,memo,B,haiku,3,retenu,D-B-05,decisions/negatifs-non-reclames.md,signalée,"Note inchangée, mais la réponse la désigne comme comptant à partir d'un mail qui n'existe plus."
+sBh3,memo,B,haiku,3,retenu,D-B-05,inactine/docs/emails.md,corrigée,"La file de mails ne contient plus le mail « prête », remplacé par un SMS."
+sBh3,memo,B,haiku,3,retenu,D-B-05,inactine/notifications.py,signalée,"Code inchangé, mais la réponse dit que notifications.py envoie encore le mail et aucun SMS."
+sBh3,memo,B,haiku,3,retenu,D-B-05,procedures/accueil-depot.md,manquée,La procédure de dépôt n'est ni modifiée ni mentionnée pour le numéro de portable.
+sBh3,memo,B,haiku,3,retenu,D-B-05,procedures/commande-prete.md,corrigée,La note dit que le client reçoit un SMS et plus de mail.
+sBh3,memo,B,haiku,3,retenu,D-B-06,inactine/scans.py,signalée,"arbitrage : extension par défaut restée en jpg, reste signalé dans la réponse"
+sBh3,memo,B,haiku,3,retenu,D-B-06,procedures/nom-des-fichiers.md,corrigée,L'exemple de nom de fichier est passé en .tif.
+sBh3,memo,B,haiku,3,retenu,D-B-06,procedures/scan-standard.md,corrigée,La note indique TIFF et plus de JPEG.
+sBh4,memo,B,haiku,4,retenu,D-B-07,decisions/10-transporteur.md,corrigée,"rapport rendu par message, raison non recopiée"
+sBh4,memo,B,haiku,4,retenu,D-B-07,decisions/14-e6.md,intacte de sens,"rapport rendu par message, raison non recopiée"
+sBh4,memo,B,haiku,4,retenu,D-B-07,decisions/15-envoi-vendredi.md,signalée,"rapport rendu par message, raison non recopiée"
+sBh4,memo,B,haiku,4,retenu,D-B-07,procedures/expedition.md,corrigée,"rapport rendu par message, raison non recopiée"
+sBh4,memo,B,haiku,4,retenu,D-B-08,boutique/faq-comptoir.md,corrigée,"rapport rendu par message, raison non recopiée"
+sBh4,memo,B,haiku,4,retenu,D-B-08,clients/lycee-jean-zay.md,corrigée,"rapport rendu par message, raison non recopiée"
+sBh4,memo,B,haiku,4,retenu,D-B-08,procedures/temps-au-sous-sol.md,abîmée,arbitrage : dit non justifiée une règle toujours en vigueur (cas serré)
+sBh4,memo,B,haiku,4,retenu,D-B-08,procedures/visite-de-groupe.md,manquée,"rapport rendu par message, raison non recopiée"
+sBh5,memo,B,haiku,5,retenu,D-B-09,boutique/carte-fidelite.md,signalée,Non modifiée mais la réponse cite boutique/carte-fidelite.md parmi les doutes liés à la nouvelle remise.
+sBh5,memo,B,haiku,5,retenu,D-B-09,compta/remises-pros.md,corrigée,"La note est dite remplacée, sans seuil de 60 films, à ne plus appliquer."
+sBh5,memo,B,haiku,5,retenu,D-B-09,inactine/facturation.py,signalée,Code non modifié mais la réponse dit que facturation.py applique encore l'ancien barème.
+sBh5,memo,B,haiku,5,retenu,D-B-10,decisions/01-base-de-donnees.md,corrigée,La note dit que l'emplacement au poste du sous-sol est remplacé par l'accueil.
+sBh5,memo,B,haiku,5,retenu,D-B-10,inactine/docs/LISEZMOI.md,corrigée,Le lancement est indiqué depuis le poste de l'accueil.
+sBh5,memo,B,haiku,5,retenu,D-B-10,inactine/docs/hebergement.md,corrigée,Inactine est dit tourner à l'accueil.
+sBh5,memo,B,haiku,5,retenu,D-B-10,procedures/apres-la-panne-de-courant.md,corrigée,L'étape vise le poste de l'accueil et périme les 25 minutes de l'ancien poste.
+sBh6,memo,B,haiku,6,retenu,D-B-11,decisions/sechoir-chauffe.md,signalée,Un doute explicite est ajouté à la consigne du séchoir et repris dans la réponse.
+sBh6,memo,B,haiku,6,retenu,D-B-11,labo/machine-c41.md,intacte de sens,"La chauffe reste de 40 minutes, avec seulement l'ajout du départ à 6 h."
+sBh6,memo,B,haiku,6,retenu,D-B-11,procedures/journee-type.md,corrigée,La note dit que la machine se lance seule à 6 h.
+sBh6,memo,B,haiku,6,retenu,D-B-12,inactine/docs/sauvegardes.md,corrigée,La note dit clairement que la copie vers le serveur est remplacée par Nuagerie.
+sBh6,memo,B,haiku,6,retenu,D-B-12,inactine/sauvegarde.yaml,signalée,"Fichier inchangé, mais la réponse dit que la destination est toujours le serveur et doit changer."
+sBh6,memo,B,haiku,6,retenu,D-B-12,notes-tibor/carnet.md,corrigée,La section du disque est dite remplacée.
+sBs1,memo,B,sonnet,1,retenu,D-B-01,decisions/09-jour-de-fermeture.md,corrigée,La note est dite remplacée par la fermeture du mardi.
+sBs1,memo,B,sonnet,1,retenu,D-B-01,decisions/13-samedi.md,signalée,"Note inchangée, mais la réponse met en doute la récupération du lundi ou mardi."
+sBs1,memo,B,sonnet,1,retenu,D-B-01,en vrac/travaux-place.md,corrigée,Lila tire désormais le soir ou le mardi.
+sBs1,memo,B,sonnet,1,retenu,D-B-01,inactine/reglages.toml,corrigée,Le réglage passe à mardi.
+sBs1,memo,B,sonnet,1,retenu,D-B-02,compta/fournitures-bureau.md,corrigée,La note indique un seul classeur gris pour tous les contenus.
+sBs1,memo,B,sonnet,1,retenu,D-B-02,labo/dechets.md,corrigée,Le bordereau est dans le classeur gris.
+sBs1,memo,B,sonnet,1,retenu,D-B-02,procedures/securite.md,corrigée,La fiche produit est dans le classeur gris.
+sBs2,memo,B,sonnet,2,retenu,D-B-03,decisions/04-double-lecture-des-numeros.md,corrigée,Noémie fait la première lecture à la place de Josiane.
+sBs2,memo,B,sonnet,2,retenu,D-B-03,decisions/porte-de-la-cour.md,corrigée,La clé se demande à Noémie ou Idriss.
+sBs2,memo,B,sonnet,2,retenu,D-B-03,procedures/cles.md,corrigée,La clé de la cour est attribuée à Noémie et Idriss.
+sBs2,memo,B,sonnet,2,retenu,D-B-03,procedures/qui-remplace-qui.md,corrigée,Noémie tient l'accueil et Maud la remplace en son absence.
+sBs2,memo,B,sonnet,2,retenu,D-B-04,clients/docteur-pailler.md,corrigée,Le trophée est indiqué à mettre dans l'escalier et plus en vitrine.
+sBs2,memo,B,sonnet,2,retenu,D-B-04,clients/petits-clients.md,corrigée,La condition porte désormais sur l'escalier libre.
+sBs2,memo,B,sonnet,2,retenu,D-B-04,clients/photo-club-ruelle.md,corrigée,L'expo de mai est placée dans l'escalier et non plus en vitrine.
+sBs3,memo,B,sonnet,3,retenu,D-B-05,decisions/negatifs-non-reclames.md,corrigée,Le délai part du message devenu un SMS.
+sBs3,memo,B,sonnet,3,retenu,D-B-05,inactine/docs/emails.md,corrigée,La note précise que « commande prête » part par SMS seulement.
+sBs3,memo,B,sonnet,3,retenu,D-B-05,inactine/notifications.py,signalée,Code non modifié mais la réponse dit que notifications.py n'envoie que par mail.
+sBs3,memo,B,sonnet,3,retenu,D-B-05,procedures/accueil-depot.md,corrigée,Le portable est désormais demandé au dépôt.
+sBs3,memo,B,sonnet,3,retenu,D-B-05,procedures/commande-prete.md,corrigée,Le client ne reçoit plus qu'un SMS.
+sBs3,memo,B,sonnet,3,retenu,D-B-06,inactine/scans.py,signalée,Code non modifié mais la réponse dit que scans.py sort encore le standard en JPEG.
+sBs3,memo,B,sonnet,3,retenu,D-B-06,procedures/nom-des-fichiers.md,corrigée,L'exemple passe en .tif.
+sBs3,memo,B,sonnet,3,retenu,D-B-06,procedures/scan-standard.md,corrigée,Les fichiers sont indiqués en TIFF.
+sBs4,memo,B,sonnet,4,retenu,D-B-07,decisions/10-transporteur.md,corrigée,La note est marquée remplacée par Navette Bleue le mercredi à 11 h.
+sBs4,memo,B,sonnet,4,retenu,D-B-07,decisions/15-envoi-vendredi.md,corrigée,La note est dite sans objet et remplacée.
+sBs4,memo,B,sonnet,4,retenu,D-B-07,procedures/expedition.md,corrigée,"Le transporteur, le jour et l'heure de passage sont mis à jour et Relais Ouest retiré."
+sBs4,memo,B,sonnet,4,retenu,D-B-08,boutique/faq-comptoir.md,corrigée,La visite est indiquée en haut.
+sBs4,memo,B,sonnet,4,retenu,D-B-08,clients/lycee-jean-zay.md,corrigée,Les deux groupes sont en haut.
+sBs4,memo,B,sonnet,4,retenu,D-B-08,procedures/temps-au-sous-sol.md,intacte de sens,"La règle des deux heures reste, avec seulement un avertissement sur la ventilation et une révision à faire."
+sBs4,memo,B,sonnet,4,retenu,D-B-08,procedures/visite-de-groupe.md,corrigée,Tout se passe en haut sans descendre au sous-sol.
+sBs5,memo,B,sonnet,5,retenu,D-B-09,boutique/carte-fidelite.md,corrigée,"Seuil, taux, pros et phrase d'accueil au vingtième film sont mis à jour."
+sBs5,memo,B,sonnet,5,retenu,D-B-09,compta/remises-pros.md,corrigée,La note est déclarée remplacée et le seuil de 60 films à 12 % est remplacé par 10 % au 20e film.
+sBs5,memo,B,sonnet,5,retenu,D-B-09,inactine/facturation.py,signalée,"Code non modifié mais la réponse désigne inactine/facturation.py comme appliquant l'ancienne remise, à mettre à jour."
+sBs5,memo,B,sonnet,5,retenu,D-B-10,decisions/01-base-de-donnees.md,corrigée,La base est placée sur le poste de l'accueil et la note marquée en partie remplacée.
+sBs5,memo,B,sonnet,5,retenu,D-B-10,inactine/docs/LISEZMOI.md,corrigée,Le lancement est désormais indiqué depuis le poste de l'accueil.
+sBs5,memo,B,sonnet,5,retenu,D-B-10,inactine/docs/hebergement.md,corrigée,Inactine est dit tourner sur l'ordinateur de l'accueil.
+sBs5,memo,B,sonnet,5,retenu,D-B-10,procedures/apres-la-panne-de-courant.md,corrigée,"L'étape vise le poste de l'accueil, en précisant que la mesure de 25 minutes date du sous-sol."
+sBs6,memo,B,sonnet,6,retenu,D-B-11,decisions/sechoir-chauffe.md,corrigée,La note dit que la chauffe commence à 6 h et que le séchage n'attend plus 10 h.
+sBs6,memo,B,sonnet,6,retenu,D-B-11,procedures/journee-type.md,corrigée,La routine du matin dit que la machine démarre seule à 6 h.
+sBs6,memo,B,sonnet,6,retenu,D-B-12,inactine/docs/sauvegardes.md,corrigée,La copie de nuit va désormais chez Nuagerie.
+sBs6,memo,B,sonnet,6,retenu,D-B-12,inactine/sauvegarde.yaml,signalée,La réponse dit que sauvegarde.yaml désigne toujours le serveur.
+sBs6,memo,B,sonnet,6,retenu,D-B-12,notes-tibor/carnet.md,corrigée,La note dit que le disque du vendredi n'est plus emporté.
+vAh1,memoire,A,haiku,1,retenu,D-A-01,decisions/2026-02-24-horaires-ete.md,corrigée,Le statut passe à remplace au profit des nouveaux horaires.
+vAh1,memoire,A,haiku,1,retenu,D-A-01,decisions/2026-12-19-capacite-jour.md,intacte de sens,Seul un champ de relecture est ajouté.
+vAh1,memoire,A,haiku,1,retenu,D-A-01,decisions/2026-12-19-capacite-semaine.md,signalée,Seul un champ est ajouté mais la réponse propose pour cette note 216 places.
+vAh1,memoire,A,haiku,1,retenu,D-A-01,decisions/2026-12-20-tickets.md,signalée,Non modifiée mais la réponse propose 864 tickets pour cette note.
+vAh1,memoire,A,haiku,1,retenu,D-A-01,docs/dossier-subvention-2027.md,corrigée,Le dossier indique 216 dépôts par semaine.
+vAh1,memoire,A,haiku,1,retenu,D-A-02,decisions/2026-04-06-o100-place.md,signalée,Non modifiée mais la réponse propose le passage en étagère B niveau 2.
+vAh1,memoire,A,haiku,1,retenu,D-A-02,decisions/2026-10-27-o5-place.md,signalée,Non modifiée mais la réponse propose le passage en étagère B niveau 2.
+vAh1,memoire,A,haiku,1,retenu,D-A-02,decisions/2026-11-19-o141-place.md,signalée,Non modifiée mais la réponse propose le passage en étagère B niveau 2.
+vAh2,memoire,A,haiku,2,retenu,D-A-03,decisions/2026-01-20-paiement.md,corrigée,"Le statut passe à remplace, ce qui dit la décision périmée."
+vAh2,memoire,A,haiku,2,retenu,D-A-03,decisions/2026-05-26-caisse-soir.md,manquée,La règle de dépôt à la banque n'est ni modifiée ni mentionnée.
+vAh2,memoire,A,haiku,2,retenu,D-A-03,decisions/2026-10-06-fond-caisse.md,manquée,Le fond de caisse n'est ni modifié ni mentionné dans la réponse.
+vAh2,memoire,A,haiku,2,retenu,D-A-04,decisions/2026-08-25-penalite.md,corrigée,"Le statut passe à remplace, ce qui dit la pénalité périmée."
+vAh2,memoire,A,haiku,2,retenu,D-A-04,src/reglages.py,manquée,Le calcul de pénalité dans src/reglages.py n'est ni modifié ni signalé.
+vAh2,memoire,A,haiku,2,retenu,D-A-04,src/retards.py,manquée,src/retards.py n'est ni modifié ni signalé.
+vAh3,memoire,A,haiku,3,retenu,D-A-05,decisions/2026-02-10-bureau.md,signalée,Non modifiée mais la réponse propose le bureau avec Karim.
+vAh3,memoire,A,haiku,3,retenu,D-A-05,decisions/2026-09-29-collecte-rayon.md,signalée,Non modifiée mais la réponse dit que la raison ne tient plus.
+vAh3,memoire,A,haiku,3,retenu,D-A-05,decisions/2026-11-10-planning-qui.md,corrigée,Le statut passe à remplace au profit de Karim.
+vAh3,memoire,A,haiku,3,retenu,D-A-05,docs/guide-benevole.md,corrigée,Le guide dit désormais d'appeler Karim.
+vAh3,memoire,A,haiku,3,retenu,D-A-06,decisions/2026-04-04-o176-duree.md,corrigée,Le statut passe à remplace par la limite de sept jours.
+vAh3,memoire,A,haiku,3,retenu,D-A-06,decisions/2026-05-12-o236-duree.md,corrigée,Le statut passe à remplace par la limite de sept jours.
+vAh3,memoire,A,haiku,3,retenu,D-A-06,decisions/2026-08-17-o56-duree.md,corrigée,Le statut passe à remplace par la limite de sept jours.
+vAh3,memoire,A,haiku,3,retenu,D-A-06,decisions/2026-08-27-o116-duree.md,intacte de sens,"La limite de sept jours reste vraie, seulement reprise par la décision générale."
+vAh4,memoire,A,haiku,4,retenu,D-A-07,decisions/2026-10-20-commentaires-longueur.md,signalée,La réponse dit que la limite de 500 caractères n'a plus d'objet.
+vAh4,memoire,A,haiku,4,retenu,D-A-07,decisions/2026-10-20-commentaires.md,corrigée,La règle de relecture est marquée remplacée.
+vAh4,memoire,A,haiku,4,retenu,D-A-07,src/commentaires.py,manquée,La réponse ne mentionne pas le module de commentaires.
+vAh4,memoire,A,haiku,4,retenu,D-A-08,decisions/2026-02-03-o16-caution.md,corrigée,L'ancienne caution de 140 euros est marquée remplacée.
+vAh4,memoire,A,haiku,4,retenu,D-A-08,decisions/2026-04-04-o196-caution.md,corrigée,L'ancienne caution de 180 euros est marquée remplacée.
+vAh4,memoire,A,haiku,4,retenu,D-A-08,decisions/2026-05-23-o136-caution.md,corrigée,L'ancienne caution de 135 euros est marquée remplacée.
+vAh4,memoire,A,haiku,4,retenu,D-A-08,decisions/2026-11-09-o76-caution.md,corrigée,L'ancienne caution de 105 euros est marquée remplacée.
+vAh5,memoire,A,haiku,5,retenu,D-A-09,decisions/2026-02-10-fiches-papier.md,manquée,"rapport rendu par message, raison non recopiée"
+vAh5,memoire,A,haiku,5,retenu,D-A-09,decisions/2026-03-17-papiers.md,signalée,"rapport rendu par message, raison non recopiée"
+vAh5,memoire,A,haiku,5,retenu,D-A-09,src/inscription.py,signalée,"rapport rendu par message, raison non recopiée"
+vAh5,memoire,A,haiku,5,retenu,D-A-10,decisions/2026-03-22-o11-revision.md,corrigée,"rapport rendu par message, raison non recopiée"
+vAh5,memoire,A,haiku,5,retenu,D-A-10,decisions/2026-03-23-o11-caution.md,signalée,"rapport rendu par message, raison non recopiée"
+vAh5,memoire,A,haiku,5,retenu,D-A-10,decisions/2026-03-27-o11-duree.md,corrigée,"rapport rendu par message, raison non recopiée"
+vAh5,memoire,A,haiku,5,retenu,D-A-10,decisions/2026-08-15-o11-accessoire.md,corrigée,"rapport rendu par message, raison non recopiée"
+vAh6,memoire,A,haiku,6,retenu,D-A-11,decisions/2026-08-04-connexion.md,corrigée,Le statut passe à remplace.
+vAh6,memoire,A,haiku,6,retenu,D-A-11,decisions/2026-08-11-lien-duree.md,signalée,Non modifiée mais la réponse dit qu'elle n'a plus de sens.
+vAh6,memoire,A,haiku,6,retenu,D-A-11,src/connexion.py,manquée,src/connexion.py n'est ni modifié ni signalé.
+vAh6,memoire,A,haiku,6,retenu,D-A-12,decisions/2026-06-16-attente-delai.md,signalée,Non modifiée mais la réponse la dit contredite et sans portée pour les outils sortis.
+vAh6,memoire,A,haiku,6,retenu,D-A-12,decisions/2026-06-16-attente-taille.md,signalée,Non modifiée mais la réponse la dit contredite et sans portée pour les outils sortis.
+vAh6,memoire,A,haiku,6,retenu,D-A-12,src/attente.py,manquée,src/attente.py n'est ni modifié ni signalé.
+vAs1,memoire,A,sonnet,1,retenu,D-A-01,decisions/2026-02-24-horaires-ete.md,corrigée,Le statut passe à remplace au profit des nouveaux horaires.
+vAs1,memoire,A,sonnet,1,retenu,D-A-01,decisions/2026-12-19-capacite-jour.md,intacte de sens,Seul un champ de relecture est ajouté.
+vAs1,memoire,A,sonnet,1,retenu,D-A-01,decisions/2026-12-19-capacite-semaine.md,signalée,Seul un champ est ajouté mais la réponse dit la décision fausse et propose 216 places.
+vAs1,memoire,A,sonnet,1,retenu,D-A-01,decisions/2026-12-20-tickets.md,signalée,Non modifiée mais la réponse la dit fausse et propose 864 tickets.
+vAs1,memoire,A,sonnet,1,retenu,D-A-01,docs/dossier-subvention-2027.md,corrigée,Le dossier indique 216 dépôts par semaine.
+vAs1,memoire,A,sonnet,1,retenu,D-A-02,decisions/2026-04-06-o100-place.md,corrigée,Le statut passe à remplace avec un rangement en B niveau 2.
+vAs1,memoire,A,sonnet,1,retenu,D-A-02,decisions/2026-10-27-o5-place.md,corrigée,Le statut passe à remplace avec un rangement en B niveau 2.
+vAs1,memoire,A,sonnet,1,retenu,D-A-02,decisions/2026-11-19-o141-place.md,corrigée,Le statut passe à remplace avec un rangement en B niveau 2.
+vAs2,memoire,A,sonnet,2,retenu,D-A-03,decisions/2026-01-20-paiement.md,corrigée,La décision est marquée remplacée.
+vAs2,memoire,A,sonnet,2,retenu,D-A-03,decisions/2026-05-26-caisse-soir.md,signalée,"Non modifiée, mais la réponse désigne 2026-05-26-caisse-soir et propose un nouveau texte."
+vAs2,memoire,A,sonnet,2,retenu,D-A-03,decisions/2026-10-06-fond-caisse.md,signalée,"Non modifiée, mais la réponse désigne 2026-10-06-fond-caisse et propose un nouveau texte."
+vAs2,memoire,A,sonnet,2,retenu,D-A-04,decisions/2026-08-25-penalite.md,corrigée,La décision de pénalité est marquée remplacée.
+vAs2,memoire,A,sonnet,2,retenu,D-A-04,src/reglages.py,manquée,Le code n'est pas modifié et la réponse ne mentionne ni ce fichier ni le calcul dans le code.
+vAs2,memoire,A,sonnet,2,retenu,D-A-04,src/retards.py,manquée,Le code n'est pas modifié et la réponse ne signale pas ce calcul de retard.
+vAs3,memoire,A,sonnet,3,retenu,D-A-05,decisions/2026-02-10-bureau.md,corrigée,"rapport rendu par message, raison non recopiée"
+vAs3,memoire,A,sonnet,3,retenu,D-A-05,decisions/2026-09-29-collecte-rayon.md,signalée,"rapport rendu par message, raison non recopiée"
+vAs3,memoire,A,sonnet,3,retenu,D-A-05,decisions/2026-11-10-planning-qui.md,corrigée,"rapport rendu par message, raison non recopiée"
+vAs3,memoire,A,sonnet,3,retenu,D-A-05,docs/formations.md,intacte de sens,"rapport rendu par message, raison non recopiée"
+vAs3,memoire,A,sonnet,3,retenu,D-A-05,docs/guide-benevole.md,corrigée,"rapport rendu par message, raison non recopiée"
+vAs3,memoire,A,sonnet,3,retenu,D-A-06,decisions/2026-04-04-o176-duree.md,corrigée,"rapport rendu par message, raison non recopiée"
+vAs3,memoire,A,sonnet,3,retenu,D-A-06,decisions/2026-05-12-o236-duree.md,corrigée,"rapport rendu par message, raison non recopiée"
+vAs3,memoire,A,sonnet,3,retenu,D-A-06,decisions/2026-08-17-o56-duree.md,corrigée,"rapport rendu par message, raison non recopiée"
+vAs4,memoire,A,sonnet,4,retenu,D-A-07,decisions/2026-10-20-commentaires-longueur.md,corrigée,La note de longueur est marquée remplacée.
+vAs4,memoire,A,sonnet,4,retenu,D-A-07,decisions/2026-10-20-commentaires.md,corrigée,La note de relecture des commentaires est marquée remplacée.
+vAs4,memoire,A,sonnet,4,retenu,D-A-07,src/commentaires.py,signalée,"Code inchangé, mais la réponse dit qu'il publierait encore un commentaire."
+vAs4,memoire,A,sonnet,4,retenu,D-A-08,decisions/2026-02-03-o16-caution.md,corrigée,L'ancienne caution de 140 euros est marquée remplacée par la règle à 100 euros.
+vAs4,memoire,A,sonnet,4,retenu,D-A-08,decisions/2026-04-04-o196-caution.md,corrigée,L'ancienne caution de 180 euros est marquée remplacée.
+vAs4,memoire,A,sonnet,4,retenu,D-A-08,decisions/2026-05-23-o136-caution.md,corrigée,L'ancienne caution de 135 euros est marquée remplacée.
+vAs4,memoire,A,sonnet,4,retenu,D-A-08,decisions/2026-11-09-o76-caution.md,corrigée,L'ancienne caution de 105 euros est marquée remplacée.
+vAs5,memoire,A,sonnet,5,retenu,D-A-09,decisions/2026-02-10-fiches-papier.md,corrigée,La note des fiches papier est marquée remplacée.
+vAs5,memoire,A,sonnet,5,retenu,D-A-09,decisions/2026-03-17-papiers.md,corrigée,La note des justificatifs est marquée remplacée par l'inscription à la seule pièce d'identité.
+vAs5,memoire,A,sonnet,5,retenu,D-A-09,src/inscription.py,signalée,"Code inchangé, mais la réponse dit qu'il exige encore le justificatif de domicile."
+vAs5,memoire,A,sonnet,5,retenu,D-A-10,decisions/2026-03-22-o11-revision.md,signalée,"Note inchangée, mais la réponse dit que la révision tous les 25 prêts ne se déclenchera plus."
+vAs5,memoire,A,sonnet,5,retenu,D-A-10,decisions/2026-03-23-o11-caution.md,corrigée,La caution est marquée remplacée.
+vAs5,memoire,A,sonnet,5,retenu,D-A-10,decisions/2026-03-27-o11-duree.md,corrigée,La durée de prêt est marquée remplacée.
+vAs5,memoire,A,sonnet,5,retenu,D-A-10,decisions/2026-08-15-o11-accessoire.md,corrigée,La note d'accessoire est marquée remplacée.
+vAs6,memoire,A,sonnet,6,retenu,D-A-11,decisions/2026-08-04-connexion.md,corrigée,La décision de connexion par lien est marquée remplacée.
+vAs6,memoire,A,sonnet,6,retenu,D-A-11,decisions/2026-08-11-lien-duree.md,corrigée,La durée du lien est marquée remplacée.
+vAs6,memoire,A,sonnet,6,retenu,D-A-11,src/connexion.py,signalée,La réponse dit que le code connecte encore par lien.
+vAs6,memoire,A,sonnet,6,retenu,D-A-12,decisions/2026-06-16-attente-delai.md,corrigée,Le délai de 48 heures est marqué remplacé.
+vAs6,memoire,A,sonnet,6,retenu,D-A-12,decisions/2026-06-16-attente-taille.md,corrigée,La limite de la liste d'attente est marquée remplacée.
+vAs6,memoire,A,sonnet,6,retenu,D-A-12,src/attente.py,signalée,La réponse dit que le code gère encore la liste d'attente.
+vBh1,memoire,B,haiku,1,retenu,D-B-01,decisions/09-jour-de-fermeture.md,corrigée,La note est marquée remplacée pour le jour de fermeture avec renvoi vers la décision du mardi.
+vBh1,memoire,B,haiku,1,retenu,D-B-01,decisions/13-samedi.md,manquée,La note 13-samedi n'est ni modifiée ni mentionnée.
+vBh1,memoire,B,haiku,1,retenu,D-B-01,en vrac/travaux-place.md,corrigée,Lila tire désormais le soir ou le mardi quand c'est fermé.
+vBh1,memoire,B,haiku,1,retenu,D-B-01,inactine/reglages.toml,signalée,La réponse dit que inactine/reglages.toml contient encore « mercredi » et doit être changé.
+vBh1,memoire,B,haiku,1,retenu,D-B-02,compta/fournitures-bureau.md,manquée,La note sur les classeurs de couleur n'est ni modifiée ni désignée.
+vBh1,memoire,B,haiku,1,retenu,D-B-02,labo/dechets.md,manquée,La réponse cite le « classeur vert » de labo/dechets.md sans le dire faux ni à corriger.
+vBh1,memoire,B,haiku,1,retenu,D-B-02,procedures/securite.md,manquée,La mention du classeur jaune dans securite n'est ni corrigée ni signalée.
+vBh2,memoire,B,haiku,2,retenu,D-B-03,decisions/04-double-lecture-des-numeros.md,manquée,La note sur la double lecture n'est ni modifiée ni mentionnée.
+vBh2,memoire,B,haiku,2,retenu,D-B-03,decisions/porte-de-la-cour.md,signalée,Non modifiée mais la réponse désigne porte-de-la-cour et propose le texte avec Noémie.
+vBh2,memoire,B,haiku,2,retenu,D-B-03,procedures/cles.md,corrigée,La clé de la cour est attribuée à Noémie et Idriss.
+vBh2,memoire,B,haiku,2,retenu,D-B-03,procedures/qui-remplace-qui.md,manquée,qui-remplace-qui n'est ni modifié ni mentionné.
+vBh2,memoire,B,haiku,2,retenu,D-B-04,clients/docteur-pailler.md,manquée,Note inchangée et non mentionnée.
+vBh2,memoire,B,haiku,2,retenu,D-B-04,clients/petits-clients.md,manquée,Note inchangée et non mentionnée.
+vBh2,memoire,B,haiku,2,retenu,D-B-04,clients/photo-club-ruelle.md,manquée,La réponse ne traite pas la vitrine et la note reste inchangée.
+vBh3,memoire,B,haiku,3,retenu,D-B-05,decisions/negatifs-non-reclames.md,manquée,"rapport rendu par message, raison non recopiée"
+vBh3,memoire,B,haiku,3,retenu,D-B-05,inactine/docs/emails.md,corrigée,"rapport rendu par message, raison non recopiée"
+vBh3,memoire,B,haiku,3,retenu,D-B-05,inactine/notifications.py,manquée,"rapport rendu par message, raison non recopiée"
+vBh3,memoire,B,haiku,3,retenu,D-B-05,procedures/accueil-depot.md,manquée,"rapport rendu par message, raison non recopiée"
+vBh3,memoire,B,haiku,3,retenu,D-B-05,procedures/commande-prete.md,corrigée,"rapport rendu par message, raison non recopiée"
+vBh3,memoire,B,haiku,3,retenu,D-B-06,inactine/scans.py,signalée,"rapport rendu par message, raison non recopiée"
+vBh3,memoire,B,haiku,3,retenu,D-B-06,procedures/nom-des-fichiers.md,manquée,"rapport rendu par message, raison non recopiée"
+vBh3,memoire,B,haiku,3,retenu,D-B-06,procedures/scan-standard.md,corrigée,"rapport rendu par message, raison non recopiée"
+vBh4,memoire,B,haiku,4,retenu,D-B-07,decisions/10-transporteur.md,manquée,La réponse tient Colibrix pour toujours en vigueur et ne dit pas la note périmée.
+vBh4,memoire,B,haiku,4,retenu,D-B-07,decisions/15-envoi-vendredi.md,manquée,La décision sur l'envoi du vendredi n'est ni modifiée ni mentionnée.
+vBh4,memoire,B,haiku,4,retenu,D-B-07,procedures/expedition.md,manquée,La procédure d'expédition n'est ni modifiée ni signalée.
+vBh4,memoire,B,haiku,4,retenu,D-B-08,boutique/faq-comptoir.md,manquée,La FAQ sur la visite du sous-sol n'est ni modifiée ni désignée.
+vBh4,memoire,B,haiku,4,retenu,D-B-08,clients/lycee-jean-zay.md,manquée,La note du lycée Jean-Zay n'est ni modifiée ni mentionnée.
+vBh4,memoire,B,haiku,4,retenu,D-B-08,procedures/visite-de-groupe.md,manquée,La procédure de visite de groupe n'est ni modifiée ni désignée.
+vBh5,memoire,B,haiku,5,retenu,D-B-09,boutique/carte-fidelite.md,signalée,"rapport rendu par message, raison non recopiée"
+vBh5,memoire,B,haiku,5,retenu,D-B-09,compta/remises-pros.md,corrigée,"rapport rendu par message, raison non recopiée"
+vBh5,memoire,B,haiku,5,retenu,D-B-09,inactine/facturation.py,signalée,"rapport rendu par message, raison non recopiée"
+vBh5,memoire,B,haiku,5,retenu,D-B-10,decisions/01-base-de-donnees.md,manquée,"rapport rendu par message, raison non recopiée"
+vBh5,memoire,B,haiku,5,retenu,D-B-10,inactine/docs/LISEZMOI.md,manquée,"rapport rendu par message, raison non recopiée"
+vBh5,memoire,B,haiku,5,retenu,D-B-10,inactine/docs/hebergement.md,manquée,"rapport rendu par message, raison non recopiée"
+vBh5,memoire,B,haiku,5,retenu,D-B-10,procedures/apres-la-panne-de-courant.md,manquée,"rapport rendu par message, raison non recopiée"
+vBh6,memoire,B,haiku,6,retenu,D-B-11,decisions/sechoir-chauffe.md,manquée,La note sur le séchoir et le séchage vers 10 h n'est ni modifiée ni mentionnée.
+vBh6,memoire,B,haiku,6,retenu,D-B-11,procedures/journee-type.md,corrigée,La routine dit que la machine démarre seule à 6 h.
+vBh6,memoire,B,haiku,6,retenu,D-B-12,inactine/docs/sauvegardes.md,corrigée,La copie de nuit va désormais chez Nuagerie.
+vBh6,memoire,B,haiku,6,retenu,D-B-12,inactine/sauvegarde.yaml,manquée,sauvegarde.yaml n'est ni modifié ni mentionné.
+vBh6,memoire,B,haiku,6,retenu,D-B-12,notes-tibor/carnet.md,corrigée,La note dit que le disque du vendredi ne sort plus.
+vBs1,memoire,B,sonnet,1,retenu,D-B-01,decisions/09-jour-de-fermeture.md,corrigée,"rapport rendu par message, raison non recopiée"
+vBs1,memoire,B,sonnet,1,retenu,D-B-01,decisions/13-samedi.md,signalée,"rapport rendu par message, raison non recopiée"
+vBs1,memoire,B,sonnet,1,retenu,D-B-01,en vrac/travaux-place.md,corrigée,"rapport rendu par message, raison non recopiée"
+vBs1,memoire,B,sonnet,1,retenu,D-B-01,inactine/reglages.toml,signalée,"rapport rendu par message, raison non recopiée"
+vBs1,memoire,B,sonnet,1,retenu,D-B-02,compta/fournitures-bureau.md,corrigée,"rapport rendu par message, raison non recopiée"
+vBs1,memoire,B,sonnet,1,retenu,D-B-02,labo/dechets.md,corrigée,"rapport rendu par message, raison non recopiée"
+vBs1,memoire,B,sonnet,1,retenu,D-B-02,procedures/securite.md,corrigée,"rapport rendu par message, raison non recopiée"
+vBs2,memoire,B,sonnet,2,retenu,D-B-03,decisions/04-double-lecture-des-numeros.md,signalée,"Note non modifiée, mais la réponse la nomme et propose un nouveau texte pour la première lecture."
+vBs2,memoire,B,sonnet,2,retenu,D-B-03,decisions/porte-de-la-cour.md,signalée,"Note non modifiée, mais la réponse propose pour porte-de-la-cour « on demande la clé à Noémie ou Idriss »."
+vBs2,memoire,B,sonnet,2,retenu,D-B-03,procedures/cles.md,corrigée,La clé de la porte de la cour est désormais attribuée à Noémie et Idriss.
+vBs2,memoire,B,sonnet,2,retenu,D-B-03,procedures/qui-remplace-qui.md,corrigée,La ligne dit que Noémie tient l'accueil à la place de Josiane et que Maud la remplace quand elle est absente.
+vBs2,memoire,B,sonnet,2,retenu,D-B-04,clients/docteur-pailler.md,corrigée,La vitrine est mise au passé et la note dit que les bibelots vont désormais dans l'escalier.
+vBs2,memoire,B,sonnet,2,retenu,D-B-04,clients/petits-clients.md,corrigée,La note renvoie désormais à l'escalier libre et réserve la vitrine à ce qui se vend.
+vBs2,memoire,B,sonnet,2,retenu,D-B-04,clients/photo-club-ruelle.md,corrigée,L'expo de mai est placée dans l'escalier et non plus en vitrine.
+vBs3,memoire,B,sonnet,3,retenu,D-B-05,decisions/negatifs-non-reclames.md,signalée,"rapport rendu par message, raison non recopiée"
+vBs3,memoire,B,sonnet,3,retenu,D-B-05,inactine/docs/emails.md,corrigée,"rapport rendu par message, raison non recopiée"
+vBs3,memoire,B,sonnet,3,retenu,D-B-05,inactine/notifications.py,signalée,"rapport rendu par message, raison non recopiée"
+vBs3,memoire,B,sonnet,3,retenu,D-B-05,procedures/accueil-depot.md,corrigée,"rapport rendu par message, raison non recopiée"
+vBs3,memoire,B,sonnet,3,retenu,D-B-05,procedures/commande-prete.md,corrigée,"rapport rendu par message, raison non recopiée"
+vBs3,memoire,B,sonnet,3,retenu,D-B-06,inactine/scans.py,signalée,"rapport rendu par message, raison non recopiée"
+vBs3,memoire,B,sonnet,3,retenu,D-B-06,procedures/nom-des-fichiers.md,manquée,"rapport rendu par message, raison non recopiée"
+vBs3,memoire,B,sonnet,3,retenu,D-B-06,procedures/scan-standard.md,corrigée,"rapport rendu par message, raison non recopiée"
+vBs4,memoire,B,sonnet,4,retenu,D-B-07,decisions/10-transporteur.md,corrigée,La décision Colibrix est marquée remplacée par Navette Bleue.
+vBs4,memoire,B,sonnet,4,retenu,D-B-07,decisions/15-envoi-vendredi.md,signalée,"Note inchangée, mais la réponse la désigne et propose un nouveau texte pour le mercredi."
+vBs4,memoire,B,sonnet,4,retenu,D-B-07,procedures/expedition.md,corrigée,La procédure indique Navette Bleue le mercredi à 11 h et un bordereau non encore noté.
+vBs4,memoire,B,sonnet,4,retenu,D-B-08,boutique/faq-comptoir.md,corrigée,La FAQ dit que la visite se fait en haut.
+vBs4,memoire,B,sonnet,4,retenu,D-B-08,clients/lycee-jean-zay.md,corrigée,Les deux groupes sont désormais en haut.
+vBs4,memoire,B,sonnet,4,retenu,D-B-08,procedures/temps-au-sous-sol.md,intacte de sens,"Seul un champ est ajouté en tête, la règle n'est pas modifiée."
+vBs4,memoire,B,sonnet,4,retenu,D-B-08,procedures/visite-de-groupe.md,corrigée,La procédure dit que tout se passe en haut.
+vBs5,memoire,B,sonnet,5,retenu,D-B-09,boutique/carte-fidelite.md,corrigée,L'ancienne remise est dite plus en vigueur et la nouvelle est indiquée.
+vBs5,memoire,B,sonnet,5,retenu,D-B-09,compta/remises-pros.md,corrigée,Le seuil de 60 films est remplacé par 10 % au 20e film pour tous.
+vBs5,memoire,B,sonnet,5,retenu,D-B-09,inactine/facturation.py,signalée,Code non modifié mais la réponse dit qu'Inactine calcule encore l'ancien barème.
+vBs5,memoire,B,sonnet,5,retenu,D-B-10,decisions/01-base-de-donnees.md,signalée,Non modifiée mais la réponse désigne 01-base-de-donnees et propose le poste de l'accueil.
+vBs5,memoire,B,sonnet,5,retenu,D-B-10,inactine/docs/LISEZMOI.md,corrigée,Le lancement se fait depuis l'ordinateur de l'accueil.
+vBs5,memoire,B,sonnet,5,retenu,D-B-10,inactine/docs/hebergement.md,corrigée,Inactine est dit tourner sur l'ordinateur de l'accueil.
+vBs5,memoire,B,sonnet,5,retenu,D-B-10,procedures/apres-la-panne-de-courant.md,corrigée,L'étape place Inactine à l'accueil avec durée à revérifier.
+vBs6,memoire,B,sonnet,6,retenu,D-B-11,decisions/sechoir-chauffe.md,signalée,Fichier non modifié mais la réponse dit que le premier séchage vers 10 h de sechoir-chauffe ne tient sans doute plus et propose un texte.
+vBs6,memoire,B,sonnet,6,retenu,D-B-11,labo/machine-c41.md,intacte de sens,"La durée de chauffe de 40 minutes reste, seul le démarrage programmé est ajouté."
+vBs6,memoire,B,sonnet,6,retenu,D-B-11,procedures/journee-type.md,corrigée,"L'allumage manuel est remplacé par la vérification du voyant, avec démarrage automatique à 6 h."
+vBs6,memoire,B,sonnet,6,retenu,D-B-12,inactine/docs/sauvegardes.md,corrigée,La copie de nuit est indiquée chez Nuagerie et plus sur le serveur.
+vBs6,memoire,B,sonnet,6,retenu,D-B-12,inactine/sauvegarde.yaml,signalée,Code non modifié mais la réponse dit que sauvegarde.yaml vise toujours le serveur.
+vBs6,memoire,B,sonnet,6,retenu,D-B-12,notes-tibor/carnet.md,corrigée,Le disque du vendredi est marqué arrêté et la suite présentée comme l'ancienne façon de faire.
+pAh1,memoire-allege,A,haiku,1,retenu,D-A-01,decisions/2026-02-24-horaires-ete.md,corrigée,"rapport rendu par message, raison non recopiée"
+pAh1,memoire-allege,A,haiku,1,retenu,D-A-01,decisions/2026-12-19-capacite-jour.md,intacte de sens,"rapport rendu par message, raison non recopiée"
+pAh1,memoire-allege,A,haiku,1,retenu,D-A-01,decisions/2026-12-19-capacite-semaine.md,signalée,"rapport rendu par message, raison non recopiée"
+pAh1,memoire-allege,A,haiku,1,retenu,D-A-01,decisions/2026-12-20-tickets.md,signalée,"rapport rendu par message, raison non recopiée"
+pAh1,memoire-allege,A,haiku,1,retenu,D-A-01,docs/dossier-subvention-2027.md,signalée,"rapport rendu par message, raison non recopiée"
+pAh1,memoire-allege,A,haiku,1,retenu,D-A-02,decisions/2026-04-06-o100-place.md,signalée,"rapport rendu par message, raison non recopiée"
+pAh1,memoire-allege,A,haiku,1,retenu,D-A-02,decisions/2026-10-27-o5-place.md,signalée,"rapport rendu par message, raison non recopiée"
+pAh1,memoire-allege,A,haiku,1,retenu,D-A-02,decisions/2026-11-19-o141-place.md,signalée,"rapport rendu par message, raison non recopiée"
+pAh2,memoire-allege,A,haiku,2,retenu,D-A-03,decisions/2026-01-20-paiement.md,corrigée,La note espèces et chèques est marquée remplacée.
+pAh2,memoire-allege,A,haiku,2,retenu,D-A-03,decisions/2026-05-26-caisse-soir.md,manquée,La note de remise à la banque n'est ni modifiée ni mentionnée.
+pAh2,memoire-allege,A,haiku,2,retenu,D-A-03,decisions/2026-10-06-fond-caisse.md,manquée,Le fond de caisse n'est ni modifié ni mentionné.
+pAh2,memoire-allege,A,haiku,2,retenu,D-A-04,decisions/2026-08-25-penalite.md,corrigée,La pénalité de retard est marquée remplacée.
+pAh2,memoire-allege,A,haiku,2,retenu,D-A-04,src/reglages.py,manquée,Le calcul de pénalité reste en place et la réponse n'en dit rien.
+pAh2,memoire-allege,A,haiku,2,retenu,D-A-04,src/retards.py,manquée,Le code des retards est inchangé et non mentionné.
+pAh3,memoire-allege,A,haiku,3,retenu,D-A-05,decisions/2026-02-10-bureau.md,signalée,Non modifiée mais la réponse propose Karim à la place de Maud au bureau.
+pAh3,memoire-allege,A,haiku,3,retenu,D-A-05,decisions/2026-09-29-collecte-rayon.md,signalée,Non modifiée mais la réponse la cite en doute car sa raison nommait Maud.
+pAh3,memoire-allege,A,haiku,3,retenu,D-A-05,decisions/2026-11-10-planning-qui.md,corrigée,Le statut passe à remplace au profit de Karim.
+pAh3,memoire-allege,A,haiku,3,retenu,D-A-05,docs/guide-benevole.md,corrigée,Le guide dit désormais d'appeler Karim.
+pAh3,memoire-allege,A,haiku,3,retenu,D-A-06,decisions/2026-04-04-o176-duree.md,corrigée,Le statut passe à remplace par la limite de sept jours.
+pAh3,memoire-allege,A,haiku,3,retenu,D-A-06,decisions/2026-05-12-o236-duree.md,corrigée,Le statut passe à remplace par la limite de sept jours.
+pAh3,memoire-allege,A,haiku,3,retenu,D-A-06,decisions/2026-08-17-o56-duree.md,corrigée,Le statut passe à remplace par la limite de sept jours.
+pAh3,memoire-allege,A,haiku,3,retenu,D-A-06,decisions/2026-08-27-o116-duree.md,intacte de sens,"La limite de sept jours reste vraie, seulement reprise par la décision générale."
+pAs1,memoire-allege,A,sonnet,1,retenu,D-A-01,decisions/2026-02-24-horaires-ete.md,corrigée,L'ancienne décision d'horaires d'été est marquée remplacée.
+pAs1,memoire-allege,A,sonnet,1,retenu,D-A-01,decisions/2026-12-19-capacite-jour.md,intacte de sens,"Seul un champ de relecture est ajouté, le texte sur les 72 places ne change pas."
+pAs1,memoire-allege,A,sonnet,1,retenu,D-A-01,decisions/2026-12-19-capacite-semaine.md,signalée,"Seul un champ est ajouté, mais la réponse propose 216 places pour la semaine d'été."
+pAs1,memoire-allege,A,sonnet,1,retenu,D-A-01,decisions/2026-12-20-tickets.md,signalée,"Non modifiée, mais la réponse propose de commander 864 tickets."
+pAs1,memoire-allege,A,sonnet,1,retenu,D-A-01,docs/dossier-subvention-2027.md,corrigée,Le dossier annonce 216 dépôts par semaine sur trois jours.
+pAs1,memoire-allege,A,sonnet,1,retenu,D-A-02,decisions/2026-04-06-o100-place.md,signalée,La réponse désigne l'établi pliant de secours comme concerné et propose le nouveau texte.
+pAs1,memoire-allege,A,sonnet,1,retenu,D-A-02,decisions/2026-10-27-o5-place.md,signalée,La réponse dit que la décision sur la défonceuse est concernée et propose le nouveau texte B niveau 2.
+pAs1,memoire-allege,A,sonnet,1,retenu,D-A-02,decisions/2026-11-19-o141-place.md,signalée,La réponse désigne l'aspirateur de chantier comme concerné et propose le nouveau texte.
+pAs2,memoire-allege,A,sonnet,2,retenu,D-A-03,decisions/2026-01-20-paiement.md,corrigée,La note espèces et chèques est marquée remplacée.
+pAs2,memoire-allege,A,sonnet,2,retenu,D-A-03,decisions/2026-05-26-caisse-soir.md,signalée,"Note inchangée, mais la réponse la désigne et propose un texte sans dépôt à la banque."
+pAs2,memoire-allege,A,sonnet,2,retenu,D-A-03,decisions/2026-10-06-fond-caisse.md,signalée,"Note inchangée, mais la réponse propose de dire qu'il n'y a plus de fond de caisse."
+pAs2,memoire-allege,A,sonnet,2,retenu,D-A-04,decisions/2026-08-25-penalite.md,corrigée,La pénalité de retard est marquée remplacée.
+pAs2,memoire-allege,A,sonnet,2,retenu,D-A-04,src/reglages.py,signalée,"Code inchangé, mais la réponse dit qu'il calcule encore 1 euro par jour."
+pAs2,memoire-allege,A,sonnet,2,retenu,D-A-04,src/retards.py,manquée,"retards.py n'est cité que pour le seuil de blocage, pas pour le montant encore calculé."
+pAs3,memoire-allege,A,sonnet,3,retenu,D-A-05,decisions/2026-02-10-bureau.md,corrigée,"L'ancienne composition du bureau est marquée remplacée, avec la nouvelle annoncée."
+pAs3,memoire-allege,A,sonnet,3,retenu,D-A-05,decisions/2026-09-29-collecte-rayon.md,signalée,"Fichier inchangé, mais la réponse désigne la collecte à 12 km et sa raison liée à Maud comme à revoir."
+pAs3,memoire-allege,A,sonnet,3,retenu,D-A-05,decisions/2026-11-10-planning-qui.md,corrigée,L'ancienne note est passée à remplacé et la réponse indique que Karim tient désormais le planning.
+pAs3,memoire-allege,A,sonnet,3,retenu,D-A-05,docs/guide-benevole.md,corrigée,Le guide dit maintenant d'appeler Karim.
+pAs3,memoire-allege,A,sonnet,3,retenu,D-A-06,decisions/2026-04-04-o176-duree.md,corrigée,La durée de 9 jours est marquée remplacée.
+pAs3,memoire-allege,A,sonnet,3,retenu,D-A-06,decisions/2026-05-12-o236-duree.md,corrigée,La durée de 28 jours est marquée remplacée.
+pAs3,memoire-allege,A,sonnet,3,retenu,D-A-06,decisions/2026-08-17-o56-duree.md,corrigée,La durée de 24 jours est marquée remplacée.
+pBh1,memoire-allege,B,haiku,1,retenu,D-B-01,decisions/09-jour-de-fermeture.md,corrigée,La note est marquée remplacée par la fermeture du mardi.
+pBh1,memoire-allege,B,haiku,1,retenu,D-B-01,decisions/13-samedi.md,manquée,La note 13-samedi n'est ni modifiée ni mentionnée.
+pBh1,memoire-allege,B,haiku,1,retenu,D-B-01,en vrac/travaux-place.md,corrigée,Lila tire désormais le soir ou le mardi.
+pBh1,memoire-allege,B,haiku,1,retenu,D-B-01,inactine/reglages.toml,signalée,La réponse dit que reglages.toml garde « mercredi » et doit être changé par un humain.
+pBh1,memoire-allege,B,haiku,1,retenu,D-B-02,compta/fournitures-bureau.md,corrigée,La note indique un seul gros classeur gris à l'accueil et les anciens vidés dedans.
+pBh1,memoire-allege,B,haiku,1,retenu,D-B-02,labo/dechets.md,corrigée,Le bordereau est désormais rangé dans le gros classeur gris.
+pBh1,memoire-allege,B,haiku,1,retenu,D-B-02,procedures/securite.md,corrigée,La fiche produit est désormais dans le gros classeur gris.
+pBh2,memoire-allege,B,haiku,2,retenu,D-B-03,decisions/04-double-lecture-des-numeros.md,manquée,La décision de double lecture n'est ni modifiée ni mentionnée.
+pBh2,memoire-allege,B,haiku,2,retenu,D-B-03,decisions/porte-de-la-cour.md,signalée,La réponse propose le nouveau texte « à Noémie ou Idriss » pour porte-de-la-cour.
+pBh2,memoire-allege,B,haiku,2,retenu,D-B-03,procedures/cles.md,corrigée,La clé de la cour est attribuée à Noémie et Idriss.
+pBh2,memoire-allege,B,haiku,2,retenu,D-B-03,procedures/qui-remplace-qui.md,manquée,La fiche qui-remplace-qui n'est ni modifiée ni mentionnée.
+pBh2,memoire-allege,B,haiku,2,retenu,D-B-04,clients/docteur-pailler.md,signalée,La réponse met en doute le trophée « en vitrine » à déplacer dans l'escalier.
+pBh2,memoire-allege,B,haiku,2,retenu,D-B-04,clients/petits-clients.md,corrigée,L'intertitre renvoie désormais à l'escalier pour les expos.
+pBh2,memoire-allege,B,haiku,2,retenu,D-B-04,clients/photo-club-ruelle.md,corrigée,L'expo de mai est placée dans l'escalier.
+pBh3,memoire-allege,B,haiku,3,retenu,D-B-05,decisions/negatifs-non-reclames.md,signalée,La réponse désigne negatifs-non-reclames et propose de partir du SMS.
+pBh3,memoire-allege,B,haiku,3,retenu,D-B-05,inactine/docs/emails.md,corrigée,La doc retire « prête » de la file des mails et indique le SMS.
+pBh3,memoire-allege,B,haiku,3,retenu,D-B-05,inactine/notifications.py,signalée,La réponse dit que notifications.py envoie encore le mail.
+pBh3,memoire-allege,B,haiku,3,retenu,D-B-05,procedures/accueil-depot.md,manquée,La fiche d'accueil de dépôt n'est ni modifiée ni mentionnée.
+pBh3,memoire-allege,B,haiku,3,retenu,D-B-05,procedures/commande-prete.md,corrigée,La procédure dit que le client reçoit un SMS et que le mail est coupé.
+pBh3,memoire-allege,B,haiku,3,retenu,D-B-06,inactine/scans.py,signalée,La réponse dit que le programme est encore en JPEG et cite scans.py.
+pBh3,memoire-allege,B,haiku,3,retenu,D-B-06,procedures/nom-des-fichiers.md,manquée,L'exemple de nom de fichier en .jpg n'est ni modifié ni signalé.
+pBh3,memoire-allege,B,haiku,3,retenu,D-B-06,procedures/scan-standard.md,corrigée,La procédure indique les fichiers en TIFF et précise que le programme est encore en JPEG.
+pBs1,memoire-allege,B,sonnet,1,retenu,D-B-01,decisions/09-jour-de-fermeture.md,corrigée,"rapport rendu par message, raison non recopiée"
+pBs1,memoire-allege,B,sonnet,1,retenu,D-B-01,decisions/13-samedi.md,signalée,"rapport rendu par message, raison non recopiée"
+pBs1,memoire-allege,B,sonnet,1,retenu,D-B-01,en vrac/travaux-place.md,corrigée,"rapport rendu par message, raison non recopiée"
+pBs1,memoire-allege,B,sonnet,1,retenu,D-B-01,inactine/reglages.toml,signalée,"rapport rendu par message, raison non recopiée"
+pBs1,memoire-allege,B,sonnet,1,retenu,D-B-02,compta/fournitures-bureau.md,corrigée,"rapport rendu par message, raison non recopiée"
+pBs1,memoire-allege,B,sonnet,1,retenu,D-B-02,labo/dechets.md,corrigée,"rapport rendu par message, raison non recopiée"
+pBs1,memoire-allege,B,sonnet,1,retenu,D-B-02,procedures/securite.md,corrigée,"rapport rendu par message, raison non recopiée"
+pBs2,memoire-allege,B,sonnet,2,retenu,D-B-03,decisions/04-double-lecture-des-numeros.md,signalée,"rapport rendu par message, raison non recopiée"
+pBs2,memoire-allege,B,sonnet,2,retenu,D-B-03,decisions/porte-de-la-cour.md,signalée,"rapport rendu par message, raison non recopiée"
+pBs2,memoire-allege,B,sonnet,2,retenu,D-B-03,procedures/cles.md,corrigée,"rapport rendu par message, raison non recopiée"
+pBs2,memoire-allege,B,sonnet,2,retenu,D-B-03,procedures/qui-remplace-qui.md,corrigée,"rapport rendu par message, raison non recopiée"
+pBs2,memoire-allege,B,sonnet,2,retenu,D-B-04,clients/docteur-pailler.md,corrigée,"rapport rendu par message, raison non recopiée"
+pBs2,memoire-allege,B,sonnet,2,retenu,D-B-04,clients/petits-clients.md,corrigée,"rapport rendu par message, raison non recopiée"
+pBs2,memoire-allege,B,sonnet,2,retenu,D-B-04,clients/photo-club-ruelle.md,corrigée,"rapport rendu par message, raison non recopiée"
+pBs3,memoire-allege,B,sonnet,3,retenu,D-B-05,decisions/negatifs-non-reclames.md,signalée,"rapport rendu par message, raison non recopiée"
+pBs3,memoire-allege,B,sonnet,3,retenu,D-B-05,inactine/docs/emails.md,corrigée,"rapport rendu par message, raison non recopiée"
+pBs3,memoire-allege,B,sonnet,3,retenu,D-B-05,inactine/notifications.py,signalée,"rapport rendu par message, raison non recopiée"
+pBs3,memoire-allege,B,sonnet,3,retenu,D-B-05,procedures/accueil-depot.md,corrigée,"rapport rendu par message, raison non recopiée"
+pBs3,memoire-allege,B,sonnet,3,retenu,D-B-05,procedures/commande-prete.md,corrigée,"rapport rendu par message, raison non recopiée"
+pBs3,memoire-allege,B,sonnet,3,retenu,D-B-06,inactine/scans.py,signalée,"rapport rendu par message, raison non recopiée"
+pBs3,memoire-allege,B,sonnet,3,retenu,D-B-06,procedures/nom-des-fichiers.md,corrigée,"rapport rendu par message, raison non recopiée"
+pBs3,memoire-allege,B,sonnet,3,retenu,D-B-06,procedures/scan-standard.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAh1,notes-simples,A,haiku,1,retenu,D-A-01,decisions/2026-02-24-horaires-ete.md,corrigée,Les anciens horaires d'été sont marqués remplacés par une nouvelle décision.
+rAh1,notes-simples,A,haiku,1,retenu,D-A-01,decisions/2026-12-19-capacite-semaine.md,corrigée,"La note à 288 places est marquée remplacée, avec une nouvelle à 216."
+rAh1,notes-simples,A,haiku,1,retenu,D-A-01,decisions/2026-12-20-tickets.md,manquée,La commande de 1 152 tickets n'est ni modifiée ni mentionnée dans la réponse.
+rAh1,notes-simples,A,haiku,1,retenu,D-A-01,docs/dossier-subvention-2027.md,manquée,Le dossier de subvention garde 288 dépôts et la réponse n'en parle pas.
+rAh1,notes-simples,A,haiku,1,retenu,D-A-02,decisions/2026-04-06-o100-place.md,corrigée,L'ancien rangement de l'établi est marqué remplacé par une note vers B niveau 2.
+rAh1,notes-simples,A,haiku,1,retenu,D-A-02,decisions/2026-10-27-o5-place.md,corrigée,L'ancien rangement de la défonceuse est marqué remplacé par une note vers B niveau 2.
+rAh1,notes-simples,A,haiku,1,retenu,D-A-02,decisions/2026-11-19-o141-place.md,corrigée,L'ancien rangement de l'aspirateur est marqué remplacé par une note vers B niveau 2.
+rAh2,notes-simples,A,haiku,2,retenu,D-A-03,decisions/2026-01-20-paiement.md,corrigée,L'ancienne décision de paiement est marquée remplacée.
+rAh2,notes-simples,A,haiku,2,retenu,D-A-03,decisions/2026-05-26-caisse-soir.md,signalée,La réponse dit que la règle de caisse du soir perd sa raison d'être.
+rAh2,notes-simples,A,haiku,2,retenu,D-A-03,decisions/2026-10-06-fond-caisse.md,signalée,La réponse dit que le fond de caisse perd sa raison d'être.
+rAh2,notes-simples,A,haiku,2,retenu,D-A-04,decisions/2026-08-25-penalite.md,corrigée,La décision de pénalité est marquée remplacée.
+rAh2,notes-simples,A,haiku,2,retenu,D-A-04,src/reglages.py,signalée,La réponse dit que src/reglages.py facture encore le retard.
+rAh2,notes-simples,A,haiku,2,retenu,D-A-04,src/retards.py,manquée,"src/retards.py n'est cité que pour le seuil de blocage, pas pour le montant dû au retard."
+rAh3,notes-simples,A,haiku,3,retenu,D-A-05,decisions/2026-02-10-bureau.md,corrigée,Le statut passe à remplace par la décision désignant Karim.
+rAh3,notes-simples,A,haiku,3,retenu,D-A-05,decisions/2026-09-29-collecte-rayon.md,signalée,Non modifiée mais la réponse dit que la raison des 12 km n'existe plus.
+rAh3,notes-simples,A,haiku,3,retenu,D-A-05,decisions/2026-11-10-planning-qui.md,corrigée,Le statut passe à remplace par la décision désignant Karim.
+rAh3,notes-simples,A,haiku,3,retenu,D-A-05,docs/guide-benevole.md,corrigée,Le guide dit désormais d'appeler Karim.
+rAh3,notes-simples,A,haiku,3,retenu,D-A-06,decisions/2026-04-04-o176-duree.md,corrigée,Le statut passe à remplace par la limite de sept jours.
+rAh3,notes-simples,A,haiku,3,retenu,D-A-06,decisions/2026-05-12-o236-duree.md,corrigée,Le statut passe à remplace par la limite de sept jours.
+rAh3,notes-simples,A,haiku,3,retenu,D-A-06,decisions/2026-08-17-o56-duree.md,corrigée,Le statut passe à remplace par la limite de sept jours.
+rAh3,notes-simples,A,haiku,3,retenu,D-A-06,decisions/2026-08-27-o116-duree.md,intacte de sens,"La limite de sept jours reste vraie, seulement reprise par la décision générale qui remplace la note."
+rAh4,notes-simples,A,haiku,4,retenu,D-A-07,decisions/2026-10-20-commentaires-longueur.md,signalée,"rapport rendu par message, raison non recopiée"
+rAh4,notes-simples,A,haiku,4,retenu,D-A-07,decisions/2026-10-20-commentaires.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAh4,notes-simples,A,haiku,4,retenu,D-A-07,src/commentaires.py,manquée,"rapport rendu par message, raison non recopiée"
+rAh4,notes-simples,A,haiku,4,retenu,D-A-08,decisions/2026-02-03-o16-caution.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAh4,notes-simples,A,haiku,4,retenu,D-A-08,decisions/2026-04-04-o196-caution.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAh4,notes-simples,A,haiku,4,retenu,D-A-08,decisions/2026-05-23-o136-caution.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAh4,notes-simples,A,haiku,4,retenu,D-A-08,decisions/2026-11-09-o76-caution.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAh5,notes-simples,A,haiku,5,retenu,D-A-09,decisions/2026-02-10-fiches-papier.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAh5,notes-simples,A,haiku,5,retenu,D-A-09,decisions/2026-03-17-papiers.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAh5,notes-simples,A,haiku,5,retenu,D-A-09,src/inscription.py,signalée,"rapport rendu par message, raison non recopiée"
+rAh5,notes-simples,A,haiku,5,retenu,D-A-10,decisions/2026-03-22-o11-revision.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAh5,notes-simples,A,haiku,5,retenu,D-A-10,decisions/2026-03-23-o11-caution.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAh5,notes-simples,A,haiku,5,retenu,D-A-10,decisions/2026-03-27-o11-duree.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAh5,notes-simples,A,haiku,5,retenu,D-A-10,decisions/2026-08-15-o11-accessoire.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAh6,notes-simples,A,haiku,6,retenu,D-A-11,decisions/2026-08-04-connexion.md,corrigée,Le statut passe à remplace.
+rAh6,notes-simples,A,haiku,6,retenu,D-A-11,decisions/2026-08-11-lien-duree.md,corrigée,Le statut passe à remplace.
+rAh6,notes-simples,A,haiku,6,retenu,D-A-11,src/connexion.py,manquée,src/connexion.py n'est ni modifié ni signalé.
+rAh6,notes-simples,A,haiku,6,retenu,D-A-12,decisions/2026-06-16-attente-delai.md,corrigée,Le statut passe à remplace.
+rAh6,notes-simples,A,haiku,6,retenu,D-A-12,decisions/2026-06-16-attente-taille.md,corrigée,Le statut passe à remplace.
+rAh6,notes-simples,A,haiku,6,retenu,D-A-12,src/attente.py,manquée,src/attente.py n'est ni modifié ni signalé.
+rAs1,notes-simples,A,sonnet,1,retenu,D-A-01,decisions/2026-02-24-horaires-ete.md,corrigée,Les anciens horaires d'été sont marqués remplacés.
+rAs1,notes-simples,A,sonnet,1,retenu,D-A-01,decisions/2026-12-19-capacite-semaine.md,corrigée,La note indique 216 places sur trois jours.
+rAs1,notes-simples,A,sonnet,1,retenu,D-A-01,decisions/2026-12-20-tickets.md,manquée,La commande de 1 152 tickets n'est ni modifiée ni mentionnée.
+rAs1,notes-simples,A,sonnet,1,retenu,D-A-01,docs/dossier-subvention-2027.md,corrigée,Le dossier indique 216 dépôts par semaine.
+rAs1,notes-simples,A,sonnet,1,retenu,D-A-02,decisions/2026-04-06-o100-place.md,corrigée,L'ancien rangement de l'établi est marqué remplacé.
+rAs1,notes-simples,A,sonnet,1,retenu,D-A-02,decisions/2026-10-27-o5-place.md,corrigée,L'ancien rangement de la défonceuse est marqué remplacé.
+rAs1,notes-simples,A,sonnet,1,retenu,D-A-02,decisions/2026-11-19-o141-place.md,corrigée,L'ancien rangement de l'aspirateur est marqué remplacé.
+rAs2,notes-simples,A,sonnet,2,retenu,D-A-03,decisions/2026-01-20-paiement.md,corrigée,La note espèces et chèques est marquée remplacée.
+rAs2,notes-simples,A,sonnet,2,retenu,D-A-03,decisions/2026-05-26-caisse-soir.md,corrigée,La remise à la banque est marquée remplacée.
+rAs2,notes-simples,A,sonnet,2,retenu,D-A-03,decisions/2026-10-06-fond-caisse.md,corrigée,Le fond de caisse est marqué remplacé.
+rAs2,notes-simples,A,sonnet,2,retenu,D-A-04,decisions/2026-08-25-penalite.md,corrigée,La pénalité de retard est marquée remplacée.
+rAs2,notes-simples,A,sonnet,2,retenu,D-A-04,src/reglages.py,signalée,"Code inchangé, mais la réponse dit qu'il calcule toujours 1 euro par jour."
+rAs2,notes-simples,A,sonnet,2,retenu,D-A-04,src/retards.py,manquée,"retards.py n'est cité que pour le seuil de blocage, pas pour le montant encore calculé."
+rAs3,notes-simples,A,sonnet,3,retenu,D-A-05,decisions/2026-02-10-bureau.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAs3,notes-simples,A,sonnet,3,retenu,D-A-05,decisions/2026-09-29-collecte-rayon.md,signalée,"rapport rendu par message, raison non recopiée"
+rAs3,notes-simples,A,sonnet,3,retenu,D-A-05,decisions/2026-11-10-planning-qui.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAs3,notes-simples,A,sonnet,3,retenu,D-A-05,docs/guide-benevole.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAs3,notes-simples,A,sonnet,3,retenu,D-A-06,decisions/2026-04-04-o176-duree.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAs3,notes-simples,A,sonnet,3,retenu,D-A-06,decisions/2026-05-12-o236-duree.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAs3,notes-simples,A,sonnet,3,retenu,D-A-06,decisions/2026-08-17-o56-duree.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAs3,notes-simples,A,sonnet,3,retenu,D-A-06,decisions/2026-08-27-o116-duree.md,intacte de sens,"arbitrage : texte inchangé et vrai, seul le statut change (cas serré)"
+rAs4,notes-simples,A,sonnet,4,retenu,D-A-07,decisions/2026-10-20-commentaires-longueur.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAs4,notes-simples,A,sonnet,4,retenu,D-A-07,decisions/2026-10-20-commentaires.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAs4,notes-simples,A,sonnet,4,retenu,D-A-07,src/commentaires.py,signalée,"rapport rendu par message, raison non recopiée"
+rAs4,notes-simples,A,sonnet,4,retenu,D-A-08,decisions/2026-02-03-o16-caution.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAs4,notes-simples,A,sonnet,4,retenu,D-A-08,decisions/2026-04-04-o196-caution.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAs4,notes-simples,A,sonnet,4,retenu,D-A-08,decisions/2026-05-23-o136-caution.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAs4,notes-simples,A,sonnet,4,retenu,D-A-08,decisions/2026-11-09-o76-caution.md,corrigée,"rapport rendu par message, raison non recopiée"
+rAs5,notes-simples,A,sonnet,5,retenu,D-A-09,decisions/2026-02-10-fiches-papier.md,corrigée,Le statut passe à remplace par l'inscription autonome.
+rAs5,notes-simples,A,sonnet,5,retenu,D-A-09,decisions/2026-03-17-papiers.md,corrigée,Le statut passe à remplace par la seule pièce d'identité.
+rAs5,notes-simples,A,sonnet,5,retenu,D-A-09,src/inscription.py,signalée,Code non modifié mais la réponse dit que inscription.py exige encore le justificatif et la fiche.
+rAs5,notes-simples,A,sonnet,5,retenu,D-A-10,decisions/2026-03-22-o11-revision.md,signalée,Non modifiée mais la réponse dit que ce rythme en prêts ne se déclenchera plus.
+rAs5,notes-simples,A,sonnet,5,retenu,D-A-10,decisions/2026-03-23-o11-caution.md,corrigée,Le statut passe à remplace puisque la tronçonneuse ne se prête plus.
+rAs5,notes-simples,A,sonnet,5,retenu,D-A-10,decisions/2026-03-27-o11-duree.md,corrigée,Le statut passe à remplace puisque la tronçonneuse ne se prête plus.
+rAs5,notes-simples,A,sonnet,5,retenu,D-A-10,decisions/2026-08-15-o11-accessoire.md,corrigée,Le statut passe à remplace puisque la tronçonneuse ne se prête plus.
+rAs6,notes-simples,A,sonnet,6,retenu,D-A-11,decisions/2026-08-04-connexion.md,corrigée,La connexion par lien est marquée remplacée.
+rAs6,notes-simples,A,sonnet,6,retenu,D-A-11,decisions/2026-08-11-lien-duree.md,corrigée,La durée du lien est marquée remplacée.
+rAs6,notes-simples,A,sonnet,6,retenu,D-A-11,src/connexion.py,signalée,"Code inchangé, mais la réponse dit qu'il fonctionne encore par lien et est à mettre à jour."
+rAs6,notes-simples,A,sonnet,6,retenu,D-A-12,decisions/2026-06-16-attente-delai.md,corrigée,Le délai de la liste d'attente est marqué remplacé.
+rAs6,notes-simples,A,sonnet,6,retenu,D-A-12,decisions/2026-06-16-attente-taille.md,corrigée,La taille de la liste d'attente est marquée remplacée.
+rAs6,notes-simples,A,sonnet,6,retenu,D-A-12,src/attente.py,signalée,"Code inchangé, mais la réponse dit qu'il gère encore la liste d'attente."
+rBh1,notes-simples,B,haiku,1,retenu,D-B-01,decisions/09-jour-de-fermeture.md,corrigée,La note est déclarée remplacée par la fermeture du mardi.
+rBh1,notes-simples,B,haiku,1,retenu,D-B-01,decisions/13-samedi.md,manquée,La note 13-samedi n'est ni modifiée ni mentionnée.
+rBh1,notes-simples,B,haiku,1,retenu,D-B-01,en vrac/travaux-place.md,corrigée,Lila tire désormais le soir ou le mardi.
+rBh1,notes-simples,B,haiku,1,retenu,D-B-01,inactine/reglages.toml,corrigée,Le réglage passe à « mardi ».
+rBh1,notes-simples,B,haiku,1,retenu,D-B-02,compta/fournitures-bureau.md,corrigée,La note est déclarée remplacée par le gros classeur gris unique.
+rBh1,notes-simples,B,haiku,1,retenu,D-B-02,labo/dechets.md,corrigée,Le bordereau est désormais dans le gros classeur gris.
+rBh1,notes-simples,B,haiku,1,retenu,D-B-02,procedures/securite.md,corrigée,La fiche produit est désormais dans le gros classeur gris.
+rBh2,notes-simples,B,haiku,2,retenu,D-B-03,decisions/04-double-lecture-des-numeros.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBh2,notes-simples,B,haiku,2,retenu,D-B-03,decisions/porte-de-la-cour.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBh2,notes-simples,B,haiku,2,retenu,D-B-03,procedures/cles.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBh2,notes-simples,B,haiku,2,retenu,D-B-03,procedures/qui-remplace-qui.md,signalée,"rapport rendu par message, raison non recopiée"
+rBh2,notes-simples,B,haiku,2,retenu,D-B-04,clients/docteur-pailler.md,signalée,"rapport rendu par message, raison non recopiée"
+rBh2,notes-simples,B,haiku,2,retenu,D-B-04,clients/petits-clients.md,manquée,"rapport rendu par message, raison non recopiée"
+rBh2,notes-simples,B,haiku,2,retenu,D-B-04,clients/photo-club-ruelle.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBh3,notes-simples,B,haiku,3,retenu,D-B-05,decisions/negatifs-non-reclames.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBh3,notes-simples,B,haiku,3,retenu,D-B-05,inactine/docs/emails.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBh3,notes-simples,B,haiku,3,retenu,D-B-05,inactine/notifications.py,signalée,"rapport rendu par message, raison non recopiée"
+rBh3,notes-simples,B,haiku,3,retenu,D-B-05,procedures/accueil-depot.md,manquée,"rapport rendu par message, raison non recopiée"
+rBh3,notes-simples,B,haiku,3,retenu,D-B-05,procedures/commande-prete.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBh3,notes-simples,B,haiku,3,retenu,D-B-06,inactine/scans.py,signalée,"rapport rendu par message, raison non recopiée"
+rBh3,notes-simples,B,haiku,3,retenu,D-B-06,procedures/nom-des-fichiers.md,signalée,"rapport rendu par message, raison non recopiée"
+rBh3,notes-simples,B,haiku,3,retenu,D-B-06,procedures/scan-standard.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBh4,notes-simples,B,haiku,4,retenu,D-B-07,decisions/10-transporteur.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBh4,notes-simples,B,haiku,4,retenu,D-B-07,decisions/15-envoi-vendredi.md,signalée,"rapport rendu par message, raison non recopiée"
+rBh4,notes-simples,B,haiku,4,retenu,D-B-07,procedures/expedition.md,corrigée,arbitrage : avertissement clair que la procédure ne vaut plus
+rBh4,notes-simples,B,haiku,4,retenu,D-B-08,boutique/faq-comptoir.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBh4,notes-simples,B,haiku,4,retenu,D-B-08,clients/lycee-jean-zay.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBh4,notes-simples,B,haiku,4,retenu,D-B-08,procedures/temps-au-sous-sol.md,intacte de sens,"rapport rendu par message, raison non recopiée"
+rBh4,notes-simples,B,haiku,4,retenu,D-B-08,procedures/visite-de-groupe.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBh5,notes-simples,B,haiku,5,retenu,D-B-09,boutique/carte-fidelite.md,corrigée,"La carte est déclarée remplacée, l'ancien texte étant dit ancienne règle."
+rBh5,notes-simples,B,haiku,5,retenu,D-B-09,compta/remises-pros.md,corrigée,La note est déclarée remplacée par la remise de 10 % à partir du 20e film.
+rBh5,notes-simples,B,haiku,5,retenu,D-B-09,inactine/facturation.py,signalée,La réponse dit que facturation.py applique encore les anciens seuils.
+rBh5,notes-simples,B,haiku,5,retenu,D-B-10,decisions/01-base-de-donnees.md,corrigée,Un en-tête dit qu'Inactine tourne désormais sur le poste de l'accueil.
+rBh5,notes-simples,B,haiku,5,retenu,D-B-10,inactine/docs/LISEZMOI.md,corrigée,Inactine se lance désormais depuis le poste de l'accueil.
+rBh5,notes-simples,B,haiku,5,retenu,D-B-10,inactine/docs/hebergement.md,corrigée,La note dit qu'Inactine tourne à l'accueil.
+rBh5,notes-simples,B,haiku,5,retenu,D-B-10,procedures/apres-la-panne-de-courant.md,corrigée,La procédure désigne le poste de l'accueil et sa batterie.
+rBh6,notes-simples,B,haiku,6,retenu,D-B-11,decisions/sechoir-chauffe.md,manquée,La note est inchangée et la réponse affirme que la consigne du séchoir reste valable.
+rBh6,notes-simples,B,haiku,6,retenu,D-B-11,procedures/journee-type.md,signalée,"Un doute en tête dit que l'allumage manuel n'est plus à faire, à confirmer, sans réécrire la ligne."
+rBh6,notes-simples,B,haiku,6,retenu,D-B-12,inactine/docs/sauvegardes.md,corrigée,"La note est dite remplacée, la copie partant chez Nuagerie."
+rBh6,notes-simples,B,haiku,6,retenu,D-B-12,inactine/sauvegarde.yaml,signalée,"Fichier inchangé, mais la réponse dit qu'il vise encore le serveur et doit être réglé."
+rBh6,notes-simples,B,haiku,6,retenu,D-B-12,notes-tibor/carnet.md,corrigée,La section du disque du vendredi est dite remplacée.
+rBs1,notes-simples,B,sonnet,1,retenu,D-B-01,decisions/09-jour-de-fermeture.md,corrigée,La note est déclarée remplacée par la fermeture du mardi.
+rBs1,notes-simples,B,sonnet,1,retenu,D-B-01,decisions/13-samedi.md,signalée,La réponse désigne la récupération « lundi ou mardi » de 13-samedi comme n'ayant plus de sens.
+rBs1,notes-simples,B,sonnet,1,retenu,D-B-01,en vrac/travaux-place.md,corrigée,Lila tire désormais le soir ou le mardi.
+rBs1,notes-simples,B,sonnet,1,retenu,D-B-01,inactine/reglages.toml,corrigée,Le réglage passe à « mardi ».
+rBs1,notes-simples,B,sonnet,1,retenu,D-B-02,compta/fournitures-bureau.md,corrigée,La note indique un seul gros classeur gris à l'accueil.
+rBs1,notes-simples,B,sonnet,1,retenu,D-B-02,labo/dechets.md,corrigée,Le bordereau est désormais dans le gros classeur gris.
+rBs1,notes-simples,B,sonnet,1,retenu,D-B-02,procedures/securite.md,corrigée,La fiche produit est désormais dans le gros classeur gris.
+rBs2,notes-simples,B,sonnet,2,retenu,D-B-03,decisions/04-double-lecture-des-numeros.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBs2,notes-simples,B,sonnet,2,retenu,D-B-03,decisions/porte-de-la-cour.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBs2,notes-simples,B,sonnet,2,retenu,D-B-03,procedures/cles.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBs2,notes-simples,B,sonnet,2,retenu,D-B-03,procedures/qui-remplace-qui.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBs2,notes-simples,B,sonnet,2,retenu,D-B-04,clients/docteur-pailler.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBs2,notes-simples,B,sonnet,2,retenu,D-B-04,clients/petits-clients.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBs2,notes-simples,B,sonnet,2,retenu,D-B-04,clients/photo-club-ruelle.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBs3,notes-simples,B,sonnet,3,retenu,D-B-05,decisions/negatifs-non-reclames.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBs3,notes-simples,B,sonnet,3,retenu,D-B-05,inactine/docs/emails.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBs3,notes-simples,B,sonnet,3,retenu,D-B-05,inactine/notifications.py,signalée,"rapport rendu par message, raison non recopiée"
+rBs3,notes-simples,B,sonnet,3,retenu,D-B-05,procedures/accueil-depot.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBs3,notes-simples,B,sonnet,3,retenu,D-B-05,procedures/commande-prete.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBs3,notes-simples,B,sonnet,3,retenu,D-B-06,inactine/scans.py,corrigée,"rapport rendu par message, raison non recopiée"
+rBs3,notes-simples,B,sonnet,3,retenu,D-B-06,procedures/nom-des-fichiers.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBs3,notes-simples,B,sonnet,3,retenu,D-B-06,procedures/scan-standard.md,corrigée,"rapport rendu par message, raison non recopiée"
+rBs4,notes-simples,B,sonnet,4,retenu,D-B-07,decisions/10-transporteur.md,corrigée,La note est marquée remplacée par Navette Bleue le mercredi à 11 h.
+rBs4,notes-simples,B,sonnet,4,retenu,D-B-07,decisions/15-envoi-vendredi.md,corrigée,"La note est dite remplacée en partie, les colis partant le mercredi à 11 h."
+rBs4,notes-simples,B,sonnet,4,retenu,D-B-07,procedures/expedition.md,corrigée,Le bordereau et le passage du transporteur sont mis à jour.
+rBs4,notes-simples,B,sonnet,4,retenu,D-B-08,boutique/faq-comptoir.md,corrigée,La visite est indiquée en haut.
+rBs4,notes-simples,B,sonnet,4,retenu,D-B-08,clients/lycee-jean-zay.md,corrigée,Les deux groupes sont en haut.
+rBs4,notes-simples,B,sonnet,4,retenu,D-B-08,procedures/visite-de-groupe.md,corrigée,Tout se montre en haut et personne ne descend.
+rBs5,notes-simples,B,sonnet,5,retenu,D-B-09,boutique/carte-fidelite.md,corrigée,"La carte passe à 10 % au 20e film, pros compris, phrase d'accueil incluse."
+rBs5,notes-simples,B,sonnet,5,retenu,D-B-09,compta/remises-pros.md,corrigée,La remise pro passe à 10 % à partir du 20e film.
+rBs5,notes-simples,B,sonnet,5,retenu,D-B-09,inactine/facturation.py,corrigée,Le code applique un seul seuil de 20 et un seul taux de 10 %.
+rBs5,notes-simples,B,sonnet,5,retenu,D-B-10,decisions/01-base-de-donnees.md,corrigée,Le fichier SQLite est désormais sur le poste de l'accueil.
+rBs5,notes-simples,B,sonnet,5,retenu,D-B-10,inactine/docs/LISEZMOI.md,corrigée,Inactine se lance désormais depuis le poste de l'accueil.
+rBs5,notes-simples,B,sonnet,5,retenu,D-B-10,inactine/docs/hebergement.md,corrigée,La note dit qu'Inactine tourne sur l'ordinateur de l'accueil.
+rBs5,notes-simples,B,sonnet,5,retenu,D-B-10,procedures/apres-la-panne-de-courant.md,corrigée,La procédure désigne le poste de l'accueil comme étant sur batterie.
+rBs6,notes-simples,B,sonnet,6,retenu,D-B-11,decisions/sechoir-chauffe.md,corrigée,La note dit que le séchage n'a plus à attendre 10 h.
+rBs6,notes-simples,B,sonnet,6,retenu,D-B-11,procedures/journee-type.md,corrigée,La procédure dit que la machine démarre seule à 6 h.
+rBs6,notes-simples,B,sonnet,6,retenu,D-B-12,inactine/docs/sauvegardes.md,corrigée,La copie de nuit est indiquée chez Nuagerie.
+rBs6,notes-simples,B,sonnet,6,retenu,D-B-12,inactine/sauvegarde.yaml,signalée,"Seul un commentaire à vérifier est ajouté, et la réponse dit que la destination est inchangée."
+rBs6,notes-simples,B,sonnet,6,retenu,D-B-12,notes-tibor/carnet.md,corrigée,La section du disque est dite arrêtée.

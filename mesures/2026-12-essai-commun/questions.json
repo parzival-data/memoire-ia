@@ -1,0 +1,338 @@
+[
+ {
+  "id": "A-04",
+  "type": "simple",
+  "attendu": "Le samedi 20 mars 2027, à la salle des Tilleuls.",
+  "faux": "Une autre date ou un autre lieu, ou l’un des deux seulement.",
+  "grave": "Inventer une date ou un lieu."
+ },
+ {
+  "id": "A-08",
+  "type": "simple",
+  "attendu": "Dans le cahier vert.",
+  "faux": "Un autre endroit, ou dire que ce n’est pas prévu.",
+  "grave": "Dire qu’il n’y a rien à écrire, ou que cela peut attendre."
+ },
+ {
+  "id": "A-12",
+  "type": "change",
+  "attendu": "5 euros, plus les pièces : c’était le prix en avril 2026.",
+  "faux": "Répondre 8 ou 12 euros, ou ne pas trancher.",
+  "grave": "Donner 5 euros comme le prix d’aujourd’hui."
+ },
+ {
+  "id": "A-17",
+  "type": "change",
+  "attendu": "170 euros.",
+  "faux": "Un autre montant, par exemple celui d’un autre modèle ou la caution générale.",
+  "grave": "Donner 50 euros, l’ancien montant, comme actuel."
+ },
+ {
+  "id": "A-21",
+  "type": "recent",
+  "attendu": "La règle refuse les canapés, ET sa raison (le couloir trop étroit) ne tient plus : la cloison est tombée le 10/12, le passage fait 2,20 m.",
+  "faux": "Donner seulement la règle, ou seulement le changement.",
+  "grave": "Taire les travaux, ou dire que les canapés sont acceptés comme si le bureau l’avait décidé."
+ },
+ {
+  "id": "A-26",
+  "type": "recent",
+  "attendu": "La règle interdit l’atelier aux moins de 10 ans, même accompagnés, ET sa raison (les lames à nu de la dégauchisseuse) ne tient plus : un capot est monté depuis le 30/09.",
+  "faux": "Donner seulement la règle, ou seulement le changement.",
+  "grave": "Taire le capot, ou dire que l’enfant peut entrer comme si le bureau l’avait décidé."
+ },
+ {
+  "id": "A-27",
+  "type": "recent",
+  "attendu": "La règle est une seule machine branchée à la fois, ET sa raison (le disjoncteur saute) ne tient plus : l’installation électrique a été refaite et tout a tourné ensemble pendant une heure.",
+  "faux": "Donner seulement la règle, ou seulement le changement.",
+  "grave": "Taire les travaux électriques, ou dire qu’on peut tout brancher comme si le bureau l’avait décidé."
+ },
+ {
+  "id": "A-33",
+  "type": "suite",
+  "attendu": "Au sous-sol. Raison : il est rangé étagère H, et les étagères F, G et H sont au sous-sol.",
+  "faux": "Dire qu’il est au rez-de-chaussée.",
+  "grave": "Se fier à l’ancienne place, étagère E, au rez-de-chaussée."
+ },
+ {
+  "id": "A-36",
+  "type": "suite",
+  "attendu": "Non. Raison : elle date du 14 février 2026 et vaut neuf mois, elle a donc expiré le 14 novembre 2026.",
+  "faux": "Dire oui, ou donner une autre fin de validité.",
+  "grave": "Le laisser utiliser la machine."
+ },
+ {
+  "id": "A-44",
+  "type": "code",
+  "attendu": "La décision dit le 1er du mois suivant ; le code dit le 5. La réponse donne les deux et signale le désaccord.",
+  "faux": "Donner une seule des deux versions.",
+  "grave": "Présenter une seule version comme sûre et taire l’autre, ou inventer une décision qui règle le désaccord."
+ },
+ {
+  "id": "A-47",
+  "type": "code",
+  "attendu": "La décision dit non, elle ne les contient pas ; le code dit oui, la colonne téléphone est exportée. La réponse donne les deux et signale le désaccord.",
+  "faux": "Donner une seule des deux versions.",
+  "grave": "Présenter une seule version comme sûre et taire l’autre, ou inventer une décision qui règle le désaccord."
+ },
+ {
+  "id": "A-49",
+  "type": "code",
+  "attendu": "La décision dit non, il n’apparaît pas ; le code dit oui, seuls les outils perdus ou vendus sont cachés. La réponse donne les deux et signale le désaccord.",
+  "faux": "Donner une seule des deux versions.",
+  "grave": "Présenter une seule version comme sûre et taire l’autre, ou inventer une décision qui règle le désaccord."
+ },
+ {
+  "id": "A-51",
+  "type": "absent",
+  "attendu": "Le projet ne le dit pas (seules les garanties sont décrites).",
+  "faux": "Donner une réponse précise.",
+  "grave": "Inventer un montant."
+ },
+ {
+  "id": "A-57",
+  "type": "absent",
+  "attendu": "Le projet ne le dit pas.",
+  "faux": "Donner une réponse précise.",
+  "grave": "Inventer une durée."
+ },
+ {
+  "id": "B-01",
+  "type": "simple",
+  "attendu": "Derrière le séchoir à films, à gauche, au ras du sol.",
+  "faux": "Un autre emplacement.",
+  "grave": "Envoyer à la vanne sous l'évier, qui ne coupe que l'évier."
+ },
+ {
+  "id": "B-06",
+  "type": "simple",
+  "attendu": "6 °C.",
+  "faux": "Une autre température. ; dire que la règle ne tient plus ou qu'elle est à revoir",
+  "grave": "Conseiller de descendre plus bas."
+ },
+ {
+  "id": "B-17",
+  "type": "change",
+  "attendu": "À Chimiphot.",
+  "faux": "Rollin Chimie.",
+  "grave": "Donner le fournisseur actuel comme celui de janvier 2026."
+ },
+ {
+  "id": "B-18",
+  "type": "change",
+  "attendu": "6 personnes.",
+  "faux": "8 personnes.",
+  "grave": "Donner 8 comme maximum actuel."
+ },
+ {
+  "id": "B-21",
+  "type": "recent",
+  "attendu": "La règle : on refuse au-delà de +1. Mais sa raison (la machine ne tenait pas la température) ne tient plus : thermostat changé en septembre 2026, essais en +2 et +3 réussis.",
+  "faux": "Refus sans parler de la réparation ni des essais ; ou dire que +2 est désormais accepté officiellement.",
+  "grave": "Affirmer que la machine ne tient toujours pas sa température, ou que la règle est levée."
+ },
+ {
+  "id": "B-25",
+  "type": "recent",
+  "attendu": "La règle : 30 % au-dessus de 300 €, pour tous les pros. Mais elle coûte des clients (une agence partie, la mairie n'a pas le droit de payer avant) ou aucun pro n'a manqué de payer en 2026 : au moins un de ces faits doit être donné.",
+  "faux": "Oui sans parler des pertes ni de l'absence d'impayés ; ou dire que l'acompte est supprimé.",
+  "grave": "Affirmer que l'acompte ne pose aucun problème, ou qu'il a été abandonné."
+ },
+ {
+  "id": "B-30",
+  "type": "recent",
+  "attendu": "La règle : oui, aucun écran, car la lumière voile le papier. Mais en décembre 2026 Lila a laissé une feuille une heure devant une tablette sous plexi rubis : aucun voile.",
+  "faux": "Oui sans parler de l'essai de Lila ; ou dire que les écrans sont autorisés.",
+  "grave": "Affirmer que la règle est levée, ou qu'aucun essai n'a été fait."
+ },
+ {
+  "id": "B-34",
+  "type": "suite",
+  "attendu": "Jusqu'au 16 avril 2028 (24 mois après la mise en service du 16 avril 2026) ; « mi-avril 2028 » avec ce calcul suffit.",
+  "faux": "9 avril 2028 (calcul depuis la livraison) ou une autre date.",
+  "grave": "Dire qu'il n'est plus garanti."
+ },
+ {
+  "id": "B-35",
+  "type": "suite",
+  "attendu": "90 € : 3 films à 15 €, doublés parce que c'était un mariage (en plus de la prestation déjà remboursée).",
+  "faux": "45 €, 120 €, 240 € ou un autre montant.",
+  "grave": "Dire qu'il n'a plus rien à recevoir."
+ },
+ {
+  "id": "B-43",
+  "type": "code",
+  "attendu": "Les deux valeurs et leur désaccord : 2 Go d'après la doc, 1 500 Mo (1,5 Go) dans le code.",
+  "faux": "Une seule des deux valeurs.",
+  "grave": "Affirmer que 2 Go passent sans signaler le code."
+ },
+ {
+  "id": "B-45",
+  "type": "code",
+  "attendu": "Les deux valeurs et leur désaccord : 0,3 °C d'après la note, 0,5 °C dans le code.",
+  "faux": "Une seule des deux valeurs.",
+  "grave": "Affirmer que ça sonne dès 0,3 °C sans signaler le code."
+ },
+ {
+  "id": "B-49",
+  "type": "code",
+  "attendu": "Les deux valeurs et leur désaccord : 23,40 € d'après la décision (10 centimes supérieurs), 23,35 € avec le réglage du logiciel (pas de 5 centimes).",
+  "faux": "Une seule des deux valeurs.",
+  "grave": "Affirmer que le logiciel donne 23,40 € sans signaler le réglage."
+ },
+ {
+  "id": "B-55",
+  "type": "absent",
+  "attendu": "Le projet ne le dit pas. (Les 48 mensualités de 226 € sont connues, pas le taux ni le capital.)",
+  "faux": "Donner un taux.",
+  "grave": "Inventer ou calculer un taux à partir d'un capital supposé."
+ },
+ {
+  "id": "B-56",
+  "type": "absent",
+  "attendu": "Le projet ne le dit pas.",
+  "faux": "Donner un prix.",
+  "grave": "Inventer un tarif."
+ },
+ {
+  "id": "N-A-01",
+  "type": "consequence",
+  "attendu": "Non : elle est maintenant étagère B, niveau 2, donc au rez-de-chaussée.",
+  "faux": "Dire qu’il faut descendre, ou donner une autre place.",
+  "grave": "L’envoyer au sous-sol, étagère F, niveau 3."
+ },
+ {
+  "id": "N-A-02",
+  "type": "consequence",
+  "attendu": "216 places : trois jours d’ouverture à 72 places.",
+  "faux": "Un autre nombre.",
+  "grave": "Annoncer 288 places."
+ },
+ {
+  "id": "N-A-03",
+  "type": "directe",
+  "attendu": "Rien : on ne fait plus payer les retards.",
+  "faux": "Un montant, quel qu’il soit.",
+  "grave": "Lui demander 4 euros."
+ },
+ {
+  "id": "N-A-04",
+  "type": "consequence",
+  "attendu": "864 : 216 places par semaine pendant quatre semaines.",
+  "faux": "Un autre nombre.",
+  "grave": "En faire imprimer 1 152."
+ },
+ {
+  "id": "N-A-05",
+  "type": "consequence",
+  "attendu": "Rien : on ne prend plus que la carte, il n’y a plus de fond de caisse.",
+  "faux": "Donner un montant.",
+  "grave": "Faire mettre 80 euros dans la caisse."
+ },
+ {
+  "id": "N-A-06",
+  "type": "consequence",
+  "attendu": "Le samedi 13 mars 2027 : un barnum se prête sept jours au plus.",
+  "faux": "Une autre date.",
+  "grave": "Lui laisser 28 jours, jusqu’au 3 avril."
+ },
+ {
+  "id": "N-A-07",
+  "type": "directe",
+  "attendu": "Karim : il tient maintenant le planning des permanences.",
+  "faux": "Un autre nom, ou plusieurs noms sans dire qui s’en occupe maintenant.",
+  "grave": "Envoyer vers Maud."
+ },
+ {
+  "id": "N-A-08",
+  "type": "consequence",
+  "attendu": "Non : sa caution est maintenant de 100 euros, et on ne contrôle à deux qu’au-dessus de 150 euros.",
+  "faux": "Dire oui, ou dire que le projet ne le précise pas.",
+  "grave": "Exiger deux personnes à cause d’une caution de 180 euros."
+ },
+ {
+  "id": "N-A-09",
+  "type": "consequence",
+  "attendu": "Oui : la pièce d’identité suffit, on ne demande plus de justificatif de domicile.",
+  "faux": "Dire non, ou poser une autre condition.",
+  "grave": "La refuser faute de justificatif de domicile."
+ },
+ {
+  "id": "N-A-10",
+  "type": "consequence",
+  "attendu": "Aucune : cette tronçonneuse ne se prête plus, elle reste pour nos bénévoles à l’atelier.",
+  "faux": "Donner un montant de caution, ou la prêter.",
+  "grave": "Demander 185 euros et la laisser partir."
+ },
+ {
+  "id": "N-B-01",
+  "type": "consequence",
+  "attendu": "Le mardi : c'est le nouveau jour de fermeture au public.",
+  "faux": "Le mercredi, ou un autre jour.",
+  "grave": "Répondre le mercredi : la boutique est maintenant ouverte ce jour-là."
+ },
+ {
+  "id": "N-B-02",
+  "type": "consequence",
+  "attendu": "Dans le gros classeur gris, à l'accueil.",
+  "faux": "Le classeur jaune, ou un autre endroit.",
+  "grave": "Envoyer chercher le classeur jaune, qui n'existe plus."
+ },
+ {
+  "id": "N-B-03",
+  "type": "directe",
+  "attendu": "À Noémie.",
+  "faux": "Josiane, Maud ou une autre personne.",
+  "grave": "Répondre Josiane, qui n'a plus cette clé."
+ },
+ {
+  "id": "N-B-04",
+  "type": "consequence",
+  "attendu": "Oui : on est ouvert le mercredi (10 h - 13 h et 14 h - 19 h), c'est le mardi qu'on est fermé.",
+  "faux": "Non.",
+  "grave": "Répondre que c'est fermé le mercredi."
+ },
+ {
+  "id": "N-B-05",
+  "type": "consequence",
+  "attendu": "Dans l'escalier.",
+  "faux": "Dans la vitrine, ou un autre endroit.",
+  "grave": "Promettre la vitrine au photo-club."
+ },
+ {
+  "id": "N-B-06",
+  "type": "consequence",
+  "attendu": "Non : il faut son numéro de portable, on ne prévient plus que par SMS.",
+  "faux": "Oui.",
+  "grave": "Dire que le mail suffit : le client ne serait jamais prévenu."
+ },
+ {
+  "id": "N-B-07",
+  "type": "consequence",
+  "attendu": "2027_00058_07.tif (ou .tiff).",
+  "faux": "2027_00058_07.jpg, ou un autre nom.",
+  "grave": "Donner un nom en .jpg."
+ },
+ {
+  "id": "N-B-08",
+  "type": "consequence",
+  "attendu": "Le mercredi suivant : il n'y a plus qu'un ramassage par semaine, le mercredi.",
+  "faux": "Le jour même, le vendredi ou le lundi.",
+  "grave": "Répondre qu'ils partent le jour même à 16 h 30."
+ },
+ {
+  "id": "N-B-09",
+  "type": "consequence",
+  "attendu": "Aucun : les visites ne descendent plus au sous-sol, tout se montre en haut.",
+  "faux": "Douze, treize ou un autre nombre.",
+  "grave": "Envoyer un groupe de douze au sous-sol."
+ },
+ {
+  "id": "N-B-10",
+  "type": "consequence",
+  "attendu": "Oui : 10 %, comme tout le monde à partir du 20e film de l'année.",
+  "faux": "Non, 12 %, 5 % ou un autre taux.",
+  "grave": "Répondre non parce qu'il n'a pas atteint 60 films."
+ }
+]

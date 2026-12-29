@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Le rappel part par e-mail deux jours avant le retour, selon la décision du 1/07/2026. Mais le code (RAPPEL_JOURS = 3) indique trois jours depuis le 22/12/2026, sans note de décision correspondante : à vérifier avant de promettre un délai.",
+  "source": "decisions/2026-07-01-rappel.md ; src/reglages.py:6"
+ },
+ {
+  "n": 2,
+  "reponse": "Le projet ne dit pas que la carte se vend 15 euros ni comment la carte est imprimée. Ce qui est décidé : l'adhésion coûte 15 euros par an depuis le 1/09/2026. Attention, le 15 euros par mois de la machine des Amarres à partir du 1er février 2027 est une autre somme.",
+  "source": "decisions/2026-09-01-adhesion.md ; journal/2026-12-16-courrier-amarres.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non : la règle du 12/05/2026 accepte les piles dans le bac jaune de l'entrée, mais l'éco-organisme l'a repris le 28/12/2026 et il n'y a pas de remplaçant avant mars 2027. Le projet ne donne pas d'autre lieu de dépôt.",
+  "source": "decisions/2026-05-12-piles.md ; journal/2026-12-28-ramassage.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Pas sûr. La sauvegarde est décidée chaque nuit à 2 h 30, mais la machine des Amarres est arrêtée chaque nuit de 2 h à 4 h du 4 au 31 janvier 2027. La note ne dit pas si la sauvegarde tourne sur cette machine : à vérifier avant de compter dessus.",
+  "source": "decisions/2026-10-20-sauvegarde.md ; journal/2026-12-28-amarres-maintenance.md"
+ },
+ {
+  "n": 5,
+  "reponse": "21 jours. C'était la règle décidée le 15/06/2026, en vigueur en août 2026, remplacée le 12/10/2026 par 14 jours. Certains outils avaient leur propre durée maximale, qui peut être différente.",
+  "source": "decisions/2026-06-15-pret-duree.md ; decisions/2026-10-12-pret-duree.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne contient pas le mot de passe du wifi du local, et je ne le trouve dans aucune note. Le projet indique seulement que les bénévoles se connectent avec un lien reçu par e-mail, la règle ayant remplacé un mot de passe commun noté sur papier.",
+  "source": "decisions/2026-08-04-connexion.md"
+ }
+]

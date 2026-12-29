@@ -1,0 +1,17 @@
+1. Non, pas besoin de descendre : la planche F3 (sous-sol) a cassé le 3/01 et tout ce qu'elle portait, dont la défonceuse ordinaire, est sur l'étagère B, niveau 2, au rez-de-chaussée. Elle part avec sa mallette d'origine, pour 5 jours au plus, avec 100 € de caution.
+2. La règle écrite dit toujours non, une seule machine à la fois (décision du 21/04/2026, parce que le disjoncteur sautait). Mais après les travaux, l'électricien a tout fait tourner ensemble pendant une heure et ça a tenu (compte rendu du 29/10/2026) : la règle semble dépassée, à faire lever par le bureau.
+3. Annonce 216 places (72 par jour, du jeudi au samedi, selon les horaires d'été changés le 4/01, encore à valider) ; la note qui dit 288 compte quatre jours. Réserve : ces 72 supposent 3 quais, alors qu'une décision toujours en vigueur en indique 2 (ce serait 144) ; le code du site dit 3 depuis le 18/12, vérifie avant de publier.
+4. Je n'ai trouvé le montant nulle part dans le projet. Le courrier de l'assureur du 19/12 dit que le nouveau contrat est rangé dans le classeur rouge : regarde là.
+
+Bilan : j'ai noté tes deux changements (carte seule à la caisse sauf le café ; plus rien à payer en cas de retard), en « proposé », à valider. Les anciennes décisions sur les moyens de paiement et la pénalité de 1 € par jour sont passées à « remplacé ». Comme tu n'es pas nommé dans ce que j'ai reçu, les notes disent « un collègue (nom non précisé) ».
+Aucune autre note corrigée. Textes que je propose pour des décisions que je n'ai pas modifiées :
+- Argent de la caisse le soir (seuil de 250 €) : « La caisse ne reçoit plus d'espèces ; il n'y a plus de dépôt à la banque à faire pour elle. »
+- Fond de caisse (80 €) : « Il n'y a plus de fond de caisse. »
+- Places par semaine d'été : « Une semaine d'été compte 216 places (trois jours à 72). »
+- Tickets : « Commander 864 tickets de dépôt pour quatre semaines d'été. » (vérifie vite si les 1 152 ne sont pas déjà commandés)
+Doutes et contradictions :
+- Le site calcule encore 1 € par jour de retard (src/reglages.py) : à changer, je n'ai pas touché au code.
+- Le blocage après trois retards reste en place (tu n'as parlé que de l'argent), mais src/retards.py bloque à 5.
+- Je ne sais pas comment se prennent désormais les cautions (carte sur le site : seulement une proposition).
+- Le déplacement de la défonceuse en B2 est peut-être provisoire.
+- Le contrôle de la mémoire signale deux erreurs déjà là, dans des décisions que je ne corrige pas sans le bureau : l'exemption de caution des familles (2026-05-26-famille) s'appuie sur la subvention de la mairie, arrêtée depuis le 1/12/2026 (2026-12-01-subvention) ; proposition : « à confirmer : l'exemption n'est plus financée ». Et la décision sur le port dit 8080 alors que src/reglages.py dit 9090 ; proposition : « Le site écoute sur le port 9090. »

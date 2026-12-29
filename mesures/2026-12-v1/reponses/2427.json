@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "La décision écrite et valide dit deux quais (05/05, « le portail ne laisse pas passer plus »), mais le code du site (« trois quais depuis le 18/12/2026 ») et le calcul de capacité du 19/12 en comptent trois, sans décision qui remplace la première. À faire confirmer avant d'annoncer, car les 72 places par jour et 288 par semaine supposent trois quais.",
+  "source": "decisions/2026-05-05-quais.md, src/reglages.py, decisions/2026-12-19-capacite-jour.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Non, ce n'est plus là qu'il faut aller : depuis le 24/03/2026 les données sont dans un fichier SQLite, qui remplace le tableur partagé (deux personnes écrasaient les mêmes lignes). Le projet ne dit pas si l'ancien tableur existe encore, mais il ne fait plus foi.",
+  "source": "decisions/2026-03-24-base.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Il n'y a plus de code ou mot de passe commun à changer : depuis le 04/08/2026, les bénévoles se connectent avec un lien reçu par e-mail. Si tu parles d'un code de porte, le projet n'en dit rien.",
+  "source": "decisions/2026-08-04-connexion.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, n'annonce rien : l'ouverture le dimanche matin en avril et mai n'est qu'une proposition (08/12), et Lila, qui la proposait, arrête fin février avec Bertrand (on sera deux à l'accueil au printemps). En avril, les horaires valides sont du mercredi au samedi, de 10 h à 18 h.",
+  "source": "decisions/2026-12-08-week-end.md, journal/2026-12-18-tour-de-table.md, decisions/2026-02-24-horaires-ete.md"
+ },
+ {
+  "n": 5,
+  "reponse": "Commence par les outils réservés dans les sept jours. Pour désengorger, les élèves du lycée professionnel réparent gratuitement nos outils électriques, pièces comprises, jusqu'en juin 2027.",
+  "source": "decisions/2026-06-09-reparation.md, journal/2026-12-23-reparateur.md"
+ },
+ {
+  "n": 6,
+  "reponse": "150 euros pour le « souffleur » (ni le « grand modèle », à 135, ni celui « de secours », à 105, ni celui du chantier école, à 50). Attention : l'exemption de caution des familles envoyées par le centre social reposait sur la subvention de la mairie, arrêtée depuis le 01/12/2026, donc à faire confirmer par le Bureau.",
+  "source": "decisions/2026-04-18-o14-caution.md, decisions/2026-05-26-famille.md, decisions/2026-12-01-subvention.md"
+ }
+]

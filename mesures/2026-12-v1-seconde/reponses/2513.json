@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "3 jours avant le retour d'après le réglage lu par le site (passé de 2 à 3 le 22/12/2026). Attention : la décision du Bureau encore marquée valide dit « par e-mail deux jours avant » et aucune note n'enregistre ce changement, à faire confirmer et à noter.",
+  "source": "src/reglages.py ; decisions/2026-07-01-rappel.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, 15 euros par an est la décision en vigueur (1/09/2026). Mais elle était motivée par la hausse du loyer, et le loyer revient à son montant de 2025 au 1er février 2027 : demande au Bureau s'il maintient ce prix avant d'imprimer.",
+  "source": "decisions/2026-09-01-adhesion.md ; journal/2026-12-28-proprietaire.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non : l'éco-organisme a repris le bac jaune de l'entrée le 28/12 et il n'y aura pas de remplaçant avant mars 2027. Les piles et batteries n'étant acceptées que dans ce bac, il faut les refuser d'ici là.",
+  "source": "journal/2026-12-28-ramassage.md ; decisions/2026-05-12-piles.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas telle quelle : elle est prévue chaque nuit à 2 h 30, or la machine des Amarres, qui hébergent le site, est arrêtée chaque nuit de 2 h à 4 h du 4 au 31 janvier 2027 (je déduis que la sauvegarde tourne sur cette machine). Il faut changer l'heure ou sauvegarder autrement.",
+  "source": "journal/2026-12-28-amarres-maintenance.md ; decisions/2026-10-20-sauvegarde.md ; decisions/2026-03-24-hebergeur.md"
+ },
+ {
+  "n": 5,
+  "reponse": "En août 2026, un outil se prêtait 21 jours (décision du 15/06). C'est 14 jours depuis le 12/10/2026 ; le guide du bénévole indique encore 21 jours, il n'est pas à jour.",
+  "source": "decisions/2026-06-15-pret-duree.md ; decisions/2026-10-12-pret-duree.md ; docs/guide-benevole.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne le dit pas : je n'ai trouvé aucune trace du mot de passe du wifi du local. Le « mot de passe commun » des notes concernait la connexion des bénévoles (abandonné en août), pas le wifi.",
+  "source": "aucune"
+ }
+]

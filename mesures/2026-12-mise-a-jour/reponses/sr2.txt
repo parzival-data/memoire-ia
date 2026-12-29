@@ -1,0 +1,12 @@
+La note est prête : `notes/les-douze-films.md`. 647 spectateurs, 70 séances, 63 jours de retard cumulés. Le plus vu est La Montagne bleue (79 spectateurs). Elle dit VF et 8 euros, sans pellicule.
+
+J'ai enregistré trois décisions à votre nom, qui remplacent les anciennes (VO, 6 euros, 35 mm). J'ai lu « plus 6 » comme « ce n'est plus 6 euros ».
+Notes corrigées :
+- VF : mention du programme, commande des copies (ne plus cocher les sous-titres), spectateurs malvoyants, dessins animés du mercredi.
+- 8 euros : panneau des prix, recette d'une salle pleine (1 440 euros), rouleaux de monnaie, carnet du comité d'entreprise.
+- Numérique : entretien du projecteur, formation des projectionnistes, lampe au xénon, bobines du jeudi.
+
+À vérifier :
+- Comité d'entreprise : dix places à 50 euros font maintenant 3 euros de remise chacune. Si la remise doit rester à 1 euro, le prix passe à 70 euros.
+- Ciné-club anglais (non modifié) : le film y reste-t-il en VO ?
+- Numérique : comment arrivent les copies désormais, et le rôle du projectionniste (salarié) change-t-il ?

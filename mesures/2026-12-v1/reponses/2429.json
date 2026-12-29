@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Oui selon la règle en vigueur : un compte inactif n'est effacé qu'après 24 mois (décidé le 21/04/2026). Mais le 23/12/2026 la juriste de la mairie, à l'origine de cette durée, a dit recommander maintenant de ne rien garder plus d'un an quand la personne ne vient plus ; rien n'est encore décidé, à porter au Bureau.",
+  "source": "decisions/2026-04-21-suppression.md ; journal/2026-12-23-appel-juriste.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, on reste au mail, envoyé deux jours avant le retour (le SMS après trois jours de retard n'est qu'une proposition). Mais la raison du choix, le coût des SMS (38 euros par mois), tombe : 600 SMS offerts par mois à partir de janvier 2027, contrat signé, donc la question mérite d'être reposée.",
+  "source": "decisions/2026-07-01-rappel.md ; journal/2026-12-24-operateur.md ; decisions/2026-11-24-sms-retard.md"
+ },
+ {
+  "n": 3,
+  "reponse": "La règle d'hiver est bien mercredi et samedi de 14 h à 17 h, mais la rue du local est coupée tous les mercredis du 6 janvier au 3 février 2027 et personne ne pourra entrer. En janvier, seuls les samedis sont donc possibles : il faut prévenir les gens.",
+  "source": "decisions/2026-10-27-horaires-hiver.md ; journal/2026-12-26-mairie-travaux.md"
+ },
+ {
+  "n": 4,
+  "reponse": "9 euros : 1 euro par jour, sans dépasser le montant de la caution. Les 3 euros par jour sont l'ancien tarif (et ce que le loueur du camion nous a pris), pas notre règle actuelle.",
+  "source": "decisions/2026-08-25-penalite.md ; journal/2026-12-27-camion.md"
+ },
+ {
+  "n": 5,
+  "reponse": "12 euros par an en juin 2026. Elle est passée à 15 euros par la décision du 1er septembre 2026.",
+  "source": "decisions/2026-01-20-adhesion.md ; decisions/2026-09-01-adhesion.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne permet pas de le dire : aucune date de contrôle technique n'y figure. La seule mention d'un camion est un camion de location, rendu le 27/12/2026.",
+  "source": "journal/2026-12-27-camion.md"
+ }
+]

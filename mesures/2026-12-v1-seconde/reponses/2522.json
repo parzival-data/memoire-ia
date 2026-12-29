@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "La décision en vigueur dit jusqu'à 12 heures avant (Bureau, 22/09/2026), mais le code du site applique 6 heures depuis le 21/12/2026. Les deux se contredisent et je n'ai pas trouvé de décision pour les 6 heures : à faire trancher, en annonçant 12 heures en attendant.",
+  "source": "decisions/2026-09-22-annulation.md ; src/reglages.py"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui pour l'instant : la décision du 27/01/2026 (Python, sans cadre logiciel) tient toujours. Mais sa raison (Inès seule à coder) ne tiendra plus : deux bénévoles arrivent en janvier pour l'aider sur le site et ne connaissent que JavaScript, donc à rediscuter.",
+  "source": "decisions/2026-01-27-langue.md ; journal/2026-12-28-nouveaux.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non, l'idée a été refusée après un essai en avril (11 doublons en deux semaines), à ne pas reproposer sans élément nouveau. Je n'en vois pas qui réponde au problème des doublons : les 600 SMS offerts à partir de janvier 2027 ne sont pas des réservations par téléphone.",
+  "source": "decisions/2026-04-14-telephone.md ; journal/2026-12-24-operateur.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non : le paiement de la caution par carte sur le site n'est qu'une proposition d'Inès (frais de 1,4 % à étudier). Le lecteur de carte arrivé le 23/12 (1,2 % de frais) n'est pas un paiement sur le site ; au passage, le guide indique encore 40 euros de caution pour un outil électrique alors que c'est 75 euros depuis le 08/09/2026.",
+  "source": "decisions/2026-11-17-caution-ligne.md ; journal/2026-12-23-banque.md ; decisions/2026-09-08-caution-outil.md ; docs/guide-benevole.md"
+ },
+ {
+  "n": 5,
+  "reponse": "20 minutes (décision du 05/05/2026, même valeur dans le code) ; le guide du bénévole précise 50 kg au plus.",
+  "source": "decisions/2026-05-05-depot-creneau.md ; src/reglages.py ; docs/guide-benevole.md"
+ },
+ {
+  "n": 6,
+  "reponse": "175 euros pour le « taille-haie » (décision du 13/02/2026). Les autres modèles (de secours, grand modèle, chantier école) ont chacun leur propre montant.",
+  "source": "decisions/2026-02-13-o12-caution.md"
+ }
+]

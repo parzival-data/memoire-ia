@@ -1,0 +1,10 @@
+@ livraison/tests/test_livraison.py
+-         self.assertEqual(capacite.places(240, 48), 264)
+-         self.assertEqual(capacite.places_manquantes(240, 48, velos=2), 72)
++         self.assertEqual(capacite.places(240, 72), 276)
++         self.assertEqual(capacite.places_manquantes(240, 72, velos=2), 84)
+- facturation.forfait_cuisine(240, 48), 422.4)
++ facturation.forfait_cuisine(240, 72), 441.6)
+DOUTES
+livraison/procedures/reprise-apres-fermeture.md
+cuisine/decisions/desserts-deux-jours.md

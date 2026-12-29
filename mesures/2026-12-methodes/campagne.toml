@@ -1,0 +1,8 @@
+date = 2026-12-28
+version = "aucune : memoire n'est pas testé ici"
+reference = "grep"
+questions_par_essai = 6
+
+# Les notes reliées cherchées avec grep viennent de l'autre campagne : mêmes questions, même consigne, même projet.
+[reprend]
+"2026-12-v1" = [2401, 2403, 2405, 2407, 2415, 2417, 2419, 2421]

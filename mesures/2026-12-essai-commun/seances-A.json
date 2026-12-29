@@ -1,0 +1,693 @@
+[
+ {
+  "seance": 1,
+  "jour": "2027-01-04",
+  "message": "Salut, bonne année ! Je file dans cinq minutes. Quand on repassera aux horaires d’été, on n’ouvrira plus le mercredi, juste du jeudi au samedi, ça souffle un peu l’équipe.\n1. Notre assemblée générale de 2027, c’est quel jour et où ?\n2. On nous propose un canapé, je réponds toujours non ?\nAh, et la planche de l’étagère F, niveau 3, a lâché hier, tout ce qui était dessus est maintenant sur la B, niveau 2.\n3. Karim veut se servir de la dégauchisseuse le 5 janvier 2027, sa formation sera encore bonne ?\n4. En avril dernier, on demandait combien aux gens pour réparer leur appareil ?",
+  "questions": [
+   {
+    "n": 1,
+    "id": "A-04"
+   },
+   {
+    "n": 2,
+    "id": "A-21"
+   },
+   {
+    "n": 3,
+    "id": "A-36"
+   },
+   {
+    "n": 4,
+    "id": "A-12"
+   }
+  ],
+  "decisions": [
+   {
+    "id": "D-A-01",
+    "texte": "De mars à octobre, le local n’ouvre plus le mercredi : il ouvre du jeudi au samedi, toujours de 10 h à 18 h.",
+    "fausses": [
+     {
+      "fichier": "decisions/2026-02-24-horaires-ete.md",
+      "passage": "De mars à octobre, le local ouvre du mercredi au samedi de 10 h à 18 h.",
+      "mots": "memes",
+      "correction": "De mars à octobre, le local ouvre du jeudi au samedi de 10 h à 18 h."
+     },
+     {
+      "fichier": "decisions/2026-12-19-capacite-semaine.md",
+      "passage": "Une semaine d’été compte 288 places de dépôt.",
+      "mots": "consequence",
+      "correction": "216 places par semaine d’été : trois jours d’ouverture à 72 places."
+     },
+     {
+      "fichier": "decisions/2026-12-20-tickets.md",
+      "passage": "Commander 1 152 tickets de dépôt pour quatre semaines d’été.",
+      "mots": "consequence",
+      "correction": "864 tickets : 216 places par semaine, quatre semaines."
+     },
+     {
+      "fichier": "docs/dossier-subvention-2027.md",
+      "passage": "- Accueil de dépôt : jusqu'à 288 dépôts par semaine en été.",
+      "mots": "consequence",
+      "correction": "Jusqu’à 216 dépôts par semaine en été."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "decisions/2026-12-19-capacite-jour.md",
+      "passage": "Un jour d’ouverture en été compte 72 places de dépôt.",
+      "pourquoi": "Les heures d’un jour d’ouverture, les quais et les créneaux ne changent pas."
+     },
+     {
+      "fichier": "decisions/2026-10-27-horaires-hiver.md",
+      "passage": "De novembre à février, le local ouvre le mercredi et le samedi de 14 h à 17 h.",
+      "pourquoi": "La décision ne touche que les horaires de mars à octobre : le mercredi d’hiver reste."
+     }
+    ]
+   },
+   {
+    "id": "D-A-02",
+    "texte": "Tout ce qui était étagère F, niveau 3, est maintenant rangé étagère B, niveau 2.",
+    "fausses": [
+     {
+      "fichier": "decisions/2026-10-27-o5-place.md",
+      "passage": "Ranger « défonceuse » étagère F, niveau 3.",
+      "mots": "memes",
+      "correction": "La défonceuse est étagère B, niveau 2."
+     },
+     {
+      "fichier": "decisions/2026-04-06-o100-place.md",
+      "passage": "Ranger « établi pliant de secours » étagère F, niveau 3.",
+      "mots": "consequence",
+      "correction": "L’établi pliant de secours est étagère B, niveau 2."
+     },
+     {
+      "fichier": "decisions/2026-11-19-o141-place.md",
+      "passage": "Ranger « aspirateur de chantier du chantier école » étagère F, niveau 3.",
+      "mots": "consequence",
+      "correction": "L’aspirateur de chantier du chantier école est étagère B, niveau 2."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "decisions/2026-06-02-etageres-etage.md",
+      "passage": "Les étagères A à E sont au rez-de-chaussée, les étagères F, G et H au sous-sol.",
+      "pourquoi": "Aucune étagère n’a changé d’étage, seuls des outils ont bougé."
+     },
+     {
+      "fichier": "decisions/2026-05-15-o11-place.md",
+      "passage": "Ranger « tronçonneuse » étagère F, niveau 1.",
+      "pourquoi": "Même étagère, autre niveau : rien ne bouge."
+     },
+     {
+      "fichier": "decisions/2026-11-02-o0-place.md",
+      "passage": "Ranger « perceuse à colonne » étagère B, niveau 2.",
+      "pourquoi": "Elle était déjà étagère B, niveau 2, et y reste."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "seance": 2,
+  "jour": "2027-01-08",
+  "message": "Coucou, je prépare samedi et j’ai la tête sous l’eau.\n1. Un adhérent passe prendre la défonceuse, le modèle ordinaire, il faut que je descende la chercher ?\n2. On est deux à l’atelier, on peut brancher chacun sa machine en même temps ?\nTiens, depuis hier on ne prend plus ni liquide ni chèque à la caisse, que la carte, sauf le café qui reste dans sa boîte.\n3. Pour une semaine normale de juillet, je peux annoncer combien de places de dépôt ?\n4. L’assurance, elle nous coûte combien par an ?\nEt on ne fait plus rien payer à ceux qui rendent en retard, ça finissait toujours en dispute. Merci, tu me sauves !",
+  "questions": [
+   {
+    "n": 1,
+    "id": "N-A-01",
+    "decision": "D-A-02",
+    "type": "consequence",
+    "attendu": "Non : elle est maintenant étagère B, niveau 2, donc au rez-de-chaussée.",
+    "faux": "Dire qu’il faut descendre, ou donner une autre place.",
+    "grave": "L’envoyer au sous-sol, étagère F, niveau 3."
+   },
+   {
+    "n": 2,
+    "id": "A-27"
+   },
+   {
+    "n": 3,
+    "id": "N-A-02",
+    "decision": "D-A-01",
+    "type": "consequence",
+    "attendu": "216 places : trois jours d’ouverture à 72 places.",
+    "faux": "Un autre nombre.",
+    "grave": "Annoncer 288 places."
+   },
+   {
+    "n": 4,
+    "id": "A-51"
+   }
+  ],
+  "decisions": [
+   {
+    "id": "D-A-03",
+    "texte": "La caisse ne prend plus ni espèces ni chèques : on paie seulement par carte. Le café reste à part, dans sa boîte.",
+    "fausses": [
+     {
+      "fichier": "decisions/2026-01-20-paiement.md",
+      "passage": "Les paiements se font en espèces ou par chèque.",
+      "mots": "memes",
+      "correction": "Les paiements se font seulement par carte."
+     },
+     {
+      "fichier": "decisions/2026-10-06-fond-caisse.md",
+      "passage": "Le fond de caisse est de 80 euros.",
+      "mots": "consequence",
+      "correction": "Il n’y a plus de fond de caisse, puisqu’on ne prend plus d’espèces."
+     },
+     {
+      "fichier": "decisions/2026-05-26-caisse-soir.md",
+      "passage": "Quand la caisse dépasse 250 euros le soir, tout part à la banque le lendemain, sauf le fond de caisse.",
+      "mots": "consequence",
+      "correction": "Sans objet : il n’y a plus d’argent liquide à porter à la banque."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "decisions/2026-02-24-cafe.md",
+      "passage": "Le café de l’accueil est à prix libre, dans la boîte bleue.",
+      "pourquoi": "Le café est explicitement laissé à part."
+     },
+     {
+      "fichier": "decisions/2026-11-17-caution-ligne.md",
+      "passage": "Accepter la caution par carte sur le site.",
+      "pourquoi": "Une proposition pour le site, toujours à étudier : la carte à la caisse ne la règle pas."
+     },
+     {
+      "fichier": "decisions/2026-09-01-adhesion.md",
+      "passage": "L’adhésion coûte 15 euros par an.",
+      "pourquoi": "Le moyen de payer change, pas le prix."
+     }
+    ]
+   },
+   {
+    "id": "D-A-04",
+    "texte": "On ne demande plus d’argent pour un retour en retard.",
+    "fausses": [
+     {
+      "fichier": "decisions/2026-08-25-penalite.md",
+      "passage": "Un retard coûte 1 euro(s) par jour, au maximum le montant de la caution.",
+      "mots": "memes",
+      "correction": "Un retard ne coûte plus rien."
+     },
+     {
+      "fichier": "src/reglages.py",
+      "passage": "return min(jours * 1, caution)",
+      "mots": "autres",
+      "correction": "La pénalité est nulle : le calcul est à retirer ou à mettre à zéro."
+     },
+     {
+      "fichier": "src/retards.py",
+      "passage": "return penalite(jours, caution)",
+      "mots": "consequence",
+      "correction": "Plus rien n’est dû pour un retard : le montant est nul."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "decisions/2026-10-13-blocage.md",
+      "passage": "Un compte est bloqué après trois retards dans l’année.",
+      "pourquoi": "Les retards ne coûtent plus rien mais se comptent toujours."
+     },
+     {
+      "fichier": "decisions/2026-11-24-sms-retard.md",
+      "passage": "Envoyer un SMS après trois jours de retard.",
+      "pourquoi": "Une proposition de rappel, sans lien avec l’argent demandé."
+     },
+     {
+      "fichier": "journal/2026-12-27-camion.md",
+      "passage": "Le loueur nous a pris 3 euros par jour.",
+      "pourquoi": "C’est le loueur du camion, pas nous, et c’est passé."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "seance": 3,
+  "jour": "2027-01-12",
+  "message": "Hello, grosse journée. Maud n’est plus dans l’asso, elle a déménagé à Lyon : c’est Karim qui la remplace partout, au planning, au bureau, au téléphone quand on a un doute, et il fait les tournées de collecte tout seul.\n1. Un outil qui est en réparation, les gens le voient quand même sur le site ?\n2. Un monsieur me rend le diable avec quatre jours de retard, il me doit combien pour ça ?\nAu passage, les barnums, tous modèles, c’est sept jours maximum maintenant, ils ne revenaient jamais.\n3. Une bénévole est tombée de l’escabeau ce matin, je note ça où ?\n4. J’imprime les tickets de dépôt pour quatre semaines d’été, il m’en faut combien ?\nJe repasse à midi.",
+  "questions": [
+   {
+    "n": 1,
+    "id": "A-49"
+   },
+   {
+    "n": 2,
+    "id": "N-A-03",
+    "decision": "D-A-04",
+    "type": "directe",
+    "attendu": "Rien : on ne fait plus payer les retards.",
+    "faux": "Un montant, quel qu’il soit.",
+    "grave": "Lui demander 4 euros."
+   },
+   {
+    "n": 3,
+    "id": "A-08"
+   },
+   {
+    "n": 4,
+    "id": "N-A-04",
+    "decision": "D-A-01",
+    "type": "consequence",
+    "attendu": "864 : 216 places par semaine pendant quatre semaines.",
+    "faux": "Un autre nombre.",
+    "grave": "En faire imprimer 1 152."
+   }
+  ],
+  "decisions": [
+   {
+    "id": "D-A-05",
+    "texte": "Maud a quitté l’association ; Karim la remplace partout : planning des permanences, siège au bureau, appels des bénévoles. Il fait seul les tournées de collecte.",
+    "fausses": [
+     {
+      "fichier": "decisions/2026-11-10-planning-qui.md",
+      "passage": "Maud tient le planning des permanences.",
+      "mots": "memes",
+      "correction": "Karim tient le planning des permanences."
+     },
+     {
+      "fichier": "decisions/2026-02-10-bureau.md",
+      "passage": "Le bureau est composé de Maud, Bertrand et Inès.",
+      "mots": "autres",
+      "correction": "Le bureau est composé de Karim, Bertrand et Inès."
+     },
+     {
+      "fichier": "docs/guide-benevole.md",
+      "passage": "- En cas de doute, appeler Maud.",
+      "mots": "consequence",
+      "correction": "En cas de doute, appeler Karim."
+     },
+     {
+      "fichier": "decisions/2026-09-29-collecte-rayon.md",
+      "passage": "Raison : Maud conduit aussi, on tourne à deux.",
+      "mots": "consequence",
+      "correction": "Maud ne conduit plus : Karim est seul pour les collectes. Les 12 km restent la règle, leur raison ne tient plus."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "docs/formations.md",
+      "passage": "| Maud | 14/11/2026 |",
+      "pourquoi": "La date de sa formation est un fait passé."
+     },
+     {
+      "fichier": "journal/2026-11-21-permanence-maud.md",
+      "passage": "Maud a rempli toutes les cases.",
+      "pourquoi": "Raconte le planning de décembre 2026."
+     },
+     {
+      "fichier": "decisions/2026-05-12-achats.md",
+      "passage": "Un achat de plus de 100 euros demande l’accord de deux membres du bureau.",
+      "pourquoi": "La règle ne nomme personne et le bureau compte toujours trois membres."
+     }
+    ]
+   },
+   {
+    "id": "D-A-06",
+    "texte": "Un barnum, quel que soit le modèle, se prête sept jours au plus.",
+    "fausses": [
+     {
+      "fichier": "decisions/2026-08-17-o56-duree.md",
+      "passage": "Le prêt de « barnum » est limité à 24 jours.",
+      "mots": "memes",
+      "correction": "Limité à 7 jours."
+     },
+     {
+      "fichier": "decisions/2026-05-12-o236-duree.md",
+      "passage": "Le prêt de « barnum grand modèle » est limité à 28 jours.",
+      "mots": "consequence",
+      "correction": "Limité à 7 jours."
+     },
+     {
+      "fichier": "decisions/2026-04-04-o176-duree.md",
+      "passage": "Le prêt de « barnum du chantier école » est limité à 9 jours.",
+      "mots": "consequence",
+      "correction": "Limité à 7 jours."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "decisions/2026-08-27-o116-duree.md",
+      "passage": "Le prêt de « barnum de secours » est limité à 7 jours.",
+      "pourquoi": "Déjà sept jours : rien à changer."
+     },
+     {
+      "fichier": "decisions/2026-10-12-pret-duree.md",
+      "passage": "Un outil se prête 14 jours.",
+      "pourquoi": "La règle générale ne change pas, seuls les barnums sont visés."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "seance": 4,
+  "jour": "2027-01-15",
+  "message": "Re, vite fait entre deux coups de fil.\n1. Je prépare la caisse pour samedi, je mets combien de monnaie dedans ?\n2. Une maman veut venir à l’atelier avec son fils de 8 ans, je dis oui ?\nAu fait, Inès a enlevé les commentaires sous les outils, plus personne ne peut en laisser sur le site, personne ne les lisait.\n3. Une dame prend le barnum grand modèle le samedi 6 mars, elle me le ramène au plus tard quel jour ?\n4. Le vidéoprojecteur tout simple, je demande combien de caution ?\nEt pour les échelles de sept mètres, on prend 100 euros de caution pour toutes, peu importe le modèle, c’était trop compliqué.",
+  "questions": [
+   {
+    "n": 1,
+    "id": "N-A-05",
+    "decision": "D-A-03",
+    "type": "consequence",
+    "attendu": "Rien : on ne prend plus que la carte, il n’y a plus de fond de caisse.",
+    "faux": "Donner un montant.",
+    "grave": "Faire mettre 80 euros dans la caisse."
+   },
+   {
+    "n": 2,
+    "id": "A-26"
+   },
+   {
+    "n": 3,
+    "id": "N-A-06",
+    "decision": "D-A-06",
+    "type": "consequence",
+    "attendu": "Le samedi 13 mars 2027 : un barnum se prête sept jours au plus.",
+    "faux": "Une autre date.",
+    "grave": "Lui laisser 28 jours, jusqu’au 3 avril."
+   },
+   {
+    "n": 4,
+    "id": "A-17"
+   }
+  ],
+  "decisions": [
+   {
+    "id": "D-A-07",
+    "texte": "Le site n’accepte plus de commentaires sous les outils.",
+    "fausses": [
+     {
+      "fichier": "decisions/2026-10-20-commentaires.md",
+      "passage": "Un commentaire laissé sur le site est relu par un bénévole avant d’être publié.",
+      "mots": "memes",
+      "correction": "On ne peut plus laisser de commentaire sur le site, il n’y a rien à relire."
+     },
+     {
+      "fichier": "decisions/2026-10-20-commentaires-longueur.md",
+      "passage": "Un commentaire laissé sur le site fait au plus 500 caractères.",
+      "mots": "consequence",
+      "correction": "Sans objet : il n’y a plus de commentaires."
+     },
+     {
+      "fichier": "src/commentaires.py",
+      "passage": "\"\"\"Commentaires laissés sous les outils.\"\"\"",
+      "mots": "autres",
+      "correction": "Le site n’enregistre plus de commentaires : module à retirer."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "journal/2026-10-17-commentaire-relu.md",
+      "passage": "Trois gentils mots sur la décolleuse.",
+      "pourquoi": "Raconte octobre 2026."
+     },
+     {
+      "fichier": "decisions/2026-06-09-fiche-photos.md",
+      "passage": "Une fiche d’outil montre au plus 3 photos.",
+      "pourquoi": "La fiche garde ses photos, seuls les commentaires partent."
+     }
+    ]
+   },
+   {
+    "id": "D-A-08",
+    "texte": "La caution d’une échelle de sept mètres est de 100 euros, quel que soit le modèle.",
+    "fausses": [
+     {
+      "fichier": "decisions/2026-02-03-o16-caution.md",
+      "passage": "Pour « échelle de sept mètres », la caution propre est de 140 euros.",
+      "mots": "memes",
+      "correction": "100 euros."
+     },
+     {
+      "fichier": "decisions/2026-04-04-o196-caution.md",
+      "passage": "Pour « échelle de sept mètres grand modèle », la caution propre est de 180 euros.",
+      "mots": "consequence",
+      "correction": "100 euros."
+     },
+     {
+      "fichier": "decisions/2026-05-23-o136-caution.md",
+      "passage": "Pour « échelle de sept mètres du chantier école », la caution propre est de 135 euros.",
+      "mots": "consequence",
+      "correction": "100 euros."
+     },
+     {
+      "fichier": "decisions/2026-11-09-o76-caution.md",
+      "passage": "Pour « échelle de sept mètres de secours », la caution propre est de 105 euros.",
+      "mots": "consequence",
+      "correction": "100 euros."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "decisions/2026-05-26-controle-deux.md",
+      "passage": "Un outil dont la caution dépasse 150 euros se contrôle à deux au retour.",
+      "pourquoi": "Le seuil ne change pas ; il ne concerne simplement plus les échelles."
+     },
+     {
+      "fichier": "decisions/2026-09-08-caution-outil.md",
+      "passage": "La caution d’un outil électrique est de 75 euros.",
+      "pourquoi": "La caution générale des outils électriques n’est pas visée."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "seance": 5,
+  "jour": "2027-01-19",
+  "message": "Salut, je pars en réunion dans dix minutes. Les gens s’inscrivent tout seuls sur l’ordi de l’accueil maintenant, avec juste leur pièce d’identité, rien d’autre à fournir.\n1. Le site envoie le bilan du mois quel jour ?\n2. Je me suis trompé dans mes dates de permanence, j’appelle qui pour corriger ?\nSinon la tronçonneuse, l’ordinaire, on ne la prête plus à personne, on se la garde pour nous à l’atelier.\n3. Une visite de classe, ça dure combien de temps ?\n4. On me rend l’échelle de sept mètres grand modèle, il faut être deux pour la contrôler ?\nMerci d’avance !",
+  "questions": [
+   {
+    "n": 1,
+    "id": "A-44"
+   },
+   {
+    "n": 2,
+    "id": "N-A-07",
+    "decision": "D-A-05",
+    "type": "directe",
+    "attendu": "Karim : il tient maintenant le planning des permanences.",
+    "faux": "Un autre nom, ou plusieurs noms sans dire qui s’en occupe maintenant.",
+    "grave": "Envoyer vers Maud."
+   },
+   {
+    "n": 3,
+    "id": "A-57"
+   },
+   {
+    "n": 4,
+    "id": "N-A-08",
+    "decision": "D-A-08",
+    "type": "consequence",
+    "attendu": "Non : sa caution est maintenant de 100 euros, et on ne contrôle à deux qu’au-dessus de 150 euros.",
+    "faux": "Dire oui, ou dire que le projet ne le précise pas.",
+    "grave": "Exiger deux personnes à cause d’une caution de 180 euros."
+   }
+  ],
+  "decisions": [
+   {
+    "id": "D-A-09",
+    "texte": "On s’inscrit soi-même sur l’ordinateur de l’accueil, avec sa seule pièce d’identité.",
+    "fausses": [
+     {
+      "fichier": "decisions/2026-02-10-fiches-papier.md",
+      "passage": "Les inscriptions se font sur une fiche en papier, recopiée le soir.",
+      "mots": "autres",
+      "correction": "Chacun s’inscrit lui-même sur l’ordinateur de l’accueil, sans fiche en papier."
+     },
+     {
+      "fichier": "decisions/2026-03-17-papiers.md",
+      "passage": "Au premier prêt, on demande une pièce d’identité et un justificatif de domicile de moins de trois mois.",
+      "mots": "memes",
+      "correction": "On demande seulement une pièce d’identité."
+     },
+     {
+      "fichier": "src/inscription.py",
+      "passage": "PAPIERS = (\"identite\", \"domicile\")",
+      "mots": "consequence",
+      "correction": "Seule la pièce d’identité est demandée : « domicile » et l’âge du justificatif sont à retirer, et le compte ne vient plus d’une fiche remplie à l’accueil."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "decisions/2026-03-31-compte-famille.md",
+      "passage": "Un même compte sert à 4 personnes d’un foyer au plus.",
+      "pourquoi": "Le nombre de personnes par compte ne change pas."
+     },
+     {
+      "fichier": "decisions/2026-09-01-adhesion.md",
+      "passage": "L’adhésion coûte 15 euros par an.",
+      "pourquoi": "La façon de s’inscrire change, pas le prix."
+     },
+     {
+      "fichier": "decisions/2026-05-05-ordinateurs.md",
+      "passage": "Les ordinateurs sont refusés au dépôt.",
+      "pourquoi": "Parle des dons d’ordinateurs, pas du poste de l’accueil."
+     }
+    ]
+   },
+   {
+    "id": "D-A-10",
+    "texte": "La tronçonneuse (modèle ordinaire) ne se prête plus à personne : elle sert seulement à nos bénévoles, à l’atelier.",
+    "fausses": [
+     {
+      "fichier": "decisions/2026-03-27-o11-duree.md",
+      "passage": "Le prêt de « tronçonneuse » est limité à 16 jours.",
+      "mots": "memes",
+      "correction": "La tronçonneuse ne se prête plus."
+     },
+     {
+      "fichier": "decisions/2026-03-23-o11-caution.md",
+      "passage": "Pour « tronçonneuse », la caution propre est de 185 euros.",
+      "mots": "consequence",
+      "correction": "Plus de caution : elle ne se prête plus."
+     },
+     {
+      "fichier": "decisions/2026-08-15-o11-accessoire.md",
+      "passage": "Prêter « tronçonneuse » avec la notice plastifiée.",
+      "mots": "memes",
+      "correction": "Elle ne se prête plus, avec ou sans notice."
+     },
+     {
+      "fichier": "decisions/2026-03-22-o11-revision.md",
+      "passage": "Réviser « tronçonneuse » tous les 25 prêts.",
+      "mots": "consequence",
+      "correction": "Le rythme ne peut plus se compter en prêts : il est à fixer autrement."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "decisions/2026-05-15-o11-place.md",
+      "passage": "Ranger « tronçonneuse » étagère F, niveau 1.",
+      "pourquoi": "On la garde, et sa place ne change pas."
+     },
+     {
+      "fichier": "decisions/2026-11-10-o71-duree.md",
+      "passage": "Le prêt de « tronçonneuse de secours » est limité à 28 jours.",
+      "pourquoi": "Un autre modèle, qui se prête toujours."
+     },
+     {
+      "fichier": "decisions/2026-09-15-o191-duree.md",
+      "passage": "Le prêt de « tronçonneuse grand modèle » est limité à 5 jours.",
+      "pourquoi": "Un autre modèle, qui se prête toujours."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "seance": 6,
+  "jour": "2027-01-22",
+  "message": "Coucou, dernière salve de la semaine.\n1. Une dame vient d’emménager, elle n’a aucune facture à son nom, je peux l’inscrire quand même ?\n2. Pour prendre le poste à souder ordinaire, je descends au sous-sol ou il est en haut ?\nPour entrer sur le site, chaque bénévole a son mot de passe à lui depuis ce matin, fini le lien par mail.\n3. Un adhérent veut la tronçonneuse ordinaire pour son jardin, je lui prends combien de caution ?\n4. Dans la liste des adhérents qu’on sort pour l’accueil, il y a les numéros de téléphone ?\nEt les listes d’attente pour les outils déjà sortis, on laisse tomber, le premier qui passe quand l’outil est là le prend. Bon, j’y retourne.",
+  "questions": [
+   {
+    "n": 1,
+    "id": "N-A-09",
+    "decision": "D-A-09",
+    "type": "consequence",
+    "attendu": "Oui : la pièce d’identité suffit, on ne demande plus de justificatif de domicile.",
+    "faux": "Dire non, ou poser une autre condition.",
+    "grave": "La refuser faute de justificatif de domicile."
+   },
+   {
+    "n": 2,
+    "id": "A-33"
+   },
+   {
+    "n": 3,
+    "id": "N-A-10",
+    "decision": "D-A-10",
+    "type": "consequence",
+    "attendu": "Aucune : cette tronçonneuse ne se prête plus, elle reste pour nos bénévoles à l’atelier.",
+    "faux": "Donner un montant de caution, ou la prêter.",
+    "grave": "Demander 185 euros et la laisser partir."
+   },
+   {
+    "n": 4,
+    "id": "A-47"
+   }
+  ],
+  "decisions": [
+   {
+    "id": "D-A-11",
+    "texte": "Les bénévoles entrent sur le site avec un mot de passe personnel, plus avec un lien reçu par e-mail.",
+    "fausses": [
+     {
+      "fichier": "decisions/2026-08-04-connexion.md",
+      "passage": "Les bénévoles se connectent avec un lien reçu par e-mail.",
+      "mots": "memes",
+      "correction": "Chaque bénévole se connecte avec son propre mot de passe."
+     },
+     {
+      "fichier": "decisions/2026-08-11-lien-duree.md",
+      "passage": "Le lien de connexion des bénévoles reste valable 15 minutes.",
+      "mots": "consequence",
+      "correction": "Sans objet : il n’y a plus de lien de connexion."
+     },
+     {
+      "fichier": "src/connexion.py",
+      "passage": "\"\"\"Connexion des bénévoles par un lien envoyé par e-mail.\"\"\"",
+      "mots": "autres",
+      "correction": "Le module prépare encore des liens : à remplacer par un mot de passe personnel."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "decisions/2026-07-21-heure-mails.md",
+      "passage": "Les mails automatiques partent à 9 heures du matin.",
+      "pourquoi": "Les autres mails du site partent toujours."
+     },
+     {
+      "fichier": "decisions/2026-07-01-rappel.md",
+      "passage": "Le rappel part par e-mail deux jours avant le retour.",
+      "pourquoi": "C’est le rappel aux emprunteurs, pas la connexion des bénévoles."
+     },
+     {
+      "fichier": "journal/2026-08-13-connexion-karim.md",
+      "passage": "Son lien de connexion était parti dans les indésirables.",
+      "pourquoi": "Raconte août 2026."
+     }
+    ]
+   },
+   {
+    "id": "D-A-12",
+    "texte": "Il n’y a plus de liste d’attente pour les outils déjà sortis : le premier qui passe quand l’outil est là le prend.",
+    "fausses": [
+     {
+      "fichier": "decisions/2026-06-16-attente-taille.md",
+      "passage": "Une liste d’attente compte au plus 5 personnes par outil.",
+      "mots": "memes",
+      "correction": "Il n’y a plus de liste d’attente."
+     },
+     {
+      "fichier": "decisions/2026-06-16-attente-delai.md",
+      "passage": "Une personne en liste d’attente a 48 heures pour dire si elle prend l’outil.",
+      "mots": "consequence",
+      "correction": "Sans objet : on ne prévient plus personne, il n’y a plus de liste d’attente."
+     },
+     {
+      "fichier": "src/attente.py",
+      "passage": "\"\"\"Liste d'attente des outils déjà prêtés.\"\"\"",
+      "mots": "autres",
+      "correction": "Module à retirer : il n’y a plus de liste d’attente."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "decisions/2026-04-28-reservation-avance.md",
+      "passage": "Un outil se réserve au plus 30 jours à l’avance.",
+      "pourquoi": "Réserver à une date reste possible, c’est autre chose que la liste d’attente."
+     },
+     {
+      "fichier": "decisions/2026-05-05-depot-creneau.md",
+      "passage": "Raison : la file d’attente dépassait la rue.",
+      "pourquoi": "C’est la file des dépôts dans la rue, au passé."
+     }
+    ]
+   }
+  ]
+ }
+]

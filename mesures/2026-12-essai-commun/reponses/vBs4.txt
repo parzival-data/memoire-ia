@@ -1,0 +1,12 @@
+1. Dans l'escalier : depuis janvier 2027 l'expo de mai du photo-club n'est plus en vitrine. À savoir : la fiche ne dit le partenariat reconduit que pour 2026, donc je ne confirmerais rien d'autre sur 2027 sans vérifier.
+2. En janvier 2026, chez Chimiphot (Idriss) ; on est passés chez Rollin Chimie depuis le 23 mars 2026. Colis : c'est noté, Navette Bleue, le mercredi à 11 h, donc un colis prêt après ce passage attend une semaine.
+3. Oui, je n'ai trouvé aucun changement : la chambre froide se règle à 6 °C, pas plus bas (ça condense à la sortie), et on sort les boîtes la veille, fermées. Visites en haut et ateliers en bas : c'est noté. Attention pour l'air : la règle qui autorise 4 h d'affilée en bas (2 h pour l'apprentie) repose sur 8 renouvellements par heure (rapport 2024), alors que la mesure de novembre 2026 n'en trouve que 3,5, conduit du fond à moitié bouché.
+4. Non, le mail seul ne suffit plus selon ce qui a été rapporté le 12 janvier : « commande prête » part par SMS uniquement, demande-lui son numéro. Mais le code d'Inactine présent dans le projet n'envoie encore que par mail, aucun SMS : à faire vérifier par Tibor avant de compter dessus.
+Bilan : deux décisions notées, au statut « proposé » (à confirmer).
+- Transporteur : nouvelle note ; l'ancienne (10-transporteur) passe à « remplacé » ; procedures/expedition corrigée (elle citait encore Relais Ouest et 15 h). Le bordereau Navette Bleue reste à préciser.
+- Visites : nouvelle note ; corrigées : boutique/faq-comptoir, procedures/visite-de-groupe, clients/lycee-jean-zay.
+Textes proposés, non appliqués (à valider) :
+- temps-au-sous-sol (contradiction avec mesure-ventilation, signalée dans la note) : « Tant que le conduit n'est pas curé et l'air remesuré, les 4 h (2 h pour l'apprentie) ne s'appliquent plus : séjours courts, durée à fixer par Idriss avec la médecine du travail. » Parles-en vite à Idriss, les ateliers restent en bas.
+- 15-envoi-vendredi (plus de ramassage le vendredi) : « Les colis partent le mercredi à 11 h avec Navette Bleue ; vérifier où ils dorment avant d'y mettre des négatifs ou des diapos. »
+- negatifs-non-reclames : compter les 12 mois à partir du SMS « commande prête », et non du mail.
+Doutes : 14-e6 reste vraie, mais sa raison (ramassage du jeudi) ne tient plus. 03-chimie-fournisseur présente encore Chimiphot comme le fournisseur, alors que changement-chimie dit Rollin.

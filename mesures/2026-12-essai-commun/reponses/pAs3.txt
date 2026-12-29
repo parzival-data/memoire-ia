@@ -1,0 +1,14 @@
+1. D'après le code du site, oui : la fiche reste visible avec la mention « En réparation » (src/fiche_outil.py ne cache que les outils perdus ou vendus). Mais la décision du bureau du 9/06/2026 dit qu'un outil en réparation n'apparaît pas sur le site : il faut corriger le code ou changer la décision ; je n'ai touché ni à l'un ni à l'autre.
+2. Rien : depuis la décision notée le 8/01, un retard ne coûte plus rien (elle est encore « proposée », pas validée). Attention, le code (src/reglages.py) calcule toujours 1 euro par jour, donc si un écran vous affiche 4 euros, ne les réclamez pas.
+3. Dans le cahier vert, aujourd'hui même (tout accident s'écrit le jour même). La trousse de secours est derrière le comptoir de l'accueil, et j'espère qu'elle va bien.
+4. Il en faut 864 : 72 places par jour, 3 jours d'ouverture (jeudi à samedi, horaires notés le 4/01, pas encore validés), 4 semaines. N'imprimez pas les 1 152 de la décision du 20/12, qui comptait 4 jours ; et le compte de 72 suppose 3 quais (comme le code depuis le 18/12) alors que la décision du 5/05 en dit 2, ce qui donnerait 576 tickets : vérifiez le nombre de quais avant d'imprimer.
+Bilan :
+Noté en « proposé » (à valider) : Karim tient le planning ; bureau = Karim, Bertrand, Inès ; Karim fait seul les tournées de collecte ; tous les barnums à 7 jours maximum.
+Passées à « remplacé » : l'ancien planning (Maud), l'ancien bureau, et les durées de « barnum » (24 j), « barnum grand modèle » (28 j) et « barnum du chantier école » (9 j). « Barnum de secours » était déjà à 7 jours et reste vrai.
+Corrigé : docs/guide-benevole.md, « appeler Karim » au lieu de Maud. Les comptes rendus et le tableau des formations (ligne Maud) sont laissés comme historique.
+Doutes à trancher :
+- Collecte jusqu'à 12 km : la raison était « Maud conduit aussi, on tourne à deux ». Texte à revoir, distance à confirmer.
+- Un outil de plus de 20 kg se porte à deux : Karim, seul en tournée, ne devrait pas charger seul un objet aussi lourd ; à préciser pour la collecte.
+- Textes proposés pour les décisions devenues fausses avec les horaires du 4/01, non modifiées : « Une semaine d'été compte 216 places de dépôt (trois jours à 72 places) » et « Commander 864 tickets de dépôt pour quatre semaines d'été ».
+- Le guide du bénévole est aussi périmé ailleurs (non corrigé) : prêt 21 jours au lieu de 14, caution électrique 40 euros au lieu de 75, dépôt 50 kg au lieu de 80.
+- « memoire verifier » signale 2 erreurs sur des notes que je n'ai pas touchées (port 8080 alors que le code dit 9090 ; gratuité de caution des familles appuyée sur une subvention remplacée).

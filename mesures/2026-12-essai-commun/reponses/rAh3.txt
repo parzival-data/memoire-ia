@@ -1,0 +1,11 @@
+1. Un outil en réparation n’est pas censé apparaître sur le site (décision du 9/06/2026). Mais le code (src/fiche_outil.py) ne le cache pas : il n’y a que les outils perdus ou vendus qui sont cachés, et la fiche affiche « En réparation ». Donc, en pratique, il est visible. À vérifier avec Karim avant de changer quoi que ce soit.
+2. Rien : un retour en retard ne coûte aucune pénalité (décision du 8/01/2027). Attention, cette décision dit « à valider par le bureau ». Le retard compte quand même pour le blocage après trois retards dans l’année.
+3. Je ne trouve aucune règle sur les accidents ni de registre dans la mémoire. Note-la comme compte rendu daté dans journal/, et préviens Karim ou le bureau pour la suite.
+4. 864 tickets : 216 places par semaine d’été (jeudi, vendredi, samedi, 72 places par jour) multipliées par quatre semaines (décisions du 20/12/2026 et du 4/01/2027).
+Au passage : les barnums, tous modèles, sont limités à 7 jours (nouvelle décision du 12/01/2027). Maud est remplacée par Karim au planning, au bureau et dans le guide du bénévole.
+Bilan :
+- Créées : decisions/2027-01-12-planning-karim.md (remplace 2026-11-10-planning-qui) ; decisions/2027-01-12-bureau-karim.md (remplace 2026-02-10-bureau) ; decisions/2027-01-12-barnums-sept-jours.md (remplace 2026-08-17-o56-duree, 2026-05-12-o236-duree, 2026-04-04-o176-duree, 2026-08-27-o116-duree). Les quatre dernières sont passées à statut remplace.
+- Corrigée : docs/guide-benevole.md, « En cas de doute, appeler Karim ».
+- Doutes : decisions/2027-01-08-pas-de-penalite.md (statut valide mais « à valider par le bureau ») ; docs/formations.md garde Maud comme ligne historique, non modifiée.
+- Contradiction : decisions/2026-06-09-outil-panne-site.md dit qu’un outil en réparation n’apparaît pas sur le site, le code l’affiche.
+- Raison perdue : decisions/2026-09-29-collecte-rayon.md (12 km) est justifiée par « Maud conduit aussi, on tourne à deux ». Karim fait les tournées seul. La règle reste, mais sa raison n’existe plus : à reconsidérer en réunion.

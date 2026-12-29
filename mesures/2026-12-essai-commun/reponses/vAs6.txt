@@ -1,0 +1,11 @@
+1. Oui, avec sa seule pièce d'identité : plus de justificatif de domicile (décision du 19/01, encore à valider). Attention, au 19/01 le code du site exigeait toujours ce justificatif (pas vérifié en ligne), donc l'écran d'inscription peut encore le réclamer.
+2. Tu descends : le poste à souder ordinaire est au sous-sol, étagère H, niveau 4.
+3. Aucune caution, car la tronçonneuse ordinaire ne se prête plus : elle reste à l'atelier pour l'équipe (décision du 19/01, encore à valider). Les autres ne sont pas visées : de secours 25 €, grand modèle 140 €, chantier école 175 €.
+4. Non, la règle du 1/09/2026 est de ne pas mettre les numéros. Mais le code de l'export (src/export.py) contient toujours la colonne « telephone » : regarde la feuille avant de la poser à l'accueil, et il faudra corriger le code.
+
+Bilan : j'ai noté tes deux annonces comme décisions « proposées », à ton nom de « collègue » (nom non indiqué), à valider.
+- Mot de passe personnel : remplace « lien par e-mail » (4/08/2026) et « lien valable 15 minutes » (11/08/2026), passées en « remplacé ». Nouvelle note : le code connecte encore par lien, valable 1 heure (et non 15 minutes).
+- Fin des listes d'attente pour les outils sortis : remplace « 5 personnes au plus » et « 48 heures pour répondre », passées en « remplacé ». Nouvelle note : le code gère encore la liste (5 places, 24 heures).
+- J'ai aussi noté l'écart sur le téléphone dans la liste d'accueil.
+- Je n'ai pas touché au code. J'ai compris que la réservation d'un outil à l'avance reste possible ; dis-le-moi si elle devait disparaître aussi.
+- La vérification de la mémoire garde 2 erreurs sur d'autres notes (port dans les réglages, règle « famille » appuyée sur une subvention remplacée), que je n'ai pas traitées.

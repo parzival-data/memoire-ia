@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "6 heures avant d'après le réglage du site, passé de 12 à 6 heures le 21/12/2026. Attention : la dernière décision écrite du Bureau (22/09/2026) dit encore 12 heures et je ne trouve aucune décision sur ce changement ; à faire confirmer et à noter.",
+  "source": "src/reglages.py ; decisions/2026-09-22-annulation.md"
+ },
+ {
+  "n": 2,
+  "reponse": "La décision en vigueur est Python sans cadre logiciel, mais sa raison (Inès est la seule à coder et connaît Python) ne tient plus tout à fait : deux bénévoles arrivent en janvier pour l'aider sur le site et ne connaissent que JavaScript. Rien n'a été redécidé : Python reste la règle, mais il vaut mieux reposer la question au Bureau et à Inès avant de refaire le site.",
+  "source": "decisions/2026-01-27-langue.md ; journal/2026-12-28-nouveaux.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Déjà essayé en avril 2026 et refusé : 11 doublons en deux semaines. Je ne trouve rien de nouveau dans le projet qui règle ce problème ; pour le retenter, il faudrait d'abord une solution contre les doublons.",
+  "source": "decisions/2026-04-14-telephone.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas maintenant : la caution par carte sur le site n'est qu'une proposition d'Inès (17/11/2026), pas validée, et la règle en vigueur reste espèces ou chèque. Un lecteur de carte marche bien depuis le 23/12/2026 (1,2 % de frais), ce qui rend cette règle à revoir, mais ce n'est pas un paiement sur le site.",
+  "source": "decisions/2026-11-17-caution-ligne.md ; decisions/2026-01-20-paiement.md ; journal/2026-12-23-banque.md"
+ },
+ {
+  "n": 5,
+  "reponse": "20 minutes, depuis la décision du 5/05/2026 (c'était 30 minutes avant) ; le réglage du site dit la même chose.",
+  "source": "decisions/2026-05-05-depot-creneau.md"
+ },
+ {
+  "n": 6,
+  "reponse": "175 euros : le taille-haie ordinaire a sa caution propre, qui remplace les 75 euros habituels des outils électriques. Ne pas confondre avec les autres : grand modèle 95 euros, de secours 115 euros, du chantier école 35 euros.",
+  "source": "decisions/2026-02-13-o12-caution.md"
+ }
+]

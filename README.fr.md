@@ -29,13 +29,17 @@
 
 <p align="center"><sub>Les réponses du programme, abrégées, sur les <a href="exemple-projets/">projets fictifs</a> fournis.</sub></p>
 
+> [!WARNING]
+> **Projet expérimental.** Dans [nos tests](mesures/README.fr.md), sur des projets inventés, une version plus récente que celle-ci n'a pas fait mieux que de simples notes Markdown, `grep` et une bonne consigne. Commence par [cette consigne](mesures/README.fr.md#ce-que-nous-conseillons). L'outil reste en ligne pour essayer les statuts, les alertes et les liens entre projets, dont l'utilité n'est pas prouvée.
+>
+> Défaut connu sous Windows (0.13.0 et avant) : deux programmes qui modifient la même note en même temps peuvent perdre un changement.
+
 ## Pourquoi
 
 - **Une question, tous tes projets.** « Où part l'argent ? » trouve les dépenses de l'atelier, les coûts du site et le budget de la fête, même si chaque projet a ses propres mots.
 - **Savoir ce qui ne tient plus, même ailleurs.** Une note dit de quoi elle dépend et ce qui la prouve, y compris dans un autre projet. Quand cela change, elle est signalée.
 - **Réutiliser ce que tu as appris.** Tes règles de graphisme vivent à un seul endroit et servent partout.
 - **Travailler à plusieurs sans tout montrer.** Un dépôt privé peut se placer entre ton arbre mère et le projet du groupe. Un projet ne sait pas ce qui se trouve au-dessus de lui.
-- **Lire moins.** Quelques mots-clés mènent à la section utile, au lieu de tout le dossier.
 - **Garder la main.** L'IA propose les décisions, un humain les valide. Tout reste en Markdown dans tes dépôts Git, sans base de données ni service en ligne.
 
 Conçu pour Claude Code et Codex. Une IA sans terminal lit les mêmes notes, à partir d'un index prêt à parcourir. Tu peux commencer par un seul projet.

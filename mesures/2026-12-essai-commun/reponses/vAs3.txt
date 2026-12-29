@@ -1,0 +1,12 @@
+1. Oui, d'après le code : un outil en réparation reste visible, avec la mention « En réparation ». La décision du 9/06/2026 dit au contraire qu'il n'apparaît pas, donc c'est à corriger dans le code, ou la décision à changer (je n'ai pas vérifié le site en ligne).
+2. Rien : depuis le 8/01, un retard ne se paie plus (décision notée, pas encore validée). Le code calcule toujours 1 € par jour, au plus la caution : s'il t'affiche 4 €, ne les demande pas.
+3. Dans le cahier vert, aujourd'hui même. La trousse est derrière le comptoir de l'accueil ; il y restait peu de compresses le 28/11 et Maud devait en racheter, donc à vérifier.
+4. 864 tickets : 72 places par jour × 3 jours (jeudi à samedi) × 4 semaines. La note qui dit 1 152 comptait encore le mercredi ; ce calcul suppose les nouveaux horaires d'été (4/01, pas encore validés) et trois quais, alors qu'une ancienne décision en donne deux (ce serait 576).
+
+Bilan
+- Barnums, 7 jours : nouvelle note ; les durées « barnum » (24 j), « grand modèle » (28 j) et « chantier école » (9 j) passent à « remplacé » ; « de secours » était déjà à 7 jours.
+- Départ de Maud : nouvelles notes pour le planning (Karim), le bureau (Karim, Bertrand, Inès) et les tournées seul ; anciennes notes planning et bureau « remplacées » ; guide du bénévole (appeler Karim) et tableau des formations corrigés. Toutes les nouvelles décisions attendent ta validation. J'ai aussi noté les deux écarts du code (questions 1 et 2).
+- Textes que je te propose, sans les avoir changés : collecte, « On va chercher des objets à domicile jusqu'à 12 km du local ; Karim fait les tournées seul » (la raison actuelle était qu'on tournait à deux : les 12 km tiennent-ils ?) ; semaine d'été, « 216 places de dépôt, trois jours à 72 » ; tickets, « Commander 864 tickets de dépôt pour quatre semaines d'été ».
+- Doutes sur les tournées : la règle « plus de 20 kg se porte à deux » vaut toujours, et le chariot de déchargement est cassé jusqu'à fin janvier au moins (on décharge à la main). Bertrand, membre du bureau, arrête fin février.
+- À faire de ton côté : retirer les accès de Maud s'il lui en reste (code d'alarme, connexion).
+- Vu au passage : le guide dit encore 21 jours de prêt, 40 € de caution et 50 kg par dépôt, à revoir (la décision actuelle sur le prêt dit 14 jours, celle sur le poids 80 kg) ; le code bloque un compte à 5 retards, la décision dit 3. La vérification de la mémoire garde deux erreurs que je n'ai pas traitées (port du site, note « famille »).

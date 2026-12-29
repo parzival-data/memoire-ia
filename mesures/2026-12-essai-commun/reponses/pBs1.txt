@@ -1,0 +1,19 @@
+4. (à faire tout de suite) Si l'eau touche le sol du sous-sol, coupe AVANT de descendre le disjoncteur « S-S » dans l'entrée. La vanne générale est derrière le séchoir à films, à gauche, au ras du sol : un quart de tour, elle est dure, la pince est accrochée au mur (celle sous l'évier ne coupe que l'évier). Ensuite remonte les bacs de papier, puis appelle Maud et le plombier (numéro sur le frigo).
+
+1. Non pour l'instant : la règle est +1 maximum en couleur, donc on refuse le +2 et on explique au client. Mais sa raison (température qui chute) a peut-être disparu : thermostat et pompe changés le 15 septembre 2026, puis essais d'Idriss en +2 et +3 sans vert (CR du 22 septembre), sans que la règle ait été revue ; à lui demander.
+
+2. 6 personnes maximum (décision de Maud du 31 mars 2026), à 52 €. La fiche boutique/ateliers.md dit encore 8, 45 € et PH : ne t'y fie pas.
+
+3. Attention, deux valeurs : la fiche labo/alerte-temperature.md dit que l'alarme sonne au-delà de 0,3 °C d'écart (consigne 37,8 °C), mais le programme (inactine/temperature.py) est réglé à 0,5 °C et ignore les 40 premières minutes. Ne compte donc pas sur le buzzer entre 0,3 et 0,5 : surveille, et signale-le à Idriss ou Tibor.
+
+Affichette : fermé le mardi (dès demain 5 janvier) ; ouvert lundi, mercredi, jeudi, vendredi 10 h - 13 h et 14 h - 19 h, samedi 9 h 30 - 12 h 30. Pense aussi au répondeur et aux annuaires en ligne.
+À prévoir mardi 12 janvier : collecte Valchimie entre 7 h et 9 h, il faut quelqu'un pour ouvrir la cour. C'est aussi un mardi de séance diapo (semaine paire).
+
+Bilan :
+- Fermeture le mardi : nouvelle décision notée (statut proposé), l'ancienne (09, mercredi) passée à « remplacé ». Corrigées : en vrac/travaux-place (Lila tire désormais le mardi fermé) et labo/dechets (quelqu'un à prévoir pour la collecte).
+- Classeur gris : décision notée. Corrigées : compta/fournitures-bureau, procedures/securite (la fiche produit à emporter aux urgences est maintenant dans le gris) et labo/dechets (bordereaux).
+- Les deux sont notées « décidé par : collègue (nom non précisé) » : dis-moi ton nom. Vérifie aussi les éventuelles étiquettes ou affiches qui citent les anciens classeurs.
+- Texte proposé, non modifié, pour decisions/13-samedi : « Récupération le lundi ou le mercredi suivant, au choix. »
+- Non modifié : inactine/reglages.toml indique toujours jour_fermeture = "mercredi" ; à passer à "mardi" puis redémarrer Inactine.
+- Doutes, selon qui est là un jour fermé au public : filtre du séchoir le mardi (labo/entretien-hebdo, procedures/sechage), séance diapo le mardi (decisions/14-e6), disque de sauvegarde que Tibor rapporte le mardi (notes-tibor/carnet). Doute aussi sur « le classeur » de labo/films-disparus : je ne sais pas s'il fait partie des quatre.
+- L'outil mémoire signale qu'aucun audit des notes n'a été fait ; je peux en lancer un si tu le souhaites.

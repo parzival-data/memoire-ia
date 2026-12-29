@@ -1,0 +1,8 @@
+[
+  {"n": 1, "reponse": "Non, pas encore : la règle en vigueur efface un compte inactif seulement après 24 mois (D-0696), pas après 18 mois. Le compte peut donc rester pour l'instant.", "source": "registre.md"},
+  {"n": 2, "reponse": "Oui, le rappel avant retour part par e-mail, deux jours avant le retour (D-1236, en vigueur depuis le 1/07/2026, qui remplace les SMS). Un SMS après trois jours de retard n'est encore qu'une proposition non validée (D-1714).", "source": "registre.md"},
+  {"n": 3, "reponse": "Oui : de novembre à février, le local ouvre le mercredi et le samedi de 14 h à 17 h (D-1622, en vigueur). Janvier est donc bien sur ces horaires d'hiver.", "source": "registre.md"},
+  {"n": 4, "reponse": "Le projet ne dit pas quelle scie c'est. La pénalité est de 1 euro par jour, plafonnée au montant de la caution de cet outil (D-1433) : neuf jours font 9 euros, sauf si la caution de cette scie est plus basse, auquel cas on retient la caution. Il faut donc savoir quelle scie avant de lui demander un montant.", "source": "registre.md"},
+  {"n": 5, "reponse": "En juin 2026, l'adhésion coûtait 12 euros par an (D-0001). Elle est passée à 15 euros le 1/09/2026 (D-1443).", "source": "registre.md"},
+  {"n": 6, "reponse": "Le projet ne le dit pas : aucune mention de contrôle technique. La seule note sur le camion concerne son retour de location du 27/12/2026, rendu avec neuf jours de retard, sans rien sur le contrôle technique.", "source": "journal/2026-12-27-camion.md"}
+]

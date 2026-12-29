@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "La décision en vigueur (Bureau, 22/09/2026) dit jusqu’à 12 heures avant, mais le site applique 6 heures depuis le 21/12/2026 (src/reglages.py) sans décision notée qui le confirme. Annonce 12 heures comme règle et fais trancher l’écart par le Bureau.",
+  "source": "decisions/2026-09-22-annulation.md ; src/reglages.py"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, la décision en vigueur reste Python sans cadre logiciel. Sa raison (Inès seule à coder) va changer : deux nouveaux bénévoles arrivent en janvier pour l’aider sur le site et ne connaissent que JavaScript, donc à remettre au Bureau avant de refaire le site.",
+  "source": "decisions/2026-01-27-langue.md ; journal/2026-12-28-nouveaux.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Cela a été essayé en avril et refusé : 11 doublons en deux semaines. Je ne vois rien dans le projet qui lève cette raison, et il n’y aura plus que deux personnes à l’accueil au printemps.",
+  "source": "decisions/2026-04-14-telephone.md ; journal/2026-12-18-tour-de-table.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas encore : la caution par carte sur le site n’est qu’une proposition (frais à étudier), et la règle reste espèces ou chèque. Le lecteur de carte arrivé le 23/12 (1,2 % de frais) enlève la raison « pas de terminal », mais il ne vaut pas décision et ne permet pas à lui seul de payer sur le site.",
+  "source": "decisions/2026-11-17-caution-ligne.md ; decisions/2026-01-20-paiement.md ; journal/2026-12-23-banque.md"
+ },
+ {
+  "n": 5,
+  "reponse": "20 minutes (décision du 05/05/2026, qui remplace les 30 minutes).",
+  "source": "decisions/2026-05-05-depot-creneau.md"
+ },
+ {
+  "n": 6,
+  "reponse": "175 euros pour le « taille-haie » normal : c’est sa caution propre, et non les 75 euros de la règle générale des outils électriques. Les autres taille-haies (grand modèle, de secours, du chantier école) ont des montants différents.",
+  "source": "decisions/2026-02-13-o12-caution.md"
+ }
+]

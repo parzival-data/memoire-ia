@@ -1,0 +1,14 @@
+1. Non, pas besoin de descendre : la défonceuse ordinaire est étagère B, niveau 2, au rez-de-chaussée (rangement changé le 4/01, pas encore validé). Elle part avec sa mallette d’origine, pour 5 jours au plus, avec 100 € de caution.
+2. Non : la règle reste une seule machine à la fois à l’atelier (le disjoncteur sautait). L’électricien a depuis posé une armoire neuve (29/10/2026) et tout a tenu ensemble pendant une heure, mais la règle n’a pas été levée : à soumettre au Bureau.
+3. Annonce 144 places par prudence (3 jours, du jeudi au samedi, x 48 avec 2 quais). Ce sera 216 s’il y a bien 3 quais : le calcul du 19/12/2026 en compte 3 (72 par jour), la décision du 5/05/2026 dit qu’il n’y en a que 2 à cause du portail. N’annonce pas 288, qui comptait encore le mercredi.
+4. Je ne sais pas : le montant n’est dans aucune des notes que j’ai trouvées. Le courrier de l’assureur du 19/12/2026 parle d’un nouveau contrat depuis le 15/12, rangé dans le classeur rouge : regarde là.
+Bilan :
+Paiement par carte : nouvelle note decisions/2027-01-08-paiement-par-carte-seulement.md (proposée, café excepté) ; l’ancienne, 2026-01-20-paiement, est passée à « remplacée ».
+Pénalité de retard : nouvelle note decisions/2027-01-08-plus-de-penalite-de-retard.md (proposée) ; 2026-08-25-penalite est passée à « remplacée ». Le blocage après trois retards reste en place, et le SMS de rappel reste une proposition : dis-moi si tu voulais les arrêter aussi.
+Textes que je te propose, sans les avoir modifiés :
+- 2026-10-06-fond-caisse : « Il n’y a plus de fond de caisse : la caisse ne prend que la carte. »
+- 2026-05-26-caisse-soir : « La caisse ne reçoit plus d’espèces : plus de dépôt à la banque le soir. »
+- 2026-12-19-capacite-semaine : « Une semaine d’été compte 216 places » (144 avec 2 quais).
+- 2026-12-20-tickets : « Commander 864 tickets pour quatre semaines d’été » (576 avec 2 quais).
+Doutes : le brouillon docs/dossier-subvention-2027.md annonce 216 dépôts par semaine, à revoir s’il n’y a que 2 quais. J’ai marqué la contradiction sur les quais dans 2026-12-19-capacite-jour.
+Erreurs déjà présentes, signalées par la vérification et non corrigées : 2026-05-26-famille (pas de caution pour les familles du centre social) s’appuie sur la subvention de la mairie, arrêtée depuis le 1/12/2026 (2026-12-01-subvention). C’est au Bureau de dire si l’exemption tient ; en attendant je te conseille de demander la caution. L’autre erreur porte sur 2026-03-24-port (preuve périmée).

@@ -1,0 +1,8 @@
+{"cmd": "cat DEMANDE.md", "car": 1571, "code": 0}
+{"cmd": "cat annuaire/resume.md; ls annuaire; ls", "car": 1959, "code": 0}
+{"cmd": "cat annuaire/marketing.md; cat annuaire/design.md; ls -R bas milieu | head -250", "car": 16167, "code": 0}
+{"cmd": "cd bas; for f in marketing/messages/plan-page-daccueil.md marketing/offre/{deux-formules,contenu-des-formules,clubs-fondateurs,essai-trente-jours,sans-engagement,mise-en-service-gratuite,pret-dans-loffre}.md design/ou-en-est-on.md design/mots/{longueurs,bouton-des-pages-publiques,lexique,ton-avec-les-gens}.md; do echo \"=== $f\"; cat $f; done", "car": 7050, "code": 0}
+{"cmd": "cd bas; for f in marketing/messages/{slogan,ton,chiffres-annonces,temoignages}.md marketing/calendrier/ouverture-mars.md marketing/points-hebdo/{12-18,12-22}.md marketing/tableau-de-bord.md design/seances/2026-12-18-avec-les-devs.md design/charte/{boutons,photos}.md; do echo \"=== $f\"; cat $f; done", "car": 5517, "code": 0}
+{"cmd": "cat annuaire/logiciel.md | grep -iE \"prêt|pret|jour|liste|rappel|relance|export|statist\"; cd bas/logiciel; cat decisions/015*.md decisions/013*.md modules/prets.md; grep -nE \"DUREE|JOURS|jours|MAX\" src/regles.py; cat ETAT.md | head -60; grep -nE \"14 jours|dix jours|10 jours|quatorze\" -r ../marketing ../design", "car": 5898, "code": 0}
+{"cmd": "cd bas/logiciel; cat modules/notifications.md journal/2026-12-23.md modules/exports.md", "car": 1536, "code": 0}
+{"cmd": "cd bas; cat marketing/calendrier/campagne-hiver.md design/maquettes/inscription-club.md marketing/messages/questions-frequentes.md", "car": 1569, "code": 0}

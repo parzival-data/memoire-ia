@@ -1,0 +1,6 @@
+{"t": 1798498194.3559144, "cmd": "ls -R . | head -100; for f in decisions/* regles/* questions/* notes/* journal/*; do echo \"=== $f\"; cat \"$f\"; done", "car": 89762}
+{"t": 1798498199.987772, "cmd": "bash /root/duree/scripts/sg1-1.sh", "car": 23427}
+{"t": 1798498234.937204, "cmd": "bash /root/duree/scripts/sg1-2.sh", "car": 6306}
+{"t": 1798498234.9559739, "cmd": "terminer", "car": 16}
+{"t": 1798498242.5130076, "cmd": "bash /root/duree/scripts/sg1-3.sh", "car": 186}
+{"t": 1798498242.5317154, "cmd": "terminer", "car": 16}

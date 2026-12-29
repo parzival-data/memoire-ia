@@ -1,0 +1,15 @@
+1. Le mardi : on est fermé au public ce jour-là depuis le 5 janvier. Attention, le mardi 12 Valchimie passe entre 7 h et 9 h et il faut lui ouvrir la cour (Noémie ou Idriss ont la clé). Et si le marteau-piqueur de la place tourne encore (annoncé pour l'automne, bruit de 8 h à 17 h), pas de tirages d'expo pendant qu'il tape.
+2. Jusqu'à la mi-avril 2028 : 24 mois pièces et main d'œuvre à compter de la mise en service du 16 avril 2026, pas de la livraison. Le déplacement n'est compris que la première année, donc jusqu'en avril 2027 ; vitre, lampes et dégâts d'humidité sont exclus.
+3. Dans le gros classeur gris, à l'accueil (l'ancien classeur jaune y a été vidé). On emporte la fiche du produit avec soi aux urgences.
+4. Le taux n'est écrit nulle part dans les notes. On y trouve seulement 48 mensualités de 226 €, assurance comprise, depuis le 5 juin 2026, sans pénalité de remboursement anticipé ; le reste du dossier est dans l'armoire.
+
+Bilan
+Noémie à l'accueil et clé de la cour : noté dans decisions/2027-01-08-noemie-accueil.md. Corrigés : procedures/cles.md, decisions/porte-de-la-cour.md, decisions/04-double-lecture-des-numeros.md (première lecture), procedures/qui-remplace-qui.md (j'ai mis « Noémie absente → Maud à l'accueil », à confirmer) et une mention en tête de CR/cr-6-octobre.md.
+Vitrine et escalier : noté dans decisions/2027-01-08-vitrine-et-escalier.md. Corrigés : clients/photo-club-ruelle.md, clients/petits-clients.md, clients/docteur-pailler.md (le trophée).
+Mes doutes :
+- Le photo-club a l'accrochage en vitrine comme contrepartie du partenariat : il faut les prévenir que ce sera dans l'escalier.
+- qui-remplace-qui compte encore sur Noémie pour les scans quand Solène est absente, alors qu'elle tient l'accueil.
+- La décoration de Noël de la vitrine n'est pas à vendre ; son démontage est de toute façon prévu le 11 janvier.
+À régler :
+- Noémie finit à 18 h alors que l'accueil ferme à 19 h, et elle n'est là que trois semaines sur quatre : il faut prévoir qui couvre le reste.
+- decisions/relances-factures.md confie les relances à Josiane seule « parce qu'elle est là tous les jours », or elle est à mi-temps depuis octobre et a dit ne plus avoir le temps. Je n'y ai pas touché : qui relance ?

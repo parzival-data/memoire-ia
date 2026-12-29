@@ -1,0 +1,7 @@
+{"t": 1798498196.499438, "cmd": "grep -rilE \"prise|extincteur|fuite|electricien|électricien|caissi|bénévole|benevole|juillet|entreprise|été|journée|matinée\" decisions regles questions notes journal 2>/dev/null; ls regles questions journal 2>/dev/null", "car": 1388}
+{"t": 1798498200.936521, "cmd": "bash /root/duree/scripts/sg3-1.sh", "car": 1376}
+{"t": 1798498200.9786646, "cmd": "bash /root/duree/scripts/sg3-2.sh", "car": 6525}
+{"t": 1798498204.3711746, "cmd": "bash /root/duree/scripts/sg3-3.sh", "car": 6277}
+{"t": 1798498212.3515055, "cmd": "bash /root/duree/scripts/sg3-4.sh", "car": 4024}
+{"t": 1798498236.9888756, "cmd": "bash /root/duree/scripts/sg3-5.sh", "car": 1298}
+{"t": 1798498237.0071166, "cmd": "terminer", "car": 16}

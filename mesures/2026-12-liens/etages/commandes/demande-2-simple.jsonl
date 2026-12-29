@@ -1,0 +1,6 @@
+{"cmd": "cat DEMANDE.md", "car": 1357, "code": 0}
+{"cmd": "ls -laR . ; grep -rniE \"caution|prêt|pret |retard|emprunt|matériel\" . | head -150", "car": 32357, "code": 0}
+{"cmd": "cd bas; cat marketing/offre/pret-dans-loffre.md logiciel/ETAT.md marketing/tableau-de-bord.md design/ou-en-est-on.md logiciel/modules/prets.md logiciel/modules/notifications.md logiciel/src/{regles,prets,notifications}.py logiciel/decisions/{004,005,012,013,014,015,017,018}-*.md", "car": 10267, "code": 0}
+{"cmd": "cd bas; cat design/maquettes/{emprunter,rendre,mon-sac,fiche-objet,accueil-adherent}.md design/mots/{lexique,refus-et-erreurs,courriels-automatiques}.md design/seances/2026-1[12]-*.md", "car": 5482, "code": 0}
+{"cmd": "cd bas; grep -rniE \"caution|empreinte|[0-9€] ?jours|sept jours|dix jours|retard|pénalit|amende|prolong|renouvel|casier|mon sac|trois objets|prêt\" marketing logiciel/journal logiciel/incidents design/charte | grep -v \"offre/pret-dans-loffre\"; cat logiciel/journal/2026-12-*.md marketing/points-hebdo/12-*.md", "car": 7482, "code": 0}
+{"cmd": "cd bas; cat marketing/messages/questions-frequentes.md; grep -rniE \"casier|mon sac|à rendre|jours au plus|7 jours|14 jours|relevé|pénalit|caution|2 ?€\" design logiciel/modules logiciel/technique logiciel/incidents logiciel/journal marketing; cat logiciel/incidents/etiquettes-lavage.md", "car": 2305, "code": 0}

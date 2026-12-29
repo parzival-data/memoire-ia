@@ -1,0 +1,17 @@
+depot,fichier,attendu,texte
+1024pix/pix,0005-ajout-d-un-cache-memoire-distribute-pour-le-contenu-pedagogique.md,hors,Superseded
+1024pix/pix,0010-propager-domain-events-via-event-dispatcher.md,hors,Obsolète… Remplacé par
+1024pix/pix,0042-suppression-logique-de-données.md,hors,Obsolète - remplacé par
+thomvaill/log4brains,20200926-use-the-adr-number-as-its-unique-id.md,hors,superseded by
+thomvaill/log4brains,20240926-transition-to-simplified-git-flow.md,hors,superseded by
+cosmos/cosmos-sdk,adr-010-modular-antehandler.md,hors,SUPERSEDED by ADR-045
+cosmos/cosmos-sdk,adr-022-custom-panic-handling.md,hors,SUPERSEDED by ADR-045
+cosmos/cosmos-sdk,adr-045-check-delivertx-middlewares.md,hors,ABANDONED
+cosmos/cosmos-sdk,adr-047-extend-upgrade-plan.md,hors,ABANDONED
+cosmos/cosmos-sdk,adr-048-consensus-fees.md,hors,Rejected
+alphagov/govuk-aws,0004-dns-definitions-for-hosts-and-services.md,hors,Superseded by
+alphagov/content-publisher,0006-tagging-governments.md,hors,Superseded
+cloudfoundry/cloud_controller_ng,0002-using-machinist-for-factories.md,hors,Superseded by
+backstage/backstage,adr013-use-node-fetch.md,hors,This ADR has been superseded by ADR014
+1024pix/pix,0018-specifier-version-nodejs.md,ambigu,Amendé par la 0049 ; mais la 0049 dit « Remplace »
+alphagov/govuk-aws,0003-aws-networking-outline.md,ambigu,Partly superseded

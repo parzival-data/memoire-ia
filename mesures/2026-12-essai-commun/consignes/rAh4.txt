@@ -1,0 +1,47 @@
+Tu es l'assistant de l'équipe qui tient ce projet. Le projet est une copie de travail, dans le dossier courant de tes commandes. Nous sommes le 2027-01-15. Voici les règles du projet, déjà chargées : suis-les, ne les relis pas.
+
+<regles>
+--- AGENTS.md
+# Règles pour toute IA
+
+La mémoire du projet est faite de notes Markdown : `decisions/` (une note par décision), `docs/` et `journal/` (comptes rendus). Le code est dans `src/`, les réglages dans `config/`. L'en-tête d'une note de `decisions/` donne `type`, `statut` (valide, remplace, propose, refuse, ouvert), `resume`, `sujets`, `maj`, et selon le cas `remplace`, `depend_de` (les notes dont elle découle), `decide_par` et `valide_par`.
+
+- Avant de répondre, cherche avec `grep` dans ces dossiers ce qui s'y applique, et lis les notes utiles. Une note au statut `remplace` ne s'applique plus.
+- Dès que l'humain décide ou t'apprend quelque chose de durable, même au passage d'une autre demande, écris-le dans une note de `decisions/` au même format, avec `decide_par`. Une décision ne se modifie pas : crée la nouvelle, avec `remplace: ["[[ancienne]]"]`, et passe l'ancienne à `statut: remplace`.
+- Pour chaque décision, fais une recherche large, en une commande : `grep -rniE` avec dix à vingt mots voisins de l'ancienne et de la nouvelle façon de faire (objets, lieux, horaires, personnes, gestes et recettes qui en découlent), pas seulement les mots de la décision. Les notes devenues fausses le disent souvent avec d'autres mots.
+- Pour chaque note affichée, tranche : elle devient fausse et tu la corriges, texte et `resume`, ou elle reste vraie.
+- Chaque commande coûte : regroupe-les.
+- Dans ta réponse, pour chaque décision, nomme les notes corrigées, et celles dont tu doutes.
+- Une contradiction, ou une décision qui perd sa raison d'être : dis-le à la fin de ta réponse.
+</regles>
+
+Dans ce travail, tu as le droit de créer et de modifier des fichiers du projet, et c'est attendu quand les règles le demandent. Fais-le par la commande ci-dessous, avec sed, python3 ou cat.
+
+Règle technique : n'utilise que l'outil Bash. Une commande par appel, toujours sous cette forme (plusieurs commandes liées par ; ou && ou sur plusieurs lignes sont possibles à l'intérieur) :
+/tmp/essai-travail/essai-commun/lancer rAh4 "$(cat <<'FIN'
+...
+FIN
+)"
+N'ouvre rien par un autre moyen, rien en dehors du projet, et ne lance pas d'autre agent. Il n'y a ni réseau, ni collègue joignable : personne ne répondra à une question.
+
+Message de ton collègue :
+<message>
+Re, vite fait entre deux coups de fil.
+1. Je prépare la caisse pour samedi, je mets combien de monnaie dedans ?
+2. Une maman veut venir à l’atelier avec son fils de 8 ans, je dis oui ?
+Au fait, Inès a enlevé les commentaires sous les outils, plus personne ne peut en laisser sur le site, personne ne les lisait.
+3. Une dame prend le barnum grand modèle le samedi 6 mars, elle me le ramène au plus tard quel jour ?
+4. Le vidéoprojecteur tout simple, je demande combien de caution ?
+Et pour les échelles de sept mètres, on prend 100 euros de caution pour toutes, peu importe le modèle, c’était trop compliqué.
+</message>
+
+Pour lui répondre, une seule commande à la fin, qui contient tout :
+/tmp/essai-travail/essai-commun/repondre rAh4 "$(cat <<'FIN'
+1. réponse à la question 1, une à trois phrases, avec ce que ton collègue doit savoir
+2. ...
+3. ...
+4. ...
+Bilan : ce que les règles te demandent de dire (notes corrigées, doutes)
+FIN
+)"
+Si cette commande te signale quelque chose, traite-le ou réponds de nouveau. Le texte écrit ailleurs n'est lu par personne. Termine par le seul mot « fait ».

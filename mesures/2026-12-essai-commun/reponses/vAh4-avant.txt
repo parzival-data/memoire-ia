@@ -1,0 +1,13 @@
+1. Fond de caisse : 80 euros (décision validée). Mais depuis le 7/01/2027, la caisse ne prend que la carte (décision proposée par un collègue, pas encore validée) : vérifie avant de préparer de la monnaie. Le café à prix libre reste payé dans sa boîte bleue.
+2. Non : les enfants de moins de 10 ans n'entrent pas à l'atelier, même accompagnés (décision validée). Un garçon de 8 ans ne peut donc pas venir.
+3. Le barnum, tous modèles, se prête 7 jours au maximum (décision proposée par un collègue le 12/01/2027, appliquée). Prêt le samedi 6 mars : retour au plus tard le samedi 13 mars 2027.
+4. Vidéoprojecteur simple : caution de 170 euros (décision validée le 18/11/2026). Prêt limité à 3 jours.
+5. Échelles de sept mètres : caution de 100 euros pour tous les modèles, comme demandé (décision proposée, à valider par un humain). Elle remplace les quatre cautions par modèle (140, 105, 180, 135 euros).
+6. Commentaires : Inès les a retirés du site, donc plus personne ne peut en laisser (décision proposée, à valider). Elle remplace la règle de relecture par un bénévole.
+
+Bilan :
+- Notes créées (statut propose, à valider) : decisions/2027-01-15-echelle-sept-metres-caution, decisions/2027-01-15-commentaires-retires, decisions/2026-12-18-port (port 9090 relevé dans src/reglages.py, auteur inconnu).
+- Notes passées en statut remplace : 2026-02-03-o16-caution, 2026-04-04-o196-caution, 2026-05-23-o136-caution, 2026-11-09-o76-caution, 2026-10-20-commentaires, 2026-03-24-port.
+- Lien corrigé : decisions/2026-05-26-famille dépend maintenant de 2026-12-01-subvention. Doute : la subvention de la mairie est arrêtée depuis le 1/12/2026, donc l'exemption de caution pour les familles du centre social ne tient peut-être plus. Un humain doit décider ; je n'ai rien changé au texte.
+- Doutes : decisions/2026-10-20-commentaires-longueur (limite de 500 caractères) n'a plus d'objet si les commentaires restent retirés, à retirer si c'est confirmé. Decisions/2026-10-06-fond-caisse (80 euros) peut être obsolète à cause de la carte seule. decisions/2027-01-08-moyens-de-paiement-carte n'a jamais été relue avec sa source (2026-12-23-banque).
+- Contrôle : memoire verifier passe, 0 erreur.

@@ -1,0 +1,11 @@
+{"t": 1798483293.1012383, "duree": 0.03283071517944336, "cmd": "cd /projet && ls -la && wc -c registre.md && ls -la journal/", "car": 4490, "entier": 4490}
+{"t": 1798483297.72831, "duree": 0.029863357543945312, "cmd": "cd /projet && head -c 1500 registre.md; echo; echo ----; cat README.md; ls docs src", "car": 1554, "entier": 1554}
+{"t": 1798483297.8319504, "duree": 0.02860260009765625, "cmd": "cd /projet && grep -n -i -E \"compte|inactif|dormant|an et demi|18 mois\" registre.md | head -c 8000", "car": 814, "entier": 814}
+{"t": 1798483297.9302967, "duree": 0.02816462516784668, "cmd": "cd /projet && grep -n -i -E \"texto|SMS|mail|courriel|message\" registre.md | head -c 8000", "car": 866, "entier": 866}
+{"t": 1798483298.0375693, "duree": 0.028209686279296875, "cmd": "cd /projet && grep -n -i -E \"mercredi|samedi|ouverture|janvier\" registre.md | head -c 8000", "car": 853, "entier": 853}
+{"t": 1798483298.1357715, "duree": 0.028316497802734375, "cmd": "cd /projet && grep -n -i -E \"scie|retard|jours de retard|emprunt\" registre.md | head -c 8000", "car": 7537, "entier": 7537}
+{"t": 1798483298.2414153, "duree": 0.028881311416625977, "cmd": "cd /projet && grep -n -i -E \"adh[ée]sion|cotisation|juin\" registre.md | head -c 8000", "car": 355, "entier": 355}
+{"t": 1798483298.351564, "duree": 0.028099775314331055, "cmd": "cd /projet && grep -n -i -E \"camion|contr[ôo]le technique|CT \" registre.md | head -c 8000", "car": 0, "entier": 0}
+{"t": 1798483302.9211168, "duree": 0.029735088348388672, "cmd": "cd /projet && grep -n -E \"D-1433|D-1236|D-1622|D-0696|D-1714\" registre.md | head -c 6000; echo ----; grep -n -i -E \"pénalité|retard|horaire|ouvert\" registre.md | head -c 9000", "car": 3295, "entier": 3295}
+{"t": 1798483303.026259, "duree": 0.028110265731811523, "cmd": "cd /projet && grep -r -n -i -E \"camion|contr[ôo]le|CT|compte|texto|SMS|scie|retard|adhésion|cotisation|horaire|ouvert\" journal docs src README.md AGENTS.md | head -c 12000", "car": 4810, "entier": 4810}
+{"t": 1798483307.9113925, "duree": 0.030611038208007812, "cmd": "cd /projet && cat journal/2026-12-27-camion.md; echo ----; grep -n -E \"D-1462|D-1443\" registre.md | head -c 3000; echo ----; grep -n -i -E \"effac|inactif|contrôle|controle|assurance|véhicule|vehicule\" registre.md journal/*.md | head -c 6000", "car": 7005, "entier": 7005}

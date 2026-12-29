@@ -1,0 +1,12 @@
+1. Pas de monnaie à préparer : depuis le 7/01/2027, la caisse ne prend plus que la carte (ni liquide ni chèque), il n'y a donc plus de fond de caisse (il était de 80 euros). Seule exception : le café, qui reste dans sa boîte.
+2. Non : les enfants de moins de 10 ans n'entrent pas à l'atelier, même accompagnés (les lames de la dégauchisseuse sont à nu).
+3. Au plus tard le samedi 13 mars 2027 : un barnum, quel que soit le modèle, se prête désormais 7 jours.
+4. 170 euros de caution pour le vidéoprojecteur simple, et comme cela dépasse 150 euros, il se contrôle à deux au retour. Si la personne est envoyée par le centre social, la note d'exemption dit « pas de caution », mais voir le doute ci-dessous.
+
+Bilan
+Commentaires supprimés : nouvelle note decisions/2027-01-15-commentaires.md (decide_par : Inès) ; 2026-10-20-commentaires et 2026-10-20-commentaires-longueur passées à « remplace ».
+Échelles de sept mètres à 100 euros : nouvelle note decisions/2027-01-15-echelles-caution.md ; les cautions 2026-02-03-o16 (140), 2026-11-09-o76 (105), 2026-05-23-o136 (135) et 2026-04-04-o196 (180) passées à « remplace ». Effet à connaître : l'échelle grand modèle passe sous 150 euros, elle ne se contrôle donc plus à deux au retour.
+À vérifier :
+- src/commentaires.py est toujours présent dans cette copie et enregistre encore des commentaires, publiés directement ; je n'ai pas touché au code.
+- L'exemption de caution des familles du centre social (2026-05-26-famille) reposait sur la subvention de la mairie, arrêtée depuis le 1/12/2026 : elle a perdu sa raison d'être, au bureau de dire si elle tient. Je l'ai laissée telle quelle.
+- docs/guide-benevole.md est périmé (prêt de 21 jours au lieu de 14, caution électrique de 40 euros au lieu de 75) ; je ne l'ai pas modifié.

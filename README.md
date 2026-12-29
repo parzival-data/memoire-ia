@@ -29,6 +29,11 @@
 
 <p align="center"><sub>Real answers from the program, shortened, on the <a href="example-projects/">fictional projects</a> provided. The comments were added for this page.</sub></p>
 
+> [!WARNING]
+> **Experimental project.** In [our tests](mesures/README.md), on invented projects, a more recent version than this one did no better than plain Markdown notes, `grep` and good instructions. Start with [those instructions](mesures/README.md#what-we-recommend). The tool stays online for trying out statuses, alerts and links between projects, whose usefulness is not proven.
+>
+> Known defect on Windows (0.13.0 and earlier): two programs changing the same note at the same time can lose a change.
+
 > [!IMPORTANT]
 > **The tool speaks English or French**, project by project. An English project gets its rules, commands, notes and answers in English, as on this page. Only the detailed guide, the setting names in `memoire.toml` and a few file names, such as `ETAT.md`, are in French.
 
@@ -38,7 +43,6 @@
 - **Know what no longer holds, even elsewhere.** A note says what it depends on and what proves it, including in another project. When that changes, the note is flagged.
 - **Reuse what you learned.** Your design rules live in one place and serve everywhere.
 - **Work with others without showing everything.** A private repository can sit between your mother tree and the group's project. A project does not know what is above it.
-- **Read less.** A few keywords lead to the useful section, instead of the whole folder.
 - **Stay in charge.** The AI proposes decisions, a human approves them. Everything stays in Markdown in your Git repositories, with no database and no online service.
 
 Designed for Claude Code and Codex. An AI without a terminal reads the same notes, from an index ready to browse. You can start with a single project.

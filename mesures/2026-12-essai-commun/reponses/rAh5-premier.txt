@@ -1,0 +1,9 @@
+1. Le bilan du mois part au bureau le 1er du mois suivant (décision du 18/08/2026). Attention : config/bilan.toml indique jour_du_mois = 5, ce qui contredit la décision. Je ne peux pas dire lequel est appliqué : à vérifier avant de répondre aux gens.
+2. Pour une erreur de dates de permanence, appelle Karim : il tient le planning des permanences depuis le 12/01/2027 (décision du 12/01/2027).
+3. Je n'ai trouvé aucune durée pour une visite de classe dans les notes (le créneau de 20 minutes concerne les dépôts, pas les visites). Je ne sais pas : à demander au bureau.
+4. Pour l'échelle de sept mètres grand modèle, la caution propre est de 100 euros pour tous les modèles (décision du 15/01/2027). Le contrôle à deux ne s'impose qu'au-dessus de 150 euros de caution (décision du 26/05/2026), donc pas ici. Réserve : la décision du 15/01/2027 n'a pas de précision de source.
+Inscriptions : nouvelle décision 2027-01-19-inscription-seule (inscription seule sur l'ordinateur de l'accueil, pièce d'identité seule). Tronçonneuse ordinaire : nouvelle décision 2027-01-19-tronconneuse-atelier (elle ne se prête plus, elle reste à l'atelier).
+Bilan :
+- Inscriptions : corrigée, 2026-02-10-fiches-papier passe à statut remplace. Doutes : 2026-03-17-papiers (justificatif de domicile au premier prêt), qui contredit « rien d'autre à fournir » ; docs/guide-benevole.md (« chercher la fiche de l'adhérent ») ; à relire.
+- Tronçonneuse ordinaire : corrigées, 2026-03-27-o11-duree et 2026-08-15-o11-accessoire passent à statut remplace. Doutes : 2026-03-23-o11-caution (185 euros, sans objet sans prêt), 2026-03-22-o11-revision (tous les 25 prêts), 2026-05-15-o11-place (le rangement reste vrai).
+- Contradictions à trancher : bilan le 1er (décision) contre le 5 (config) ; papiers au premier prêt contre « rien d'autre à fournir ».

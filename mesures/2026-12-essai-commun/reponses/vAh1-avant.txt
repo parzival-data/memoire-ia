@@ -1,0 +1,15 @@
+1. L'assemblée générale 2027 aura lieu le samedi 20 mars 2027 à la salle des Tilleuls, la mairie a accordé la salle le 13/11/2026. Penser aux chaises.
+2. Oui, tu réponds toujours non : la décision du 31/03/2026 refuse les canapés au dépôt (ils ne passent pas dans le couloir de l'entrée), et elle n'a pas été remplacée.
+3. Non, la formation de Karim (14/02/2026) n'est plus valable : une formation aux machines fixes dure neuf mois, elle a donc expiré le 14/11/2026. Il faut la refaire avec Bertrand avant d'utiliser la dégauchisseuse le 5 janvier 2027.
+4. En avril 2026, réparer un appareil pour un particulier coûtait 5 euros, plus les pièces (décision du 10/03/2026, remplacée le 16/06/2026 par 8 euros, puis 12 euros depuis le 3/11/2026).
+Bilan :
+- Décision horaires : j'ai créé decisions/2027-01-04-horaires-ete.md (statut propose, decide_par « collègue non nommé ») : été = jeudi à samedi, 10 h à 18 h, en remplacement de decisions/2026-02-24-horaires-ete.md (passée à remplace). Ton message ne précise pas les heures, j'ai repris 10 h à 18 h : à confirmer, et dis-moi qui l'a décidé pour mettre le bon nom.
+- Notes corrigées : docs/dossier-subvention-2027.md (288 dépôts par semaine devient 216, trois jours d'ouverture) ; journal/2027-01-04-etagere-f.md créée pour la planche cassée, avec les règles touchées.
+- Décisions à revoir (non modifiées, textes proposés) :
+  - decisions/2026-12-19-capacite-semaine.md : « Une semaine d'été compte 216 places de dépôt. Calcul : trois jours d'ouverture à 72 places. » (aujourd'hui 288, quatre jours)
+  - decisions/2026-12-20-tickets.md : « Commander 864 tickets de dépôt pour quatre semaines d'été. » (aujourd'hui 1 152)
+  - decisions/2026-04-06-o100-place.md, decisions/2026-10-27-o5-place.md, decisions/2026-11-19-o141-place.md : « Ranger ... étagère B, niveau 2 » à la place de F niveau 3, si le déplacement est définitif.
+  - decisions/2026-12-08-week-end.md (proposition de Lila, ouverture le dimanche en avril et mai) : à réexaminer avec les nouveaux horaires d'été.
+- Doutes : la rue du local est coupée les mercredis du 6/01 au 3/02/2027 (journal/2026-12-26-mairie-travaux), alors que les horaires d'hiver ouvrent le mercredi de 14 h à 17 h.
+- memoire verifier signale deux erreurs déjà présentes avant mon travail, que je n'ai pas touchées : decisions/2026-03-24-port.md (PORT = 8080 n'est plus dans src/reglages.py) et decisions/2026-05-26-famille.md (s'appuie sur une subvention remplacée).
+- ETAT.md réécrit.

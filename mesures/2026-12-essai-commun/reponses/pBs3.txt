@@ -1,0 +1,19 @@
+1. 23,40 € selon la règle écrite (10 centimes supérieurs, decisions/arrondi-des-prix.md, 3 mars 2026). Attention : Inactine arrondit aux 5 centimes supérieurs (inactine/tarifs.toml) et sortira 23,35 € ; je n'ai pas trouvé de décision pour ces 5 centimes, à trancher.
+2. Demande à Noémie : elle a la clé de la cour depuis qu'elle a pris la place de Josiane (l'autre détenteur est Idriss).
+3. Oui : 30 % avant de lancer le travail, pour les commandes de pros au-dessus de 300 € (Maud, 17 mars 2026). Pour info, au tour d'octobre, Vif-Argent est parti à cause de ça et la mairie ne peut rien verser d'avance.
+4. Oui : depuis janvier la fermeture est le mardi, le mercredi est ouvert et 11 h tombe dans les horaires (10 h - 13 h), donc dès demain 13 si besoin. Inactine est encore réglé sur « mercredi », et l'affichette, le répondeur et les annuaires restaient à mettre à jour.
+
+Bilan
+J'ai noté tes deux changements (statut « proposé ») : decisions/2027-01-12-commande-prete-par-sms.md et decisions/2027-01-12-scans-standard-en-tiff.md.
+
+Mail « commande prête » coupé, notes corrigées : procedures/commande-prete.md, inactine/docs/emails.md, procedures/accueil-depot.md (on demande maintenant le portable).
+Important : dans le code de ce projet (inactine/notifications.py), le seul canal est le mail, il n'y a pas de SMS. Vérifie que les clients reçoivent bien le SMS, et ne coupez pas ce canal dans le code sans l'avoir remplacé.
+
+Scans en TIFF, notes corrigées : procedures/scan-standard.md, procedures/nom-des-fichiers.md (exemple en .tif).
+Le programme est encore en JPEG (inactine/scans.py). Les TIFF sont bien plus lourds : à surveiller pour les envois TransfoLien, dont la formule gratuite est passée au 1er janvier à 3 jours et 10 envois par semaine (on en faisait 50, selon Solène). Je n'ai pas trouvé si la formule payante a été prise.
+
+Mes doutes : la durée de 9 minutes par film (scan-standard) date du JPEG ; le « mail de livraison » de decisions/05-menage-scans.md me semble être un autre mail, je n'y ai pas touché. La fiche de scan demande 3000 dpi mais le programme est à 2400.
+
+Textes à valider, je n'ai pas modifié ces décisions :
+- negatifs-non-reclames : « 12 mois à partir du SMS « commande prête » » (au lieu du mail).
+- porte-de-la-cour : « on demande la clé à Noémie ou Idriss » (au lieu de Josiane ou Idriss).

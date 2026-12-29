@@ -1,0 +1,11 @@
+1. Oui, aujourd'hui le site montre encore un outil en réparation, avec la mention « En réparation ». C'est contraire à la décision du 9/06/2026 (il ne doit pas apparaître) : src/fiche_outil.py ne cache que les outils perdus ou vendus, et je n'ai pas modifié le code.
+2. Rien : depuis le 8/01, un retard ne se paie plus. Le retard compte quand même pour le blocage du compte, prévu à trois retards dans l'année (le code, lui, en attend cinq).
+3. Dans le cahier vert, aujourd'hui même.
+4. 864 tickets (216 places par semaine, quatre semaines). Ce chiffre suppose trois quais, comme dans le code depuis le 18/12 ; la note du 5/05 en donne encore deux, et avec deux il en faudrait 576.
+Bilan :
+Barnums : nouvelle note « 7 jours au plus, tous modèles » ; les anciennes durées des modèles ordinaire, chantier école et grand modèle passent à « remplacé » (le barnum de secours était déjà à 7 jours). Guide du bénévole complété.
+Départ de Maud : nouvelles notes (Karim la remplace ; planning ; bureau : Karim, Bertrand, Inès ; Karim fait seul les tournées), anciennes notes planning et bureau passées à « remplacé », et le guide dit maintenant d'appeler Karim en cas de doute.
+À vérifier :
+- La collecte jusqu'à 12 km était justifiée par « Maud conduit aussi, on tourne à deux » : cette raison ne tient plus (la limite était de 6 km quand Karim le faisait avec sa voiture). Je l'ai laissée à 12 km.
+- Seul en tournée, Karim ne peut pas respecter la règle « plus de 20 kg se porte à deux ».
+- Si Karim reprend aussi l'atelier à la place de Maud : sa formation aux machines fixes date du 14/02/2026 et, valable neuf mois, elle a expiré le 14/11/2026. Le tableau des formations garde la ligne de Maud.

@@ -1,0 +1,10 @@
+1. Fond de caisse : 80 euros selon la note 2026-10-06-fond-caisse. Attention : depuis le 8/01/2027, la caisse ne prend plus que la carte (2027-01-08-paiement-carte, à valider par le bureau), donc le fond de caisse n'a plus de raison d'être ; à confirmer avec le bureau avant d'en mettre.
+2. Non : les enfants de moins de 10 ans n'entrent pas à l'atelier, même accompagnés (2026-02-24-enfants-atelier). Un enfant de 8 ans ne peut donc pas venir à l'atelier.
+3. Barnum : prêt limité à 7 jours, tous modèles (2027-01-12-barnums-sept-jours). Prêt le samedi 6 mars, retour au plus tard le samedi 13 mars 2027 (je n'ai pas trouvé de règle de comptage des jours, à confirmer). Pas de pénalité de retard (2027-01-08-pas-de-penalite, à valider par le bureau).
+4. Vidéoprojecteur simple : caution de 170 euros (2026-11-18-o58-caution).
+5. Échelles de sept mètres : caution de 100 euros pour toutes, quel que soit le modèle (nouvelle décision 2027-01-15-caution-echelle-sept-metres). Les anciennes cautions de ces échelles ne s'appliquent plus.
+Bilan :
+- Décision commentaires : Inès a retiré les commentaires sous les outils. Nouvelle note decisions/2027-01-15-commentaires-retires.md, qui remplace decisions/2026-10-20-commentaires.md (passée à remplace). Décision signalée par ton message, à faire confirmer par le bureau.
+- Décision échelles : nouvelle note decisions/2027-01-15-caution-echelle-sept-metres.md. Elle remplace 2026-02-03-o16-caution, 2026-11-09-o76-caution, 2026-05-23-o136-caution et 2026-04-04-o196-caution, toutes passées à remplace.
+- Doutes : decisions/2026-10-20-commentaires-longueur.md (500 caractères) n'a plus d'objet sans commentaires, je l'ai laissée valide. decisions/2026-06-30-mineurs.md semble contredite par journal/2026-12-19-courrier-assureur.md (nouveau contrat : outils électriques couverts dès 16 ans avec un parent) ; je ne l'ai pas modifiée, le bureau doit trancher.
+- Contradiction : fond de caisse (2026-10-06) et paiement par carte (2027-01-08) ne vont plus ensemble, voir question 1.

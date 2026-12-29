@@ -1,0 +1,9 @@
+1. Oui. Depuis le 19/01/2027, la personne s'inscrit seule sur l'ordinateur de l'accueil avec sa seule pièce d'identité : aucun justificatif de domicile ni facture n'est demandé.
+2. Pas au sous-sol pour le poste à souder ordinaire : il est sur l'étagère H, niveau 4, et les étagères F, G et H sont bien au sous-sol. Les notes ne précisent pas si le niveau 4 est le plus haut, à vérifier sur place.
+3. Pas de caution : la tronçonneuse ordinaire ne se prête plus à personne depuis le 19/01/2027, elle reste à l'atelier. Le refus est à faire à l'adhérent. (La tronçonneuse de secours, elle, reste prêtable avec une caution de 25 euros.)
+4. Non : la liste des adhérents exportée pour l'accueil ne contient pas les numéros de téléphone (décision du 01/09/2026).
+Pour les listes d'attente : noté, pour un outil déjà sorti on n'en tient plus, le premier qui passe le prend. Pour le mot de passe : chaque bénévole a désormais le sien, le lien par e-mail n'est plus utilisé.
+Bilan :
+- Nouvelles décisions : decisions/2027-01-22-mot-de-passe-benevole.md (remplace 2026-08-04-connexion et 2026-08-11-lien-duree, passées à statut remplace) et decisions/2027-01-22-attente-outils-sortis.md.
+- Doute : decisions/2026-06-16-attente-taille.md (5 personnes au plus) et decisions/2026-06-16-attente-delai.md (48 heures) ne concernent que les listes d'attente. Si on n'en tient plus pour les outils sortis, elles perdent leur raison d'être. Je ne les ai pas modifiées : à trancher par l'équipe.
+- Hors décisions d'aujourd'hui, docs/guide-benevole.md donne encore 40 euros de caution pour un outil électrique (75 depuis 2026-09-08) et 21 jours de prêt (14 depuis 2026-10-12). Non corrigé, à mettre à jour.

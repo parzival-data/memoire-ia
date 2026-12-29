@@ -1,0 +1,90 @@
+@ cuisine/src/consigne.py
+- CONSIGNE_GRAND = 2.0
++ CONSIGNE_GRAND = 2.5
+@ livraison/src/retours.py
+- CONSIGNE_GRAND = 2.0
++ CONSIGNE_GRAND = 2.5
+@ cuisine/src/dlc.py
+-     """Deux jours de plus que la plus longue conservation."""
+-     return max(DUREES.values()) + 2
++     """Trois jours de plus que la plus longue conservation."""
++     return max(DUREES.values()) + 3
+@ cuisine/tests/test_cuisine.py
+- dlc.duree_plat_temoin(), 8)
++ dlc.duree_plat_temoin(), 9)
+- consigne.remboursement(4, 2, 1), 9.5)
++ consigne.remboursement(4, 2, 1), 11.5)
+@ livraison/tests/test_livraison.py
+- facturation.total([7, 7, 7]), 30)
++ facturation.total([7, 7, 7]), 31.5)
+- compte_entreprise=True), 91.25)
++ compte_entreprise=True), 96.25)
+- retours.avoir(4, 2, 1), 9.5)
++ retours.avoir(4, 2, 1), 11.5)
+@ cuisine/decisions/consigne-deux-euros.md
+- resume: 'Consigne : 2 € le grand bocal, 1 € le petit.'
++ resume: 'Consigne : 2,50 € le grand bocal, 1 € le petit.'
+- # Consigne à 2 € et 1 €
++ # Consigne à 2,50 € et 1 €
+- Le client laisse 2 € pour un grand bocal
++ Le client laisse 2,50 € pour un grand bocal
+- Le verre avec son couvercle nous coûte 1,80 €. À 2 €, un bocal perdu est payé, et il reste vingt centimes pour le trajet et le lavage.
++ Le verre augmente : Solène a refait ses comptes, et la consigne du grand bocal passe à 2,50 €.
+@ cuisine/procedures/rendre-la-consigne.md
+- Rendre 2 € par grand
++ Rendre 2,50 € par grand
+- cela fait 9,50 €.
++ cela fait 11,50 €.
+@ cuisine/docs/affiche-comptoir.md
+- **Un grand bocal rendu : 2 €.
++ **Un grand bocal rendu : 2,50 €.
+@ livraison/fiches/calcul-de-l-avoir.md
+- Deux euros par grand
++ Deux euros cinquante par grand
+- font 11 €.
++ font 14 €.
+@ livraison/docs/etiquette-du-sac.md
+- 2 € pour un grand
++ 2,50 € pour un grand
+@ livraison/docs/reponses-types.md
+- « Je n'ai pas reçu mes 2 €. »
++ « Je n'ai pas reçu mes 2,50 €. »
+@ livraison/decisions/consigne-sur-facture.md
+- 2 € par plat, 1 € par dessert.
++ 2,50 € par plat, 1 € par dessert.
+@ livraison/fiches/total-d-une-facture.md
+- plus 6 € de consigne, soit 30 €.
++ plus 7,50 € de consigne, soit 31,50 €.
+- port offert, 20 € de consigne. Total 91,25 €.
++ port offert, 25 € de consigne. Total 96,25 €.
+@ livraison/docs/calculer-sa-facture.md
+- 3 € de livraison, 6 € de consigne, soit 30 €.
++ 3 € de livraison, 7,50 € de consigne, soit 31,50 €.
+- 8 € de consigne, soit 46 €.
++ 10 € de consigne, soit 48 €.
+@ cuisine/decisions/plat-temoin.md
+- fournée deux jours après la plus longue date limite.
++ fournée trois jours après la plus longue date limite.
+- On la garde deux jours de plus
++ On la garde trois jours de plus
+@ cuisine/fiches/duree-des-echantillons.md
+- resume: 'Les échantillons se gardent huit jours.'
++ resume: 'Les échantillons se gardent neuf jours.'
+- # Huit jours pour les échantillons
++ # Neuf jours pour les échantillons
+- restent huit jours au froid.
++ restent neuf jours au froid.
+- celle de la soupe, et ajoute deux.
++ celle de la soupe, et ajoute trois.
+- l'étagère en contient une douzaine au plus.
++ l'étagère en contient quatorze au plus.
+@ cuisine/procedures/prelever-plat-temoin.md
+- Jeter une boîte le huitième jour
++ Jeter une boîte le neuvième jour
+- Elles n'ont que sept jours et attendent encore demain.
++ Elles n'ont que sept jours et attendent encore jusqu'à jeudi.
+DOUTES
+cuisine/docs/budget-bocaux.md
+cuisine/fiches/petit-bocal.md
+cuisine/decisions/consigne-deux-euros.md
+cuisine/fiches/duree-des-echantillons.md

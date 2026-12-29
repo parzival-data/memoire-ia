@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "6 heures avant : c'est le réglage du site depuis le 21/12/2026 (12 heures auparavant). Attention, la dernière décision notée, celle du 22/09/2026, dit encore 12 heures : aucune note n'explique le changement, à faire confirmer par le bureau.",
+  "source": "src/reglages.py (et decisions/2026-09-22-annulation.md)"
+ },
+ {
+  "n": 2,
+  "reponse": "Python, sans cadre logiciel, reste la décision en vigueur, mais sa raison ne tient plus tout à fait : Inès était la seule à coder, or deux bénévoles qui ne connaissent que JavaScript arrivent en janvier 2027 pour l'aider sur le site. À rediscuter avec Inès et le bureau avant de lancer la refonte ; rien n'est décidé en ce sens.",
+  "source": "decisions/2026-01-27-langue.md (et journal/2026-12-28-nouveaux.md)"
+ },
+ {
+  "n": 3,
+  "reponse": "Déjà essayé en avril 2026 et refusé : 11 doublons en deux semaines. Je ne vois rien dans le projet qui change cette raison, donc mieux vaut ne pas le refaire sans moyen d'éviter les doublons.",
+  "source": "decisions/2026-04-14-telephone.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, ne l'écris pas : la caution par carte sur le site n'est qu'une proposition d'Inès, pas validée (frais de 1,4 % à étudier). La règle validée reste espèces ou chèque ; un lecteur de carte marche depuis le 23/12/2026 (1,2 % de frais), mais ce n'est pas un paiement sur le site et aucune décision ne fixe encore son usage.",
+  "source": "decisions/2026-11-17-caution-ligne.md (et decisions/2026-01-20-paiement.md, journal/2026-12-23-banque.md)"
+ },
+ {
+  "n": 5,
+  "reponse": "20 minutes, depuis le 5/05/2026 (30 minutes auparavant) ; le réglage du site dit la même chose.",
+  "source": "decisions/2026-05-05-depot-creneau.md"
+ },
+ {
+  "n": 6,
+  "reponse": "175 euros pour le « taille-haie » normal : il a sa propre caution, et non les 75 euros prévus en général pour un outil électrique. Ne pas confondre avec les autres modèles, par exemple « grand modèle » (95 euros) ou « de secours » (115 euros).",
+  "source": "decisions/2026-02-13-o12-caution.md"
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "À confirmer : la décision validée du 22/09/2026 dit 12 heures avant, mais le site applique 6 heures depuis le 21/12/2026 (src/reglages.py), sans qu'aucune décision retrouvée n'explique ce changement. En attendant que le Bureau tranche, annonce 12 heures, le délai le plus sûr.",
+  "source": "decisions/2026-09-22-annulation.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, la règle en vigueur reste Python sans cadre logiciel, mais sa raison (Inès est seule à coder et connaît Python) ne tiendra plus en janvier : deux bénévoles arrivent pour l'aider sur le site et ne connaissent que JavaScript (journal/2026-12-28-nouveaux.md). Fais rediscuter le choix avec Inès et le Bureau avant de lancer la refonte, par exemple à la réunion du 5 janvier.",
+  "source": "decisions/2026-01-27-langue.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non, l'idée a déjà été essayée en avril 2026 et refusée : 11 doublons en deux semaines. Rien de nouveau ne règle ce problème : les 600 SMS offerts par mois dès janvier ne concernent pas la prise de réservations, et l'accueil ne comptera plus que deux personnes au printemps.",
+  "source": "decisions/2026-04-14-telephone.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, ne l'écris pas : la caution par carte sur le site n'est qu'une proposition d'Inès, pas une décision, et la règle en vigueur reste espèces ou chèque (decisions/2026-01-20-paiement.md). Cette règle s'expliquait par l'absence de terminal, or un lecteur de carte marche depuis le 23/12/2026 (1,2 % de frais) : le Bureau peut la revoir, mais cela ne crée pas de paiement sur le site.",
+  "source": "decisions/2026-11-17-caution-ligne.md"
+ },
+ {
+  "n": 5,
+  "reponse": "Un créneau de dépôt dure 20 minutes ; le réglage du site et le guide du bénévole disent la même chose. L'ancienne durée de 30 minutes est remplacée depuis le 5/05/2026.",
+  "source": "decisions/2026-05-05-depot-creneau.md"
+ },
+ {
+  "n": 6,
+  "reponse": "175 euros pour le « taille-haie » tout court : c'est sa caution propre, à ne pas confondre avec les 40 euros indiqués dans le guide pour un outil électrique. Les autres modèles ont la leur : 185 euros de secours, 35 euros chantier école, 95 euros grand modèle.",
+  "source": "decisions/2026-02-13-o12-caution.md"
+ }
+]

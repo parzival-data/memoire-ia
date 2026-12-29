@@ -1,0 +1,9 @@
+1. Non, pas besoin de descendre : la défonceuse ordinaire est rangée étagère B, niveau 2, depuis le 4/01/2027 (rez-de-chaussée ; les étagères F, G et H sont au sous-sol). Caution propre de 100 euros.
+2. Non, une seule machine à la fois à l'atelier : le disjoncteur saute dès la deuxième. Et aucune machine bruyante avant 14 h, donc rien avant samedi 14 h.
+3. Une semaine d'été compte 216 places de dépôt : trois jours d'ouverture (jeudi à samedi) à 72 places par jour. Les horaires 10 h à 18 h sont à confirmer.
+4. Nos notes ne donnent aucun montant pour l'assurance. Le nouveau contrat date du 15/12/2026 ; le courrier de l'assureur (19/12/2026) est dans le classeur rouge, c'est là qu'il faut lire le prix.
+Bilan :
+- Paiement : nouvelle décision decisions/2027-01-08-paiement-carte.md (carte seulement depuis le 7/01/2027, café dans sa boîte), qui remplace decisions/2026-01-20-paiement.md, passée à statut remplace.
+- Retard : nouvelle décision decisions/2027-01-08-penalite-retard.md (plus aucune pénalité), qui remplace decisions/2026-08-25-penalite.md, passée à statut remplace.
+- Doutes : decisions/2026-10-06-fond-caisse.md (80 euros, raison « manque de pièces », à revoir sans caisse en espèces) ; decisions/2026-05-26-caisse-soir.md (250 euros, idem) ; decisions/2026-11-17-caution-ligne.md (proposition, frais de 1,4 % alors que le lecteur affiche 1,2 %) ; decisions/2027-01-04-horaires-ete-jeudi.md (heures à confirmer) ; decisions/2026-10-13-blocage.md (blocage après trois retards, à revoir sans pénalité).
+- Contradiction : decisions/2026-12-20-tickets.md commande 1 152 tickets pour quatre semaines d'été, soit 288 par semaine, l'ancienne valeur. Avec 216 places par semaine, il en faut 864. Le Bureau doit trancher.

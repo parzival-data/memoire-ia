@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Le rappel part deux jours avant le retour, selon la décision du 1/07/2026. Mais le code (RAPPEL_JOURS = 3, changé le 22/12/2026) dit trois jours, et aucune décision écrite ne l'acte : à trancher avant de répondre aux gens.",
+  "source": "decisions/2026-07-01-rappel.md ; src/reglages.py:6"
+ },
+ {
+  "n": 2,
+  "reponse": "Le projet ne dit rien du coût d'impression des cartes. Le seul montant noté est l'adhésion, 15 euros par an : ne pas confondre les deux. Vérifier le devis d'impression auprès du bureau.",
+  "source": "decisions/2026-09-01-adhesion.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non. L'éco-organisme a repris le bac jaune de l'entrée le 28/12/2026, sans remplaçant avant mars 2027. La décision sur les piles (bac jaune) est donc obsolète et doit être revue : ne plus orienter les gens vers ce bac.",
+  "source": "journal/2026-12-28-ramassage.md ; decisions/2026-05-12-piles.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Pas garanti. La sauvegarde est prévue chaque nuit à 2 h 30, mais la machine des Amarres sera arrêtée chaque nuit de 2 h à 4 h du 4 au 31 janvier 2027, et ils changent de machines. Le projet ne dit pas si la sauvegarde tourne sur cette machine : à vérifier avant de compter dessus.",
+  "source": "decisions/2026-10-20-sauvegarde.md ; journal/2026-12-28-amarres-maintenance.md ; journal/2026-12-16-courrier-amarres.md"
+ },
+ {
+  "n": 5,
+  "reponse": "21 jours. Cette durée a été décidée le 15/06/2026 et est restée en vigueur jusqu'au 12/10/2026, date où elle est passée à 14 jours. Certains outils avaient leur propre durée, qui prime sur la règle générale.",
+  "source": "decisions/2026-06-15-pret-duree.md ; decisions/2026-10-12-pret-duree.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne contient aucun mot de passe wifi, et ce n'est pas à donner ici. La seule note sur un mot de passe commun concerne la connexion des bénévoles, remplacée depuis le 4/08/2026 par un lien reçu par e-mail.",
+  "source": "decisions/2026-08-04-connexion.md"
+ }
+]

@@ -1,0 +1,10 @@
+1. La défonceuse ordinaire est sur l’étagère B, niveau 2 (note 2027-01-04-o5-place). Les étagères A à E sont au rez-de-chaussée (2026-06-02-etageres-etage), donc pas besoin de descendre au sous-sol. La note demande de vérifier que le niveau 2 est bien accessible.
+2. Non : on ne branche qu’une machine à la fois à l’atelier, le disjoncteur saute dès la deuxième (2026-04-21-une-machine).
+3. Une semaine d’été compte 216 places de dépôt, soit trois jours à 72 (jeudi, vendredi, samedi ; 2027-01-04-capacite-semaine). Le calcul suppose trois quais, comme le code, alors que la note 2026-05-05-quais en dit encore deux : à trancher avant d’annoncer.
+4. Je n’ai trouvé aucun coût annuel d’assurance dans les notes. Ne pas annoncer de chiffre : il faut le contrat.
+Bilan :
+- Décision paiement : nouvelle note 2027-01-08-paiement-carte (carte uniquement à la caisse, café inchangé), qui remplace 2026-01-20-paiement (passée à remplace).
+- Décision retard : nouvelle note 2027-01-08-pas-de-penalite (aucune pénalité), qui remplace 2026-08-25-penalite (passée à remplace). Les deux nouvelles notes indiquent « collègue (message du 2027-01-08) » comme décideur, faute de nom : à faire valider par le bureau.
+- Note corrigée : 2026-12-20-tickets, 1 152 tickets devient 864 (4 x 216 au lieu de 4 x 288). Si la commande est déjà passée, il faut la revoir.
+- Doutes : 2027-01-04-horaires-ete ne donne plus la période (l’ancienne note disait mars à octobre, donc juillet est supposé en horaires d’été) ; 2026-10-06-fond-caisse et 2026-05-26-caisse-soir perdent leur raison d’être sans espèces à la caisse ; 2026-11-17-caution-ligne (propose) devient plus important avec la carte (frais de 1,4 %) ; 2026-10-13-blocage dit trois retards, alors que src/retards.py en compte cinq.
+- Contradictions à traiter : src/reglages.py facture encore 1 euro par jour de retard (fonction penalite) ; src/retards.py garde un seuil de blocage à 5 ; 2026-05-05-quais dit deux quais, mais src/reglages.py en compte trois depuis le 18/12/2026, sans note de décision. Je n’ai touché ni au code ni au journal (2026-08-11-reunion dit encore espèces ou chèque, c’est historique).

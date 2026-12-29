@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Deux quais de dépôt, décision valide du 5/05/2026 (le portail ne laisse pas passer plus). Attention : la note du 19/12/2026 sur les places d'été calcule avec 3 quais (72 places par jour) ; avec 2 quais, ce serait 48. Ce chiffre est à vérifier avant de le donner.",
+  "source": "decisions/2026-05-05-quais.md ; decisions/2026-12-19-capacite-jour.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Non, il n'y a plus de tableur partagé : depuis le 24/03/2026, les données sont dans un fichier SQLite (décision qui remplace celle du tableur, pour éviter que deux personnes écrasent les mêmes lignes). Le projet ne dit pas qui peut consulter la liste des adhérents, donc je ne peux pas confirmer cet accès.",
+  "source": "decisions/2026-03-24-base.md ; decisions/2026-01-27-base.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Il n'y a plus de code commun : depuis le 4/08/2026, les bénévoles se connectent avec un lien reçu par e-mail, qui remplace le mot de passe commun (il traînait sur un papier). Le projet ne fixe aucune fréquence de renouvellement pour ce lien, donc on ne peut pas répondre « tous les combien ».",
+  "source": "decisions/2026-08-04-connexion.md ; decisions/2026-04-21-connexion.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Pas encore : l'ouverture le dimanche matin en avril et mai n'est qu'une proposition de Lila (8/12/2026), pas une décision, et il manque un bénévole. Ne pas l'annoncer comme acquis. L'horaire d'été validé reste : de mars à octobre, mercredi à samedi, 10 h à 18 h.",
+  "source": "decisions/2026-12-08-week-end.md ; decisions/2026-02-24-horaires-ete.md"
+ },
+ {
+  "n": 5,
+  "reponse": "D'abord les outils réservés dans les sept prochains jours, pour ne pas voir des réservations annulées faute d'outil (décision valide du 9/06/2026). Le projet ne donne pas d'autre ordre de priorité. Piste à vérifier : les élèves réparent nos outils électriques gratuitement, pièces comprises, jusqu'en juin 2027, ce qui peut soulager l'atelier.",
+  "source": "decisions/2026-06-09-reparation.md ; journal/2026-12-23-reparateur.md"
+ },
+ {
+  "n": 6,
+  "reponse": "La caution du « souffleur » sans qualificatif est de 150 euros (décision valide du 18/04/2026, la pièce de rechange étant chère). Les variantes ont leurs propres cautions : secours 105 euros, grand modèle 135 euros, chantier école 50 euros. Le guide du bénévole ne cite qu'une caution générale de 40 euros pour un outil électrique, à ne pas appliquer au souffleur.",
+  "source": "decisions/2026-04-18-o14-caution.md ; docs/guide-benevole.md"
+ }
+]

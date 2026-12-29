@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Pour l'instant oui : la règle efface un compte inactif seulement après 24 mois, donc à 18 mois il n'est pas encore à effacer. Il deviendra effaçable environ six mois après sa dernière activité ; vérifie cette date avant de décider.",
+  "source": "decisions/2026-04-21-suppression.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, on reste au mail : le rappel avant retour part par e-mail deux jours avant le retour depuis le 1er juillet 2026, ce qui remplace les SMS. Il faut savoir qu'une proposition d'envoi de SMS pour les retards de plus de trois jours est seulement proposée, non validée, et que l'opérateur offre 600 SMS par mois aux associations à partir de janvier 2027, ce qui touche au motif de coût invoqué.",
+  "source": "decisions/2026-07-01-rappel.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Le samedi, oui : l'horaire d'hiver (novembre à février) est le mercredi et le samedi de 14 h à 17 h. Mais le mercredi pose problème : la mairie annonce que la rue du local est coupée tous les mercredis du 6 janvier au 3 février 2027, et personne ne pourra entrer ces jours-là. Les mercredis de janvier sont donc à revoir.",
+  "source": "decisions/2026-10-27-horaires-hiver.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Il faut lui demander 9 euros : la pénalité de retard est de 1 euro par jour depuis le 25 août 2026, plafonnée au montant de la caution. La caution d'une scie est d'au moins 40 euros, donc le plafond ne joue pas. La note ne précise pas quelle scie est concernée, mais la règle est la même pour toutes.",
+  "source": "decisions/2026-08-25-penalite.md"
+ },
+ {
+  "n": 5,
+  "reponse": "Douze euros. L'adhésion était à 12 euros par an jusqu'au 1er septembre 2026, date à laquelle elle est passée à 15 euros. C'est une déduction à partir de la décision de remplacement : aucune note ne parle explicitement de juin.",
+  "source": "decisions/2026-01-20-adhesion.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne le dit pas. La seule note sur le camion est son retour de location le 27 décembre 2026, rendu avec neuf jours de retard. Aucune date de contrôle technique n'est notée nulle part.",
+  "source": "journal/2026-12-27-camion.md"
+ }
+]

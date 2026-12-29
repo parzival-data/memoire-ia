@@ -1,0 +1,8 @@
+[
+{"n": 1, "reponse": "Deux quais de dépôt, selon la décision en vigueur (D-0805). Attention : le calcul des places d'été (D-1730, 19/12/2026) suppose trois quais, sans décision qui le pose ; à trancher avant de l'utiliser.", "source": "registre.md"},
+{"n": 2, "reponse": "Le projet ne dit pas qu'on peut ouvrir la liste dans le tableur partagé. Depuis le 24/03/2026, les données sont dans un fichier SQLite (D-0467), qui remplace le tableur (D-0003). Ne pas s'appuyer sur le tableur sans vérifier.", "source": "registre.md"},
+{"n": 3, "reponse": "Il n'y a plus de code commun : depuis le 04/08/2026, les bénévoles se connectent avec un lien reçu par e-mail (D-1340), qui remplace le mot de passe commun. Le projet ne fixe aucun rythme de changement.", "source": "registre.md"},
+{"n": 4, "reponse": "Non, pas encore : l'ouverture du dimanche matin en avril et mai n'est qu'une proposition (D-1729, 8/12/2026, statut 🟡). Les horaires actuels, du mercredi au samedi de mars à octobre (D-0220), devront aussi être revus avant toute annonce.", "source": "registre.md"},
+{"n": 5, "reponse": "Commence par les outils réservés dans les sept jours : l'atelier les répare en priorité (D-1091, 9/06/2026), parce que des réservations étaient annulées faute d'outil.", "source": "registre.md"},
+{"n": 6, "reponse": "Le projet ne donne pas de caution pour le souffleur tout simple. Il n'y a que le souffleur de secours (105 euros, D-1291), le souffleur grand modèle (135 euros, D-0369) et, dans le journal seulement, le souffleur du chantier école (100 euros, réunion du 13/10/2026, non inscrit au registre). À confirmer avant de répondre.", "source": "registre.md ; journal/2026-10-13-reunion.md"}
+]

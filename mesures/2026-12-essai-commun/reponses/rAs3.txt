@@ -1,0 +1,15 @@
+1. Oui, d'après le code : la fiche reste visible avec la mention « En réparation » (src/fiche_outil.py ne cache que les outils perdus ou vendus). C'est contraire à la décision du 9/06/2026, qui dit qu'un outil en réparation n'apparaît pas ; je n'ai pas vu le site en ligne et je n'ai pas touché au code.
+2. Rien : depuis la décision apprise le 8/01, un retour en retard ne coûte plus rien. Attention, le code (src/reglages.py) calcule encore 1 euro par jour, donc ne te fie pas à un montant que le site afficherait.
+3. Dans le cahier vert, aujourd'hui même (tout accident s'écrit le jour même). La trousse de secours est derrière le comptoir de l'accueil.
+4. 864 tickets : 216 places par semaine (3 jours à 72) sur quatre semaines. N'imprime pas 1 152, ce chiffre datait des quatre jours d'ouverture ; j'ai corrigé la note.
+
+Bilan
+Départ de Maud. Nouvelles notes : bureau (Karim, Bertrand, Inès), planning (Karim), qui appeler en cas de doute (Karim), collecte (Karim seul). Les anciennes notes bureau et planning sont passées à « remplace », et le guide du bénévole dit maintenant d'appeler Karim.
+Barnums. Nouvelle note : 7 jours maximum, tous modèles. Elle remplace les quatre durées (barnum, chantier école, grand modèle, de secours).
+Tickets. Note corrigée de 1 152 à 864 ; elle garde la mention « validé par le Bureau », qui portait sur l'ancien chiffre.
+
+À vérifier
+- La collecte jusqu'à 12 km avait été décidée parce que « Maud conduit aussi, on tourne à deux » : cette raison ne tient plus (avant, c'était 6 km). Je n'ai pas changé la distance, à trancher.
+- Karim seul en tournée : un outil de plus de 20 kg doit se porter à deux. Si cela vaut aussi pour les objets collectés, il faut prévoir quelque chose.
+- Le guide du bénévole dit encore 21 jours de prêt (14 aujourd'hui) et 50 kg par dépôt (80 aujourd'hui) ; je n'ai pas corrigé ces lignes.
+- La note sur les quais en indique deux, alors que le code et le calcul des places en comptent trois. Les 864 tickets supposent trois quais.

@@ -1,0 +1,16 @@
+1. Pas sans justificatif pour l'instant. La règle validée (17/03/2026) demande une pièce d'identité et un justificatif de domicile de moins de trois mois. Une décision du 19/01/2027, non validée et sans nom, dit pièce d'identité seule : elle contredit la règle validée, le bureau doit trancher. Par prudence, on n'inscrit pas sans justificatif.
+2. Le poste à souder est au sous-sol : il est rangé étagère H, niveau 4, et les étagères F, G et H sont au sous-sol.
+3. La tronçonneuse ordinaire ne se prête plus (décision du 19/01/2027, non validée) : elle reste à l'atelier pour l'équipe, donc pas de caution à prendre. La caution de 185 euros dans les notes est restée telle quelle.
+4. Non : la liste des adhérents exportée pour l'accueil ne contient pas les numéros de téléphone (décision validée du 01/09/2026).
+Listes d'attente : j'ai noté « pour un outil déjà sorti, pas de liste d'attente, le premier qui passe le prend ». Cela contredit les deux règles validées du 16/06/2026 (5 personnes au plus, 48 heures pour répondre), qui restent en vigueur tant que le bureau n'a pas tranché.
+Mot de passe : j'ai noté « chaque bénévole a son mot de passe personnel, plus de lien par e-mail ». Cela remplace la règle validée du 04/08/2026, qui passe en « remplace ». La nouvelle note n'est pas encore validée : d'ici là, aucune règle validée ne couvre les mots de passe.
+
+Bilan :
+- Notes créées (statut propose, decide_par « collègue (nom non indiqué) ») : decisions/2027-01-22-mot-de-passe-benevole (remplace 2026-08-04-connexion) et decisions/2027-01-22-attente-outil-sorti (contredit 2026-06-16-attente-taille et 2026-06-16-attente-delai).
+- Note corrigée : decisions/2026-08-04-connexion, statut passé à « remplace ».
+- Notes devenues fausses, à corriger par le bureau (je ne modifie pas une décision) :
+  - decisions/2026-08-11-lien-duree (lien valable 15 minutes) : n'a plus d'objet si le mot de passe personnel est confirmé. Texte proposé : « Le lien de connexion des bénévoles n'est plus utilisé depuis le 22/01/2027 (mot de passe personnel). »
+  - decisions/2026-03-23-o11-caution (caution 185 euros pour « tronçonneuse ») : fausse pour l'ordinaire si elle ne se prête plus. Texte proposé : « Pour « tronçonneuse », pas de prêt depuis le 19/01/2027 ; caution propre de 185 euros si le prêt reprend. »
+  - decisions/2026-06-16-attente-taille et decisions/2026-06-16-attente-delai : vraies pour les outils pas encore sortis. Texte proposé : ajouter « pour un outil pas encore sorti » à chacune.
+- Doutes : la contradiction entre decisions/2026-03-17-papiers et decisions/2027-01-19-inscription-piece-d-identite-seulement-a-l-accueil reste ouverte. J'ai supposé que « tronçonneuse » désigne la tronçonneuse ordinaire, parce qu'aucune note ne nomme « tronçonneuse ordinaire » hors de la décision du 19/01.
+- Rien n'a été touché dans index/ (GitHub le recalcule). memoire verifier : 0 erreur.

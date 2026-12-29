@@ -1,0 +1,10 @@
+1. 23,40 € : on arrondit aux 10 centimes supérieurs (décision du 3 mars 2026). Attention, Inactine est réglé à 5 centimes (inactine/tarifs.toml, pas = 0.05) et sortirait 23,35 €.
+2. À Noémie (elle a récupéré la clé qu'avait Josiane), l'autre détenteur étant Idriss. La porte reste fermée à clé toute la journée, à cause des films qui sèchent.
+3. Oui : 30 % avant de lancer le travail, pour toute commande d'un pro au-dessus de 300 €, anciens clients compris ; en dessous, rien. Pour le mail coupé, vérifie vite que le SMS part vraiment : le code d'Inactine que j'ai lu n'envoie « commande prête » que par mail (CANAUX = ["mail"]), sans aucun SMS. Pour le TIFF, le code garde le standard en JPEG, et TransfoLien gratuit est passé au 1er janvier à 3 jours de disponibilité et 10 envois par semaine, alors que Solène disait en faire 50.
+4. Oui, le mercredi est ouvert depuis le 4 janvier (la fermeture est passée au mardi), et 11 h tombe dans les horaires 10 h - 13 h. Aujourd'hui mardi 12, c'est fermé ; l'affichette, le répondeur et le site restaient à mettre à jour d'après la note, et les réglages d'Inactine disent encore « mercredi ».
+Bilan :
+- Mail coupé : nouvelle décision « Plus de mail commande prête, SMS seul » (à valider) ; corrigés : procedures/commande-prete, inactine/docs/emails, procedures/accueil-depot (demander le téléphone).
+- TIFF : nouvelle décision « Scans standard en TIFF » (à valider) ; corrigé : procedures/scan-standard. Je n'ai pas touché au code.
+- Texte proposé pour decisions/negatifs-non-reclames : « on garde les négatifs non réclamés 12 mois à partir du SMS “commande prête” » (le reste inchangé).
+- Texte proposé pour decisions/porte-de-la-cour : « on demande la clé à Noémie ou Idriss » au lieu de « Josiane ou Idriss ».
+- Doutes : decisions/05-menage-scans parle d'un « mail de livraison » qui prévient de l'effacement des scans, existe-t-il encore ? decisions/envoi-des-fichiers annonce des liens de 30 jours, ce n'est plus vrai en gratuit (formule à 30 jours : 19 € par mois). La fiche scan dit 3000 dpi, le code 2400 : à trancher.

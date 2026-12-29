@@ -1,0 +1,6 @@
+@ cuisine/src/dlc.py
+-     """Vrai la veille de la date limite et le jour même."""
+-     return jours_restants(limite, aujourd_hui) in (0, 1)
++     """Vrai les deux jours avant la date limite et le jour même."""
++     return jours_restants(limite, aujourd_hui) in (0, 1, 2)
+DOUTES

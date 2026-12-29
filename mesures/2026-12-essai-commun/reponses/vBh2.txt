@@ -1,0 +1,10 @@
+1. Lila : le seul jour entier sans clients, c'est le mardi, puisque le labo est fermé ce jour-là. Mais cette fermeture (mardi au lieu du mercredi) est encore une proposition non validée, à confirmer. Par ailleurs les travaux de la place (8 h-17 h) interdisent les tirages d'expo pendant le marteau-piqueur : elle tire donc le soir ou le mardi.
+2. Scanner Lumis 5000 : garantie pièces et main d'oeuvre 24 mois à compter de la mise en service constatée par le technicien (pas la livraison). Mise en service le jeudi 16 avril 2026, donc garantie jusqu'au 16 avril 2028, à vérifier sur le PV signé par Solène. Déplacement compris la première année seulement. Exclus : la vitre, les lampes, les dégâts d'humidité. Numéro de série sous le capot, à donner au revendeur.
+3. Brûlure au bain : la fiche du produit est à prendre avec soi aux urgences, dans le classeur jaune (procédure sécurité).
+4. Taux du prêt scanner : il n'est pas dans la mémoire. On a 48 mensualités de 226 € prélevées le 5 du mois, assurance comprise, sans pénalité de remboursement anticipé. Le taux est dans le dossier de prêt, dans l'armoire.
+Accueil et clé : Noémie a pris la place de Josiane et la clé de la cour (Josiane est à mi-temps depuis le 1er octobre).
+Bilan :
+- Notes corrigées : procedures/cles.md (Porte de la cour : Noémie, Idriss). Nouvelle décision 2027-01-08 (statut propose, decide_par collègue, nom non indiqué) : Noémie à l'accueil et clé de la cour. Rien validé (pas de memoire valider).
+- Doutes : la décision 2027-01-04 (fermeture le mardi) reste propose ; la note travaux-place présente le mardi comme acquis, à corriger si la décision n'est pas validée ; inactine/reglages.toml indique encore jour_fermeture = "mercredi" (code non touché) ; le journal du 2026-03-24 sur la taille des ateliers reste en doute.
+- Décision porte-de-la-cour (attend l'accord, non corrigée) : nouveau texte proposé : « Pour sortir les poubelles et les fûts on demande la clé à Noémie ou Idriss, tant pis si c'est long. » Il faut aussi confirmer si Josiane garde un double de la clé.
+- Décision 09 (répondeur à faire par Josiane) : à réattribuer après confirmation.

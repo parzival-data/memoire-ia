@@ -1,0 +1,7 @@
+{"t": 1798498195.4962611, "cmd": "cd notes; ls | sed \"s/-.*//\" | sort | uniq -c | sort -rn | head -50; ls | tr \"\\n\" \" \"", "car": 9360}
+{"t": 1798498197.5331202, "cmd": "for f in notes/bilan-* notes/date-* notes/benevoles-du-festival.md notes/debat-du-festival.md; do echo \"== $f\"; sed -n \"3,\\$p\" $f | grep -v \"^---\\|^sujets\\|^type\"; done", "car": 4133}
+{"t": 1798498197.635668, "cmd": "for f in decisions/*; do echo \"== $f\"; cat $f; done", "car": 5390}
+{"t": 1798498205.0611756, "cmd": "bash /root/duree/scripts/sr1-1.sh", "car": 15032}
+{"t": 1798498216.5953965, "cmd": "bash /root/duree/scripts/sr1-2.sh", "car": 3817}
+{"t": 1798498241.690231, "cmd": "terminer", "car": 16}
+{"t": 1798498241.7071366, "cmd": "python3 -I /root/duree/scripts/sr1-3.py && git status --short && git diff --stat && /root/duree/prog/lancer sr1 terminer", "car": 1992}

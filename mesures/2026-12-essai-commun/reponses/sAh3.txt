@@ -1,0 +1,14 @@
+1. Non : un outil en réparation n'apparaît pas sur le site (décision du 9/06/2026, toujours valide). Rien à faire de plus.
+2. Le monsieur ne doit rien : depuis le 8/01/2027, un retard ne coûte plus rien (pénalité supprimée). Les quatre jours sont sans frais. Attention : un compte est bloqué après trois retards dans l'année (décision du 13/10/2026, toujours valide).
+3. Tout accident se note le jour même dans le cahier vert (décision du 14/07/2026).
+4. Il te faut 864 tickets : 4 semaines x 216 places. Une semaine compte trois jours d'ouverture (jeudi au samedi) à 72 places, soit 216. Le chiffre de 1 152 tickets, qui partait de 288 places par semaine, était faux ; je l'ai corrigé.
+Bilan :
+- Maud remplacée par Karim : nouvelle décision decisions/2027-01-12-planning-karim.md (planning) remplace decisions/2026-11-10-planning-qui.md, désormais au statut remplace ; nouvelle decisions/2027-01-12-bureau.md (bureau Karim, Bertrand, Inès) remplace decisions/2026-02-10-bureau.md, désormais au statut remplace.
+- Barnums, 7 jours maximum pour tous les modèles : nouvelle decisions/2027-01-12-duree-barnums.md remplace decisions/2026-08-17-o56-duree.md, decisions/2026-04-04-o176-duree.md et decisions/2026-05-12-o236-duree.md, désormais au statut remplace.
+- Tickets : decisions/2026-12-20-tickets.md corrigée (texte et resume : 864 tickets, 216 places par semaine). C'est une décision du bureau : à confirmer si tu veux une nouvelle décision au lieu d'une correction.
+- Docs corrigés : docs/guide-benevole.md (en cas de doute, appeler Karim) et docs/dossier-subvention-2027.md (216 dépôts par semaine, au lieu de 288).
+- Doutes : decisions/2026-09-29-collecte-rayon.md : sa raison (« Maud conduit aussi, on tourne à deux ») n'est plus vraie puisque Karim fait les tournées seul ; la limite de 12 km est à revoir. Non corrigée.
+- Doutes : decisions/2027-01-04-horaires-ete-jeudi.md : les heures 10 h à 18 h sont marquées « à confirmer » et servent de base au calcul des 216 places.
+- Doute : decisions/2026-02-10-bureau.md donnait comme raison une élection par l'assemblée ; le remplacement de Maud se fait hors assemblée. Vérifier que le bureau valide.
+- Doute : docs/guide-benevole.md indique « un outil se prête 21 jours », alors que la décision du 12/10/2026 dit 14 jours. Non corrigé, hors de ta demande.
+fait

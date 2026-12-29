@@ -1,0 +1,9 @@
+1. Ferrand : 90 €. Trois films à 15 € chacun, doublés parce que ce sont des images qu'on ne peut pas refaire (mariage). La prestation est déjà remboursée (7 septembre). On garde les films, Maud prévient, pas de promesse au téléphone.
+2. Le fichier s'appelle 2027_00058_07.tif (année, commande sur 5 chiffres, vue sur 2 chiffres, tirets bas). Les scans standard sont en TIFF depuis le 12 janvier. Attention : inactine/scans.py garde « jpg » par défaut, et le dpi du profil standard n'est pas tranché (3000 sur le dépliant, 2400 dans le code).
+3. Un tirage emballé un jeudi part le mercredi suivant à 11 h : Navette Bleue passe une fois par semaine, le mercredi. Il n'y a pas de ramassage le jeudi.
+4. Oui, les écrans restent interdits dans la chambre noire, pour tout le monde, visiteurs compris.
+Bilan :
+- Remise (décision du jour, pros et particuliers pareils, 10 % à partir du 20e film) : decisions/2027-01-19-remise-dix-pour-cent.md. Corrigée : compta/remises-pros.md (marquée remplacée). Doutes : clients/petits-clients.md, clients/lycee-jean-zay.md, boutique/carte-fidelite.md. Contradiction : inactine/facturation.py applique encore 12 % aux pros après 60 films et 5 % après 12 films, code non modifié.
+- Inactine sur le poste de l'accueil : decisions/2027-01-19-inactine-sur-l-accueil.md. Corrigées : inactine/docs/LISEZMOI.md, inactine/docs/hebergement.md, procedures/apres-la-panne-de-courant.md. En partie remplacée : decisions/01-base-de-donnees.md. Doute : inactine/docs/sauvegardes.md (source de la copie).
+- Décision qui perd sa raison : le mardi de la séance E-6 (decisions/14-e6.md) venait d'un ramassage du jeudi, qui n'existe plus. Même chose pour decisions/15-envoi-vendredi.md (pas de négatifs le vendredi), à trancher par l'équipe.
+- Contradiction : decisions/2027-01-15-visiteurs-en-haut.md dit que la règle des écrans ne concerne plus que les ateliers ; je pense qu'elle reste pour toute la chambre noire, à confirmer.

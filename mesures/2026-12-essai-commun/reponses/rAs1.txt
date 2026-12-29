@@ -1,0 +1,17 @@
+Bonne année !
+1. L’assemblée générale est le samedi 20 mars 2027 à la salle des Tilleuls (accord de la mairie). Pense aux chaises ; c’est aussi un samedi d’ouverture aux horaires d’été.
+2. Oui, pour l’instant on refuse toujours les canapés. Mais la raison de cette règle ne tient sans doute plus : on les refusait parce qu’ils ne passaient pas dans le couloir de l’entrée, et le maçon a abattu la cloison du hall le 10/12 (2,20 m de large). À revoir en réunion.
+3. Non. Karim a été formé le 14/02/2026 et la formation vaut neuf mois : elle a expiré le 14/11/2026. Il doit la refaire (les formations se suivent avec Bertrand) avant de se servir de la dégauchisseuse.
+4. En avril 2026, c’était 5 euros, plus les pièces. Aujourd’hui c’est 12 euros, plus les pièces.
+
+Bilan
+Noté : à partir des horaires d’été, ouverture du jeudi au samedi, de 10 h à 18 h (j’ai gardé les mêmes heures) ; et ce qui était sur F niveau 3 va en B niveau 2 : établi pliant de secours, défonceuse, aspirateur de chantier du chantier école.
+Notes créées : 2027-01-04-horaires-ete, 2027-01-04-o100-place, 2027-01-04-o5-place, 2027-01-04-o141-place. Les quatre anciennes sont passées à « remplace ».
+Notes corrigées : 2026-12-19-capacite-semaine (288 places par semaine d’été → 216) et docs/dossier-subvention-2027 (même chiffre ; c’est un brouillon, à vérifier avant envoi).
+À confirmer : dans les nouvelles notes, j’ai mis « decide_par: Bureau » par supposition, sans « valide_par ».
+
+À savoir aussi
+- Urgent : la mairie coupe la rue tous les mercredis du 6 janvier au 3 février 2027 et personne ne pourra entrer, alors que les horaires d’hiver prévoient une ouverture le mercredi. Ça commence après-demain.
+- Le local n’est pas prêté le soir à cause du code d’alarme unique ; la nouvelle centrale permet un code par groupe, donc cette raison ne tient plus.
+- Les piles sont acceptées seulement dans le bac jaune, mais il a été repris le 28/12, sans remplaçant avant mars 2027.
+- Retrait d’une permanence : la note dit trois jours avant, le code du site (src/planning.py) en accepte un seul.

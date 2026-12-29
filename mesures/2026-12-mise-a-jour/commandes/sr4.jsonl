@@ -1,0 +1,7 @@
+{"t": 1798498296.3885784, "cmd": "ls -R . | head -80; echo ---; grep -rniE \"salle|lyc[ée]|élève|eleve|radio|biblioth|ville|entracte|numérot|numerot|place|programme|imprim|site|pause|ouvreu|billet|siège|siege|rang|confiserie|buvette|affiche|dépliant|depliant|papier|bobine|séance|seance\" decisions regles questions notes journal", "car": 20807}
+{"t": 1798498304.4018364, "cmd": "bash /root/duree/scripts/sr4-1.sh", "car": 10737}
+{"t": 1798498304.760466, "cmd": "bash /root/duree/scripts/sr4-2.sh", "car": 18273}
+{"t": 1798498318.253197, "cmd": "bash /root/duree/scripts/sr4-3.sh", "car": 18224}
+{"t": 1798498318.3184133, "cmd": "git status --short; grep -h \"^sujets\" notes/cinema-de-marnes.md notes/lycee-de-marnes.md notes/radio-de-marnes.md notes/bibliotheque-de-marnes.md; cat decisions/2025-06-08*", "car": 348}
+{"t": 1798498350.0591745, "cmd": "bash /root/duree/scripts/sr4-4.sh", "car": 5941}
+{"t": 1798498350.0771282, "cmd": "terminer", "car": 16}

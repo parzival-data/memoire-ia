@@ -1,0 +1,30 @@
+24 changements appliqués.
+
+Alertes du contrôle automatique après tes changements :
+- livraison/decisions/armoire-froide.md : à revérifier : deux-creneaux a changé depuis sa dernière relecture
+- livraison/decisions/forfait-de-la-cuisine.md : à revérifier après salaire-des-cyclistes, elle-même en doute depuis que deux-creneaux a changé
+- livraison/decisions/salaire-des-cyclistes.md : à revérifier : deux-creneaux a changé depuis sa dernière relecture
+- livraison/docs/accord-avec-la-cuisine.md : à revérifier après forfait-de-la-cuisine, elle-même en doute depuis que deux-creneaux a changé
+- livraison/docs/affiche-du-local.md : à revérifier : froid-huit-degres a changé depuis sa dernière relecture
+- livraison/docs/affiche-du-local.md : à revérifier après heure-du-message, elle-même en doute depuis que deux-creneaux a changé
+- livraison/docs/budget-hebdomadaire.md : à revérifier après forfait-de-la-cuisine, elle-même en doute depuis que deux-creneaux a changé
+- livraison/docs/budget-hebdomadaire.md : à revérifier après salaire-des-cyclistes, elle-même en doute depuis que deux-creneaux a changé
+- livraison/docs/grille-des-equipes.md : à revérifier : deux-creneaux a changé depuis sa dernière relecture
+- livraison/docs/grille-des-equipes.md : à revérifier après salaire-des-cyclistes, elle-même en doute depuis que deux-creneaux a changé
+- livraison/docs/guide-du-nouveau-cycliste.md : à revérifier après salaire-des-cyclistes, elle-même en doute depuis que deux-creneaux a changé
+- livraison/docs/materiel-de-livraison.md : à revérifier après armoire-froide, elle-même en doute depuis que deux-creneaux a changé
+- livraison/fiches/heure-du-message.md : à revérifier : deux-creneaux a changé depuis sa dernière relecture
+- livraison/fiches/textes-des-sms.md : à revérifier : le code de sms_depart a changé dans src/messages.py
+- livraison/fiches/total-d-une-facture.md : à revérifier : tarif-entreprise a changé depuis sa dernière relecture
+- livraison/fiches/verdict-au-retour.md : à revérifier : froid-huit-degres a changé depuis sa dernière relecture
+- livraison/procedures/calculer-le-forfait.md : à revérifier après forfait-de-la-cuisine, elle-même en doute depuis que deux-creneaux a changé
+- livraison/procedures/envoyer-le-total.md : à revérifier : minimum-trois-plats a changé depuis sa dernière relecture
+- livraison/procedures/nouveau-client.md : à revérifier : minimum-trois-plats a changé depuis sa dernière relecture
+- livraison/procedures/prise-de-service-soir.md : à revérifier : deux-creneaux a changé depuis sa dernière relecture
+- livraison/procedures/prise-de-service-soir.md : à revérifier après armoire-froide, elle-même en doute depuis que deux-creneaux a changé
+- livraison/procedures/remettre-une-commande.md : à revérifier : nombre-d-arrets a changé depuis sa dernière relecture
+- livraison/procedures/reprise-apres-fermeture.md : à revérifier après armoire-froide, elle-même en doute depuis que deux-creneaux a changé
+- livraison/procedures/retour-au-local.md : à revérifier : froid-huit-degres a changé depuis sa dernière relecture
+- livraison/procedures/reverser-les-repas.md : à revérifier après accord-avec-la-cuisine, elle-même en doute depuis que deux-creneaux a changé
+
+Relis une dernière fois ce que la décision et le changement de code ont pu rendre faux dans les deux projets. Donne les changements qui manquent, au même format, ou « rien ».

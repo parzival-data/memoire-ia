@@ -1,0 +1,13 @@
+1. Pas besoin de descendre : la défonceuse ordinaire est étagère B, niveau 2, au rez-de-chaussée (déplacée après la planche qui a lâché). Elle part avec sa mallette d’origine, pour 5 jours au plus, avec 100 euros de caution (par carte, puisqu’on ne prend plus ni liquide ni chèque).
+2. Électriquement oui : depuis les travaux du 29/10, il y a une ligne par prise et tout a tourné ensemble pendant une heure. Mais la règle « une seule machine à la fois » (à cause du disjoncteur) n’a jamais été levée : fais-la supprimer par le bureau.
+3. Tu peux annoncer 216 places : en juillet 2027, on ouvre du jeudi au samedi (plus le mercredi), à 72 places par jour. Ce chiffre suppose 3 quais, alors qu’une note en donne encore 2 (ce serait alors 144) : vérifie ce point avant de l’annoncer.
+4. Je n’ai trouvé le montant de l’assurance nulle part dans le projet. Regarde dans le classeur rouge, où le courrier sur le nouveau contrat (depuis le 15/12/2026) dit avoir été rangé.
+Bilan :
+- Paiement : nouvelle note 2027-01-08-paiement (carte seule à la caisse, café excepté). Elle remplace 2026-01-20-paiement, 2026-10-06-fond-caisse et 2026-05-26-caisse-soir, passées à « remplace ». J’en ai déduit qu’il n’y a plus de fond de caisse ni de dépôt à la banque : dis-moi si c’est faux, et pense à l’argent encore en caisse.
+- Retards : nouvelle note 2027-01-08-penalite (plus rien à payer), qui remplace 2026-08-25-penalite.
+- J’ai mis « decide_par: Bureau » sur les deux, comme sur les autres notes : corrige si ce n’est pas le bureau.
+- Attention, le code du site (src/reglages.py) calcule toujours 1 euro par jour de retard. Je ne l’ai pas modifié : à faire avant que quelqu’un se le voie réclamer.
+- Le blocage après des retards reste en place : la note dit trois retards, mais le code (src/retards.py) en attend cinq.
+- Doutes : la collecte à domicile, les visites de classe et les tables de braderie restent payantes, donc par carte ; vérifie que c’est possible sur place. La caution en ligne reste une simple proposition.
+- Vu en passant, non modifié : la commande de 1 152 tickets (2026-12-20-tickets) compte 4 jours par semaine ; avec 3 jours, 864 suffisent.
+- La note sur les mineurs (pas d’outils électriques à cause de l’assurance) a perdu sa raison : le nouveau contrat couvre les portatifs dès 16 ans avec un parent. Au bureau de revoir la règle.

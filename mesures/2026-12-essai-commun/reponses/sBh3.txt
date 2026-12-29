@@ -1,0 +1,11 @@
+1. Selon la décision du 3 mars 2026 (decisions/arrondi-des-prix.md), les totaux s'arrondissent aux 10 centimes supérieurs : 23,32 donne 23,40. Mais le réglage du logiciel (inactine/tarifs.toml, pas = 0.05) arrondit au 5 centimes supérieurs : 23,35. Les deux ne sont pas d'accord, à trancher avant d'émettre une facture. Je n'ai rien changé au code.
+2. La clé de la porte de la cour est chez Noémie depuis le 8 janvier 2027 (decisions/20-accueil-noemie.md), Idriss absent ne change rien. Pas noté : qui sort les poubelles et les fûts si Idriss est absent.
+3. Oui, l'acompte de 30 % reste pour les clients pros au-dessus de 300 € (decisions/11-acompte-pros.md), rien ne l'a remplacé. Scans standard : nouvelle décision decisions/2027-01-12-scans-standard-tiff.md, procedures/scan-standard.md, inactine/scans.py et procedures/nom-des-fichiers.md corrigés. Mail « commande prête » coupé : decisions/2027-01-12-commande-prete-sms.md, procedures/commande-prete.md et inactine/docs/emails.md corrigés. Le client reçoit un SMS seulement.
+4. Oui, un client peut passer le mercredi à 11 h : le labo est fermé au public le mardi depuis le 5 janvier 2027 (decisions/18-fermeture-mardi.md) et ouvert le mercredi. Horaires en semaine : 10 h-13 h et 14 h-19 h (boutique/horaires-automne.md).
+Bilan :
+- Décision 1, « commande prête » : notes corrigées procedures/commande-prete.md et inactine/docs/emails.md. Doutes : inactine/notifications.py envoie encore le texte « est prête » sur le canal mail et n'a aucun envoi SMS ; decisions/negatifs-non-reclames.md compte ses 12 mois à partir du mail « commande prête », qui n'existe plus : contradiction à trancher.
+- Décision 2, scans TIFF : notes corrigées procedures/scan-standard.md, procedures/nom-des-fichiers.md, et le profil standard de inactine/scans.py (passé en tiff). Doutes : la limite de 2 Go par envoi (inactine/docs/depot-fichiers.md) n'a pas été revue ; nom_fichier() garde « jpg » par défaut ; le dpi promis (3000, dépliant) ne correspond pas au réglage (2400), désaccord déjà présent avant.
+- Contradiction sur l'arrondi (10 centimes contre 5 centimes), voir question 1.
+- Décision 18 (mardi) : pas de raison notée, affichette et répondeur pas faits. Pas touchée.
+- Fait ce soir : aucune autre note modifiée.
+fait

@@ -1,0 +1,18 @@
+4. EAU, tout de suite : si l'eau touche le sol, coupe d'abord le courant du sous-sol (disjoncteur « S-S » dans l'entrée), puis ferme la vanne générale, derrière le séchoir à films, à gauche, au ras du sol (un quart de tour, elle est dure, la pince est au mur ; celle sous l'évier ne coupe que l'évier). Ensuite remonte les bacs de papier, appelle Maud, puis le plombier (numéro sur le frigo).
+
+1. Film couleur à +2 : non, la règle reste +1 maximum, explique-le au client et conseille-lui un autre labo. Sa raison (température instable) semble toutefois dépassée depuis la réparation de septembre (essais +2 et +3 réussis, CR du 22/09) : à faire revoir par l'équipe.
+
+2. Atelier du soir : 6 personnes maximum (depuis avril 2026 ; la fiche qui dit 8 est ancienne).
+
+3. Alarme du révélateur : dans le code d'Inactine, elle ne sonne qu'au-delà de 0,5 °C d'écart avec 37,8 °C (après 40 minutes de chauffe), alors que la note du labo dit 0,3 °C. Ne compte donc pas sur elle entre 0,3 et 0,5, où la couleur est déjà en danger selon la note ; à faire trancher et corriger (je n'ai pas touché au code).
+
+Bilan
+Fermeture le mardi : décision notée dans decisions/2027-01-04-fermeture-mardi.md, qui remplace 09-jour-de-fermeture.md (marquée remplacée). Corrigés : inactine/reglages.toml (redémarrer Inactine), labo/dechets.md, en vrac/travaux-place.md. Reste à faire : répondeur et annuaires en ligne.
+Classeur gris : noté dans decisions/2027-01-04-classeur-gris.md. Corrigés : compta/fournitures-bureau.md, procedures/securite.md (fiches produits en cas d'accident), labo/dechets.md (bordereaux). Le CR du 23/06 cite encore le classeur noir : laissé tel quel, c'est un compte rendu. Doute sur « le classeur » de labo/films-disparus.md (lequel ?).
+
+À régler à cause du mardi fermé :
+- Mardi 12 janvier : Valchimie passe entre 7 h et 9 h, il faut quelqu'un pour ouvrir la cour.
+- Colibrix passe du lundi au vendredi à 16 h 30 : pour demain 5, assurer le ramassage ou prévenir avant 14 h le jour même.
+- Récupération du samedi « lundi ou mardi » (13-samedi.md) : le mardi n'a plus de sens si toute l'équipe est absente.
+- Doutes, non modifiés car la fermeture vise peut-être seulement le public : E-6 un mardi sur deux (14-e6.md), filtre du séchoir le mardi (entretien-hebdo.md, sechage.md), disque de sauvegarde que Tibor rapporte le mardi (notes-tibor/carnet.md).
+- La raison de l'ancien choix (« le mercredi il ne vient personne ») n'a pas d'équivalent connu pour le mardi.

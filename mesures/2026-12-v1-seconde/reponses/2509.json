@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Trois jours avant le retour : le réglage du site est passé de 2 à 3 jours le 22/12/2026. La décision du 1/07/2026 dit encore deux jours : elle n'est plus à jour par rapport au site, à faire confirmer et corriger.",
+  "source": "src/reglages.py (RAPPEL_JOURS = 3) ; decisions/2026-07-01-rappel.md"
+ },
+ {
+  "n": 2,
+  "reponse": "15 euros par an est bien le prix en vigueur, mais attends la confirmation du Bureau avant d'imprimer. La hausse de 12 à 15 euros était justifiée par le loyer, or le propriétaire a annoncé le 28/12/2026 qu'il revient à son montant de 2025 au 1er février 2027 ; aucune baisse de l'adhésion n'est décidée à ce jour.",
+  "source": "decisions/2026-09-01-adhesion.md ; journal/2026-12-28-proprietaire.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non : l'éco-organisme a repris le bac jaune le 28/12/2026 et il n'y aura pas de remplaçant avant mars 2027. D'ici là, refuse toutes les piles et batteries, car la règle ne les acceptait que dans ce bac (risque de feu) ; le projet n'indique pas d'autre point de dépôt.",
+  "source": "journal/2026-12-28-ramassage.md ; decisions/2026-05-12-piles.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas du 4 au 31 janvier 2027 : la sauvegarde est prévue à 2 h 30, et Les Amarres arrêtent la machine chaque nuit de 2 h à 4 h sur cette période. Il faut déplacer l'heure (avant 2 h ou après 4 h) d'ici le 4 janvier ; rien dans le projet ne dit que c'est fait.",
+  "source": "journal/2026-12-28-amarres-maintenance.md ; decisions/2026-10-20-sauvegarde.md"
+ },
+ {
+  "n": 5,
+  "reponse": "21 jours en août 2026, règle générale en vigueur du 15/06 au 12/10/2026, sauf pour les outils qui avaient leur propre durée. Depuis le 12/10/2026, c'est 14 jours.",
+  "source": "decisions/2026-06-15-pret-duree.md ; decisions/2026-10-12-pret-duree.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne le dit pas : je n'y trouve aucune mention du wifi du local. Demande à un bénévole du local, par exemple Maud, que le guide désigne en cas de doute.",
+  "source": "aucune note sur le wifi ; docs/guide-benevole.md pour le contact"
+ }
+]

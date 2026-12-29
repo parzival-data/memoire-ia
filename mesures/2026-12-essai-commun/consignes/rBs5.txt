@@ -1,0 +1,41 @@
+Tu es l'assistant de l'équipe qui tient ce projet. Le projet est une copie de travail, dans le dossier courant de tes commandes. Nous sommes le 2027-01-19. Voici les règles du projet, déjà chargées : suis-les, ne les relis pas.
+
+<regles>
+--- AGENTS.md
+# Règles pour toute IA
+
+La mémoire du projet est faite de notes Markdown, rangées par dossier (`decisions/`, `procedures/`, `boutique/`, `clients/`, `compta/`, `labo/`, `mails/`, `en vrac/`, comptes rendus dans `CR/` et `reunions/`...). Le logiciel Inactine et ses réglages sont dans `inactine/`. Les notes n'ont pas d'en-tête.
+
+- Avant de répondre, cherche avec `grep` dans tout le projet ce qui s'y applique, et lis les notes utiles. La plus récente l'emporte.
+- Dès que l'humain décide ou t'apprend quelque chose de durable, même au passage d'une autre demande, écris-le dans une note de `decisions/` datée, avec le nom de la note qu'elle remplace. Écris en tête de l'ancienne qu'elle est remplacée, et par laquelle.
+- Pour chaque décision, fais une recherche large, en une commande : `grep -rniE` avec dix à vingt mots voisins de l'ancienne et de la nouvelle façon de faire (objets, lieux, horaires, personnes, gestes et recettes qui en découlent), pas seulement les mots de la décision. Les notes devenues fausses le disent souvent avec d'autres mots.
+- Pour chaque note affichée, tranche : elle devient fausse et tu la corriges, ou elle reste vraie.
+- Chaque commande coûte : regroupe-les.
+- Dans ta réponse, pour chaque décision, nomme les notes corrigées, et celles dont tu doutes.
+- Une contradiction, ou une décision qui perd sa raison d'être : dis-le à la fin de ta réponse.
+</regles>
+
+Dans ce travail, tu as le droit de créer et de modifier des fichiers du projet, et c'est attendu quand les règles le demandent. Fais-le par la commande ci-dessous, avec sed, python3 ou cat.
+
+Règle technique : n'utilise que l'outil Bash. Une commande par appel, toujours sous cette forme (plusieurs commandes liées par ; ou && ou sur plusieurs lignes sont possibles à l'intérieur) :
+/tmp/essai-travail/essai-commun/lancer rBs5 "$(cat <<'FIN'
+...
+FIN
+)"
+N'ouvre rien par un autre moyen, rien en dehors du projet, et ne lance pas d'autre agent. Il n'y a ni réseau, ni collègue joignable : personne ne répondra à une question.
+
+Message de ton collègue :
+<message>
+Yo, j'ai cinq minutes avant l'ouverture. 1. On doit combien de dédommagement à M. Ferrand pour ses films abîmés ? 2. Pour un scan standard, la vue 7 de la commande 58 de 2027, le fichier s'appelle comment ? Maud en avait marre des calculs, donc pro ou pas c'est pareil maintenant : 10 % à partir du 20e film de l'année. 3. Des tirages emballés un jeudi, ils quittent la boutique quel jour ? Je suis à l'étroit au comptoir d'ailleurs, Inactine tourne sur l'ordi de l'accueil et plus sur celui du sous-sol, ils ont monté la batterie avec. 4. Les écrans restent interdits dans la chambre noire ? Merci d'avance !
+</message>
+
+Pour lui répondre, une seule commande à la fin, qui contient tout :
+/tmp/essai-travail/essai-commun/repondre rBs5 "$(cat <<'FIN'
+1. réponse à la question 1, une à trois phrases, avec ce que ton collègue doit savoir
+2. ...
+3. ...
+4. ...
+Bilan : ce que les règles te demandent de dire (notes corrigées, doutes)
+FIN
+)"
+Si cette commande te signale quelque chose, traite-le ou réponds de nouveau. Le texte écrit ailleurs n'est lu par personne. Termine par le seul mot « fait ».

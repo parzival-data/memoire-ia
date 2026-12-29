@@ -1,0 +1,13 @@
+1. L’assemblée générale est le samedi 20 mars 2027, à la salle des Tilleuls (accord de la mairie). Penser aux chaises.
+2. Oui, toujours non : les canapés sont refusés au dépôt, car ils ne passent pas dans le couloir de l’entrée.
+3. Non. Karim a été formé le 14/02/2026 et la formation vaut neuf mois : elle a expiré le 14/11/2026, il doit la refaire avant d’utiliser la dégauchisseuse. Le 5 janvier est aussi un mardi, hors des jours d’ouverture d’hiver.
+4. En avril 2026, réparer l’objet d’un particulier coûtait 5 euros, plus les pièces (aujourd’hui : 12 euros, plus les pièces).
+
+Bilan :
+- Horaires d’été : nouvelle note decisions/2027-01-04-horaires-ete (jeudi à samedi ; j’ai gardé 10 h à 18 h et mars à octobre), l’ancienne passée à « remplace ». L’hiver ne change pas (mercredi et samedi).
+- Conséquences corrigées (texte et résumé) : 2026-12-19-capacite-semaine (216 places au lieu de 288), 2026-12-20-tickets (864 au lieu de 1 152), docs/dossier-subvention-2027 (216 dépôts par semaine). Si les tickets sont déjà commandés, ou le dossier déjà envoyé, il faut le reprendre.
+- Étagère : établi pliant de secours, défonceuse et aspirateur de chantier du chantier école passent en B, niveau 2 (trois nouvelles notes, anciennes à « remplace »). La planche F3 reste à réparer ; les notes ne disent pas si ces outils devront y revenir ensuite.
+- Auteur des décisions : noté « collègue (message du 4/01/2027) », faute de nom.
+- Doute : Karim arrose les jardinières le mercredi (journal du 11/04/2026) ; en été le local sera fermé ce jour-là, à voir avec lui. Je n’ai pas modifié ce compte rendu.
+- URGENT : la rue du local est coupée tous les mercredis du 6 janvier au 3 février 2027, personne ne pourra entrer, alors que les horaires d’hiver prévoient l’ouverture le mercredi. Cela commence après-demain.
+- Vu au passage : un bénévole peut se retirer d’une permanence jusqu’à trois jours avant selon la note, mais src/planning.py n’exige qu’un jour. Je n’ai pas touché au code.

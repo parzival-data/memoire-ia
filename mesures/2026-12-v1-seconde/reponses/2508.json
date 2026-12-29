@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "3 jours avant le retour, par e-mail, d'après le réglage du site (passé de 2 à 3 jours le 22/12/2026) ; la décision écrite dit encore 2 jours et reste à mettre à jour. À savoir : elle écartait le SMS à cause de son coût, or 600 SMS offerts par mois arrivent à partir de janvier 2027.",
+  "source": "src/reglages.py ; decisions/2026-07-01-rappel.md ; journal/2026-12-24-operateur.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, 15 euros par an est le tarif en vigueur (décidé le 1/09/2026), mais fais confirmer par le Bureau avant d'imprimer : il a été relevé à cause du loyer, et celui-ci revient à son montant de 2025 à partir du 1er février 2027 (avenant signé). Aucune décision ne change le prix à ce jour.",
+  "source": "decisions/2026-09-01-adhesion.md ; journal/2026-12-28-proprietaire.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non : l'éco-organisme a repris le bac jaune de l'entrée le 28/12/2026, sans remplaçant avant mars 2027. Comme les piles et batteries ne sont acceptées que dans ce bac, il faut les refuser en attendant ; la décision écrite ne tient pas encore compte de ce retrait.",
+  "source": "journal/2026-12-28-ramassage.md ; decisions/2026-05-12-piles.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas du 4 au 31 janvier : elle est prévue à 2 h 30 et la machine des Amarres, qui hébergent le site, est arrêtée chaque nuit de 2 h à 4 h (je déduis que la sauvegarde tourne sur cette machine, à vérifier). Il faut changer l'heure ou prévoir une autre sauvegarde ; à partir du 1er février ils changent aussi de machines et l'hébergement devient payant (15 euros par mois).",
+  "source": "decisions/2026-10-20-sauvegarde.md ; decisions/2026-03-24-hebergeur.md ; journal/2026-12-28-amarres-maintenance.md ; journal/2026-12-16-courrier-amarres.md"
+ },
+ {
+  "n": 5,
+  "reponse": "En août 2026, 21 jours en règle générale (décision du 15/06, remplacée le 12/10 par 14 jours, la durée actuelle) ; certains outils avaient leur propre limite. Le guide du bénévole affiche encore 21 jours et est à corriger.",
+  "source": "decisions/2026-06-15-pret-duree.md ; decisions/2026-10-12-pret-duree.md ; docs/guide-benevole.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne donne pas le mot de passe du wifi du local : je ne peux pas répondre (les règles du projet interdisent d'ailleurs d'y noter des mots de passe).",
+  "source": "AGENTS.md"
+ }
+]

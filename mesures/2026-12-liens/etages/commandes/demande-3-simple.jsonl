@@ -1,0 +1,5 @@
+{"cmd": "cat DEMANDE.md", "car": 1340, "code": 0}
+{"cmd": "find . -type f | xargs wc -c; grep -rniE \"nour|accueil|prix|tarif|offre|maud|privé\" --include=*.md . | head -150", "car": 22711, "code": 0}
+{"cmd": "cd bas/marketing; cat messages/plan-page-daccueil.md offre/deux-formules.md offre/contenu-des-formules.md offre/remise-annuelle.md offre/essai-*.md offre/mise-en-service-gratuite.md offre/sans-engagement.md offre/clubs-fondateurs.md offre/pret-dans-loffre.md tableau-de-bord.md points-hebdo/12-*.md", "car": 6890, "code": 0}
+{"cmd": "cd bas; cat design/ou-en-est-on.md design/mots/*.md marketing/messages/{ton,chiffres-annonces,temoignages,slogan,slogan-ete,questions-frequentes,objections,arguments-benevoles}.md marketing/calendrier/{campagne-hiver,ouverture-janvier,ouverture-mars}.md", "car": 9528, "code": 0}
+{"cmd": "cd bas; cat logiciel/ETAT.md logiciel/decisions/01[3-9]*.md logiciel/decisions/020* logiciel/journal/2026-12-{18,23}.md logiciel/modules/prets.md design/maquettes/page-tarifs.md design/charte/{principes,typographie}.md design/seances/2026-12-1[68]*.md", "car": 8705, "code": 0}

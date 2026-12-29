@@ -1,0 +1,9 @@
+1. Fond de caisse : 80 euros (décision du 6/10/2026, qui remplace celle de 50 euros). Attention : depuis le 8/01/2027 on ne prend plus d'espèces à la caisse, donc ce fond sert peut-être à rien ; à voir avec le bureau avant de le mettre.
+2. Non : les enfants de moins de 10 ans n'entrent pas à l'atelier, même accompagnés (décision du 24/02/2026). Dis-le à la maman.
+3. Barnum grand modèle emprunté le samedi 6 mars : retour au plus tard le samedi 13 mars 2027 (7 jours, décision du 12/01/2027 pour tous les barnums). Le texte ne dit pas si le jour du prêt compte : je suppose que non.
+4. Vidéoprojecteur simple : caution de 170 euros (décision du 18/11/2026, qui remplace les 50 euros). Au-dessus de 150 euros, le retour se contrôle à deux.
+Échelles de sept mètres : j'ai noté la règle que tu m'as donnée, 100 euros pour tous les modèles (nouvelle décision du 15/01/2027). Elle remplace les cautions par modèle (140, 180, 135 et 105 euros). Elle est à valider par le bureau.
+Bilan :
+- Commentaires sous les outils : nouvelle décision 2027-01-15-commentaires-retires (signalée par toi, Inès). Notes remplacées : 2026-10-20-commentaires et 2026-10-20-commentaires-longueur. src/commentaires.py n'a pas été touché.
+- Échelles : nouvelle décision 2027-01-15-echelles-caution. Notes remplacées : 2026-02-03-o16-caution, 2026-04-04-o196-caution, 2026-05-23-o136-caution, 2026-11-09-o76-caution.
+- Doutes, pas corrigés : 2026-03-17 et 2026-10-06 (fond de caisse) et 2026-05-26-caisse-soir, qui perdent leur raison avec le paiement par carte seul. 2026-06-30-mineurs dit que l'assurance exclut les outils électriques pour les mineurs ; or le journal du 19/12/2026 parle d'un nouveau contrat (outils portatifs dès 16 ans avec un parent) : contradiction à trancher. 2026-02-24-enfants-atelier : la raison (lames à nu) n'apparaît plus nulle part, à vérifier.

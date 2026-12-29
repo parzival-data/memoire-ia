@@ -1,0 +1,10 @@
+1. Dans l'escalier, plus en vitrine : leur expo de mai s'y accroche (décision du 8 janvier).
+2. En janvier 2026, la chimie couleur venait de Chimiphot. On est passés chez Rollin Chimie le 23 mars 2026.
+3. Oui, 6 °C pour les papiers et les films en attente ; ne descends pas plus bas, ça condense à la sortie.
+4. Non : « commande prête » doit partir par SMS seulement, donc demande-lui son portable. Attention, le code d'Inactine dans le projet (inactine/notifications.py) envoie encore un mail et aucun SMS : fais vérifier par Tibor que les SMS partent vraiment, et en attendant appelle le client.
+
+Bilan
+Noté : Navette Bleue, le mercredi à 11 h (decisions/2027-01-15-transporteur-navette-bleue.md). Corrigés : procedures/expedition.md, decisions/10-transporteur.md, decisions/15-envoi-vendredi.md (sans objet), decisions/2027-01-04-fermeture-mardi.md (ramassage du mardi).
+Noté : les visiteurs restent en haut, seuls les ateliers sont en bas (decisions/2027-01-15-visites-en-haut.md). Corrigés : boutique/faq-comptoir.md, procedures/visite-de-groupe.md, clients/lycee-jean-zay.md.
+Ajouté aussi : un avertissement en tête de procedures/temps-au-sous-sol.md. Les 4 h (2 h pour l'apprentie) reposent sur 8 renouvellements d'air par heure, alors que la mesure de novembre en donne 3,5, avec un conduit bouché. Idriss doit revoir ces durées, et les ateliers restent en bas dans ce même air.
+Doutes : avec un seul ramassage par semaine, les délais annoncés (boutique/delais.md, non modifié) peuvent être trop courts pour les envois. On ne sait pas non plus où Navette Bleue entrepose les colis (risque pour les négatifs), ni comment sortir les bordereaux.

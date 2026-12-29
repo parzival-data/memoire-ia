@@ -1,0 +1,62 @@
+@ cuisine/decisions/conservation-par-famille.md
+- végétal 5, viande
++ végétal 4, viande
+- - plat végétal : 5 jours ;
++ - plat végétal : 4 jours ;
+@ cuisine/src/dlc.py
+- "vegetal": 5
++ "vegetal": 4
+@ livraison/src/fraicheur.py
+- "vegetal": 5
++ "vegetal": 4
+@ cuisine/fiches/calcul-date-limite.md
+- tient jusqu'au mardi.
++ tient jusqu'au lundi.
+@ cuisine/docs/questions-frequentes.md
+- quatre pour la viande, cinq pour les légumes.
++ quatre pour la viande et les légumes.
+@ livraison/fiches/controle-de-fraicheur.md
+- - végétal : vendredi ;
+- - viande, dessert : jeudi.
++ - végétal, viande, dessert : jeudi.
+@ livraison/decisions/deux-jours-de-fraicheur.md
+- Pour un plat végétal, cela permet une livraison jusqu'à trois jours après la cuisson. Pour la viande, deux jours.
++ Pour un plat végétal ou de viande, cela permet une livraison jusqu'à deux jours après la cuisson.
+@ livraison/fiches/bocaux-du-vendredi.md
+- n'auraient plus qu'un jour devant eux pour le végétal, et aucun pour la viande.
++ n'auraient plus aucun jour devant eux, pour le végétal comme pour la viande.
+@ livraison/docs/semaine-type-des-familles.md
+- Mangez la viande au plus tard samedi et gardez le végétal pour la fin : il tient jusqu'à dimanche.
++ Mangez la viande et le végétal au plus tard samedi ; la soupe, elle, tient jusqu'à lundi.
+- Le vendredi, prenez un curry de pois chiches ou un chili pour le mercredi suivant. La blanquette, elle, se finit mardi.
++ Le vendredi, prenez un curry de pois chiches ou un chili pour le mardi suivant. La blanquette aussi se finit mardi.
+@ livraison/docs/affiche-du-local.md
+- **8 °C, c'est la limite.**
++ **8 °C, c'est la limite.**
++ 
++ **Dès la prochaine fournée, les plats végétaux se gardent 4 jours, plus 5.**
+@ cuisine/decisions/etiquettes-de-rechange.md
+- On imprime 5 % d''étiquettes en plus.
++ On imprime 10 % d''étiquettes en plus.
+- On imprime cinq pour cent d'étiquettes de plus que de bocaux. Certaines glissent, d'autres se collent de travers.
++ On imprime dix pour cent d'étiquettes de plus que de bocaux. Certaines glissent, d'autres se collent de travers ou se déchirent.
+@ cuisine/src/etiquettes.py
+- """Cinq pour cent de rechange, arrondi au-dessus."""
++ """Dix pour cent de rechange, arrondi au-dessus."""
+- bocaux * 105 / 100
++ bocaux * 110 / 100
+@ cuisine/fiches/nombre-d-etiquettes.md
+- '252 étiquettes pour une journée pleine.'
++ '264 étiquettes pour une journée pleine.'
+- lancer 252 étiquettes : 126 par plat.
++ lancer 264 étiquettes : 132 par plat.
+- ajouter 51 petites étiquettes
++ ajouter 53 petites étiquettes
+@ cuisine/tests/test_cuisine.py
+- self.assertIn("10/11", texte)
++ self.assertIn("09/11", texte)
+- etiquettes.etiquettes_a_imprimer(240), 252)
++ etiquettes.etiquettes_a_imprimer(240), 264)
+DOUTES
+livraison/docs/affiche-du-local.md
+cuisine/fiches/nombre-d-etiquettes.md

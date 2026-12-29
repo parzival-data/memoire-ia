@@ -1,0 +1,15 @@
+1. Lycée Jean-Zay : zéro en bas. Depuis le 15 janvier tout se montre en haut ; ils viennent en novembre, deux groupes de douze, tous deux en haut (blouses à prévoir).
+2. Compte 1,5 Go (1500 Mo) par envoi, pour l'ensemble des fichiers : c'est ce que bloque le code d'Inactine (inactine/depot.py). La doc annonce 2 Go, donc ne donne pas ce chiffre au client ; au-delà il coupe en plusieurs envois (JPEG, TIFF ou PNG).
+3. Oui, 10 % : depuis le 19 janvier c'est à partir du 20e film de l'année, pro ou non, sur les développements et pas sur les scans (pas de cumul avec le tarif école). Attention, Inactine applique encore l'ancienne règle (pro : 12 % à 60 films) et ne mettra donc rien à 35 films : la remise est à faire à la main.
+4. Il n'y a pas de prix fixe pour un tirage d'expo 40x50 : c'est sur devis, en annonçant environ trois semaines. Bon week-end !
+Bilan :
+J'ai noté tes deux nouvelles dans decisions/2027-01-22-machine-couleur-programmateur.md et decisions/2027-01-22-copie-de-nuit-nuagerie.md.
+Machine, notes corrigées : procedures/journee-type.md, decisions/sechoir-chauffe.md (la consigne reste, mais le premier séchage n'a plus à attendre 10 h), compta/charges-et-contrats.md.
+Copie de nuit, notes corrigées : inactine/docs/sauvegardes.md, notes-tibor/carnet.md, decisions/2027-01-19-inactine-a-l-accueil.md, decisions/2027-01-04-fermeture-mardi.md.
+Doutes et à vérifier :
+- inactine/sauvegarde.yaml désigne toujours le serveur (/stockage/sauvegardes) ; je ne l'ai pas modifié, faute de connaître la destination Nuagerie. Tibor doit confirmer où cela se règle.
+- L'heure de la copie diffère : 2 h dans la doc, 04:30 dans ce fichier.
+- La formule Nuagerie du mail de juin annonce une sauvegarde pour le site : rien ne dit qu'elle couvre Inactine, ni combien de temps les copies sont gardées. L'essai de restauration d'août (notes-tibor/sauvegarde-essai.md, laissé tel quel) est à refaire depuis Nuagerie.
+- Programmateur : faut-il le couper les jours sans développement ? Rien n'est dit.
+- Le deuxième disque externe demandé par Tibor (CR/cr-15-dec.md) n'a sans doute plus de raison d'être.
+Autres contradictions vues au passage : inactine/docs/hebergement.md place le site chez Hébergis alors qu'un mail de juin 2026 annonce sa bascule chez Nuagerie ; inactine/reglages.toml anonymise les clients à 60 mois, la décision sur les données dit 36.

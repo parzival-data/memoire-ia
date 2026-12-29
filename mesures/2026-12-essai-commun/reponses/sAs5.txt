@@ -1,0 +1,14 @@
+1. La règle décidée est le 1er du mois suivant (envoi au bureau), mais le réglage du site (config/bilan.toml) dit le 5 : d'après ce réglage, il partirait donc le 5. Je ne l'ai pas modifié ; dis-moi lequel est le bon.
+2. Appelle Karim : il tient le planning des permanences depuis le 12/01/2027 (Maud a quitté l'association).
+3. La durée d'une visite de classe n'est notée nulle part dans ce que j'ai cherché. On sait seulement qu'elle coûte 2 euros par élève, gratuite pour les écoles sous convention.
+4. Non, pas au titre de la caution : elle est de 100 euros depuis le 15/01/2027, et le contrôle à deux ne vaut qu'au-dessus de 150 euros (avant, elle était de 180). Si elle pèse plus de 20 kg, il faut en revanche être deux pour la porter ; je n'ai pas vu son poids.
+Bilan : j'ai noté tes deux décisions.
+- Inscription (nouvelle note 2027-01-19-inscription) : elle remplace la fiche papier recopiée le soir et les papiers demandés (pièce d'identité + justificatif de domicile), passées à « remplacé ».
+- Tronçonneuse ordinaire (nouvelle note 2027-01-19-o11-pret) : j'ai compris que « l'ordinaire » est celle nommée « tronçonneuse », pas celles de secours, grand modèle ou du chantier école. Sa durée de prêt (16 jours), son accessoire de prêt (notice) et sa caution (185 euros) sont passés à « remplacé ».
+À vérifier :
+- La révision « tous les 25 prêts » de cette tronçonneuse n'a plus de sens sans prêts : elle ne se déclenchera plus. Je l'ai laissée ; quel rythme veux-tu à la place ? Son rangement (étagère F, niveau 1) reste inchangé.
+- Le code contredit l'inscription : src/inscription.py exige encore le justificatif de domicile et parle d'une fiche remplie à l'accueil. Je ne l'ai pas modifié.
+- Le justificatif avait été demandé après deux fausses adresses en février 2026 : sans lui, ce risque revient.
+- Le site cache seulement les outils perdus ou vendus (src/fiche_outil.py) : la tronçonneuse risque d'y rester visible comme un outil à prêter.
+- Le guide du bénévole (« chercher la fiche de l'adhérent ») reste à mon avis valable si la fiche est sur l'ordinateur.
+- Vu en passant : la note sur le compte familial dit 4 personnes au plus, le code en accepte 6.

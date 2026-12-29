@@ -1,0 +1,9 @@
+{"t": 1798498296.755709, "cmd": "ls -R . | head -80; echo; cat decisions/* regles/* questions/* 2>/dev/null; echo ----; for f in notes/* journal/*; do echo \"=== $f\"; cat \"$f\"; done", "car": 88268}
+{"t": 1798498299.4270818, "cmd": "ls notes | grep -v -E \"^(affiche-|anniversaire-|bibliotheque-|bus-|cinema-|competence-|bilan-)\"; echo; ls notes | sed \"s/-.*//\" | sort | uniq -c", "car": 8515}
+{"t": 1798498299.5220106, "cmd": "grep -rliE \"goût|idée|aime|préfér|propos|sujets: \\[.*équipe\" notes decisions | head -150", "car": 1551}
+{"t": 1798498301.1848612, "cmd": "for f in notes/gouts-*; do echo \"=== $f\"; cat $f; done", "car": 2591}
+{"t": 1798498301.2843475, "cmd": "for f in notes/idee-*; do echo \"=== $f\"; cat $f; done", "car": 2577}
+{"t": 1798498307.706812, "cmd": "bash /root/duree/scripts/sg5-1.sh", "car": 13768}
+{"t": 1798498310.1625595, "cmd": "tail -c +14001 /tmp/sg5-all.txt; echo ----; for f in notes/peinture-des* notes/velo-de-basile.md notes/competence-de-basile.md notes/lycee-de-belmont.md notes/radio-de-belmont.md; do echo \"== $f\"; cat $f; done; grep -rniE \"fioul|cuve|chaudi|chauff|réservoir|subvention|mairie|ville|3 ans|3 à|trois ans|petit\" notes decisions | grep -vE \"/(bus|cinema|radio|lycee|bibliotheque|copie)-\"", "car": 8074}
+{"t": 1798498347.4368567, "cmd": "terminer", "car": 16}
+{"t": 1798498347.4533937, "cmd": "bash /root/duree/scripts/sg5-2.sh; cat notes/equipe-pour-l-assemblee.md; cat notes/printemps-tranquille.md notes/troisieme-ressource.md notes/masse-salariale.md; /root/duree/prog/lancer sg5 terminer 2>/dev/null; true", "car": 3434}

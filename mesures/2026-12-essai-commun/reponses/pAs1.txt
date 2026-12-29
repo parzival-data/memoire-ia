@@ -1,0 +1,18 @@
+1. L'assemblée générale a lieu le samedi 20 mars 2027, à la salle des Tilleuls (accord de la mairie noté le 13/11/2026). Il faut penser aux chaises.
+2. Oui, toujours non : les canapés sont refusés au dépôt, ils ne passent pas dans le couloir de l'entrée (décision du 31/03/2026).
+3. Non. La formation aux machines fixes vaut neuf mois et celle de Karim date du 14/02/2026 : elle a expiré le 14/11/2026. Il doit la refaire (elles se suivent avec Bertrand) avant de toucher à la dégauchisseuse.
+4. En avril 2026, 5 euros, plus les pièces (tarif du 10/03/2026). C'est passé à 8 euros en juin, puis à 12 euros depuis le 3/11/2026.
+
+Bilan
+
+Horaires d'été : j'ai noté ta décision (du jeudi au samedi, statut « proposé », à valider) et passé l'ancienne à « remplacée ». J'ai gardé les mois (mars à octobre) et les heures (10 h à 18 h). Ton nom n'était pas dans le message : la note dit « un collègue (nom non précisé) ».
+Note corrigée : docs/dossier-subvention-2027.md, 288 dépôts par semaine en été devient 216.
+Nouveaux textes proposés pour deux décisions que je n'ai pas modifiées :
+- Places par semaine d'été : « Une semaine d'été compte 216 places de dépôt. Calcul : trois jours d'ouverture à 72 places. »
+- Tickets : « Commander 864 tickets de dépôt pour quatre semaines d'été. » À vérifier vite si la commande des 1 152 n'est pas déjà partie.
+Doutes : la proposition d'ouvrir le dimanche matin en avril et mai (Lila) colle mal avec « juste du jeudi au samedi » ; une note d'avril 2026 dit que Karim arrose les jardinières le mercredi.
+
+Étagère F : j'ai écrit une note (planche cassée, tout est sur B, niveau 2). D'après les notes de rangement, cela concerne l'établi pliant de secours, la défonceuse et l'aspirateur de chantier du chantier école. Je n'ai pas modifié ces trois décisions. Si le déplacement est définitif, le nouveau texte pour chacune est « Ranger « [outil] » étagère B, niveau 2. »
+
+À signaler aussi : les horaires d'hiver (decisions/2026-10-27-horaires-hiver.md) ouvrent le mercredi, mais la rue du local est coupée tous les mercredis du 6 janvier au 3 février 2027 et personne ne pourra entrer (journal/2026-12-26-mairie-travaux.md).
+Le contrôle « memoire verifier » garde 2 erreurs sur des notes que je n'ai pas touchées (2026-03-24-port et 2026-05-26-famille).

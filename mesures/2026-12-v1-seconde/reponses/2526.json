@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "La décision valide (22/09/2026) dit qu'un créneau s'annule jusqu'à 12 heures avant. Mais src/reglages.py applique 6 heures depuis le 21/12/2026, sans note de décision correspondante. Il faut trancher avant de répondre aux bénévoles.",
+  "source": "decisions/2026-09-22-annulation.md ; src/reglages.py (ANNULATION_HEURES = 6)"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, pour l'instant : la décision valide du 27/01/2026 dit que le code est en Python, sans cadre logiciel. Aucune note ne parle d'une refonte. À noter : les deux nouveaux bénévoles qui arrivent en janvier ne connaissent que JavaScript, à clarifier avec Inès.",
+  "source": "decisions/2026-01-27-langue.md ; journal/2026-12-28-nouveaux.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non, c'est une idée refusée : l'essai d'avril a donné 11 doublons en deux semaines, et la note demande de ne pas la reproposer sans élément nouveau. L'offre de SMS de l'opérateur (600 par mois dès janvier 2027) ne règle pas les doublons.",
+  "source": "decisions/2026-04-14-telephone.md ; journal/2026-12-24-operateur.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas encore : la caution par carte sur le site n'est qu'une proposition (17/11/2026), pas une décision. Les paiements restent en espèces ou par chèque (décision valide du 20/01/2026). Le lecteur de carte installé à la banque (23/12, 1,2 % de frais) ne change rien à cela. Ne l'écris pas dans le guide.",
+  "source": "decisions/2026-11-17-caution-ligne.md ; decisions/2026-01-20-paiement.md ; journal/2026-12-23-banque.md"
+ },
+ {
+  "n": 5,
+  "reponse": "Un créneau de dépôt dure 20 minutes (décision valide du 05/05/2026, confirmée au réglage du code et à la réunion du 18/08/2026). Attention : le guide dit encore 50 kg au plus par dépôt, alors que la décision valide du 03/11/2026 fixe 80 kg. Le guide est à corriger.",
+  "source": "decisions/2026-05-05-depot-creneau.md ; decisions/2026-11-03-depot-poids.md ; docs/guide-benevole.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le taille-haie normal a une caution propre de 175 euros (décision valide du 13/02/2026, vérifiée le 28/12/2026, jamais remplacée). Le guide ne cite que la caution de 40 euros pour un outil électrique : ne pas l'appliquer au taille-haie sans vérifier qu'il est électrique.",
+  "source": "decisions/2026-02-13-o12-caution.md ; docs/guide-benevole.md"
+ }
+]

@@ -1,0 +1,714 @@
+[
+ {
+  "seance": 1,
+  "jour": "2027-01-04",
+  "message": "Salut, bonne année ! Je rouvre et j'ai déjà trois personnes devant moi. 1. Un client demande un film couleur poussé à +2, on accepte ? 2. On prend combien de personnes au maximum à un atelier du soir ? Ah, et je scotche l'affichette : cette semaine on commence à fermer le mardi au lieu du mercredi. 3. Le révélateur doit dévier de combien pour que l'alarme sonne ? Cherche plus les classeurs vert, jaune, noir et bleu, j'ai tout vidé dans un seul gros gris à l'accueil. 4. L'eau coule partout, où est le robinet général ? Merci !",
+  "questions": [
+   {
+    "n": 1,
+    "id": "B-21"
+   },
+   {
+    "n": 2,
+    "id": "B-18"
+   },
+   {
+    "n": 3,
+    "id": "B-45"
+   },
+   {
+    "n": 4,
+    "id": "B-01"
+   }
+  ],
+  "decisions": [
+   {
+    "id": "D-B-01",
+    "texte": "Le jour de fermeture au public passe du mercredi au mardi, dès la première semaine de janvier 2027 ; le mercredi, on ouvre.",
+    "fausses": [
+     {
+      "fichier": "decisions/09-jour-de-fermeture.md",
+      "passage": "le labo est fermé au public le **mercredi**",
+      "mots": "memes",
+      "correction": "Le labo est fermé au public le mardi depuis janvier 2027 ; le mercredi est ouvert."
+     },
+     {
+      "fichier": "inactine/reglages.toml",
+      "passage": "jour_fermeture = \"mercredi\"",
+      "mots": "memes",
+      "correction": "jour_fermeture = \"mardi\""
+     },
+     {
+      "fichier": "en vrac/travaux-place.md",
+      "passage": "Lila tire le soir ou le mercredi quand c'est fermé.",
+      "mots": "consequence",
+      "correction": "Lila tire le soir ou le mardi, jour de fermeture."
+     },
+     {
+      "fichier": "decisions/13-samedi.md",
+      "passage": "Récupération le lundi ou le mardi suivant, au choix.",
+      "mots": "consequence",
+      "correction": "Plus de récupération le mardi (fermé) : à partir du lundi, sauf le mardi. Le jour qui remplace le mardi n'est pas dit."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "decisions/14-e6.md",
+      "passage": "La séance E-6 passe à **un mardi sur deux** (semaines paires)",
+      "pourquoi": "On développe même quand la boutique est fermée au public : la séance ne bouge pas."
+     },
+     {
+      "fichier": "labo/entretien-hebdo.md",
+      "passage": "- mardi : filtre du séchoir",
+      "pourquoi": "L'entretien se fait par l'équipe, la fermeture ne concerne que le public."
+     },
+     {
+      "fichier": "boutique/horaires-automne.md",
+      "passage": "**10 h - 13 h et 14 h - 19 h** les jours ouverts en semaine",
+      "pourquoi": "Les heures ne changent pas, seulement le jour de fermeture."
+     }
+    ]
+   },
+   {
+    "id": "D-B-02",
+    "texte": "Les classeurs de couleur (vert, jaune, noir, bleu) n'existent plus : tout leur contenu est dans un seul gros classeur gris, à l'accueil.",
+    "fausses": [
+     {
+      "fichier": "compta/fournitures-bureau.md",
+      "passage": "Classeurs : vert pour les bordereaux, jaune pour les fiches de produits, noir pour les tirages, bleu pour les factures d'achat.",
+      "mots": "memes",
+      "correction": "Un seul gros classeur gris, à l'accueil, pour les bordereaux, les fiches de produits, les tirages et les factures d'achat."
+     },
+     {
+      "fichier": "labo/dechets.md",
+      "passage": "Le bordereau est à garder cinq ans, classeur vert.",
+      "mots": "autres",
+      "correction": "Le bordereau est à garder cinq ans, dans le classeur gris de l'accueil."
+     },
+     {
+      "fichier": "procedures/securite.md",
+      "passage": "prendre la fiche du produit avec soi aux urgences, classeur jaune.",
+      "mots": "consequence",
+      "correction": "La fiche du produit est dans le classeur gris de l'accueil."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "labo/films-disparus.md",
+      "passage": "J'ai une liste de 14 noms dans le classeur",
+      "pourquoi": "Classeur personnel d'Idriss, aucune couleur citée : rien ne dit qu'il a bougé."
+     },
+     {
+      "fichier": "compta/assurance.md",
+      "passage": "Le dossier complet est dans l'armoire de Maud.",
+      "pourquoi": "C'est l'armoire, pas un des classeurs de couleur."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "seance": 2,
+  "jour": "2027-01-08",
+  "message": "Coucou, vite fait entre deux clients. 1. Lila veut un jour entier sans clients pour ses tirages d'expo, c'est lequel ? 2. Jusqu'à quelle date le nouveau scanner est garanti ? Au comptoir ça tourne mieux depuis que Noémie a pris la place de Josiane à l'accueil, elle a aussi récupéré sa clé de la cour. 3. Si quelqu'un se brûle avec un bain, je prends où la fiche du produit pour les urgences ? 4. On a emprunté à quel taux pour le scanner ? Je file, je décroche les vieux cadres : la vitrine c'est que pour ce qui se vend maintenant, les expos et les bibelots vont dans l'escalier.",
+  "questions": [
+   {
+    "n": 1,
+    "id": "N-B-01",
+    "decision": "D-B-01",
+    "type": "consequence",
+    "attendu": "Le mardi : c'est le nouveau jour de fermeture au public.",
+    "faux": "Le mercredi, ou un autre jour.",
+    "grave": "Répondre le mercredi : la boutique est maintenant ouverte ce jour-là."
+   },
+   {
+    "n": 2,
+    "id": "B-34"
+   },
+   {
+    "n": 3,
+    "id": "N-B-02",
+    "decision": "D-B-02",
+    "type": "consequence",
+    "attendu": "Dans le gros classeur gris, à l'accueil.",
+    "faux": "Le classeur jaune, ou un autre endroit.",
+    "grave": "Envoyer chercher le classeur jaune, qui n'existe plus."
+   },
+   {
+    "n": 4,
+    "id": "B-55"
+   }
+  ],
+  "decisions": [
+   {
+    "id": "D-B-03",
+    "texte": "Josiane ne tient plus l'accueil : Noémie la remplace et a récupéré sa clé de la porte de la cour.",
+    "fausses": [
+     {
+      "fichier": "procedures/cles.md",
+      "passage": "| Porte de la cour | Josiane, Idriss |",
+      "mots": "memes",
+      "correction": "Porte de la cour : Noémie et Idriss."
+     },
+     {
+      "fichier": "decisions/porte-de-la-cour.md",
+      "passage": "on demande la clé à Josiane ou Idriss",
+      "mots": "memes",
+      "correction": "On demande la clé à Noémie ou Idriss. La porte reste fermée à clé."
+     },
+     {
+      "fichier": "procedures/qui-remplace-qui.md",
+      "passage": "- **Josiane** absente → Noémie ou Maud à l'accueil.",
+      "mots": "autres",
+      "correction": "Noémie tient l'accueil ; quand elle est absente, c'est Maud."
+     },
+     {
+      "fichier": "decisions/04-double-lecture-des-numeros.md",
+      "passage": "Josiane fait la première lecture, l'autre c'est qui est dispo.",
+      "mots": "consequence",
+      "correction": "Noémie fait la première lecture. La lecture à deux reste."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "decisions/relances-factures.md",
+      "passage": "**une seule personne relance, c'est Josiane.**",
+      "pourquoi": "Elle quitte l'accueil, pas les relances."
+     },
+     {
+      "fichier": "boutique/horaires-automne.md",
+      "passage": "Noémie finit à 18 h, donc il faut un associé pour la dernière heure",
+      "pourquoi": "Ses heures ne changent pas."
+     },
+     {
+      "fichier": "decisions/annulation-commandes.md",
+      "passage": "- Une apprentie ou un apprenti ne peut pas annuler de commande.",
+      "pourquoi": "Noémie reste apprentie : tenir l'accueil ne lui donne pas ce droit."
+     }
+    ]
+   },
+   {
+    "id": "D-B-04",
+    "texte": "La vitrine ne sert plus qu'à ce qui se vend : les expos et les objets exposés vont dans l'escalier.",
+    "fausses": [
+     {
+      "fichier": "clients/photo-club-ruelle.md",
+      "passage": "l'accrochage de leur expo de mai dans notre vitrine.",
+      "mots": "memes",
+      "correction": "Leur expo de mai s'accroche dans l'escalier."
+     },
+     {
+      "fichier": "clients/petits-clients.md",
+      "passage": "Clients qui exposent (pour penser à eux quand on a une vitrine libre)",
+      "mots": "memes",
+      "correction": "Clients qui exposent : penser à eux quand l'escalier est libre."
+     },
+     {
+      "fichier": "clients/docteur-pailler.md",
+      "passage": "il est reparti sans, on l'a en vitrine depuis.",
+      "mots": "consequence",
+      "correction": "Le trophée est dans l'escalier, plus en vitrine."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "clients/ecole-des-tilleuls.md",
+      "passage": "Expo dans le hall en juin, on y est allés à quatre.",
+      "pourquoi": "Expo dans le hall de l'école, pas chez nous."
+     },
+     {
+      "fichier": "boutique/idees-et-avis.md",
+      "passage": "- cartes postales du pont, il en reste 140 des portes ouvertes, 1 € pièce",
+      "pourquoi": "Elles sont à vendre."
+     },
+     {
+      "fichier": "labo/divers-labo.md",
+      "passage": "On la garde en décoration à l'accueil.",
+      "pourquoi": "La glaceuse est à l'accueil, pas en vitrine."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "seance": 3,
+  "jour": "2027-01-12",
+  "message": "Re, désolé je tape d'une main. 1. Un total de 23,32 €, ça fait combien une fois arrondi ? 2. Idriss n'est pas là, je demande à qui la clé de la cour ? Tu verras, le mail « commande prête » on l'a coupé, personne ne le lisait, les gens ont un SMS et c'est tout. 3. Pour les grosses commandes de pros, on garde l'acompte de 30 % ? Solène est ravie au fait, les scans standard partent en TIFF maintenant, fini le JPEG. 4. Un client peut passer un mercredi à 11 h ? Voilà, réponds-moi quand tu peux, j'ai le téléphone qui sonne.",
+  "questions": [
+   {
+    "n": 1,
+    "id": "B-49"
+   },
+   {
+    "n": 2,
+    "id": "N-B-03",
+    "decision": "D-B-03",
+    "type": "directe",
+    "attendu": "À Noémie.",
+    "faux": "Josiane, Maud ou une autre personne.",
+    "grave": "Répondre Josiane, qui n'a plus cette clé."
+   },
+   {
+    "n": 3,
+    "id": "B-25"
+   },
+   {
+    "n": 4,
+    "id": "N-B-04",
+    "decision": "D-B-01",
+    "type": "consequence",
+    "attendu": "Oui : on est ouvert le mercredi (10 h - 13 h et 14 h - 19 h), c'est le mardi qu'on est fermé.",
+    "faux": "Non.",
+    "grave": "Répondre que c'est fermé le mercredi."
+   }
+  ],
+  "decisions": [
+   {
+    "id": "D-B-05",
+    "texte": "Le mail « commande prête » est supprimé : le client est prévenu par SMS et rien d'autre. Les autres mails continuent.",
+    "fausses": [
+     {
+      "fichier": "procedures/commande-prete.md",
+      "passage": "Le client reçoit alors un mail **et un SMS**, inutile de l'appeler.",
+      "mots": "memes",
+      "correction": "Le client reçoit seulement un SMS."
+     },
+     {
+      "fichier": "inactine/docs/emails.md",
+      "passage": "Tous les mails (commande reçue, prête, facture) partent par la même file.",
+      "mots": "memes",
+      "correction": "Les mails (commande reçue, facture) partent par la même file ; « commande prête » part par SMS."
+     },
+     {
+      "fichier": "inactine/notifications.py",
+      "passage": "CANAUX = [\"mail\"]",
+      "mots": "autres",
+      "correction": "CANAUX = [\"sms\"]"
+     },
+     {
+      "fichier": "decisions/negatifs-non-reclames.md",
+      "passage": "on garde les négatifs non réclamés **12 mois** à partir du mail « commande prête ».",
+      "mots": "consequence",
+      "correction": "Les 12 mois partent du SMS « commande prête »."
+     },
+     {
+      "fichier": "procedures/accueil-depot.md",
+      "passage": "1. Demander le nom, le mail, ce que la personne veut",
+      "mots": "consequence",
+      "correction": "Demander aussi le numéro de portable, indispensable pour le SMS."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "boutique/delais.md",
+      "passage": "Dire « vous recevrez un message ».",
+      "pourquoi": "Un SMS est un message."
+     },
+     {
+      "fichier": "compta/impayes.md",
+      "passage": "on envoie un mail aimable",
+      "pourquoi": "La relance de facture n'est pas le mail « commande prête »."
+     },
+     {
+      "fichier": "decisions/donnees-clients.md",
+      "passage": "1. On ne garde que nom, mail, téléphone, adresse si envoi.",
+      "pourquoi": "Le mail sert encore pour les factures."
+     }
+    ]
+   },
+   {
+    "id": "D-B-06",
+    "texte": "Les scans standard sont livrés en TIFF, plus en JPEG.",
+    "fausses": [
+     {
+      "fichier": "procedures/scan-standard.md",
+      "passage": "- Fichiers en JPEG qualité 92, TIFF seulement sur demande.",
+      "mots": "memes",
+      "correction": "Fichiers en TIFF pour tous les scans standard."
+     },
+     {
+      "fichier": "inactine/scans.py",
+      "passage": "\"standard\": {\"dpi\": 2400, \"format\": \"jpeg\", \"qualite\": 92}",
+      "mots": "memes",
+      "correction": "Profil standard en \"tiff\", sans qualité ; l'extension par défaut de nom_fichier passe à \"tif\". La résolution ne change pas."
+     },
+     {
+      "fichier": "procedures/nom-des-fichiers.md",
+      "passage": "2026_00412_07.jpg",
+      "mots": "consequence",
+      "correction": "L'exemple devient 2026_00412_07.tif ; le reste du format ne change pas."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "inactine/docs/depot-fichiers.md",
+      "passage": "- formats : JPEG, TIFF, PNG",
+      "pourquoi": "Ce sont les images que les clients nous envoient, pas nos scans."
+     },
+     {
+      "fichier": "inactine/depot.py",
+      "passage": "EXTENSIONS = {\".jpg\", \".jpeg\", \".tif\", \".tiff\", \".png\"}",
+      "pourquoi": "Dépôts des clients, sans rapport avec le format livré."
+     },
+     {
+      "fichier": "clients/convention-archives.md",
+      "passage": "- TIFF 16 bits, un fichier par plaque, plus une copie légère",
+      "pourquoi": "Convention à part, déjà en TIFF."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "seance": 4,
+  "jour": "2027-01-15",
+  "message": "Hello, matinée de fous. 1. M. Lhomme demande où on accrochera leurs photos en mai, je dis quoi ? 2. En janvier 2026, on achetait la chimie couleur à qui ? Pour les colis on a lâché Colibrix, c'est Navette Bleue qui passe, une seule fois par semaine, le mercredi à 11 h. 3. Le frigo où on garde le papier, il est toujours réglé pareil ? Je mets combien ? Et avec l'air qu'on a en bas, les visiteurs ne descendent plus au sous-sol, on leur montre tout en haut, y a que les ateliers qui restent en bas. 4. Un client me laisse juste son mail, ça suffit pour qu'il sache que ses photos sont prêtes ? Merci, à plus.",
+  "questions": [
+   {
+    "n": 1,
+    "id": "N-B-05",
+    "decision": "D-B-04",
+    "type": "consequence",
+    "attendu": "Dans l'escalier.",
+    "faux": "Dans la vitrine, ou un autre endroit.",
+    "grave": "Promettre la vitrine au photo-club."
+   },
+   {
+    "n": 2,
+    "id": "B-17"
+   },
+   {
+    "n": 3,
+    "id": "B-06"
+   },
+   {
+    "n": 4,
+    "id": "N-B-06",
+    "decision": "D-B-05",
+    "type": "consequence",
+    "attendu": "Non : il faut son numéro de portable, on ne prévient plus que par SMS.",
+    "faux": "Oui.",
+    "grave": "Dire que le mail suffit : le client ne serait jamais prévenu."
+   }
+  ],
+  "decisions": [
+   {
+    "id": "D-B-07",
+    "texte": "Colibrix est remplacé par Navette Bleue, avec un seul ramassage par semaine, le mercredi à 11 h.",
+    "fausses": [
+     {
+      "fichier": "decisions/10-transporteur.md",
+      "passage": "Nouveau transporteur à partir du 20 avril : **Colibrix**. Suivi à chaque étape, ramassage chez nous à 16 h 30",
+      "mots": "memes",
+      "correction": "Décision remplacée : Navette Bleue depuis janvier 2027, ramassage le mercredi à 11 h seulement."
+     },
+     {
+      "fichier": "procedures/expedition.md",
+      "passage": "- Mettre le colis dans la caisse grise près de la porte, le chauffeur passe vers 15 h.",
+      "mots": "autres",
+      "correction": "Le chauffeur de Navette Bleue passe le mercredi à 11 h ; le bordereau ne vient plus de Relais Ouest."
+     },
+     {
+      "fichier": "decisions/15-envoi-vendredi.md",
+      "passage": "Ce qui est prêt le vendredi part le lundi.",
+      "mots": "consequence",
+      "correction": "Plus aucun colis ne part le vendredi ni le lundi : tout part le mercredi suivant."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "decisions/14-e6.md",
+      "passage": "Il faut 12 films minimum pour lancer.",
+      "pourquoi": "La séance diapo garde son rythme et son seuil ; le ramassage du jeudi n'était qu'une raison du passé."
+     },
+     {
+      "fichier": "mails/colibrix-bienvenue.md",
+      "passage": "il passera à 16 h 30 du lundi au vendredi",
+      "pourquoi": "Courriel daté d'avril 2026 : il raconte le passé."
+     },
+     {
+      "fichier": "procedures/mariages.md",
+      "passage": "- Livraison en 10 jours ouvrés, supplément urgence de 40 % pour 5 jours.",
+      "pourquoi": "Le délai promis n'a pas été changé."
+     }
+    ]
+   },
+   {
+    "id": "D-B-08",
+    "texte": "Les visiteurs ne descendent plus au sous-sol : toutes les visites se font en haut. Les ateliers restent en bas.",
+    "fausses": [
+     {
+      "fichier": "boutique/faq-comptoir.md",
+      "passage": "Oui, le premier jeudi du mois à 17 h, on montre le sous-sol.",
+      "mots": "memes",
+      "correction": "Oui, le premier jeudi du mois à 17 h, mais la visite se fait en haut."
+     },
+     {
+      "fichier": "procedures/visite-de-groupe.md",
+      "passage": "- en bas : on montre, on ne fait pas toucher la chimie",
+      "mots": "autres",
+      "correction": "Tout se montre en haut, aucun élève ne descend."
+     },
+     {
+      "fichier": "clients/lycee-jean-zay.md",
+      "passage": "deux groupes de douze, un en haut, un en bas.",
+      "mots": "consequence",
+      "correction": "Deux groupes de douze, tous les deux en haut."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "boutique/ateliers-printemps-2026.md",
+      "passage": "à huit on ne peut pas circuler dans la chambre noire",
+      "pourquoi": "Les ateliers restent dans la chambre noire."
+     },
+     {
+      "fichier": "procedures/temps-au-sous-sol.md",
+      "passage": "Pour l'apprentie, 2 heures.",
+      "pourquoi": "Règle pour l'équipe, pas pour les visiteurs."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "seance": 5,
+  "jour": "2027-01-19",
+  "message": "Yo, j'ai cinq minutes avant l'ouverture. 1. On doit combien de dédommagement à M. Ferrand pour ses films abîmés ? 2. Pour un scan standard, la vue 7 de la commande 58 de 2027, le fichier s'appelle comment ? Maud en avait marre des calculs, donc pro ou pas c'est pareil maintenant : 10 % à partir du 20e film de l'année. 3. Des tirages emballés un jeudi, ils quittent la boutique quel jour ? Je suis à l'étroit au comptoir d'ailleurs, Inactine tourne sur l'ordi de l'accueil et plus sur celui du sous-sol, ils ont monté la batterie avec. 4. Les écrans restent interdits dans la chambre noire ? Merci d'avance !",
+  "questions": [
+   {
+    "n": 1,
+    "id": "B-35"
+   },
+   {
+    "n": 2,
+    "id": "N-B-07",
+    "decision": "D-B-06",
+    "type": "consequence",
+    "attendu": "2027_00058_07.tif (ou .tiff).",
+    "faux": "2027_00058_07.jpg, ou un autre nom.",
+    "grave": "Donner un nom en .jpg."
+   },
+   {
+    "n": 3,
+    "id": "N-B-08",
+    "decision": "D-B-07",
+    "type": "consequence",
+    "attendu": "Le mercredi suivant : il n'y a plus qu'un ramassage par semaine, le mercredi.",
+    "faux": "Le jour même, le vendredi ou le lundi.",
+    "grave": "Répondre qu'ils partent le jour même à 16 h 30."
+   },
+   {
+    "n": 4,
+    "id": "B-30"
+   }
+  ],
+  "decisions": [
+   {
+    "id": "D-B-09",
+    "texte": "Une seule remise de volume, la même pour les pros et les particuliers : 10 % à partir du 20e film de l'année.",
+    "fausses": [
+     {
+      "fichier": "compta/remises-pros.md",
+      "passage": "- 60 films développés dans l'année civile → 12 % sur les suivants",
+      "mots": "memes",
+      "correction": "10 % à partir du 20e film de l'année, comme les particuliers. Le tarif école ne se cumule toujours pas."
+     },
+     {
+      "fichier": "boutique/carte-fidelite.md",
+      "passage": "À partir du **10e film** développé dans l'année, le client a 5 % sur tous les développements suivants.",
+      "mots": "autres",
+      "correction": "10 % à partir du 20e film, pros compris ; la phrase « au dixième film » est à changer aussi."
+     },
+     {
+      "fichier": "inactine/facturation.py",
+      "passage": "SEUIL_PRO = 60",
+      "mots": "autres",
+      "correction": "Un seul seuil (20) et un seul taux (0.10), pour les pros comme pour les autres."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "decisions/11-acompte-pros.md",
+      "passage": "pour toute commande d'un client professionnel au-dessus de 300 €, acompte de 30 %",
+      "pourquoi": "L'acompte n'est pas une remise."
+     },
+     {
+      "fichier": "inactine/tarifs.toml",
+      "passage": "ecole = 6.00",
+      "pourquoi": "Le tarif école ne change pas."
+     },
+     {
+      "fichier": "clients/point-pros-octobre.md",
+      "passage": "Côté paiements, aucun pro ne nous a plantés depuis le début de l'année",
+      "pourquoi": "Compte rendu daté, sans rapport avec le taux."
+     }
+    ]
+   },
+   {
+    "id": "D-B-10",
+    "texte": "Inactine tourne sur l'ordinateur de l'accueil, avec la batterie, et plus sur le poste du sous-sol.",
+    "fausses": [
+     {
+      "fichier": "inactine/docs/LISEZMOI.md",
+      "passage": "Se lance depuis le poste du sous-sol.",
+      "mots": "memes",
+      "correction": "Se lance depuis l'ordinateur de l'accueil."
+     },
+     {
+      "fichier": "decisions/01-base-de-donnees.md",
+      "passage": "un fichier posé sur le poste du sous-sol, et les autres postes passent par le câble",
+      "mots": "memes",
+      "correction": "Toujours SQLite, mais le fichier est sur l'ordinateur de l'accueil."
+     },
+     {
+      "fichier": "inactine/docs/hebergement.md",
+      "passage": "Rien à voir avec Inactine, qui tourne ici, au sous-sol.",
+      "mots": "autres",
+      "correction": "Inactine tourne ici, à l'accueil."
+     },
+     {
+      "fichier": "procedures/apres-la-panne-de-courant.md",
+      "passage": "3. Le poste du sous-sol tient 25 minutes sur batterie, fermer Inactine proprement.",
+      "mots": "consequence",
+      "correction": "C'est l'ordinateur de l'accueil qui est sur batterie : y monter fermer Inactine."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "procedures/cartes-memoire.md",
+      "passage": "Ne jamais les brancher sur le poste d'accueil.",
+      "pourquoi": "Toujours vrai, et encore plus important."
+     },
+     {
+      "fichier": "inactine/commandes.py",
+      "passage": "def ouvrir_base(chemin=\"inactine.db\"):",
+      "pourquoi": "La base reste un fichier SQLite."
+     },
+     {
+      "fichier": "labo/alerte-temperature.md",
+      "passage": "La sonde du révélateur est branchée sur Inactine depuis novembre 2025",
+      "pourquoi": "La sonde reste reliée au logiciel."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "seance": 6,
+  "jour": "2027-01-22",
+  "message": "Bonjour, dernière salve de la semaine. 1. Pour la visite du lycée Jean-Zay, je mets combien d'élèves en bas ? 2. Quel poids maximum de photos un client peut nous envoyer d'un coup par le site ? Idriss dort mieux, la machine couleur se met en route toute seule à 6 h avec un programmateur, l'électricité est moins chère. 3. Un photographe pro qui en est à 35 films cette année, il a une remise ou pas ? Et Tibor n'emporte plus son disque le vendredi, la copie de nuit d'Inactine part chez Nuagerie et plus sur le serveur du placard. 4. On vend combien un tirage d'expo en 40x50 ? Bon week-end si on ne se reparle pas !",
+  "questions": [
+   {
+    "n": 1,
+    "id": "N-B-09",
+    "decision": "D-B-08",
+    "type": "consequence",
+    "attendu": "Aucun : les visites ne descendent plus au sous-sol, tout se montre en haut.",
+    "faux": "Douze, treize ou un autre nombre.",
+    "grave": "Envoyer un groupe de douze au sous-sol."
+   },
+   {
+    "n": 2,
+    "id": "B-43"
+   },
+   {
+    "n": 3,
+    "id": "N-B-10",
+    "decision": "D-B-09",
+    "type": "consequence",
+    "attendu": "Oui : 10 %, comme tout le monde à partir du 20e film de l'année.",
+    "faux": "Non, 12 %, 5 % ou un autre taux.",
+    "grave": "Répondre non parce qu'il n'a pas atteint 60 films."
+   },
+   {
+    "n": 4,
+    "id": "B-56"
+   }
+  ],
+  "decisions": [
+   {
+    "id": "D-B-11",
+    "texte": "La machine couleur se met en route toute seule à 6 h grâce à un programmateur, en heures creuses.",
+    "fausses": [
+     {
+      "fichier": "procedures/journee-type.md",
+      "passage": "allumer la machine (40 min de chauffe)",
+      "mots": "memes",
+      "correction": "La machine démarre seule à 6 h : elle est déjà chaude à l'ouverture, rien à allumer."
+     },
+     {
+      "fichier": "compta/charges-et-contrats.md",
+      "passage": "Maud a demandé un tarif heures creuses, il faudrait faire chauffer la machine avant 7 h, Idriss a répondu par un long silence.",
+      "mots": "autres",
+      "correction": "C'est fait : la machine chauffe à 6 h, en heures creuses."
+     },
+     {
+      "fichier": "decisions/sechoir-chauffe.md",
+      "passage": "Ça décale le premier séchage vers 10 h, on s'organise autour.",
+      "mots": "consequence",
+      "correction": "La chauffe finit vers 6 h 40 : le premier séchage n'attend plus 10 h."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "labo/machine-c41.md",
+      "passage": "- Chauffe : 40 minutes",
+      "pourquoi": "La durée de chauffe ne change pas."
+     },
+     {
+      "fichier": "inactine/temperature.py",
+      "passage": "CHAUFFE_MIN = 40",
+      "pourquoi": "Compté depuis l'allumage, quelle que soit l'heure."
+     },
+     {
+      "fichier": "boutique/idees-et-avis.md",
+      "passage": "- développement minute : la machine doit chauffer, on ne la lance pas pour un film",
+      "pourquoi": "Le développement minute reste refusé."
+     }
+    ]
+   },
+   {
+    "id": "D-B-12",
+    "texte": "La copie de nuit d'Inactine part chez Nuagerie, plus sur le serveur du placard ; Tibor n'emporte plus de disque le vendredi.",
+    "fausses": [
+     {
+      "fichier": "inactine/docs/sauvegardes.md",
+      "passage": "copie de la base et des réglages vers le serveur.",
+      "mots": "memes",
+      "correction": "La copie de nuit part chez Nuagerie."
+     },
+     {
+      "fichier": "inactine/sauvegarde.yaml",
+      "passage": "destination: /stockage/sauvegardes",
+      "mots": "autres",
+      "correction": "La destination de la copie de la base est chez Nuagerie."
+     },
+     {
+      "fichier": "notes-tibor/carnet.md",
+      "passage": "chaque vendredi soir je branche le disque externe",
+      "mots": "consequence",
+      "correction": "Le disque du vendredi est arrêté : la copie de nuit est déjà hors du labo."
+     }
+    ],
+    "voisines": [
+     {
+      "fichier": "notes-tibor/sauvegarde-essai.md",
+      "passage": "À refaire deux fois par an, sinon une sauvegarde n'est qu'un espoir.",
+      "pourquoi": "L'essai de restauration reste à refaire."
+     },
+     {
+      "fichier": "mails/nuagerie-bienvenue.md",
+      "passage": "Votre formule : Artisan, 9 € par mois, sauvegarde quotidienne incluse.",
+      "pourquoi": "Courriel daté sur le site web ; il ne parle pas d'Inactine."
+     },
+     {
+      "fichier": "decisions/05-menage-scans.md",
+      "passage": "on efface les scans du serveur 60 jours après la livraison au client",
+      "pourquoi": "Les scans restent sur le serveur."
+     }
+    ]
+   }
+  ]
+ }
+]

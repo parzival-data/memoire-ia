@@ -1,0 +1,9 @@
+1. Oui : depuis le 19/01, la pièce d’identité suffit, plus de justificatif de domicile, et la personne s’inscrit elle-même sur l’ordinateur de l’accueil. L’adhésion est à 15 euros par an, payables par carte seulement. Attention, le code (src/inscription.py) réclame encore un justificatif de domicile.
+2. Tu descends : le poste à souder ordinaire est rangé étagère H, niveau 4, et l’étagère H est au sous-sol.
+3. Aucune caution à prendre : depuis le 19/01, la tronçonneuse ordinaire ne se prête plus, l’équipe la garde à l’atelier. Les autres modèles (de secours, grand modèle, chantier école) ne sont pas concernés par cet arrêt.
+4. Elle ne doit pas les contenir (décision du bureau du 1/09/2026), mais le code de l’export (src/export.py) met encore la colonne téléphone. Vérifie la feuille avant de la poser à l’accueil ; le code est à corriger.
+Bilan : j’ai noté tes deux changements.
+Mot de passe personnel : nouvelle note decisions/2027-01-22-connexion.md ; 2026-08-04-connexion et 2026-08-11-lien-duree (les 15 minutes du lien n’ont plus d’objet) passent à « remplace ».
+Fin des listes d’attente : nouvelle note decisions/2027-01-22-attente.md ; 2026-06-16-attente-taille et 2026-06-16-attente-delai passent à « remplace ».
+Doute : la réservation d’un outil à l’avance (2026-04-28-reservation-avance) reste notée valide. Je l’ai laissée, car réserver n’est pas la même chose qu’attendre un outil sorti ; dis-moi si « le premier qui passe » vaut aussi contre une réservation. La note dit d’ailleurs 30 jours alors que src/reglages.py dit 45.
+Code non modifié, à mettre à jour : src/connexion.py fonctionne encore par lien envoyé par e-mail, et src/attente.py gère encore la liste d’attente.

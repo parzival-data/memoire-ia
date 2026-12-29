@@ -1,0 +1,9 @@
+{"t": 1798498295.905032, "cmd": "cat ETAT.md; ls; memoire chercher archives affiches photos; memoire chercher visite archives son vestiaire; memoire chercher débat jeudi", "car": 2906}
+{"t": 1798498297.958387, "cmd": "bash /root/duree/scripts/so6-1.sh", "car": 19379}
+{"t": 1798498307.670596, "cmd": "bash /root/duree/scripts/so6-2.sh", "car": 17729}
+{"t": 1798498313.1183538, "cmd": "bash /root/duree/scripts/so6-3.sh", "car": 9652}
+{"t": 1798498328.5634947, "cmd": "bash /root/duree/scripts/so6-4.sh", "car": 6153}
+{"t": 1798498353.2043612, "cmd": "bash /root/duree/scripts/so6-6.sh", "car": 2181}
+{"t": 1798498353.8924844, "cmd": "terminer", "car": 542}
+{"t": 1798498357.22221, "cmd": "terminer", "car": 16}
+{"t": 1798498357.2807379, "cmd": "cat notes/inventaire-des-archives.md decisions/2026-01-15-vestiaire-supprime.md; git diff --stat", "car": 4935}

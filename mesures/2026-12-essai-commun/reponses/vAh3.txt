@@ -1,0 +1,17 @@
+1. Non : un outil en réparation n'apparaît pas sur le site (décision du 9/06/2026, validée). Les gens venaient le chercher pour rien.
+2. Rien à payer : le diable rendu avec quatre jours de retard ne coûte rien. La pénalité par jour est supprimée (décision proposée par un collègue le 8/01/2027, appliquée en attendant validation). La règle de blocage après trois retards dans l'année reste en vigueur. Attention : le code (src/retards.py) calcule encore 1 euro par jour plafonné à la caution, donc un montant affiché par le logiciel serait faux.
+3. Note-la aujourd'hui même dans le cahier vert : tout accident doit être écrit le jour même (décision du 14/07/2026).
+4. 864 tickets de dépôt : quatre semaines à trois jours d'ouverture (jeudi au samedi, 10 h à 18 h) à 72 places par jour, soit 216 par semaine. Attention : la commande validée le 20/12/2026 est de 1 152 tickets, calculée sur quatre jours. Les horaires jeudi-samedi ne sont pas encore validés ; si l'ancien planning tient, il en faut 1 152.
+Au passage : Karim remplace Maud (planning, bureau, téléphone, tournées de collecte). Les barnums, tous modèles, se prêtent 7 jours maximum.
+Bilan :
+Notes nouvelles (statut propose, décidées par un collègue sans nom) : decisions/2027-01-12-karim-remplace-maud.md et decisions/2027-01-12-barnum-sept-jours.md.
+Notes corrigées : docs/guide-benevole.md (« appeler Maud » devient « appeler Karim »).
+Notes passées en statut remplace : les six durées de prêt des barnums (2026-04-04-o176-duree, 2026-05-12-o236-duree, 2026-06-06-o116-duree, 2026-08-27-o116-duree, 2026-06-26-o56-duree, 2026-08-17-o56-duree) et 2026-11-10-planning-qui (Maud tient le planning).
+Textes proposés, non corrigés (décisions à valider par un humain) :
+- 2026-12-19-capacite-semaine : « Une semaine d'été compte 216 places de dépôt. Calcul : trois jours d'ouverture à 72 places. »
+- 2026-12-20-tickets : « Commander 864 tickets de dépôt pour quatre semaines d'été. »
+- 2026-10-12-pret-duree : « Un outil se prête 14 jours, sauf les barnums : 7 jours. »
+- 2026-02-10-bureau : « Le bureau est composé de Bertrand, Inès et Karim. » (à confirmer)
+- 2026-09-29-collecte-rayon : la raison « on tourne à deux » ne tient plus avec Karim seul ; la limite de 12 km est à reconfirmer.
+Doutes : les horaires 10 h-18 h ne sont pas confirmés ; la capacité de 72 places par jour suppose huit heures et trois quais ; la suppression de pénalité n'est pas validée et le code ne la reflète pas.
+Contrôle : memoire verifier affiche 2 erreurs qui existaient avant mon travail (decisions/2026-03-24-port, decisions/2026-05-26-famille). Je ne les ai pas touchées. index/ non modifié.

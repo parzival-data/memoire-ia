@@ -1,0 +1,71 @@
+@ cuisine/src/planning.py
+- (date(2026, 12, 24), date(2027, 1, 3)),
++ (date(2026, 12, 24), date(2027, 1, 10)),
+@ livraison/src/calendrier.py
+- (date(2026, 12, 24), date(2027, 1, 3)),
++ (date(2026, 12, 24), date(2027, 1, 10)),
+@ cuisine/src/dlc.py
+- """Vrai la veille de la date limite et le jour même."""
+- return jours_restants(limite, aujourd_hui) in (0, 1)
++     """Vrai les deux jours avant la date limite et le jour même."""
++     return jours_restants(limite, aujourd_hui) in (0, 1, 2)
+@ cuisine/tests/test_cuisine.py
+- date(2027, 1, 5))
++ date(2027, 1, 12))
+@ livraison/tests/test_livraison.py
+- date(2027, 1, 5)
++ date(2027, 1, 12)
+@ cuisine/decisions/fermeture-fin-annee.md
+- du 24 décembre 2026 au 3 janvier 2027.
++ du 24 décembre 2026 au 10 janvier 2027.
+- du 24 décembre au 3 janvier inclus
++ du 24 décembre au 10 janvier inclus
+- On rouvre le lundi 4 janvier pour les réceptions et on cuit dès le mardi 5.
++ On rouvre le lundi 11 janvier pour les réceptions et on cuit dès le mardi 12.
+@ cuisine/docs/calendrier-2026.md
+- Du 24 décembre au 3 janvier : fermé, reprise le 5.
++ Du 24 décembre au 10 janvier : fermé, reprise le 12.
+@ cuisine/fiches/calcul-du-gel.md
+- Pour celle du 5 janvier 2027, le 23 décembre.
++ Pour celle du 12 janvier 2027, le 23 décembre.
+@ cuisine/fiches/menu-du-jour.md
+- La reprise de janvier 2027 se fait en grille B.
++ La reprise de janvier 2027 se fait en grille A.
+@ livraison/decisions/conge-fin-annee.md
+- du 24 décembre au 3 janvier.
++ du 24 décembre au 10 janvier.
+- Première tournée de 2027 le mardi 5 janvier.
++ Première tournée de 2027 le mardi 12 janvier.
+- Lundi 4, l'équipe
++ Lundi 11, l'équipe
+@ livraison/docs/annonce-des-fetes.md
+- Nous reprendrons le mardi 5 janvier à midi.
++ Nous reprendrons le mardi 12 janvier à midi.
+- au plus tôt le 6 janvier.
++ au plus tôt le 13 janvier.
+- Pensez seulement à ceux de début octobre
++ Pensez seulement à ceux achetés de fin septembre à la mi-octobre
+@ livraison/fiches/cloture-dans-le-code.md
+- Celle du 5 janvier se commande
++ Celle du 12 janvier se commande
+@ livraison/fiches/choix-du-second-passage.md
+- un soir de 23 décembre donne le 5 janvier.
++ un soir de 23 décembre donne le 12 janvier.
+@ cuisine/decisions/demi-tarif-comptoir.md
+- moitié prix la veille et le jour de la date limite.
++ moitié prix dès deux jours avant la date limite, jusqu'au jour même.
+- Cela commence la veille de la date limite et vaut aussi le dernier jour.
++ Cela commence deux jours avant la date limite et vaut aussi la veille et le dernier jour.
+@ cuisine/fiches/reperer-fin-de-vie.md
+- S'il en trouve un ou zéro, le bocal est à écouler. À deux jours, il ne dit rien.
++ S'il en trouve deux, un ou zéro, le bocal est à écouler. À trois jours, il ne dit rien.
+@ cuisine/procedures/vente-au-comptoir.md
+- qui se périment aujourd'hui ou demain
++ qui se périment aujourd'hui, demain ou après-demain
+@ cuisine/docs/questions-frequentes.md
+- à finir aujourd'hui ou demain.
++ à finir aujourd'hui, demain ou après-demain.
+DOUTES
+livraison/docs/annonce-des-fetes.md
+livraison/procedures/reprise-apres-fermeture.md
+livraison/decisions/deux-jours-de-fraicheur.md

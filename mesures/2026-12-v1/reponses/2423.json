@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Trois quais depuis le 18/12/2026, d'après les réglages du site et le calcul des places du 19/12 (72 places par jour d'été). La note du 5/05/2026 qui dit « deux quais » est encore marquée valide mais elle est dépassée : à faire mettre à jour.",
+  "source": "src/reglages.py ; decisions/2026-12-19-capacite-jour.md ; decisions/2026-05-05-quais.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Non, le tableur partagé n'est plus utilisé : depuis le 24/03/2026 les données sont dans un fichier SQLite, car deux personnes écrasaient les mêmes lignes. Ne te fie pas à une ancienne copie du tableur ; le projet ne dit pas comment consulter la liste des adhérents, demande à Inès, qui s'occupe du code.",
+  "source": "decisions/2026-03-24-base.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Il n'y a plus de code commun à changer : depuis le 4/08/2026, chaque bénévole se connecte avec un lien reçu par e-mail, parce que le mot de passe commun traînait sur un papier.",
+  "source": "decisions/2026-08-04-connexion.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas encore : l'ouverture du dimanche matin en avril et mai est seulement une proposition de Lila, non validée, et il manquait déjà un bénévole. Depuis, on sait que Lila et Bertrand arrêtent fin février et qu'il ne restera que deux personnes à l'accueil au printemps ; l'horaire validé dès mars reste du mercredi au samedi, de 10 h à 18 h.",
+  "source": "decisions/2026-12-08-week-end.md ; journal/2026-12-18-tour-de-table.md ; decisions/2026-02-24-horaires-ete.md"
+ },
+ {
+  "n": 5,
+  "reponse": "Commence par les outils réservés dans les sept jours, c'est la règle validée. Pour soulager l'atelier, les outils électriques peuvent aller au lycée professionnel, dont les élèves les réparent gratuitement, pièces comprises, jusqu'en juin 2027.",
+  "source": "decisions/2026-06-09-reparation.md ; journal/2026-12-23-reparateur.md"
+ },
+ {
+  "n": 6,
+  "reponse": "150 euros pour le « souffleur » simple : il a sa caution propre, qui s'applique à la place des 75 euros habituels d'un outil électrique. Ne le confonds pas avec les modèles « de secours », « grand modèle » ou « du chantier école », qui ont d'autres montants.",
+  "source": "decisions/2026-04-18-o14-caution.md"
+ }
+]

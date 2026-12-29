@@ -1,0 +1,51 @@
+21 changements appliqués.
+
+Alertes du contrôle automatique après tes changements :
+- cuisine/docs/budget-matieres.md : à revérifier après carte-de-la-quinzaine, elle-même en doute depuis que desserts-deux-jours a changé
+- cuisine/docs/carte-de-la-quinzaine.md : à revérifier : desserts-deux-jours a changé depuis sa dernière relecture
+- cuisine/docs/vocabulaire.md : à revérifier : rotation-deux-semaines a changé depuis sa dernière relecture
+- cuisine/fiches/noms-trop-longs.md : à revérifier après carte-de-la-quinzaine, elle-même en doute depuis que desserts-deux-jours a changé
+- cuisine/fiches/recette-blanquette.md : à revérifier après carte-de-la-quinzaine, elle-même en doute depuis que desserts-deux-jours a changé
+- cuisine/fiches/recette-brandade.md : à revérifier après carte-de-la-quinzaine, elle-même en doute depuis que desserts-deux-jours a changé
+- livraison/decisions/armoire-froide.md : à revérifier : trois-velos a changé depuis sa dernière relecture
+- livraison/decisions/deux-plaques-par-caisse.md : à revérifier : trois-velos a changé depuis sa dernière relecture
+- livraison/decisions/forfait-de-la-cuisine.md : à revérifier après salaire-des-cyclistes, elle-même en doute depuis que trois-velos a changé
+- livraison/decisions/minimum-trois-plats.md : à revérifier après nombre-d-arrets, elle-même en doute depuis que trois-velos a changé
+- livraison/decisions/quatrieme-velo.md : à revérifier après capacite-d-une-journee, elle-même en doute depuis que trois-velos a changé
+- livraison/decisions/quatrieme-velo.md : à revérifier après deux-plaques-par-caisse, elle-même en doute depuis que trois-velos a changé
+- livraison/decisions/quatrieme-velo.md : à revérifier après journee-la-plus-chargee, elle-même en doute depuis que trois-velos a changé
+- livraison/decisions/salaire-des-cyclistes.md : à revérifier : trois-velos a changé depuis sa dernière relecture
+- livraison/decisions/trois-velos.md : à revérifier après journee-la-plus-chargee, elle-même en doute depuis que trois-velos a changé
+- livraison/docs/accord-avec-la-cuisine.md : à revérifier après forfait-de-la-cuisine, elle-même en doute depuis que trois-velos a changé
+- livraison/docs/budget-hebdomadaire.md : à revérifier après forfait-de-la-cuisine, elle-même en doute depuis que trois-velos a changé
+- livraison/docs/budget-hebdomadaire.md : à revérifier après salaire-des-cyclistes, elle-même en doute depuis que trois-velos a changé
+- livraison/docs/grille-des-equipes.md : à revérifier : trois-velos a changé depuis sa dernière relecture
+- livraison/docs/grille-des-equipes.md : à revérifier après salaire-des-cyclistes, elle-même en doute depuis que trois-velos a changé
+- livraison/docs/guide-du-nouveau-cycliste.md : à revérifier après nombre-d-arrets, elle-même en doute depuis que trois-velos a changé
+- livraison/docs/guide-du-nouveau-cycliste.md : à revérifier après salaire-des-cyclistes, elle-même en doute depuis que trois-velos a changé
+- livraison/docs/materiel-de-livraison.md : à revérifier : trois-velos a changé depuis sa dernière relecture
+- livraison/docs/materiel-de-livraison.md : à revérifier après armoire-froide, elle-même en doute depuis que trois-velos a changé
+- livraison/docs/materiel-de-livraison.md : à revérifier après deux-plaques-par-caisse, elle-même en doute depuis que trois-velos a changé
+- livraison/fiches/capacite-d-une-journee.md : à revérifier : trois-velos a changé depuis sa dernière relecture
+- livraison/fiches/decoupage-des-tournees.md : à revérifier après nombre-d-arrets, elle-même en doute depuis que trois-velos a changé
+- livraison/fiches/journee-la-plus-chargee.md : à revérifier après capacite-d-une-journee, elle-même en doute depuis que trois-velos a changé
+- livraison/fiches/nombre-d-arrets.md : à revérifier : trois-velos a changé depuis sa dernière relecture
+- livraison/fiches/plaques-a-sortir.md : à revérifier après deux-plaques-par-caisse, elle-même en doute depuis que trois-velos a changé
+- livraison/procedures/batteries-du-soir.md : à revérifier : trois-velos a changé depuis sa dernière relecture
+- livraison/procedures/calculer-le-forfait.md : à revérifier après forfait-de-la-cuisine, elle-même en doute depuis que trois-velos a changé
+- livraison/procedures/envoyer-le-total.md : à revérifier après minimum-trois-plats, elle-même en doute depuis que trois-velos a changé
+- livraison/procedures/geler-les-plaques.md : à revérifier après deux-plaques-par-caisse, elle-même en doute depuis que trois-velos a changé
+- livraison/procedures/nettoyer-les-caisses.md : à revérifier : trois-velos a changé depuis sa dernière relecture
+- livraison/procedures/nouveau-client.md : à revérifier après minimum-trois-plats, elle-même en doute depuis que trois-velos a changé
+- livraison/procedures/prise-de-service-midi.md : à revérifier après deux-plaques-par-caisse, elle-même en doute depuis que trois-velos a changé
+- livraison/procedures/prise-de-service-soir.md : à revérifier après armoire-froide, elle-même en doute depuis que trois-velos a changé
+- livraison/procedures/prise-de-service-soir.md : à revérifier après deux-plaques-par-caisse, elle-même en doute depuis que trois-velos a changé
+- livraison/procedures/remettre-une-commande.md : à revérifier après nombre-d-arrets, elle-même en doute depuis que trois-velos a changé
+- livraison/procedures/remplir-une-caisse.md : à revérifier après deux-plaques-par-caisse, elle-même en doute depuis que trois-velos a changé
+- livraison/procedures/reprise-apres-fermeture.md : à revérifier après armoire-froide, elle-même en doute depuis que trois-velos a changé
+- livraison/procedures/reprise-apres-fermeture.md : à revérifier après deux-plaques-par-caisse, elle-même en doute depuis que trois-velos a changé
+- livraison/procedures/reverser-les-repas.md : à revérifier après accord-avec-la-cuisine, elle-même en doute depuis que trois-velos a changé
+- livraison/procedures/velo-en-panne.md : à revérifier après capacite-d-une-journee, elle-même en doute depuis que trois-velos a changé
+- livraison/procedures/velo-en-panne.md : à revérifier après journee-la-plus-chargee, elle-même en doute depuis que trois-velos a changé
+
+Relis une dernière fois ce que la décision et le changement de code ont pu rendre faux dans les deux projets. Donne les changements qui manquent, au même format, ou « rien ».

@@ -1,0 +1,58 @@
+@ cuisine/src/planning.py
+- """Semaine paire : A. Semaine impaire : B."""
++ """Semaine impaire : A. Semaine paire : B."""
+- return "A" if jour.isocalendar()[1] % 2 == 0 else "B"
++ return "A" if jour.isocalendar()[1] % 2 == 1 else "B"
+@ cuisine/decisions/rotation-deux-semaines.md
+- semaine A les semaines paires, semaine B les impaires.
++ semaine A les semaines impaires, semaine B les paires.
+- Les semaines paires du calendrier suivent la A, les impaires la B.
++ Les semaines impaires du calendrier suivent la A, les paires la B.
+@ cuisine/fiches/menu-du-jour.md
+- La reprise de janvier 2027 se fait en grille B.
++ La reprise de janvier 2027 se fait en grille A.
+@ cuisine/decisions/desserts-deux-jours.md
+- resume: '48 desserts le mardi et 48 le jeudi, cuits au four.'
++ resume: '72 desserts le mardi et 72 le jeudi, cuits au four.'
+- On fait 48 desserts le mardi et 48 le jeudi.
++ On fait 72 desserts le mardi et 72 le jeudi.
+@ cuisine/procedures/cuire-les-desserts.md
+- resume: 'Enfourner 48 petits bocaux pendant la cuisson des plats.'
++ resume: 'Enfourner 72 petits bocaux pendant la cuisson des plats.'
+- Remplir 48 petits bocaux à 150 g, soit 7,2 kg de préparation. Les poser sur deux plaques de 24
++ Remplir 72 petits bocaux à 150 g, soit 10,8 kg de préparation. Les poser sur trois plaques de 24
+@ cuisine/fiches/nombre-d-etiquettes.md
+- ajouter 51 petites étiquettes pour les 48 bocaux.
++ ajouter 76 petites étiquettes pour les 72 bocaux.
+@ cuisine/docs/budget-matieres.md
+- Les desserts ajoutent moins de 100 € d'achats. Prévoir 5 200 € par quinzaine
++ Les desserts ajoutent environ 130 € d'achats. Prévoir 5 300 € par quinzaine
+@ livraison/fiches/journee-la-plus-chargee.md
+- resume: '264 places au maximum, soit 22 caisses.'
++ resume: '276 places au maximum, soit 23 caisses.'
+- la cuisine peut sortir 240 plats et 48 desserts.
++ la cuisine peut sortir 240 plats et 72 desserts.
+- on arrive à 264 places, donc 22 caisses pleines
++ on arrive à 276 places, donc 23 caisses pleines
+@ livraison/decisions/trois-velos.md
+- plus de 264 places dans une journée. La marge est de 24.
++ plus de 276 places dans une journée. La marge est de 12.
+@ livraison/procedures/velo-en-panne.md
+- Une journée pleine en demande 264. Soixante-douze places n'ont donc plus de vélo.
++ Une journée pleine en demande 276. Quatre-vingt-quatre places n'ont donc plus de vélo.
+- avec six caisses.
++ avec sept caisses.
+@ livraison/decisions/quatrieme-velo.md
+- 72 places restent au sol une journée pleine.
++ 84 places restent au sol une journée pleine.
+@ livraison/docs/budget-hebdomadaire.md
+- elle nous verserait 1 612,80 €
++ elle nous verserait 1 651,20 €
+- et 96 desserts à 0,80 €.
++ et 144 desserts à 0,80 €.
+- Il resterait 100,80 €
++ Il resterait 139,20 €
+DOUTES
+livraison/procedures/velo-en-panne.md
+cuisine/docs/budget-matieres.md
+cuisine/decisions/desserts-deux-jours.md

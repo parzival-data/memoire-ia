@@ -1,0 +1,17 @@
+1. 23,40 € : on arrondit aux 10 centimes supérieurs. Attention, Inactine est réglé sur un pas de 5 centimes (inactine/tarifs.toml) et sortirait 23,35 € ; je ne l'ai pas modifié.
+2. À Noémie, qui a repris la clé de Josiane à l'accueil. Et c'est pressé si ce n'est pas réglé : nous sommes le deuxième mardi de janvier, Valchimie passe aujourd'hui entre 7 h et 9 h et il faut lui ouvrir la cour (la boutique est fermée le mardi).
+3. Oui, la règle reste : 30 % avant de lancer le travail pour toute commande pro au-dessus de 300 €.
+4. Oui : le mercredi est ouvert depuis le 5 janvier (c'est le mardi qu'on ferme), de 10 h à 13 h et de 14 h à 19 h. Le répondeur et les annuaires n'étaient pas cochés comme mis à jour, le client a pu voir l'ancien jour.
+
+Bilan
+Noté dans decisions/ : 2027-01-12-commande-prete-sms.md et 2027-01-12-scans-standard-tiff.md.
+Corrigé pour le SMS : procedures/commande-prete.md, procedures/accueil-depot.md (prendre le numéro de portable), inactine/docs/emails.md, decisions/negatifs-non-reclames.md (les 12 mois partent du SMS).
+Corrigé pour le TIFF : procedures/scan-standard.md, procedures/nom-des-fichiers.md (.tif), et le logiciel inactine/scans.py (profil standard et extension ; Inactine est à redémarrer).
+
+À vérifier ou doutes :
+- inactine/notifications.py n'envoie que le mail « commande prête », aucun SMS. Si c'est bien ce code qui envoie, les clients reçoivent encore le mail, et le couper sans brancher le SMS les laisserait sans rien. Je ne l'ai pas modifié.
+- decisions/05-menage-scans.md parle d'un « mail de livraison » : je l'ai laissé, en supposant que ce n'est pas le mail coupé. Pour l'affiche du comptoir et le reçu sur les négatifs, vérifie qu'ils ne citent pas le mail.
+- TIFF et TransfoLien : depuis le 1er janvier, la formule gratuite limite à 10 envois par semaine et les liens à 3 jours (au lieu de 30, comme l'écrit encore decisions/envoi-des-fichiers.md). Solène parlait de 50 envois par semaine ; des TIFF plus lourds n'arrangent rien. La formule Atelier est à 19 € par mois.
+- Scan standard : la procédure demande 3000 dpi (promis sur le dépliant), le logiciel est à 2400.
+- L'effacement des scans à 60 jours était motivé par le manque de place ; le nouveau serveur n'était occupé qu'à 18 % en septembre. À revoir, en tenant compte du poids des TIFF.
+- L'acompte : sa raison (impayés de 2025) a faibli. Aucun pro ne nous a plantés en 2026, Vif-Argent est parti à cause de l'acompte et la mairie ne peut pas en verser (deux commandes bloquées en octobre). À rediscuter au tour de mars.

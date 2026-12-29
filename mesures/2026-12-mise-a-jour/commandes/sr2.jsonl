@@ -1,0 +1,10 @@
+{"t": 1798498194.554212, "cmd": "ls -R . | head -80; echo ---; grep -rnE \"^(statut|resume|depend_de|remplace|type|sujets|decide_par|maj):\" decisions regles questions notes journal 2>/dev/null | head -150", "car": 12122}
+{"t": 1798498197.2486308, "cmd": "ls notes | wc -l; ls notes | sed -n \"80,400p\" | tr \"\\n\" \" \"; echo; ls journal questions regles 2>&1", "car": 6718}
+{"t": 1798498197.3574996, "cmd": "bash /root/duree/scripts/sr2-1.sh", "car": 5559}
+{"t": 1798498205.1232567, "cmd": "bash /root/duree/scripts/sr2-2.sh", "car": 7651}
+{"t": 1798498205.233106, "cmd": "bash /root/duree/scripts/sr2-3.sh", "car": 5322}
+{"t": 1798498209.9443789, "cmd": "bash /root/duree/scripts/sr2-4.sh", "car": 6908}
+{"t": 1798498227.5891168, "cmd": "bash /root/duree/scripts/sr2-5.sh", "car": 14862}
+{"t": 1798498236.2378848, "cmd": "bash /root/duree/scripts/sr2-6.sh", "car": 649}
+{"t": 1798498254.298879, "cmd": "python3 /root/duree/scripts/sr2-7.py && cat notes/les-douze-films.md && git diff --stat && head -12 notes/dessins-animes-du-mercredi.md notes/rouleaux-de-monnaie.md && grep -rnE \"2025-04-08-films|2025-05-08-entree|2025-06-08-projecteur\" notes decisions", "car": 3184}
+{"t": 1798498254.317166, "cmd": "terminer", "car": 16}

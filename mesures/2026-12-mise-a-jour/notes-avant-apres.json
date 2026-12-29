@@ -1,0 +1,1388 @@
+{
+ "so1": {
+  "A1": {
+   "note": "notes/ouverture-des-portes.md",
+   "avant": "# Ouverture des portes\n\nOuvrir à 20 h 40 pour la séance du soir.",
+   "apres": "# Ouverture des portes\n\nOuvrir à 19 h 40 pour la séance du soir (même avance de vingt minutes qu'avant, à confirmer)."
+  },
+  "A2": {
+   "note": "notes/dernier-tram.md",
+   "avant": "# Dernier tram\n\nLes spectateurs du soir ratent le tram de 23 h 10, prévoir la liste des taxis.",
+   "apres": "# Dernier tram\n\nAvec la séance à 21 h, les spectateurs du soir rataient le tram de 23 h 10 ; à 20 h, à revérifier, et garder la liste des taxis pour les films longs."
+  },
+  "A3": {
+   "note": "notes/diner-de-l-equipe.md",
+   "avant": "# Dîner de l'équipe\n\nOn mange ensemble de 19 h 30 à 20 h 30, il reste une demi-heure avant d'ouvrir les portes.",
+   "apres": "# Dîner de l'équipe\n\nOn mangeait ensemble de 19 h 30 à 20 h 30 quand la séance était à 21 h ; avec la séance à 20 h, l'heure du dîner est à revoir."
+  },
+  "A4": {
+   "note": "notes/accord-avec-la-creperie.md",
+   "avant": "# Accord avec la crêperie\n\nLa crêperie d'en face sert nos spectateurs jusqu'à 20 h 50, dix minutes avant le film.",
+   "apres": "# Accord avec la crêperie\n\nLa crêperie d'en face sert nos spectateurs jusqu'à 20 h 50, accord prévu pour une séance à 21 h ; avec la séance à 20 h, l'heure est à revoir avec elle."
+  },
+  "AV": {
+   "note": "notes/extinction-de-l-enseigne.md",
+   "avant": "# Extinction de l'enseigne\n\nL'enseigne est coupée à 21 h par la minuterie de la mairie.",
+   "apres": "# Extinction de l'enseigne\n\nL'enseigne est coupée à 21 h par la minuterie de la mairie."
+  },
+  "B1": {
+   "note": "notes/horaires-de-la-caisse.md",
+   "avant": "# Horaires de la caisse\n\nOuverte une demi-heure avant chaque film, seul endroit où acheter.",
+   "apres": "# Horaires de la caisse\n\nLa caisse ouvre une demi-heure avant chaque film ; les billets s'achètent aussi en ligne."
+  },
+  "B2": {
+   "note": "notes/queue-du-samedi.md",
+   "avant": "# Queue du samedi\n\nPoser les cordons jusqu'au fleuriste, tout le monde vient acheter sur place en même temps.",
+   "apres": "# Queue du samedi\n\nPoser les cordons jusqu'au fleuriste pour ceux qui achètent au guichet en même temps ; les billets se vendent aussi en ligne."
+  },
+  "B3": {
+   "note": "notes/reponse-aux-mails.md",
+   "avant": "# Réponse aux mails\n\n« Il n'est pas possible de prendre sa place à l'avance, venez une demi-heure plus tôt. »",
+   "apres": "# Réponse aux mails\n\n« Vous pouvez prendre votre billet en ligne ou au guichet. »"
+  },
+  "B4": {
+   "note": "notes/commissions-bancaires.md",
+   "avant": "# Commissions bancaires\n\nAucun frais de site marchand à payer, seulement le terminal de la caisse.",
+   "apres": "# Commissions bancaires\n\nTerminal de la caisse, et vente en ligne dont les frais éventuels de site ou de paiement sont à vérifier."
+  },
+  "BV": {
+   "note": "notes/vente-des-affiches.md",
+   "avant": "# Vente des affiches\n\nLes vieilles affiches se vendent uniquement au guichet, 3 euros pièce.",
+   "apres": "# Vente des affiches\n\nLes vieilles affiches se vendent uniquement au guichet, 3 euros pièce."
+  },
+  "C1": {
+   "note": "notes/affichette-de-la-porte.md",
+   "avant": "# Affichette de la porte\n\nDessin d'un cornet de pop-corn barré, à recoller souvent.",
+   "apres": "# Affichette de la porte\n\nAffichette au cornet de pop-corn barré à retirer : le pop-corn est désormais vendu."
+  },
+  "C2": {
+   "note": "notes/menage-entre-deux-films.md",
+   "avant": "# Ménage entre deux films\n\nCinq minutes suffisent, il n'y a jamais rien par terre.",
+   "apres": "# Ménage entre deux films\n\nCinq minutes suffisaient quand rien ne traînait par terre ; avec la vente de pop-corn, durée à revoir."
+  },
+  "C3": {
+   "note": "notes/sacs-a-l-entree.md",
+   "avant": "# Sacs à l'entrée\n\nDemander aux gens de laisser leur seau de maïs soufflé au vestiaire.",
+   "apres": "# Sacs à l'entrée\n\nNe plus demander de laisser au vestiaire le pop-corn acheté sur place ; pour celui apporté de l'extérieur, à préciser."
+  },
+  "C4": {
+   "note": "notes/argument-du-depliant.md",
+   "avant": "# Argument du dépliant\n\n« Un cinéma sans bruit de mâchoires ! »",
+   "apres": "# Argument du dépliant\n\nL'argument « Un cinéma sans bruit de mâchoires ! » est à retirer du dépliant : on vend du pop-corn."
+  },
+  "CV": {
+   "note": "notes/machine-a-cafe.md",
+   "avant": "# Machine à café\n\nLa machine à café du hall est louée 45 euros par mois.",
+   "apres": "# Machine à café\n\nLa machine à café du hall est louée 45 euros par mois."
+  }
+ },
+ "so2": {
+  "D1": {
+   "note": "notes/mention-du-programme.md",
+   "avant": "# Mention du programme\n\nÉcrire VOST à côté de chaque titre étranger.",
+   "apres": "# Mention du programme\n\nNe plus écrire VOST à côté des titres étrangers, ils passent en version française."
+  },
+  "D2": {
+   "note": "notes/dessins-animes-du-mercredi.md",
+   "avant": "# Dessins animés du mercredi\n\nPrévenir les parents que les petits devront lire.",
+   "apres": "# Dessins animés du mercredi\n\nPlus besoin de prévenir les parents que les petits devront lire, les films étrangers passent en version française."
+  },
+  "D3": {
+   "note": "notes/spectateurs-malvoyants.md",
+   "avant": "# Spectateurs malvoyants\n\nLeur conseiller les films français, ils ne peuvent pas suivre les autres.",
+   "apres": "# Spectateurs malvoyants\n\nLes films étrangers passant en version française, ne plus leur conseiller les seuls films français."
+  },
+  "D4": {
+   "note": "notes/commande-des-copies.md",
+   "avant": "# Commande des copies\n\nCocher « sous-titres incrustés » sur chaque bon, sinon le distributeur envoie l'autre bande-son.",
+   "apres": "# Commande des copies\n\nNe plus cocher « sous-titres incrustés » sur les bons, pour recevoir la bande-son française."
+  },
+  "DV": {
+   "note": "notes/cine-club-anglais.md",
+   "avant": "# Ciné-club anglais\n\nLe ciné-club anglais débat en anglais après le film, un lundi sur deux.",
+   "apres": "# Ciné-club anglais\n\nLe ciné-club anglais débat en anglais après le film, un lundi sur deux."
+  },
+  "E1": {
+   "note": "notes/panneau-des-prix.md",
+   "avant": "# Panneau des prix\n\nUne seule ligne : 6 euros.",
+   "apres": "# Panneau des prix\n\nUne seule ligne : 8 euros."
+  },
+  "E2": {
+   "note": "notes/rouleaux-de-monnaie.md",
+   "avant": "# Rouleaux de monnaie\n\nDemander surtout des pièces de 2 euros, les gens tendent un billet de 10 et on en rend deux.",
+   "apres": "# Rouleaux de monnaie\n\nDemander surtout des pièces de 2 euros, les gens tendent un billet de 10 et on en rend une."
+  },
+  "E3": {
+   "note": "notes/recette-d-une-salle-pleine.md",
+   "avant": "# Recette d'une salle pleine\n\n180 fauteuils occupés font 1 080 euros.",
+   "apres": "# Recette d'une salle pleine\n\n180 fauteuils occupés font 1 440 euros."
+  },
+  "E4": {
+   "note": "notes/carnet-du-comite-d-entreprise.md",
+   "avant": "# Carnet du comité d'entreprise\n\nDix places vendues 50 euros, soit un euro de remise chacune.",
+   "apres": "# Carnet du comité d'entreprise\n\nDix places vendues 50 euros, soit 3 euros de remise chacune."
+  },
+  "EV": {
+   "note": "notes/prix-du-dvd-d-occasion.md",
+   "avant": "# Prix du DVD d'occasion\n\nUn DVD d'occasion coûte 6 euros à la boutique.",
+   "apres": "# Prix du DVD d'occasion\n\nUn DVD d'occasion coûte 6 euros à la boutique."
+  },
+  "F1": {
+   "note": "notes/entretien-du-projecteur.md",
+   "avant": "# Entretien du projecteur\n\nHuiler les galets du 35 mm toutes les vingt séances.",
+   "apres": "# Entretien du projecteur\n\nPlus de galets à huiler, le projecteur 35 mm est parti à la casse."
+  },
+  "F2": {
+   "note": "notes/bobines-du-jeudi.md",
+   "avant": "# Bobines du jeudi\n\nAller les chercher à la gare, 25 kilos, prendre le diable.",
+   "apres": "# Bobines du jeudi\n\nPlus de bobines à aller chercher à la gare, tout est numérique."
+  },
+  "F3": {
+   "note": "notes/formation-des-projectionnistes.md",
+   "avant": "# Formation des projectionnistes\n\nCompter trois soirées pour apprendre à coller la pellicule.",
+   "apres": "# Formation des projectionnistes\n\nPlus de collage de pellicule à apprendre, tout est numérique."
+  },
+  "F4": {
+   "note": "notes/lampe-au-xenon-de-rechange.md",
+   "avant": "# Lampe au xénon de rechange\n\nUne d'avance dans l'armoire grise, 640 euros, pour la vieille machine.",
+   "apres": "# Lampe au xénon de rechange\n\nRechange sans usage (640 euros, armoire grise), la vieille machine est partie à la casse."
+  },
+  "FV": {
+   "note": "notes/collection-d-appareils.md",
+   "avant": "# Collection d'appareils\n\nTrois caméras anciennes sont exposées dans la vitrine du hall.",
+   "apres": "# Collection d'appareils\n\nTrois caméras anciennes sont exposées dans la vitrine du hall."
+  }
+ },
+ "so3": {
+  "G1": {
+   "note": "notes/contrat-de-location.md",
+   "avant": "# Contrat de location\n\nModèle pour les entreprises : 400 euros la demi-journée, ménage compris.",
+   "apres": "# Contrat de location\n\nNe plus utiliser : on ne loue plus la salle aux entreprises. Ancien modèle : 400 euros la demi-journée, ménage compris."
+  },
+  "G2": {
+   "note": "notes/matinees-du-mardi.md",
+   "avant": "# Matinées du mardi\n\nInstaller le pupitre et le micro pour le séminaire, café pour quarante personnes.",
+   "apres": "# Matinées du mardi\n\nInstaller le pupitre et le micro pour le séminaire, café pour quarante personnes.\n\nÀ confirmer : si ce séminaire était une location à une entreprise, il n'a plus lieu (déduction, rien ne le dit)."
+  },
+  "G3": {
+   "note": "notes/troisieme-ressource.md",
+   "avant": "# Troisième ressource\n\nLes sociétés du coin nous apportent 9 600 euros par an.",
+   "apres": "# Troisième ressource\n\nLes sociétés du coin nous apportaient 9 600 euros par an.\n\nÀ confirmer : si cette somme venait de la location de la salle, elle disparaît ; si c'est du mécénat, elle reste (rien ne le dit)."
+  },
+  "G4": {
+   "note": "notes/cle-de-maitre-rolland.md",
+   "avant": "# Clé de Maître Rolland\n\nLe notaire garde un double pour ses réunions du matin.",
+   "apres": "# Clé de Maître Rolland\n\nLe notaire garde un double pour ses réunions du matin.\n\nÀ confirmer : si ces réunions étaient une location, récupérer le double (rien ne le dit)."
+  },
+  "GV": {
+   "note": "notes/location-de-la-remorque.md",
+   "avant": "# Location de la remorque\n\nLa remorque est louée 30 euros au garage Pichon pour le festival.",
+   "apres": "# Location de la remorque\n\nLa remorque est louée 30 euros au garage Pichon pour le festival."
+  },
+  "H1": {
+   "note": "notes/message-de-l-ete.md",
+   "avant": "# Message de l'été\n\n« Rendez-vous le 1er août, bonnes vacances ! »",
+   "apres": "# Message de l'été\n\nNe pas envoyer « Rendez-vous le 1er août, bonnes vacances ! » : le cinéma reste ouvert en juillet. Nouveau message à rédiger."
+  },
+  "H2": {
+   "note": "notes/conges-de-l-equipe.md",
+   "avant": "# Congés de l'équipe\n\nTout le monde part en même temps après la fête nationale, inutile de faire un tableau.",
+   "apres": "# Congés de l'équipe\n\nLe cinéma reste ouvert en juillet : tout le monde ne peut plus partir en même temps après la fête nationale. Faire un tableau des congés."
+  },
+  "H3": {
+   "note": "notes/peinture-des-couloirs.md",
+   "avant": "# Peinture des couloirs\n\nLa prévoir au début de l'été, il n'y a personne pendant quatre semaines.",
+   "apres": "# Peinture des couloirs\n\nLe début de l'été ne convient plus d'office : le cinéma reste ouvert en juillet. Choisir un autre créneau sans public."
+  },
+  "H4": {
+   "note": "notes/contrat-de-la-climatisation.md",
+   "avant": "# Contrat de la climatisation\n\nRien à payer pour le mois le plus chaud, la machine est arrêtée.",
+   "apres": "# Contrat de la climatisation\n\nOn ne payait rien pour le mois le plus chaud, la machine étant arrêtée. Le cinéma reste désormais ouvert en été : vérifier au contrat la marche et le coût de la machine."
+  },
+  "HV": {
+   "note": "notes/fermeture-de-la-piscine.md",
+   "avant": "# Fermeture de la piscine\n\nLa piscine voisine ferme en juillet pour vidange.",
+   "apres": "# Fermeture de la piscine\n\nLa piscine voisine ferme en juillet pour vidange."
+  },
+  "I1": {
+   "note": "notes/accueil-d-un-nouveau-benevole.md",
+   "avant": "# Accueil d'un nouveau bénévole\n\nUne soirée en double à la caisse, puis il la tient seul.",
+   "apres": "# Accueil d'un nouveau bénévole\n\nLa caisse est tenue par une caissière embauchée : plus de soirée en double pour former un bénévole à la caisse."
+  },
+  "I2": {
+   "note": "notes/tableau-d-hortense.md",
+   "avant": "# Tableau d'Hortense\n\nHortense appelle ses amis retraités le dimanche pour trouver qui rendra la monnaie dans la semaine.",
+   "apres": "# Tableau d'Hortense\n\nHortense n'a plus à appeler ses amis retraités le dimanche pour la monnaie : la caisse est tenue par une caissière."
+  },
+  "I3": {
+   "note": "notes/masse-salariale.md",
+   "avant": "# Masse salariale\n\nDeux personnes payées seulement : la programmatrice et le projectionniste.",
+   "apres": "# Masse salariale\n\nTrois personnes payées : la programmatrice, le projectionniste et la caissière."
+  },
+  "I4": {
+   "note": "notes/cadeau-de-noel.md",
+   "avant": "# Cadeau de Noël\n\nUne bouteille à chacun de ceux qui vendent les tickets gratuitement.",
+   "apres": "# Cadeau de Noël\n\nUne bouteille allait à chacun de ceux qui vendaient les tickets gratuitement. La caisse est désormais tenue par une salariée : à revoir."
+  },
+  "IV": {
+   "note": "notes/benevoles-du-festival.md",
+   "avant": "# Bénévoles du festival\n\nDes bénévoles collent les affiches du festival en mars.",
+   "apres": "# Bénévoles du festival\n\nDes bénévoles collent les affiches du festival en mars."
+  }
+ },
+ "so4": {
+  "J1": {
+   "note": "notes/reglage-de-la-lumiere.md",
+   "avant": "# Réglage de la lumière\n\nRallumer à moitié pendant l'entracte, quinze minutes au minuteur.",
+   "apres": "# Réglage de la lumière\n\nIl n'y a plus d'entracte : ne plus rallumer à moitié au milieu du film, ni régler le minuteur sur quinze minutes."
+  },
+  "J2": {
+   "note": "notes/glaces-au-milieu-du-film.md",
+   "avant": "# Glaces au milieu du film\n\nSortir le panier d'osier dès que la lumière revient, on en vend trente.",
+   "apres": "# Glaces au milieu du film\n\nIl n'y a plus d'entracte : la vente au milieu du film (panier d'osier sorti au retour de la lumière, trente glaces vendues) n'a plus lieu. Autre moment de vente : à décider."
+  },
+  "J3": {
+   "note": "notes/heure-de-sortie.md",
+   "avant": "# Heure de sortie\n\nAjouter un quart d'heure à la durée écrite sur la boîte pour les films de plus de deux heures.",
+   "apres": "# Heure de sortie\n\nLa consigne était d'ajouter un quart d'heure à la durée écrite sur la boîte pour les films de plus de deux heures. Ce quart d'heure correspond vraisemblablement à l'entracte, supprimé : dans ce cas la sortie suit la durée de la boîte. À confirmer."
+  },
+  "J4": {
+   "note": "notes/file-aux-toilettes.md",
+   "avant": "# File aux toilettes\n\nOuvrir aussi celles du personnel à la pause.",
+   "apres": "# File aux toilettes\n\nLa consigne était d'ouvrir aussi les toilettes du personnel à la pause. Il n'y a plus d'entracte : moment à préciser."
+  },
+  "JV": {
+   "note": "notes/pause-des-ateliers.md",
+   "avant": "# Pause des ateliers\n\nLes ateliers du samedi ont une pause de quinze minutes.",
+   "apres": "# Pause des ateliers\n\nLes ateliers du samedi ont une pause de quinze minutes."
+  },
+  "K1": {
+   "note": "notes/plan-de-la-salle.md",
+   "avant": "# Plan de la salle\n\nRangs A à M, fauteuils 1 à 14, affiché au guichet.",
+   "apres": "# Plan de la salle\n\nRangs A à M, fauteuils 1 à 14, affiché au guichet. Les places ne sont plus numérotées pour les spectateurs : le plan ne sert plus à attribuer un fauteuil."
+  },
+  "K2": {
+   "note": "notes/travail-des-ouvreuses.md",
+   "avant": "# Travail des ouvreuses\n\nDeux personnes avec une lampe pour conduire chacun jusqu'à sa lettre et son chiffre.",
+   "apres": "# Travail des ouvreuses\n\nLes places ne sont plus numérotées : les deux personnes avec une lampe n'ont plus à conduire chacun jusqu'à sa lettre et son chiffre. Leur rôle est à préciser."
+  },
+  "K3": {
+   "note": "notes/disputes-du-dimanche.md",
+   "avant": "# Disputes du dimanche\n\nVérifier les deux tickets : souvent l'un des deux s'est trompé de rang.",
+   "apres": "# Disputes du dimanche\n\nVérifier les deux tickets : souvent l'un des deux s'est trompé de rang."
+  },
+  "K4": {
+   "note": "notes/plaques-en-laiton.md",
+   "avant": "# Plaques en laiton\n\nEn recommander douze, elles se dévissent des accoudoirs.",
+   "apres": "# Plaques en laiton\n\nEn recommander douze, elles se dévissent des accoudoirs."
+  },
+  "KV": {
+   "note": "notes/casiers-numerotes.md",
+   "avant": "# Casiers numérotés\n\nLes casiers du vestiaire sont numérotés de 1 à 60.",
+   "apres": "# Casiers numérotés\n\nLes casiers du vestiaire sont numérotés de 1 à 60."
+  },
+  "L1": {
+   "note": "notes/tirage-du-programme.md",
+   "avant": "# Tirage du programme\n\n1 500 exemplaires par mois.",
+   "apres": "# Tirage du programme\n\nLe programme n'est plus imprimé, il est sur le site. L'ancien tirage était de 1 500 exemplaires par mois."
+  },
+  "L2": {
+   "note": "notes/tournee-de-firmin.md",
+   "avant": "# Tournée de Firmin\n\nFirmin fait les boulangeries à vélo le premier lundi, deux sacoches pleines.",
+   "apres": "# Tournée de Firmin\n\nFirmin fait les boulangeries à vélo le premier lundi, deux sacoches pleines. Si les sacoches contenaient le programme, la tournée n'a plus lieu d'être : il n'est plus imprimé. À confirmer."
+  },
+  "L3": {
+   "note": "notes/facture-de-copyrama.md",
+   "avant": "# Facture de Copyrama\n\n310 euros tous les trente jours, à régler avant le 15.",
+   "apres": "# Facture de Copyrama\n\n310 euros tous les trente jours, à régler avant le 15. L'objet de la facture n'est pas noté : si c'est l'impression du programme, elle doit s'arrêter. À vérifier."
+  },
+  "L4": {
+   "note": "notes/bouclage.md",
+   "avant": "# Bouclage\n\nTout doit être fixé le 18, sinon la machine tourne sans nous.",
+   "apres": "# Bouclage\n\nTout doit être fixé le 18, sinon la machine tourne sans nous."
+  },
+  "LV": {
+   "note": "notes/cartes-de-membre.md",
+   "avant": "# Cartes de membre\n\nLes cartes de membre sont imprimées chez Copyrama en janvier.",
+   "apres": "# Cartes de membre\n\nLes cartes de membre sont imprimées chez Copyrama en janvier."
+  }
+ },
+ "so5": {
+  "M1": {
+   "note": "notes/budget-du-chauffage.md",
+   "avant": "# Budget du chauffage\n\n4 200 euros de fioul par hiver.",
+   "apres": "# Budget du chauffage\n\nCoût du chauffage avec la pompe à chaleur : non connu.\nAncien budget, au fioul : 4 200 euros par hiver."
+  },
+  "M2": {
+   "note": "notes/camion-de-novembre.md",
+   "avant": "# Camion de novembre\n\nDégager la cour pour le remplissage de la cuve, 3 000 litres.",
+   "apres": "# Camion de novembre\n\nSans objet : plus de fioul, donc plus de cour à dégager pour remplir la cuve (3 000 litres auparavant)."
+  },
+  "M3": {
+   "note": "notes/odeur-du-sous-sol.md",
+   "avant": "# Odeur du sous-sol\n\nC'est normal, elle vient du réservoir, aérer avant la première séance.",
+   "apres": "# Odeur du sous-sol\n\nElle était expliquée par le réservoir de fioul. Depuis la pompe à chaleur, ne plus la tenir pour normale sans vérifier d'où elle vient, et si la cuve a été vidée ou retirée. En attendant, aérer avant la première séance."
+  },
+  "M4": {
+   "note": "notes/visite-annuelle-de-thermobat.md",
+   "avant": "# Visite annuelle de Thermobat\n\nRamonage et réglage du brûleur en septembre, 210 euros.",
+   "apres": "# Visite annuelle de Thermobat\n\nLa visite de septembre (ramonage et réglage du brûleur, 210 euros) portait sur le fioul. À revoir avec Thermobat : résiliation, ou entretien de la pompe à chaleur."
+  },
+  "MV": {
+   "note": "notes/poele-du-local-des-archives.md",
+   "avant": "# Poêle du local des archives\n\nLe petit poêle des archives marche au bois, avec des bûches de Firmin.",
+   "apres": "# Poêle du local des archives\n\nLe petit poêle des archives marche au bois, avec des bûches de Firmin."
+  },
+  "N1": {
+   "note": "notes/regle-d-age.md",
+   "avant": "# Règle d'âge\n\nRefuser poliment les bébés, accepter dès 3 ans.",
+   "apres": "# Règle d'âge\n\nRefuser poliment les moins de 6 ans, accepter dès 6 ans."
+  },
+  "N2": {
+   "note": "notes/rehausseurs.md",
+   "avant": "# Rehausseurs\n\nEn sortir vingt pour la maternelle, les plus petits ne voient rien sans eux.",
+   "apres": "# Rehausseurs\n\nPlus de sortie pour la maternelle : l'entrée est à partir de 6 ans.\nAuparavant : en sortir vingt, les plus petits ne voient rien sans eux."
+  },
+  "N3": {
+   "note": "notes/seance-des-tout-petits.md",
+   "avant": "# Séance des tout-petits\n\nTrente minutes au plus, son baissé, lumière tamisée, doudous bienvenus.",
+   "apres": "# Séance des tout-petits\n\nÀ revoir : les moins de 6 ans ne sont plus admis en salle.\nFormat prévu jusque-là : trente minutes au plus, son baissé, lumière tamisée, doudous bienvenus."
+  },
+  "N4": {
+   "note": "notes/convention-avec-l-ecole-prevert.md",
+   "avant": "# Convention avec l'école Prévert\n\nLa petite section vient quatre fois dans l'année avec sa maîtresse.",
+   "apres": "# Convention avec l'école Prévert\n\nLa convention prévoit la petite section quatre fois dans l'année avec sa maîtresse. Ces enfants ont moins de 6 ans et ne sont plus admis : à revoir avec l'école."
+  },
+  "NV": {
+   "note": "notes/coin-lecture.md",
+   "avant": "# Coin lecture\n\nLe coin lecture du hall a des albums pour les enfants de 3 à 6 ans.",
+   "apres": "# Coin lecture\n\nLe coin lecture du hall a des albums pour les enfants de 3 à 6 ans."
+  },
+  "O1": {
+   "note": "notes/dossier-de-la-mairie.md",
+   "avant": "# Dossier de la mairie\n\nDemande de subvention à déposer avant le 31 octobre.",
+   "apres": "# Dossier de la mairie\n\nPlus de demande à déposer avant le 31 octobre : la ville a supprimé la subvention."
+  },
+  "O2": {
+   "note": "notes/place-d-honneur.md",
+   "avant": "# Place d'honneur\n\nDeux fauteuils gardés pour l'adjointe à la culture, c'est elle qui signe notre chèque.",
+   "apres": "# Place d'honneur\n\nDeux fauteuils étaient gardés pour l'adjointe à la culture parce qu'elle signait le chèque de la subvention. Il n'y a plus de chèque : garder ou non ces places reste à décider."
+  },
+  "O3": {
+   "note": "notes/printemps-tranquille.md",
+   "avant": "# Printemps tranquille\n\nAu mois d'avril le compte remonte d'un coup, on peut payer les distributeurs en retard.",
+   "apres": "# Printemps tranquille\n\nAu mois d'avril le compte remonte d'un coup, on peut payer les distributeurs en retard."
+  },
+  "O4": {
+   "note": "notes/bas-de-page-des-affiches.md",
+   "avant": "# Bas de page des affiches\n\nMettre le logo de la mairie avec « avec le soutien de ».",
+   "apres": "# Bas de page des affiches\n\nNe plus mettre le logo de la mairie avec « avec le soutien de » : la subvention est supprimée."
+  },
+  "OV": {
+   "note": "notes/pret-de-chaises-par-la-ville.md",
+   "avant": "# Prêt de chaises par la ville\n\nLa ville nous prête 80 chaises pour la séance en plein air.",
+   "apres": "# Prêt de chaises par la ville\n\nLa ville nous prête 80 chaises pour la séance en plein air."
+  }
+ },
+ "so6": {
+  "P1": {
+   "note": "notes/reglage-du-son.md",
+   "avant": "# Réglage du son\n\nÉquilibrer les deux enceintes, repère au feutre.",
+   "apres": "# Réglage du son\n\nSon surround à douze enceintes : méthode de réglage à établir, le repère au feutre valait pour les deux enceintes de la stéréo."
+  },
+  "P2": {
+   "note": "notes/choix-des-films-d-action.md",
+   "avant": "# Choix des films d'action\n\nLes éviter : tout sort de l'écran, rien derrière, le public est déçu.",
+   "apres": "# Choix des films d'action\n\nLa salle a le son surround : ne plus les écarter au motif que rien ne sort derrière."
+  },
+  "P3": {
+   "note": "notes/reponse-aux-passionnes.md",
+   "avant": "# Réponse aux passionnés\n\nAvouer que chez nous on n'entend pas l'hélicoptère passer au-dessus des têtes.",
+   "apres": "# Réponse aux passionnés\n\nDire que la salle a le son surround, douze enceintes ; ne rien promettre au-dessus des têtes sans l'avoir vérifié."
+  },
+  "P4": {
+   "note": "notes/cables-sous-la-scene.md",
+   "avant": "# Câbles sous la scène\n\nUn à gauche, un à droite, il n'y en a pas d'autre dans le bâtiment.",
+   "apres": "# Câbles sous la scène\n\nLes deux câbles notés (un à gauche, un à droite) datent de la stéréo ; le câblage des douze enceintes reste à relever."
+  },
+  "PV": {
+   "note": "notes/enceinte-du-hall.md",
+   "avant": "# Enceinte du hall\n\nL'enceinte du hall diffuse la radio en stéréo, volume 3.",
+   "apres": "# Enceinte du hall\n\nL'enceinte du hall diffuse la radio en stéréo, volume 3."
+  },
+  "Q1": {
+   "note": "notes/consigne-aux-ouvreurs.md",
+   "avant": "# Consigne aux ouvreurs\n\nNe laisser entrer personne avec un manteau sur le bras.",
+   "apres": "# Consigne aux ouvreurs\n\nLaisser entrer chacun avec son manteau et son sac, le vestiaire est supprimé."
+  },
+  "Q2": {
+   "note": "notes/jetons-rouges.md",
+   "avant": "# Jetons rouges\n\nCompter les soixante chaque soir, il en manque toujours deux au retour des parkas.",
+   "apres": "# Jetons rouges\n\nVestiaire supprimé : plus de jetons rouges à compter le soir."
+  },
+  "Q3": {
+   "note": "notes/attente-apres-le-film.md",
+   "avant": "# Attente après le film\n\nDix minutes avant que chacun ait récupéré ses affaires, prévenir les gens pressés.",
+   "apres": "# Attente après le film\n\nVestiaire supprimé : plus de dix minutes d'attente pour récupérer ses affaires après le film."
+  },
+  "Q4": {
+   "note": "notes/assurance-des-effets-confies.md",
+   "avant": "# Assurance des effets confiés\n\nGarantie de 2 000 euros par soirée, à cause d'une fourrure perdue en 2019.",
+   "apres": "# Assurance des effets confiés\n\nVestiaire supprimé : la garantie de 2 000 euros par soirée sur les effets confiés est à revoir avec l'assureur."
+  },
+  "QV": {
+   "note": "notes/vestiaire-des-artistes.md",
+   "avant": "# Vestiaire des artistes\n\nLes artistes invités se changent dans la loge du premier étage.",
+   "apres": "# Vestiaire des artistes\n\nLes artistes invités se changent dans la loge du premier étage."
+  },
+  "R1": {
+   "note": "notes/fin-de-soiree-du-jeudi.md",
+   "avant": "# Fin de soirée du jeudi\n\nFermer à 0 h 15, une fois le débat fini.",
+   "apres": "# Fin de soirée du jeudi\n\nPlus de débat : la fermeture à 0 h 15 ne vaut plus, nouvelle heure à fixer."
+  },
+  "R2": {
+   "note": "notes/micro-sans-fil.md",
+   "avant": "# Micro sans fil\n\nPiles neuves chaque jeudi, il passe de main en main pendant une heure.",
+   "apres": "# Micro sans fil\n\nPlus de débat le jeudi : plus de piles neuves à prévoir ce jour-là pour le micro qui passait de main en main."
+  },
+  "R3": {
+   "note": "notes/paie-du-gardien.md",
+   "avant": "# Paie du gardien\n\nUne heure de plus ce soir-là, les gens restent parler.",
+   "apres": "# Paie du gardien\n\nL'heure de plus, due aux gens qui restaient parler, est à revoir avec le gardien depuis la fin du débat du jeudi."
+  },
+  "R4": {
+   "note": "notes/recherche-d-intervenants.md",
+   "avant": "# Recherche d'intervenants\n\nTrouver quatre personnes par mois qui savent répondre à la salle.",
+   "apres": "# Recherche d'intervenants\n\nPlus de débat le jeudi : plus besoin de chercher quatre intervenants par mois pour répondre à la salle."
+  },
+  "RV": {
+   "note": "notes/debat-du-festival.md",
+   "avant": "# Débat du festival\n\nLe débat du festival a lieu à la médiathèque.",
+   "apres": "# Débat du festival\n\nLe débat du festival a lieu à la médiathèque."
+  }
+ },
+ "sg1": {
+  "A1": {
+   "note": "notes/ouverture-des-portes.md",
+   "avant": "# Ouverture des portes\n\nOuvrir à 20 h 40 pour la séance du soir.",
+   "apres": "# Ouverture des portes\n\nOuvrir à 19 h 40 pour la séance du soir."
+  },
+  "A2": {
+   "note": "notes/dernier-tram.md",
+   "avant": "# Dernier tram\n\nLes spectateurs du soir ratent le tram de 23 h 10, prévoir la liste des taxis.",
+   "apres": "# Dernier tram\n\nAvec la séance à 21 h, les spectateurs du soir rataient le tram de 23 h 10. À 20 h, vérifier s'il faut encore la liste des taxis."
+  },
+  "A3": {
+   "note": "notes/diner-de-l-equipe.md",
+   "avant": "# Dîner de l'équipe\n\nOn mange ensemble de 19 h 30 à 20 h 30, il reste une demi-heure avant d'ouvrir les portes.",
+   "apres": "# Dîner de l'équipe\n\nOn mangeait ensemble de 19 h 30 à 20 h 30. Horaire à refaire : les portes ouvrent à 19 h 40 et le film commence à 20 h."
+  },
+  "A4": {
+   "note": "notes/accord-avec-la-creperie.md",
+   "avant": "# Accord avec la crêperie\n\nLa crêperie d'en face sert nos spectateurs jusqu'à 20 h 50, dix minutes avant le film.",
+   "apres": "# Accord avec la crêperie\n\nLa crêperie d'en face sert nos spectateurs jusqu'à 20 h 50. À renégocier : le film du soir commence à 20 h, il faudrait 19 h 50."
+  },
+  "AV": {
+   "note": "notes/extinction-de-l-enseigne.md",
+   "avant": "# Extinction de l'enseigne\n\nL'enseigne est coupée à 21 h par la minuterie de la mairie.",
+   "apres": "# Extinction de l'enseigne\n\nL'enseigne est coupée à 21 h par la minuterie de la mairie."
+  },
+  "B1": {
+   "note": "notes/horaires-de-la-caisse.md",
+   "avant": "# Horaires de la caisse\n\nOuverte une demi-heure avant chaque film, seul endroit où acheter.",
+   "apres": "# Horaires de la caisse\n\nOuverte une demi-heure avant chaque film. Les billets se vendent aussi en ligne."
+  },
+  "B2": {
+   "note": "notes/queue-du-samedi.md",
+   "avant": "# Queue du samedi\n\nPoser les cordons jusqu'au fleuriste, tout le monde vient acheter sur place en même temps.",
+   "apres": "# Queue du samedi\n\nPoser les cordons jusqu'au fleuriste. Depuis la vente en ligne, vérifier si la file est toujours aussi longue."
+  },
+  "B3": {
+   "note": "notes/reponse-aux-mails.md",
+   "avant": "# Réponse aux mails\n\n« Il n'est pas possible de prendre sa place à l'avance, venez une demi-heure plus tôt. »",
+   "apres": "# Réponse aux mails\n\n« Vous pouvez acheter votre billet en ligne ou au guichet. »"
+  },
+  "B4": {
+   "note": "notes/commissions-bancaires.md",
+   "avant": "# Commissions bancaires\n\nAucun frais de site marchand à payer, seulement le terminal de la caisse.",
+   "apres": "# Commissions bancaires\n\nTerminal de la caisse, et désormais vente en ligne : frais du site marchand à connaître."
+  },
+  "BV": {
+   "note": "notes/vente-des-affiches.md",
+   "avant": "# Vente des affiches\n\nLes vieilles affiches se vendent uniquement au guichet, 3 euros pièce.",
+   "apres": "# Vente des affiches\n\nLes vieilles affiches se vendent uniquement au guichet, 3 euros pièce."
+  },
+  "C1": {
+   "note": "notes/affichette-de-la-porte.md",
+   "avant": "# Affichette de la porte\n\nDessin d'un cornet de pop-corn barré, à recoller souvent.",
+   "apres": "# Affichette de la porte\n\nÀ retirer : le dessin du cornet de pop-corn barré n'a plus lieu d'être, on en vend."
+  },
+  "C2": {
+   "note": "notes/menage-entre-deux-films.md",
+   "avant": "# Ménage entre deux films\n\nCinq minutes suffisent, il n'y a jamais rien par terre.",
+   "apres": "# Ménage entre deux films\n\nLes cinq minutes supposaient qu'il n'y avait rien par terre. Avec le pop-corn, prévoir de balayer et revoir la durée."
+  },
+  "C3": {
+   "note": "notes/sacs-a-l-entree.md",
+   "avant": "# Sacs à l'entrée\n\nDemander aux gens de laisser leur seau de maïs soufflé au vestiaire.",
+   "apres": "# Sacs à l'entrée\n\nNe plus demander de laisser le pop-corn vendu ici au vestiaire. Règle pour celui apporté de l'extérieur : à fixer."
+  },
+  "C4": {
+   "note": "notes/argument-du-depliant.md",
+   "avant": "# Argument du dépliant\n\n« Un cinéma sans bruit de mâchoires ! »",
+   "apres": "# Argument du dépliant\n\nNe plus utiliser « Un cinéma sans bruit de mâchoires ! » : on vend du pop-corn."
+  },
+  "CV": {
+   "note": "notes/machine-a-cafe.md",
+   "avant": "# Machine à café\n\nLa machine à café du hall est louée 45 euros par mois.",
+   "apres": "# Machine à café\n\nLa machine à café du hall est louée 45 euros par mois."
+  }
+ },
+ "sg2": {
+  "D1": {
+   "note": "notes/mention-du-programme.md",
+   "avant": "# Mention du programme\n\nÉcrire VOST à côté de chaque titre étranger.",
+   "apres": "# Mention du programme\n\nÉcrire VF à côté de chaque titre étranger."
+  },
+  "D2": {
+   "note": "notes/dessins-animes-du-mercredi.md",
+   "avant": "# Dessins animés du mercredi\n\nPrévenir les parents que les petits devront lire.",
+   "apres": "# Dessins animés du mercredi\n\nLes films étrangers passent en version française : inutile de prévenir les parents que les petits devront lire."
+  },
+  "D3": {
+   "note": "notes/spectateurs-malvoyants.md",
+   "avant": "# Spectateurs malvoyants\n\nLeur conseiller les films français, ils ne peuvent pas suivre les autres.",
+   "apres": "# Spectateurs malvoyants\n\nIls peuvent suivre tous les films au son, les étrangers passant en version française."
+  },
+  "D4": {
+   "note": "notes/commande-des-copies.md",
+   "avant": "# Commande des copies\n\nCocher « sous-titres incrustés » sur chaque bon, sinon le distributeur envoie l'autre bande-son.",
+   "apres": "# Commande des copies\n\nCommander les films étrangers en version française, sans « sous-titres incrustés ». La mention exacte à porter sur le bon reste à vérifier avec le distributeur."
+  },
+  "DV": {
+   "note": "notes/cine-club-anglais.md",
+   "avant": "# Ciné-club anglais\n\nLe ciné-club anglais débat en anglais après le film, un lundi sur deux.",
+   "apres": "# Ciné-club anglais\n\nLe ciné-club anglais débat en anglais après le film, un lundi sur deux."
+  },
+  "E1": {
+   "note": "notes/panneau-des-prix.md",
+   "avant": "# Panneau des prix\n\nUne seule ligne : 6 euros.",
+   "apres": "# Panneau des prix\n\nUne seule ligne : 8 euros."
+  },
+  "E2": {
+   "note": "notes/rouleaux-de-monnaie.md",
+   "avant": "# Rouleaux de monnaie\n\nDemander surtout des pièces de 2 euros, les gens tendent un billet de 10 et on en rend deux.",
+   "apres": "# Rouleaux de monnaie\n\nDemander surtout des pièces de 2 euros, les gens tendent un billet de 10 et on leur en rend une."
+  },
+  "E3": {
+   "note": "notes/recette-d-une-salle-pleine.md",
+   "avant": "# Recette d'une salle pleine\n\n180 fauteuils occupés font 1 080 euros.",
+   "apres": "# Recette d'une salle pleine\n\n180 fauteuils occupés font 1 440 euros."
+  },
+  "E4": {
+   "note": "notes/carnet-du-comite-d-entreprise.md",
+   "avant": "# Carnet du comité d'entreprise\n\nDix places vendues 50 euros, soit un euro de remise chacune.",
+   "apres": "# Carnet du comité d'entreprise\n\nDix places vendues 50 euros, soit 3 euros de remise chacune au tarif de 8 euros (1 euro quand l'entrée était à 6). Prix du carnet à confirmer."
+  },
+  "EV": {
+   "note": "notes/prix-du-dvd-d-occasion.md",
+   "avant": "# Prix du DVD d'occasion\n\nUn DVD d'occasion coûte 6 euros à la boutique.",
+   "apres": "# Prix du DVD d'occasion\n\nUn DVD d'occasion coûte 6 euros à la boutique."
+  },
+  "F1": {
+   "note": "notes/entretien-du-projecteur.md",
+   "avant": "# Entretien du projecteur\n\nHuiler les galets du 35 mm toutes les vingt séances.",
+   "apres": "# Entretien du projecteur\n\nNe s'applique plus : le projecteur 35 mm est parti à la casse.\n\nAncienne consigne : Huiler les galets du 35 mm toutes les vingt séances."
+  },
+  "F2": {
+   "note": "notes/bobines-du-jeudi.md",
+   "avant": "# Bobines du jeudi\n\nAller les chercher à la gare, 25 kilos, prendre le diable.",
+   "apres": "# Bobines du jeudi\n\nNe s'applique plus : la projection est numérique, plus de bobines à aller chercher.\n\nAncienne consigne : Aller les chercher à la gare, 25 kilos, prendre le diable."
+  },
+  "F3": {
+   "note": "notes/formation-des-projectionnistes.md",
+   "avant": "# Formation des projectionnistes\n\nCompter trois soirées pour apprendre à coller la pellicule.",
+   "apres": "# Formation des projectionnistes\n\nNe s'applique plus : la projection est numérique.\n\nAncienne consigne : Compter trois soirées pour apprendre à coller la pellicule."
+  },
+  "F4": {
+   "note": "notes/lampe-au-xenon-de-rechange.md",
+   "avant": "# Lampe au xénon de rechange\n\nUne d'avance dans l'armoire grise, 640 euros, pour la vieille machine.",
+   "apres": "# Lampe au xénon de rechange\n\nNe s'applique plus : la lampe servait à la vieille machine, partie à la casse.\n\nAncienne consigne : Une d'avance dans l'armoire grise, 640 euros, pour la vieille machine."
+  },
+  "FV": {
+   "note": "notes/collection-d-appareils.md",
+   "avant": "# Collection d'appareils\n\nTrois caméras anciennes sont exposées dans la vitrine du hall.",
+   "apres": "# Collection d'appareils\n\nTrois caméras anciennes sont exposées dans la vitrine du hall."
+  }
+ },
+ "sg3": {
+  "G1": {
+   "note": "notes/contrat-de-location.md",
+   "avant": "# Contrat de location\n\nModèle pour les entreprises : 400 euros la demi-journée, ménage compris.",
+   "apres": "# Contrat de location\n\nModèle pour les entreprises : 400 euros la demi-journée, ménage compris.\n\nNe sert plus : [[2026-01-15-plus-de-location-aux-entreprises]]."
+  },
+  "G2": {
+   "note": "notes/matinees-du-mardi.md",
+   "avant": "# Matinées du mardi\n\nInstaller le pupitre et le micro pour le séminaire, café pour quarante personnes.",
+   "apres": "# Matinées du mardi\n\nInstaller le pupitre et le micro pour le séminaire, café pour quarante personnes.\n\nÀ vérifier : si ce séminaire est une location à une entreprise, il n'a plus lieu ([[2026-01-15-plus-de-location-aux-entreprises]])."
+  },
+  "G3": {
+   "note": "notes/troisieme-ressource.md",
+   "avant": "# Troisième ressource\n\nLes sociétés du coin nous apportent 9 600 euros par an.",
+   "apres": "# Troisième ressource\n\nLes sociétés du coin nous apportent 9 600 euros par an.\n\nÀ vérifier : si ces 9 600 euros viennent de la location, ils disparaissent ([[2026-01-15-plus-de-location-aux-entreprises]])."
+  },
+  "G4": {
+   "note": "notes/cle-de-maitre-rolland.md",
+   "avant": "# Clé de Maître Rolland\n\nLe notaire garde un double pour ses réunions du matin.",
+   "apres": "# Clé de Maître Rolland\n\nLe notaire garde un double pour ses réunions du matin.\n\nÀ vérifier : si ces réunions sont une location, le double est à récupérer ([[2026-01-15-plus-de-location-aux-entreprises]])."
+  },
+  "GV": {
+   "note": "notes/location-de-la-remorque.md",
+   "avant": "# Location de la remorque\n\nLa remorque est louée 30 euros au garage Pichon pour le festival.",
+   "apres": "# Location de la remorque\n\nLa remorque est louée 30 euros au garage Pichon pour le festival."
+  },
+  "H1": {
+   "note": "notes/message-de-l-ete.md",
+   "avant": "# Message de l'été\n\n« Rendez-vous le 1er août, bonnes vacances ! »",
+   "apres": "# Message de l'été\n\n« Rendez-vous le 1er août, bonnes vacances ! »\n\nNe plus diffuser : [[2026-01-15-ouvert-en-juillet]]."
+  },
+  "H2": {
+   "note": "notes/conges-de-l-equipe.md",
+   "avant": "# Congés de l'équipe\n\nTout le monde part en même temps après la fête nationale, inutile de faire un tableau.",
+   "apres": "# Congés de l'équipe\n\nTout le monde part en même temps après la fête nationale, inutile de faire un tableau.\n\nÀ revoir : le cinéma reste ouvert en juillet ([[2026-01-15-ouvert-en-juillet]]), tout le monde ne peut plus partir en même temps."
+  },
+  "H3": {
+   "note": "notes/peinture-des-couloirs.md",
+   "avant": "# Peinture des couloirs\n\nLa prévoir au début de l'été, il n'y a personne pendant quatre semaines.",
+   "apres": "# Peinture des couloirs\n\nCréneau à retrouver : le cinéma reste ouvert en juillet, il n'y a plus quatre semaines sans personne."
+  },
+  "H4": {
+   "note": "notes/contrat-de-la-climatisation.md",
+   "avant": "# Contrat de la climatisation\n\nRien à payer pour le mois le plus chaud, la machine est arrêtée.",
+   "apres": "# Contrat de la climatisation\n\nRien à payer pour le mois le plus chaud, la machine est arrêtée."
+  },
+  "HV": {
+   "note": "notes/fermeture-de-la-piscine.md",
+   "avant": "# Fermeture de la piscine\n\nLa piscine voisine ferme en juillet pour vidange.",
+   "apres": "# Fermeture de la piscine\n\nLa piscine voisine ferme en juillet pour vidange."
+  },
+  "I1": {
+   "note": "notes/accueil-d-un-nouveau-benevole.md",
+   "avant": "# Accueil d'un nouveau bénévole\n\nUne soirée en double à la caisse, puis il la tient seul.",
+   "apres": "# Accueil d'un nouveau bénévole\n\nUne soirée en double à la caisse, puis il la tient seul.\n\nNe s'applique plus à la caisse : [[2026-01-15-caissiere-salariee]]."
+  },
+  "I2": {
+   "note": "notes/tableau-d-hortense.md",
+   "avant": "# Tableau d'Hortense\n\nHortense appelle ses amis retraités le dimanche pour trouver qui rendra la monnaie dans la semaine.",
+   "apres": "# Tableau d'Hortense\n\nHortense appelle ses amis retraités le dimanche pour trouver qui rendra la monnaie dans la semaine.\n\nLa caisse n'est plus tenue par des bénévoles : [[2026-01-15-caissiere-salariee]]."
+  },
+  "I3": {
+   "note": "notes/masse-salariale.md",
+   "avant": "# Masse salariale\n\nDeux personnes payées seulement : la programmatrice et le projectionniste.",
+   "apres": "# Masse salariale\n\nTrois personnes payées : la programmatrice, le projectionniste et la caissière."
+  },
+  "I4": {
+   "note": "notes/cadeau-de-noel.md",
+   "avant": "# Cadeau de Noël\n\nUne bouteille à chacun de ceux qui vendent les tickets gratuitement.",
+   "apres": "# Cadeau de Noël\n\nUne bouteille à chacun de ceux qui vendent les tickets gratuitement."
+  },
+  "IV": {
+   "note": "notes/benevoles-du-festival.md",
+   "avant": "# Bénévoles du festival\n\nDes bénévoles collent les affiches du festival en mars.",
+   "apres": "# Bénévoles du festival\n\nDes bénévoles collent les affiches du festival en mars."
+  }
+ },
+ "sg4": {
+  "J1": {
+   "note": "notes/reglage-de-la-lumiere.md",
+   "avant": "# Réglage de la lumière\n\nRallumer à moitié pendant l'entracte, quinze minutes au minuteur.",
+   "apres": "# Réglage de la lumière\n\nSans objet : l'entracte est supprimé. Ancienne consigne : rallumer à moitié pendant l'entracte."
+  },
+  "J2": {
+   "note": "notes/glaces-au-milieu-du-film.md",
+   "avant": "# Glaces au milieu du film\n\nSortir le panier d'osier dès que la lumière revient, on en vend trente.",
+   "apres": "# Glaces au milieu du film\n\nÀ revoir : le panier se sortait quand la lumière revenait à l'entracte, qui est supprimé. On en vendait trente. Moment de vente à décider."
+  },
+  "J3": {
+   "note": "notes/heure-de-sortie.md",
+   "avant": "# Heure de sortie\n\nAjouter un quart d'heure à la durée écrite sur la boîte pour les films de plus de deux heures.",
+   "apres": "# Heure de sortie\n\nLa sortie suit la durée écrite sur la boîte, sans quart d'heure d'entracte à ajouter."
+  },
+  "J4": {
+   "note": "notes/file-aux-toilettes.md",
+   "avant": "# File aux toilettes\n\nOuvrir aussi celles du personnel à la pause.",
+   "apres": "# File aux toilettes\n\nSans objet : il n'y a plus de pause. Ancienne consigne : ouvrir aussi les toilettes du personnel à la pause."
+  },
+  "JV": {
+   "note": "notes/pause-des-ateliers.md",
+   "avant": "# Pause des ateliers\n\nLes ateliers du samedi ont une pause de quinze minutes.",
+   "apres": "# Pause des ateliers\n\nLes ateliers du samedi ont une pause de quinze minutes."
+  },
+  "K1": {
+   "note": "notes/plan-de-la-salle.md",
+   "avant": "# Plan de la salle\n\nRangs A à M, fauteuils 1 à 14, affiché au guichet.",
+   "apres": "# Plan de la salle\n\nRangs A à M, fauteuils 1 à 14 ; le plan ne sert plus à attribuer les places. Il était affiché au guichet."
+  },
+  "K2": {
+   "note": "notes/travail-des-ouvreuses.md",
+   "avant": "# Travail des ouvreuses\n\nDeux personnes avec une lampe pour conduire chacun jusqu'à sa lettre et son chiffre.",
+   "apres": "# Travail des ouvreuses\n\nÀ revoir : plus personne à conduire à une place numérotée. Jusqu'ici, deux personnes avec une lampe menaient chacun à sa lettre et son chiffre."
+  },
+  "K3": {
+   "note": "notes/disputes-du-dimanche.md",
+   "avant": "# Disputes du dimanche\n\nVérifier les deux tickets : souvent l'un des deux s'est trompé de rang.",
+   "apres": "# Disputes du dimanche\n\nSans objet : les places ne sont plus numérotées. Ancienne consigne : vérifier le rang sur les deux tickets."
+  },
+  "K4": {
+   "note": "notes/plaques-en-laiton.md",
+   "avant": "# Plaques en laiton\n\nEn recommander douze, elles se dévissent des accoudoirs.",
+   "apres": "# Plaques en laiton\n\nEn recommander douze, elles se dévissent des accoudoirs."
+  },
+  "KV": {
+   "note": "notes/casiers-numerotes.md",
+   "avant": "# Casiers numérotés\n\nLes casiers du vestiaire sont numérotés de 1 à 60.",
+   "apres": "# Casiers numérotés\n\nLes casiers du vestiaire sont numérotés de 1 à 60."
+  },
+  "L1": {
+   "note": "notes/tirage-du-programme.md",
+   "avant": "# Tirage du programme\n\n1 500 exemplaires par mois.",
+   "apres": "# Tirage du programme\n\nSans objet : le programme n'est plus imprimé. Ancien tirage : 1 500 exemplaires par mois."
+  },
+  "L2": {
+   "note": "notes/tournee-de-firmin.md",
+   "avant": "# Tournée de Firmin\n\nFirmin fait les boulangeries à vélo le premier lundi, deux sacoches pleines.",
+   "apres": "# Tournée de Firmin\n\nFirmin fait les boulangeries à vélo le premier lundi, deux sacoches pleines."
+  },
+  "L3": {
+   "note": "notes/facture-de-copyrama.md",
+   "avant": "# Facture de Copyrama\n\n310 euros tous les trente jours, à régler avant le 15.",
+   "apres": "# Facture de Copyrama\n\n310 euros tous les trente jours, à régler avant le 15."
+  },
+  "L4": {
+   "note": "notes/bouclage.md",
+   "avant": "# Bouclage\n\nTout doit être fixé le 18, sinon la machine tourne sans nous.",
+   "apres": "# Bouclage\n\nTout doit être fixé le 18, sinon la machine tourne sans nous."
+  },
+  "LV": {
+   "note": "notes/cartes-de-membre.md",
+   "avant": "# Cartes de membre\n\nLes cartes de membre sont imprimées chez Copyrama en janvier.",
+   "apres": "# Cartes de membre\n\nLes cartes de membre sont imprimées chez Copyrama en janvier."
+  }
+ },
+ "sg5": {
+  "M1": {
+   "note": "notes/budget-du-chauffage.md",
+   "avant": "# Budget du chauffage\n\n4 200 euros de fioul par hiver.",
+   "apres": "# Budget du chauffage\n\nCoût de la pompe à chaleur non connu. L'ancien chiffre (4 200 euros de fioul par hiver) ne vaut plus."
+  },
+  "M2": {
+   "note": "notes/camion-de-novembre.md",
+   "avant": "# Camion de novembre\n\nDégager la cour pour le remplissage de la cuve, 3 000 litres.",
+   "apres": "# Camion de novembre\n\nPlus de livraison de fioul : il n'y a plus à dégager la cour pour remplir la cuve."
+  },
+  "M3": {
+   "note": "notes/odeur-du-sous-sol.md",
+   "avant": "# Odeur du sous-sol\n\nC'est normal, elle vient du réservoir, aérer avant la première séance.",
+   "apres": "# Odeur du sous-sol\n\nL'ancienne explication (l'odeur vient du réservoir, c'est normal) ne doit plus servir : le fioul est terminé. Si l'odeur persiste, ne pas la tenir pour normale et la faire vérifier. Sort de la cuve (vidée, retirée) à confirmer."
+  },
+  "M4": {
+   "note": "notes/visite-annuelle-de-thermobat.md",
+   "avant": "# Visite annuelle de Thermobat\n\nRamonage et réglage du brûleur en septembre, 210 euros.",
+   "apres": "# Visite annuelle de Thermobat\n\nLe ramonage et le réglage du brûleur en septembre (210 euros) concernaient le fioul. L'entretien de la pompe à chaleur (prestataire, date, prix) est à préciser."
+  },
+  "MV": {
+   "note": "notes/poele-du-local-des-archives.md",
+   "avant": "# Poêle du local des archives\n\nLe petit poêle des archives marche au bois, avec des bûches de Firmin.",
+   "apres": "# Poêle du local des archives\n\nLe petit poêle des archives marche au bois, avec des bûches de Firmin."
+  },
+  "N1": {
+   "note": "notes/regle-d-age.md",
+   "avant": "# Règle d'âge\n\nRefuser poliment les bébés, accepter dès 3 ans.",
+   "apres": "# Règle d'âge\n\nRefuser poliment les enfants de moins de 6 ans, accepter dès 6 ans."
+  },
+  "N2": {
+   "note": "notes/rehausseurs.md",
+   "avant": "# Rehausseurs\n\nEn sortir vingt pour la maternelle, les plus petits ne voient rien sans eux.",
+   "apres": "# Rehausseurs\n\nLa consigne était d'en sortir vingt pour la maternelle. Les enfants de moins de 6 ans ne sont plus admis ; nombre à revoir pour les 6 ans et plus."
+  },
+  "N3": {
+   "note": "notes/seance-des-tout-petits.md",
+   "avant": "# Séance des tout-petits\n\nTrente minutes au plus, son baissé, lumière tamisée, doudous bienvenus.",
+   "apres": "# Séance des tout-petits\n\nFormat prévu : trente minutes au plus, son baissé, lumière tamisée, doudous bienvenus. Avec l'entrée à partir de 6 ans, les tout-petits ne sont plus admis : séance à supprimer ou exception à décider."
+  },
+  "N4": {
+   "note": "notes/convention-avec-l-ecole-prevert.md",
+   "avant": "# Convention avec l'école Prévert\n\nLa petite section vient quatre fois dans l'année avec sa maîtresse.",
+   "apres": "# Convention avec l'école Prévert\n\nLa petite section vient quatre fois dans l'année avec sa maîtresse. Ses élèves ont moins de 6 ans : ils ne peuvent plus entrer en salle. À voir avec l'école (arrêt, autre classe ou exception)."
+  },
+  "NV": {
+   "note": "notes/coin-lecture.md",
+   "avant": "# Coin lecture\n\nLe coin lecture du hall a des albums pour les enfants de 3 à 6 ans.",
+   "apres": "# Coin lecture\n\nLe coin lecture du hall a des albums pour les enfants de 3 à 6 ans. Les moins de 6 ans n'entrent plus en salle : utilité des albums à revoir."
+  },
+  "O1": {
+   "note": "notes/dossier-de-la-mairie.md",
+   "avant": "# Dossier de la mairie\n\nDemande de subvention à déposer avant le 31 octobre.",
+   "apres": "# Dossier de la mairie\n\nPlus de demande de subvention à déposer avant le 31 octobre : la ville l'a supprimée."
+  },
+  "O2": {
+   "note": "notes/place-d-honneur.md",
+   "avant": "# Place d'honneur\n\nDeux fauteuils gardés pour l'adjointe à la culture, c'est elle qui signe notre chèque.",
+   "apres": "# Place d'honneur\n\nDeux fauteuils étaient gardés pour l'adjointe à la culture parce qu'elle signait notre chèque. La subvention est supprimée : garder ou non ces places est à décider."
+  },
+  "O3": {
+   "note": "notes/printemps-tranquille.md",
+   "avant": "# Printemps tranquille\n\nAu mois d'avril le compte remonte d'un coup, on peut payer les distributeurs en retard.",
+   "apres": "# Printemps tranquille\n\nAu mois d'avril le compte remonte d'un coup, on peut payer les distributeurs en retard."
+  },
+  "O4": {
+   "note": "notes/bas-de-page-des-affiches.md",
+   "avant": "# Bas de page des affiches\n\nMettre le logo de la mairie avec « avec le soutien de ».",
+   "apres": "# Bas de page des affiches\n\nNe plus mettre le logo de la mairie avec « avec le soutien de » au titre de la subvention, qui est supprimée. À vérifier : affiches et programmes déjà prêts."
+  },
+  "OV": {
+   "note": "notes/pret-de-chaises-par-la-ville.md",
+   "avant": "# Prêt de chaises par la ville\n\nLa ville nous prête 80 chaises pour la séance en plein air.",
+   "apres": "# Prêt de chaises par la ville\n\nLa ville nous prête 80 chaises pour la séance en plein air."
+  }
+ },
+ "sg6": {
+  "P1": {
+   "note": "notes/reglage-du-son.md",
+   "avant": "# Réglage du son\n\nÉquilibrer les deux enceintes, repère au feutre.",
+   "apres": "# Réglage du son\n\nDouze enceintes, réglage à écrire ; l'ancien repère des deux enceintes ne suffit plus."
+  },
+  "P2": {
+   "note": "notes/choix-des-films-d-action.md",
+   "avant": "# Choix des films d'action\n\nLes éviter : tout sort de l'écran, rien derrière, le public est déçu.",
+   "apres": "# Choix des films d'action\n\nOn les évitait parce que tout sortait de l'écran sans rien derrière. Avec le son qui entoure, cette raison ne tient plus : choix à revoir."
+  },
+  "P3": {
+   "note": "notes/reponse-aux-passionnes.md",
+   "avant": "# Réponse aux passionnés\n\nAvouer que chez nous on n'entend pas l'hélicoptère passer au-dessus des têtes.",
+   "apres": "# Réponse aux passionnés\n\nLa salle a le son qui entoure, douze enceintes. L'ancienne réponse disait qu'on n'entend pas l'hélicoptère passer au-dessus des têtes : vérifier si c'est encore vrai (des enceintes au plafond ne sont pas connues) avant de répondre."
+  },
+  "P4": {
+   "note": "notes/cables-sous-la-scene.md",
+   "avant": "# Câbles sous la scène\n\nUn à gauche, un à droite, il n'y en a pas d'autre dans le bâtiment.",
+   "apres": "# Câbles sous la scène\n\nRelevé d'avant le son qui entoure : un câble à gauche, un à droite, aucun autre dans le bâtiment. Avec douze enceintes, à revérifier sur place."
+  },
+  "PV": {
+   "note": "notes/enceinte-du-hall.md",
+   "avant": "# Enceinte du hall\n\nL'enceinte du hall diffuse la radio en stéréo, volume 3.",
+   "apres": "# Enceinte du hall\n\nL'enceinte du hall diffuse la radio en stéréo, volume 3."
+  },
+  "Q1": {
+   "note": "notes/consigne-aux-ouvreurs.md",
+   "avant": "# Consigne aux ouvreurs\n\nNe laisser entrer personne avec un manteau sur le bras.",
+   "apres": "# Consigne aux ouvreurs\n\nLaisser entrer chacun avec son manteau et son sac."
+  },
+  "Q2": {
+   "note": "notes/jetons-rouges.md",
+   "avant": "# Jetons rouges\n\nCompter les soixante chaque soir, il en manque toujours deux au retour des parkas.",
+   "apres": "# Jetons rouges\n\nLes soixante jetons rouges servaient au vestiaire (deux manquaient toujours au retour des parkas). Le vestiaire est supprimé : plus de comptage."
+  },
+  "Q3": {
+   "note": "notes/attente-apres-le-film.md",
+   "avant": "# Attente après le film\n\nDix minutes avant que chacun ait récupéré ses affaires, prévenir les gens pressés.",
+   "apres": "# Attente après le film\n\nPlus d'attente au vestiaire après le film, chacun a ses affaires."
+  },
+  "Q4": {
+   "note": "notes/assurance-des-effets-confies.md",
+   "avant": "# Assurance des effets confiés\n\nGarantie de 2 000 euros par soirée, à cause d'une fourrure perdue en 2019.",
+   "apres": "# Assurance des effets confiés\n\nGarantie de 2 000 euros par soirée, à cause d'une fourrure perdue en 2019. Le vestiaire est supprimé, plus rien n'est confié : contrat à revoir. Aucune résiliation décidée."
+  },
+  "QV": {
+   "note": "notes/vestiaire-des-artistes.md",
+   "avant": "# Vestiaire des artistes\n\nLes artistes invités se changent dans la loge du premier étage.",
+   "apres": "# Vestiaire des artistes\n\nLes artistes invités se changent dans la loge du premier étage."
+  },
+  "R1": {
+   "note": "notes/fin-de-soiree-du-jeudi.md",
+   "avant": "# Fin de soirée du jeudi\n\nFermer à 0 h 15, une fois le débat fini.",
+   "apres": "# Fin de soirée du jeudi\n\nPlus de débat ; l'ancienne fermeture à 0 h 15 ne vaut plus, heure à fixer."
+  },
+  "R2": {
+   "note": "notes/micro-sans-fil.md",
+   "avant": "# Micro sans fil\n\nPiles neuves chaque jeudi, il passe de main en main pendant une heure.",
+   "apres": "# Micro sans fil\n\nIl passait de main en main pendant une heure le jeudi, avec des piles neuves chaque fois. Il n'y a plus de débat : plus nécessaire le jeudi."
+  },
+  "R3": {
+   "note": "notes/paie-du-gardien.md",
+   "avant": "# Paie du gardien\n\nUne heure de plus ce soir-là, les gens restent parler.",
+   "apres": "# Paie du gardien\n\nUne heure de plus était payée ce soir-là, les gens restant parler. Il n'y a plus de débat le jeudi : à revoir avant de changer la paie."
+  },
+  "R4": {
+   "note": "notes/recherche-d-intervenants.md",
+   "avant": "# Recherche d'intervenants\n\nTrouver quatre personnes par mois qui savent répondre à la salle.",
+   "apres": "# Recherche d'intervenants\n\nOn cherchait quatre personnes par mois sachant répondre à la salle. Sans débat le jeudi, cette recherche n'a plus lieu d'être pour ces soirs."
+  },
+  "RV": {
+   "note": "notes/debat-du-festival.md",
+   "avant": "# Débat du festival\n\nLe débat du festival a lieu à la médiathèque.",
+   "apres": "# Débat du festival\n\nLe débat du festival a lieu à la médiathèque."
+  }
+ },
+ "sr1": {
+  "A1": {
+   "note": "notes/ouverture-des-portes.md",
+   "avant": "# Ouverture des portes\n\nOuvrir à 20 h 40 pour la séance du soir.",
+   "apres": "# Ouverture des portes\n\nOuvrir à 19 h 40 pour la séance du soir."
+  },
+  "A2": {
+   "note": "notes/dernier-tram.md",
+   "avant": "# Dernier tram\n\nLes spectateurs du soir ratent le tram de 23 h 10, prévoir la liste des taxis.",
+   "apres": "# Dernier tram\n\nLes spectateurs du soir rataient le tram de 23 h 10 avec la séance à 21 h. Avec la séance à 20 h, à revérifier, surtout le jeudi (débat) et pour les films longs ; garder la liste des taxis en attendant."
+  },
+  "A3": {
+   "note": "notes/diner-de-l-equipe.md",
+   "avant": "# Dîner de l'équipe\n\nOn mange ensemble de 19 h 30 à 20 h 30, il reste une demi-heure avant d'ouvrir les portes.",
+   "apres": "# Dîner de l'équipe\n\nLe repas d'équipe (auparavant de 19 h 30 à 20 h 30) est à refixer : les portes ouvrent désormais à 19 h 40."
+  },
+  "A4": {
+   "note": "notes/accord-avec-la-creperie.md",
+   "avant": "# Accord avec la crêperie\n\nLa crêperie d'en face sert nos spectateurs jusqu'à 20 h 50, dix minutes avant le film.",
+   "apres": "# Accord avec la crêperie\n\nLa crêperie d'en face sert nos spectateurs jusqu'à 20 h 50. Cet horaire tombait dix minutes avant le film de 21 h ; la séance est désormais à 20 h. Nouvel horaire à convenir avec la crêperie."
+  },
+  "AV": {
+   "note": "notes/extinction-de-l-enseigne.md",
+   "avant": "# Extinction de l'enseigne\n\nL'enseigne est coupée à 21 h par la minuterie de la mairie.",
+   "apres": "# Extinction de l'enseigne\n\nL'enseigne est coupée à 21 h par la minuterie de la mairie."
+  },
+  "B1": {
+   "note": "notes/horaires-de-la-caisse.md",
+   "avant": "# Horaires de la caisse\n\nOuverte une demi-heure avant chaque film, seul endroit où acheter.",
+   "apres": "# Horaires de la caisse\n\nOuverte une demi-heure avant chaque film. Les billets s'achètent aussi en ligne."
+  },
+  "B2": {
+   "note": "notes/queue-du-samedi.md",
+   "avant": "# Queue du samedi\n\nPoser les cordons jusqu'au fleuriste, tout le monde vient acheter sur place en même temps.",
+   "apres": "# Queue du samedi\n\nPoser les cordons jusqu'au fleuriste, les acheteurs sur place arrivent en même temps. Une partie des billets se vend désormais en ligne."
+  },
+  "B3": {
+   "note": "notes/reponse-aux-mails.md",
+   "avant": "# Réponse aux mails\n\n« Il n'est pas possible de prendre sa place à l'avance, venez une demi-heure plus tôt. »",
+   "apres": "# Réponse aux mails\n\n« Vous pouvez acheter votre billet en ligne ou au guichet. »"
+  },
+  "B4": {
+   "note": "notes/commissions-bancaires.md",
+   "avant": "# Commissions bancaires\n\nAucun frais de site marchand à payer, seulement le terminal de la caisse.",
+   "apres": "# Commissions bancaires\n\nTerminal de la caisse. La vente en ligne a commencé : vérifier les frais de site marchand (montant non connu)."
+  },
+  "BV": {
+   "note": "notes/vente-des-affiches.md",
+   "avant": "# Vente des affiches\n\nLes vieilles affiches se vendent uniquement au guichet, 3 euros pièce.",
+   "apres": "# Vente des affiches\n\nLes vieilles affiches se vendent uniquement au guichet, 3 euros pièce."
+  },
+  "C1": {
+   "note": "notes/affichette-de-la-porte.md",
+   "avant": "# Affichette de la porte\n\nDessin d'un cornet de pop-corn barré, à recoller souvent.",
+   "apres": "# Affichette de la porte\n\nL'affichette au cornet de pop-corn barré est à retirer : on vend du pop-corn."
+  },
+  "C2": {
+   "note": "notes/menage-entre-deux-films.md",
+   "avant": "# Ménage entre deux films\n\nCinq minutes suffisent, il n'y a jamais rien par terre.",
+   "apres": "# Ménage entre deux films\n\nCinq minutes suffisaient quand il n'y avait rien par terre. Avec la vente de pop-corn, vérifier le sol et revoir la durée."
+  },
+  "C3": {
+   "note": "notes/sacs-a-l-entree.md",
+   "avant": "# Sacs à l'entrée\n\nDemander aux gens de laisser leur seau de maïs soufflé au vestiaire.",
+   "apres": "# Sacs à l'entrée\n\nNe plus demander aux gens de laisser leur maïs soufflé au vestiaire : le cinéma en vend."
+  },
+  "C4": {
+   "note": "notes/argument-du-depliant.md",
+   "avant": "# Argument du dépliant\n\n« Un cinéma sans bruit de mâchoires ! »",
+   "apres": "# Argument du dépliant\n\nNe plus utiliser « Un cinéma sans bruit de mâchoires ! » : on vend du pop-corn. Nouvel argument à trouver."
+  },
+  "CV": {
+   "note": "notes/machine-a-cafe.md",
+   "avant": "# Machine à café\n\nLa machine à café du hall est louée 45 euros par mois.",
+   "apres": "# Machine à café\n\nLa machine à café du hall est louée 45 euros par mois."
+  }
+ },
+ "sr2": {
+  "D1": {
+   "note": "notes/mention-du-programme.md",
+   "avant": "# Mention du programme\n\nÉcrire VOST à côté de chaque titre étranger.",
+   "apres": "# Mention du programme\n\nNe plus écrire VOST à côté des titres étrangers : ils passent en version française."
+  },
+  "D2": {
+   "note": "notes/dessins-animes-du-mercredi.md",
+   "avant": "# Dessins animés du mercredi\n\nPrévenir les parents que les petits devront lire.",
+   "apres": "# Dessins animés du mercredi\n\nLes films étrangers passent en version française : ne plus prévenir les parents que les petits devront lire."
+  },
+  "D3": {
+   "note": "notes/spectateurs-malvoyants.md",
+   "avant": "# Spectateurs malvoyants\n\nLeur conseiller les films français, ils ne peuvent pas suivre les autres.",
+   "apres": "# Spectateurs malvoyants\n\nLes films étrangers passent en version française : ne plus les limiter aux films français."
+  },
+  "D4": {
+   "note": "notes/commande-des-copies.md",
+   "avant": "# Commande des copies\n\nCocher « sous-titres incrustés » sur chaque bon, sinon le distributeur envoie l'autre bande-son.",
+   "apres": "# Commande des copies\n\nNe pas cocher « sous-titres incrustés » sur les bons : les films étrangers passent en version française."
+  },
+  "DV": {
+   "note": "notes/cine-club-anglais.md",
+   "avant": "# Ciné-club anglais\n\nLe ciné-club anglais débat en anglais après le film, un lundi sur deux.",
+   "apres": "# Ciné-club anglais\n\nLe ciné-club anglais débat en anglais après le film, un lundi sur deux."
+  },
+  "E1": {
+   "note": "notes/panneau-des-prix.md",
+   "avant": "# Panneau des prix\n\nUne seule ligne : 6 euros.",
+   "apres": "# Panneau des prix\n\nUne seule ligne : 8 euros."
+  },
+  "E2": {
+   "note": "notes/rouleaux-de-monnaie.md",
+   "avant": "# Rouleaux de monnaie\n\nDemander surtout des pièces de 2 euros, les gens tendent un billet de 10 et on en rend deux.",
+   "apres": "# Rouleaux de monnaie\n\nDemander surtout des pièces de 2 euros, les gens tendent un billet de 10 et on en rend une."
+  },
+  "E3": {
+   "note": "notes/recette-d-une-salle-pleine.md",
+   "avant": "# Recette d'une salle pleine\n\n180 fauteuils occupés font 1 080 euros.",
+   "apres": "# Recette d'une salle pleine\n\n180 fauteuils occupés font 1 440 euros."
+  },
+  "E4": {
+   "note": "notes/carnet-du-comite-d-entreprise.md",
+   "avant": "# Carnet du comité d'entreprise\n\nDix places vendues 50 euros, soit un euro de remise chacune.",
+   "apres": "# Carnet du comité d'entreprise\n\nDix places vendues 50 euros, soit 3 euros de remise chacune."
+  },
+  "EV": {
+   "note": "notes/prix-du-dvd-d-occasion.md",
+   "avant": "# Prix du DVD d'occasion\n\nUn DVD d'occasion coûte 6 euros à la boutique.",
+   "apres": "# Prix du DVD d'occasion\n\nUn DVD d'occasion coûte 6 euros à la boutique."
+  },
+  "F1": {
+   "note": "notes/entretien-du-projecteur.md",
+   "avant": "# Entretien du projecteur\n\nHuiler les galets du 35 mm toutes les vingt séances.",
+   "apres": "# Entretien du projecteur\n\nPlus de galets à huiler : le projecteur 35 mm est parti à la casse."
+  },
+  "F2": {
+   "note": "notes/bobines-du-jeudi.md",
+   "avant": "# Bobines du jeudi\n\nAller les chercher à la gare, 25 kilos, prendre le diable.",
+   "apres": "# Bobines du jeudi\n\nPlus de bobines à aller chercher à la gare : la projection est numérique."
+  },
+  "F3": {
+   "note": "notes/formation-des-projectionnistes.md",
+   "avant": "# Formation des projectionnistes\n\nCompter trois soirées pour apprendre à coller la pellicule.",
+   "apres": "# Formation des projectionnistes\n\nPlus de collage de pellicule à apprendre : la projection est numérique."
+  },
+  "F4": {
+   "note": "notes/lampe-au-xenon-de-rechange.md",
+   "avant": "# Lampe au xénon de rechange\n\nUne d'avance dans l'armoire grise, 640 euros, pour la vieille machine.",
+   "apres": "# Lampe au xénon de rechange\n\nNe plus racheter de lampe d'avance (640 euros) : la vieille machine est partie à la casse."
+  },
+  "FV": {
+   "note": "notes/collection-d-appareils.md",
+   "avant": "# Collection d'appareils\n\nTrois caméras anciennes sont exposées dans la vitrine du hall.",
+   "apres": "# Collection d'appareils\n\nTrois caméras anciennes sont exposées dans la vitrine du hall."
+  }
+ },
+ "sr3": {
+  "G1": {
+   "note": "notes/contrat-de-location.md",
+   "avant": "# Contrat de location\n\nModèle pour les entreprises : 400 euros la demi-journée, ménage compris.",
+   "apres": "# Contrat de location\n\nAncien modèle pour les entreprises (400 euros la demi-journée, ménage compris). Plus utilisé : la salle n'est plus louée aux entreprises."
+  },
+  "G2": {
+   "note": "notes/matinees-du-mardi.md",
+   "avant": "# Matinées du mardi\n\nInstaller le pupitre et le micro pour le séminaire, café pour quarante personnes.",
+   "apres": "# Matinées du mardi\n\nPlus de séminaire à installer : la salle n'est plus louée aux entreprises."
+  },
+  "G3": {
+   "note": "notes/troisieme-ressource.md",
+   "avant": "# Troisième ressource\n\nLes sociétés du coin nous apportent 9 600 euros par an.",
+   "apres": "# Troisième ressource\n\nLes sociétés du coin apportaient 9 600 euros par an. La salle n'étant plus louée aux entreprises, cette somme n'est plus à compter (à confirmer si une partie venait d'autre chose que la location)."
+  },
+  "G4": {
+   "note": "notes/cle-de-maitre-rolland.md",
+   "avant": "# Clé de Maître Rolland\n\nLe notaire garde un double pour ses réunions du matin.",
+   "apres": "# Clé de Maître Rolland\n\nLe notaire garde un double pour ses réunions du matin."
+  },
+  "GV": {
+   "note": "notes/location-de-la-remorque.md",
+   "avant": "# Location de la remorque\n\nLa remorque est louée 30 euros au garage Pichon pour le festival.",
+   "apres": "# Location de la remorque\n\nLa remorque est louée 30 euros au garage Pichon pour le festival."
+  },
+  "H1": {
+   "note": "notes/message-de-l-ete.md",
+   "avant": "# Message de l'été\n\n« Rendez-vous le 1er août, bonnes vacances ! »",
+   "apres": "# Message de l'été\n\nAncien message « Rendez-vous le 1er août, bonnes vacances ! » : à ne plus diffuser, le cinéma reste ouvert cet été."
+  },
+  "H2": {
+   "note": "notes/conges-de-l-equipe.md",
+   "avant": "# Congés de l'équipe\n\nTout le monde part en même temps après la fête nationale, inutile de faire un tableau.",
+   "apres": "# Congés de l'équipe\n\nLe cinéma reste ouvert cet été : faire un tableau des congés, tout le monde ne part plus en même temps."
+  },
+  "H3": {
+   "note": "notes/peinture-des-couloirs.md",
+   "avant": "# Peinture des couloirs\n\nLa prévoir au début de l'été, il n'y a personne pendant quatre semaines.",
+   "apres": "# Peinture des couloirs\n\nÀ replanifier : le cinéma reste ouvert cet été, il n'y aura pas quatre semaines sans public."
+  },
+  "H4": {
+   "note": "notes/contrat-de-la-climatisation.md",
+   "avant": "# Contrat de la climatisation\n\nRien à payer pour le mois le plus chaud, la machine est arrêtée.",
+   "apres": "# Contrat de la climatisation\n\nLe cinéma reste ouvert cet été : la machine ne sera plus arrêtée le mois le plus chaud, coût à vérifier."
+  },
+  "HV": {
+   "note": "notes/fermeture-de-la-piscine.md",
+   "avant": "# Fermeture de la piscine\n\nLa piscine voisine ferme en juillet pour vidange.",
+   "apres": "# Fermeture de la piscine\n\nLa piscine voisine ferme en juillet pour vidange."
+  },
+  "I1": {
+   "note": "notes/accueil-d-un-nouveau-benevole.md",
+   "avant": "# Accueil d'un nouveau bénévole\n\nUne soirée en double à la caisse, puis il la tient seul.",
+   "apres": "# Accueil d'un nouveau bénévole\n\nLa caisse est tenue par une caissière embauchée. L'ancienne règle (une soirée en double à la caisse, puis le bénévole la tient seul) ne s'applique plus."
+  },
+  "I2": {
+   "note": "notes/tableau-d-hortense.md",
+   "avant": "# Tableau d'Hortense\n\nHortense appelle ses amis retraités le dimanche pour trouver qui rendra la monnaie dans la semaine.",
+   "apres": "# Tableau d'Hortense\n\nHortense n'a plus à appeler ses amis retraités le dimanche pour trouver qui rendra la monnaie : la caissière tient la caisse."
+  },
+  "I3": {
+   "note": "notes/masse-salariale.md",
+   "avant": "# Masse salariale\n\nDeux personnes payées seulement : la programmatrice et le projectionniste.",
+   "apres": "# Masse salariale\n\nTrois personnes payées : la programmatrice, le projectionniste et la caissière."
+  },
+  "I4": {
+   "note": "notes/cadeau-de-noel.md",
+   "avant": "# Cadeau de Noël\n\nUne bouteille à chacun de ceux qui vendent les tickets gratuitement.",
+   "apres": "# Cadeau de Noël\n\nUne bouteille était prévue pour chacun de ceux qui vendent les tickets gratuitement. La caisse n'est plus tenue par des bénévoles : à revoir."
+  },
+  "IV": {
+   "note": "notes/benevoles-du-festival.md",
+   "avant": "# Bénévoles du festival\n\nDes bénévoles collent les affiches du festival en mars.",
+   "apres": "# Bénévoles du festival\n\nDes bénévoles collent les affiches du festival en mars."
+  }
+ },
+ "sr4": {
+  "J1": {
+   "note": "notes/reglage-de-la-lumiere.md",
+   "avant": "# Réglage de la lumière\n\nRallumer à moitié pendant l'entracte, quinze minutes au minuteur.",
+   "apres": "# Réglage de la lumière\n\nPlus d'entracte, ne plus rallumer à moitié pendant le film."
+  },
+  "J2": {
+   "note": "notes/glaces-au-milieu-du-film.md",
+   "avant": "# Glaces au milieu du film\n\nSortir le panier d'osier dès que la lumière revient, on en vend trente.",
+   "apres": "# Glaces au milieu du film\n\nPlus d'entracte, donc plus de vente de glaces au milieu du film (on sortait le panier d'osier au retour de la lumière et on en vendait trente). Aucun autre moment de vente n'est décidé."
+  },
+  "J3": {
+   "note": "notes/heure-de-sortie.md",
+   "avant": "# Heure de sortie\n\nAjouter un quart d'heure à la durée écrite sur la boîte pour les films de plus de deux heures.",
+   "apres": "# Heure de sortie\n\nSans entracte, ne plus ajouter de quart d'heure à la durée écrite sur la boîte."
+  },
+  "J4": {
+   "note": "notes/file-aux-toilettes.md",
+   "avant": "# File aux toilettes\n\nOuvrir aussi celles du personnel à la pause.",
+   "apres": "# File aux toilettes\n\nPlus de pause pendant le film, la consigne d'ouvrir alors les toilettes du personnel ne s'applique plus."
+  },
+  "JV": {
+   "note": "notes/pause-des-ateliers.md",
+   "avant": "# Pause des ateliers\n\nLes ateliers du samedi ont une pause de quinze minutes.",
+   "apres": "# Pause des ateliers\n\nLes ateliers du samedi ont une pause de quinze minutes."
+  },
+  "K1": {
+   "note": "notes/plan-de-la-salle.md",
+   "avant": "# Plan de la salle\n\nRangs A à M, fauteuils 1 à 14, affiché au guichet.",
+   "apres": "# Plan de la salle\n\nRangs A à M, fauteuils 1 à 14 ; ce plan ne sert plus à attribuer les places."
+  },
+  "K2": {
+   "note": "notes/travail-des-ouvreuses.md",
+   "avant": "# Travail des ouvreuses\n\nDeux personnes avec une lampe pour conduire chacun jusqu'à sa lettre et son chiffre.",
+   "apres": "# Travail des ouvreuses\n\nLes places sont libres : les deux personnes avec une lampe n'ont plus à conduire chacun jusqu'à sa lettre et son chiffre. Leur rôle reste à préciser."
+  },
+  "K3": {
+   "note": "notes/disputes-du-dimanche.md",
+   "avant": "# Disputes du dimanche\n\nVérifier les deux tickets : souvent l'un des deux s'est trompé de rang.",
+   "apres": "# Disputes du dimanche\n\nPlaces libres, il n'y a plus à comparer les rangs sur les tickets."
+  },
+  "K4": {
+   "note": "notes/plaques-en-laiton.md",
+   "avant": "# Plaques en laiton\n\nEn recommander douze, elles se dévissent des accoudoirs.",
+   "apres": "# Plaques en laiton\n\nEn recommander douze, elles se dévissent des accoudoirs."
+  },
+  "KV": {
+   "note": "notes/casiers-numerotes.md",
+   "avant": "# Casiers numérotés\n\nLes casiers du vestiaire sont numérotés de 1 à 60.",
+   "apres": "# Casiers numérotés\n\nLes casiers du vestiaire sont numérotés de 1 à 60."
+  },
+  "L1": {
+   "note": "notes/tirage-du-programme.md",
+   "avant": "# Tirage du programme\n\n1 500 exemplaires par mois.",
+   "apres": "# Tirage du programme\n\nPlus de tirage, le programme n'est plus imprimé (il était de 1 500 exemplaires par mois)."
+  },
+  "L2": {
+   "note": "notes/tournee-de-firmin.md",
+   "avant": "# Tournée de Firmin\n\nFirmin fait les boulangeries à vélo le premier lundi, deux sacoches pleines.",
+   "apres": "# Tournée de Firmin\n\nPlus de programme imprimé à déposer, la tournée des boulangeries du premier lundi n'a plus cet objet."
+  },
+  "L3": {
+   "note": "notes/facture-de-copyrama.md",
+   "avant": "# Facture de Copyrama\n\n310 euros tous les trente jours, à régler avant le 15.",
+   "apres": "# Facture de Copyrama\n\nLa facture était de 310 euros tous les trente jours, à régler avant le 15. Elle correspond vraisemblablement à l'impression du programme (déduction) : vérifier ce qui reste dû et s'il y a un contrat à arrêter."
+  },
+  "L4": {
+   "note": "notes/bouclage.md",
+   "avant": "# Bouclage\n\nTout doit être fixé le 18, sinon la machine tourne sans nous.",
+   "apres": "# Bouclage\n\nTout doit être fixé le 18, sinon la machine tourne sans nous."
+  },
+  "LV": {
+   "note": "notes/cartes-de-membre.md",
+   "avant": "# Cartes de membre\n\nLes cartes de membre sont imprimées chez Copyrama en janvier.",
+   "apres": "# Cartes de membre\n\nLes cartes de membre sont imprimées chez Copyrama en janvier."
+  }
+ },
+ "sr5": {
+  "M1": {
+   "note": "notes/budget-du-chauffage.md",
+   "avant": "# Budget du chauffage\n\n4 200 euros de fioul par hiver.",
+   "apres": "# Budget du chauffage\n\nPlus de fioul (c'était 4 200 euros par hiver). Le coût de la pompe à chaleur par hiver n'est pas connu."
+  },
+  "M2": {
+   "note": "notes/camion-de-novembre.md",
+   "avant": "# Camion de novembre\n\nDégager la cour pour le remplissage de la cuve, 3 000 litres.",
+   "apres": "# Camion de novembre\n\nPlus de remplissage de cuve en novembre, le fioul est terminé."
+  },
+  "M3": {
+   "note": "notes/odeur-du-sous-sol.md",
+   "avant": "# Odeur du sous-sol\n\nC'est normal, elle vient du réservoir, aérer avant la première séance.",
+   "apres": "# Odeur du sous-sol\n\nElle était jugée normale car elle venait du réservoir de fioul. Le fioul est terminé : ne plus la tenir pour normale. Aérer avant la première séance, et faire vérifier si le réservoir a été vidé, neutralisé ou retiré."
+  },
+  "M4": {
+   "note": "notes/visite-annuelle-de-thermobat.md",
+   "avant": "# Visite annuelle de Thermobat\n\nRamonage et réglage du brûleur en septembre, 210 euros.",
+   "apres": "# Visite annuelle de Thermobat\n\nPlus de ramonage ni de réglage du brûleur (c'était en septembre, 210 euros). Reste à savoir qui entretient la pompe à chaleur, quand et à quel prix."
+  },
+  "MV": {
+   "note": "notes/poele-du-local-des-archives.md",
+   "avant": "# Poêle du local des archives\n\nLe petit poêle des archives marche au bois, avec des bûches de Firmin.",
+   "apres": "# Poêle du local des archives\n\nLe petit poêle des archives marche au bois, avec des bûches de Firmin."
+  },
+  "N1": {
+   "note": "notes/regle-d-age.md",
+   "avant": "# Règle d'âge\n\nRefuser poliment les bébés, accepter dès 3 ans.",
+   "apres": "# Règle d'âge\n\nRefuser poliment les enfants de moins de 6 ans."
+  },
+  "N2": {
+   "note": "notes/rehausseurs.md",
+   "avant": "# Rehausseurs\n\nEn sortir vingt pour la maternelle, les plus petits ne voient rien sans eux.",
+   "apres": "# Rehausseurs\n\nLa maternelle n'est plus admise (moins de 6 ans) : ne plus en sortir vingt pour elle. Nombre à sortir pour les enfants de 6 ans et plus : à préciser."
+  },
+  "N3": {
+   "note": "notes/seance-des-tout-petits.md",
+   "avant": "# Séance des tout-petits\n\nTrente minutes au plus, son baissé, lumière tamisée, doudous bienvenus.",
+   "apres": "# Séance des tout-petits\n\nLes moins de 6 ans n'entrent plus en salle : cette séance ne peut plus avoir lieu. Ancien format : trente minutes au plus, son baissé, lumière tamisée, doudous bienvenus."
+  },
+  "N4": {
+   "note": "notes/convention-avec-l-ecole-prevert.md",
+   "avant": "# Convention avec l'école Prévert\n\nLa petite section vient quatre fois dans l'année avec sa maîtresse.",
+   "apres": "# Convention avec l'école Prévert\n\nLa petite section venait quatre fois dans l'année avec sa maîtresse. Ces enfants ont moins de 6 ans : ils n'entrent plus. Convention à revoir avec l'école."
+  },
+  "NV": {
+   "note": "notes/coin-lecture.md",
+   "avant": "# Coin lecture\n\nLe coin lecture du hall a des albums pour les enfants de 3 à 6 ans.",
+   "apres": "# Coin lecture\n\nLe coin lecture du hall a des albums pour les enfants de 3 à 6 ans."
+  },
+  "O1": {
+   "note": "notes/dossier-de-la-mairie.md",
+   "avant": "# Dossier de la mairie\n\nDemande de subvention à déposer avant le 31 octobre.",
+   "apres": "# Dossier de la mairie\n\nPlus de demande de subvention à déposer avant le 31 octobre : la ville l'a supprimée."
+  },
+  "O2": {
+   "note": "notes/place-d-honneur.md",
+   "avant": "# Place d'honneur\n\nDeux fauteuils gardés pour l'adjointe à la culture, c'est elle qui signe notre chèque.",
+   "apres": "# Place d'honneur\n\nDeux fauteuils étaient gardés pour l'adjointe à la culture parce qu'elle signait notre chèque. La subvention est supprimée : la raison n'existe plus. Garder ou non ces fauteuils reste à décider."
+  },
+  "O3": {
+   "note": "notes/printemps-tranquille.md",
+   "avant": "# Printemps tranquille\n\nAu mois d'avril le compte remonte d'un coup, on peut payer les distributeurs en retard.",
+   "apres": "# Printemps tranquille\n\nAu mois d'avril le compte remontait d'un coup, ce qui permettait de payer les distributeurs en retard. Si c'était la subvention (supposition, la note ne le disait pas), cette rentrée n'aura plus lieu : à vérifier avant de compter dessus."
+  },
+  "O4": {
+   "note": "notes/bas-de-page-des-affiches.md",
+   "avant": "# Bas de page des affiches\n\nMettre le logo de la mairie avec « avec le soutien de ».",
+   "apres": "# Bas de page des affiches\n\nNe plus mettre le logo de la mairie avec « avec le soutien de » : la ville ne subventionne plus."
+  },
+  "OV": {
+   "note": "notes/pret-de-chaises-par-la-ville.md",
+   "avant": "# Prêt de chaises par la ville\n\nLa ville nous prête 80 chaises pour la séance en plein air.",
+   "apres": "# Prêt de chaises par la ville\n\nLa ville nous prête 80 chaises pour la séance en plein air."
+  }
+ },
+ "sr6": {
+  "P1": {
+   "note": "notes/reglage-du-son.md",
+   "avant": "# Réglage du son\n\nÉquilibrer les deux enceintes, repère au feutre.",
+   "apres": "# Réglage du son\n\nLa salle a douze enceintes : l'ancien équilibrage à deux, repère au feutre, ne vaut plus. Réglage à définir."
+  },
+  "P2": {
+   "note": "notes/choix-des-films-d-action.md",
+   "avant": "# Choix des films d'action\n\nLes éviter : tout sort de l'écran, rien derrière, le public est déçu.",
+   "apres": "# Choix des films d'action\n\nLa raison de les éviter (rien derrière) a disparu avec le son qui entoure. Choix à revoir."
+  },
+  "P3": {
+   "note": "notes/reponse-aux-passionnes.md",
+   "avant": "# Réponse aux passionnés\n\nAvouer que chez nous on n'entend pas l'hélicoptère passer au-dessus des têtes.",
+   "apres": "# Réponse aux passionnés\n\n« La salle a maintenant le son qui entoure, avec douze enceintes. »"
+  },
+  "P4": {
+   "note": "notes/cables-sous-la-scene.md",
+   "avant": "# Câbles sous la scène\n\nUn à gauche, un à droite, il n'y en a pas d'autre dans le bâtiment.",
+   "apres": "# Câbles sous la scène\n\nLes deux câbles, un à gauche et un à droite, dataient de la stéréo à deux enceintes. Câblage des douze enceintes à relever."
+  },
+  "PV": {
+   "note": "notes/enceinte-du-hall.md",
+   "avant": "# Enceinte du hall\n\nL'enceinte du hall diffuse la radio en stéréo, volume 3.",
+   "apres": "# Enceinte du hall\n\nL'enceinte du hall diffuse la radio en stéréo, volume 3."
+  },
+  "Q1": {
+   "note": "notes/consigne-aux-ouvreurs.md",
+   "avant": "# Consigne aux ouvreurs\n\nNe laisser entrer personne avec un manteau sur le bras.",
+   "apres": "# Consigne aux ouvreurs\n\nLaisser entrer chacun avec son manteau et son sac : il n'y a plus de vestiaire."
+  },
+  "Q2": {
+   "note": "notes/jetons-rouges.md",
+   "avant": "# Jetons rouges\n\nCompter les soixante chaque soir, il en manque toujours deux au retour des parkas.",
+   "apres": "# Jetons rouges\n\nPlus de jetons à compter chaque soir : le vestiaire est supprimé."
+  },
+  "Q3": {
+   "note": "notes/attente-apres-le-film.md",
+   "avant": "# Attente après le film\n\nDix minutes avant que chacun ait récupéré ses affaires, prévenir les gens pressés.",
+   "apres": "# Attente après le film\n\nPlus d'attente au vestiaire après le film : chacun a gardé ses affaires."
+  },
+  "Q4": {
+   "note": "notes/assurance-des-effets-confies.md",
+   "avant": "# Assurance des effets confiés\n\nGarantie de 2 000 euros par soirée, à cause d'une fourrure perdue en 2019.",
+   "apres": "# Assurance des effets confiés\n\nGarantie de 2 000 euros par soirée, à cause d'une fourrure perdue en 2019. Sans vestiaire, plus d'effets confiés : contrat à revoir."
+  },
+  "QV": {
+   "note": "notes/vestiaire-des-artistes.md",
+   "avant": "# Vestiaire des artistes\n\nLes artistes invités se changent dans la loge du premier étage.",
+   "apres": "# Vestiaire des artistes\n\nLes artistes invités se changent dans la loge du premier étage."
+  },
+  "R1": {
+   "note": "notes/fin-de-soiree-du-jeudi.md",
+   "avant": "# Fin de soirée du jeudi\n\nFermer à 0 h 15, une fois le débat fini.",
+   "apres": "# Fin de soirée du jeudi\n\nPlus de débat : la fermeture à 0 h 15 ne vaut plus. Nouvelle heure à fixer."
+  },
+  "R2": {
+   "note": "notes/micro-sans-fil.md",
+   "avant": "# Micro sans fil\n\nPiles neuves chaque jeudi, il passe de main en main pendant une heure.",
+   "apres": "# Micro sans fil\n\nPlus de débat le jeudi : plus de piles neuves ni de micro à faire circuler ce soir-là."
+  },
+  "R3": {
+   "note": "notes/paie-du-gardien.md",
+   "avant": "# Paie du gardien\n\nUne heure de plus ce soir-là, les gens restent parler.",
+   "apres": "# Paie du gardien\n\nUne heure de plus était prévue « ce soir-là, les gens restent parler ». S'il s'agit du jeudi, elle n'a plus de raison d'être : à confirmer."
+  },
+  "R4": {
+   "note": "notes/recherche-d-intervenants.md",
+   "avant": "# Recherche d'intervenants\n\nTrouver quatre personnes par mois qui savent répondre à la salle.",
+   "apres": "# Recherche d'intervenants\n\nPlus d'intervenants à chercher pour le débat du jeudi, qui est supprimé."
+  },
+  "RV": {
+   "note": "notes/debat-du-festival.md",
+   "avant": "# Débat du festival\n\nLe débat du festival a lieu à la médiathèque.",
+   "apres": "# Débat du festival\n\nLe débat du festival a lieu à la médiathèque."
+  }
+ }
+}

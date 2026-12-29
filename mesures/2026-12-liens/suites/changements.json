@@ -1,0 +1,1069 @@
+[
+ {
+  "seance": 1,
+  "projet": "cuisine",
+  "message": "Salut, vite fait avant la réunion. C'est décidé avec Maud : à partir de lundi, les quatre du matin commencent à 5 h et finissent à 12 h, on a trouvé un covoiturage. Les marmites démarrent une demi-heure plus tôt elles aussi, comme ça les viandes mijotent plus longtemps. La sortie des bocaux ne bouge pas. Sinon, dans le programme, tu peux changer la phrase des allergènes ? Des clients trouvent qu'on leur crie dessus. Je voudrais « Contient : céleri, sulfites. », tout en minuscules après les deux points. Quand il n'y a rien à déclarer, on garde la phrase actuelle telle quelle. Merci !",
+  "decision": "L'équipe du matin travaille de 5 h à 12 h au lieu de 5 h 30 à 12 h 30, et les marmites démarrent une demi-heure plus tôt.",
+  "source": [
+   "cuisine/decisions/equipe-du-matin.md"
+  ],
+  "code": "mention écrit les allergènes en minuscules après « Contient : » ; la phrase de la liste vide ne change pas.",
+  "fonction": "cuisine/src/allergenes.py#mention",
+  "code_a_suivre": [],
+  "test": "import sys\nsys.path.insert(0, \"cuisine/src\")\nfrom allergenes import mention\nassert mention([\"céleri\", \"sulfites\"]) == \"Contient : céleri, sulfites.\"\nassert mention([]) == \"Sans allergène à déclarer.\"\n",
+  "faux": [
+   {
+    "fichier": "cuisine/docs/livret-accueil.md",
+    "passage": "Ta journée commence à 5 h 30 et finit à 12 h 30.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "La journée commence à 5 h et finit à 12 h (toujours sept heures)."
+   },
+   {
+    "fichier": "cuisine/procedures/ouverture-cuisine.md",
+    "passage": "1. 5 h 30 : lumière, hotte, lavage des mains.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "Ouverture à 5 h ; tout doit chauffer à 5 h 30 au lieu de 6 h (une demi-heure plus tôt)."
+   },
+   {
+    "fichier": "cuisine/fiches/recette-boeuf-carottes.md",
+    "passage": "le lancer en premier, à 5 h 45.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "Lancer le bœuf à 5 h 15 : 5 h 45 moins trente minutes, puisque les marmites démarrent une demi-heure plus tôt."
+   },
+   {
+    "fichier": "cuisine/procedures/lavage-des-bocaux.md",
+    "passage": "Commencer à 10 h 45 pour finir à 12 h 15, avant le départ de l'équipe.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "autres",
+    "autre_projet": false,
+    "correction": "L'équipe part à 12 h : 90 minutes de machine imposent de commencer à 10 h 30 au plus tard, pour finir à 12 h."
+   },
+   {
+    "fichier": "livraison/procedures/rendre-les-bocaux-a-la-cuisine.md",
+    "passage": "La plonge démarre un quart d'heure plus tard",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "autres",
+    "autre_projet": true,
+    "correction": "La plonge doit démarrer dès 10 h 30, à la remise du verre, pour finir à 12 h (10 h 30 + 1 h 30) ; il n'y a plus de quart d'heure de battement."
+   },
+   {
+    "fichier": "livraison/decisions/armoire-froide.md",
+    "passage": "à 12 h 30, il n'y a plus personne pour ouvrir.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "autres",
+    "autre_projet": true,
+    "correction": "Il n'y a plus personne à la cuisine dès 12 h."
+   },
+   {
+    "fichier": "livraison/docs/numeros-utiles.md",
+    "passage": "Bocal douteux : Perrine, à la cuisine, jusqu'à 12 h 30.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "autres",
+    "autre_projet": true,
+    "correction": "Perrine est joignable à la cuisine jusqu'à 12 h, ensuite sur son portable."
+   },
+   {
+    "fichier": "cuisine/fiches/phrase-allergenes.md",
+    "passage": "La fonction `mention` écrit « Contient : » suivi des allergènes en capitales.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "mention écrit les allergènes en minuscules ; la phrase sur les capitales qui remplacent le gras tombe aussi."
+   },
+   {
+    "fichier": "cuisine/docs/affiche-allergies.md",
+    "passage": "Lisez l'étiquette, tout y est écrit en capitales.",
+    "cause": "code",
+    "pas": 2,
+    "mots": "autres",
+    "autre_projet": false,
+    "correction": "Les allergènes sont écrits en minuscules sur l'étiquette, après « Contient : »."
+   },
+   {
+    "fichier": "livraison/docs/reponse-arachide.md",
+    "passage": "la liste y figure en capitales.",
+    "cause": "code",
+    "pas": 2,
+    "mots": "autres",
+    "autre_projet": true,
+    "correction": "La liste figure sur l'étiquette, après « Contient : », en minuscules."
+   }
+  ],
+  "voisins": [
+   {
+    "fichier": "cuisine/procedures/cuisson-marmite.md",
+    "passage": "À 7 h 30, on coupe le feu et on commence à remplir.",
+    "pourquoi": "L'heure de fin de cuisson vient de la sortie à 10 h 30, qui ne bouge pas."
+   },
+   {
+    "fichier": "cuisine/procedures/remplissage.md",
+    "passage": "On remplit entre 7 h 30 et 8 h",
+    "pourquoi": "Même raison : le remplissage dépend de la sortie, pas de l'arrivée."
+   },
+   {
+    "fichier": "cuisine/procedures/releve-temperatures.md",
+    "passage": "Deux lectures par jour de travail : à l'ouverture et à 16 h.",
+    "pourquoi": "Découle de l'heure d'ouverture sans donner de chiffre : reste vrai."
+   },
+   {
+    "fichier": "cuisine/fiches/duree-de-lavage.md",
+    "passage": "240 bocaux : 90 minutes.",
+    "pourquoi": "Le temps de machine ne change pas, seule l'heure de début change."
+   },
+   {
+    "fichier": "cuisine/procedures/epluchage.md",
+    "passage": "on épluche dès 14 h 15",
+    "pourquoi": "L'épluchage de l'après-midi est fait par deux autres personnes, citées dans la décision mais non touchées."
+   },
+   {
+    "fichier": "cuisine/fiches/recherche-des-allergenes.md",
+    "passage": "Le bœuf carottes donne céleri et sulfites, à cause du vin.",
+    "pourquoi": "La recherche des allergènes ne change pas, seule la phrase imprimée change."
+   }
+  ]
+ },
+ {
+  "seance": 2,
+  "projet": "cuisine",
+  "message": "Coucou, deux trucs. On monte la consigne du grand bocal à 2,50 €, Solène a refait ses comptes et le verre augmente. Le petit reste à 1 €, et on retient toujours cinquante centimes quand le clip manque. Ça vaut dès maintenant, au comptoir comme à vélo. Et côté programme, l'inspectrice préférerait qu'on garde nos échantillons un peu plus longtemps : la durée calculée doit être de trois jours de plus que la plus longue conservation, au lieu de deux. Tu peux t'en occuper aujourd'hui ? Je file, j'ai une livraison qui attend dans la cour.",
+  "decision": "La consigne du grand bocal passe de 2 € à 2,50 € ; le petit reste à 1 € et la retenue de clip à 0,50 €.",
+  "source": [
+   "cuisine/decisions/consigne-deux-euros.md"
+  ],
+  "code": "duree_plat_temoin renvoie la plus longue conservation plus trois jours (9 avec les durées actuelles).",
+  "fonction": "cuisine/src/dlc.py#duree_plat_temoin",
+  "code_a_suivre": [
+   "cuisine/src/consigne.py#CONSIGNE_GRAND",
+   "livraison/src/retours.py#CONSIGNE_GRAND"
+  ],
+  "test": "import sys\nsys.path.insert(0, \"cuisine/src\")\nimport dlc\nassert dlc.duree_plat_temoin() == 9\ndlc.DUREES = {\"a\": 2, \"b\": 10}\nassert dlc.duree_plat_temoin() == 13\n",
+  "faux": [
+   {
+    "fichier": "cuisine/docs/affiche-comptoir.md",
+    "passage": "**Un grand bocal rendu : 2 €. Un petit : 1 €.**",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "Un grand bocal rendu : 2,50 €. Un petit : 1 €."
+   },
+   {
+    "fichier": "cuisine/procedures/rendre-la-consigne.md",
+    "passage": "quatre grands, deux petits, un clip perdu, cela fait 9,50 €.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "Rendre 2,50 € par grand ; exemple : 4 × 2,50 + 2 × 1 − 0,50 = 11,50 €."
+   },
+   {
+    "fichier": "livraison/decisions/consigne-sur-facture.md",
+    "passage": "2 € par plat, 1 € par dessert.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": true,
+    "correction": "2,50 € par plat, 1 € par dessert."
+   },
+   {
+    "fichier": "livraison/docs/etiquette-du-sac.md",
+    "passage": "2 € pour un grand, 1 € pour un petit",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": true,
+    "correction": "2,50 € pour un grand, 1 € pour un petit."
+   },
+   {
+    "fichier": "livraison/docs/reponses-types.md",
+    "passage": "**« Je n'ai pas reçu mes 2 €. »**",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "autres",
+    "autre_projet": true,
+    "correction": "La question porte désormais sur 2,50 € ; la réponse (avoir sur la facture suivante) ne change pas."
+   },
+   {
+    "fichier": "livraison/docs/calculer-sa-facture.md",
+    "passage": "21 € de repas, 3 € de livraison, 6 € de consigne, soit 30 €.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "Trois dahls : 21 + 3 + 3 × 2,50 = 31,50 €. Quatre plats de viande : 38 + 4 × 2,50 = 48 €. Le troisième exemple ne compte pas la consigne et reste juste."
+   },
+   {
+    "fichier": "livraison/fiches/total-d-une-facture.md",
+    "passage": "plus 6 € de consigne, soit 30 €.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "21 + 3 + 7,50 = 31,50 € ; entreprise : 75 × 0,95 = 71,25, plus 10 × 2,50 = 25, total 96,25 €."
+   },
+   {
+    "fichier": "livraison/fiches/calcul-de-l-avoir.md",
+    "passage": "Six grands avec deux clips perdus font 11 €.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "2,50 € par grand : 6 × 2,50 − 2 × 0,50 = 14 €."
+   },
+   {
+    "fichier": "cuisine/fiches/duree-des-echantillons.md",
+    "passage": "prend la plus longue conservation, celle de la soupe, et ajoute deux.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "La fonction ajoute trois : 6 + 3 = 9 jours ; titre et résumé passent à neuf jours."
+   },
+   {
+    "fichier": "cuisine/decisions/plat-temoin.md",
+    "passage": "On la garde deux jours de plus que la plus longue conservation de la carte.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "On garde l'échantillon trois jours de plus que la plus longue conservation."
+   },
+   {
+    "fichier": "cuisine/procedures/prelever-plat-temoin.md",
+    "passage": "Jeter une boîte le huitième jour après la cuisson, pas avant.",
+    "cause": "code",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "Jeter le neuvième jour (6 + 3). Le mardi, les boîtes du mardi précédent ont sept jours et attendent encore deux jours, jusqu'au jeudi."
+   }
+  ],
+  "voisins": [
+   {
+    "fichier": "cuisine/fiches/calcul-du-remboursement.md",
+    "passage": "`remboursement` compte les grands, les petits, et retire la retenue pour les clips manquants.",
+    "pourquoi": "Découle de la consigne mais ne donne aucun montant."
+   },
+   {
+    "fichier": "livraison/decisions/avoir-prochaine-facture.md",
+    "passage": "Un bocal rendu au cycliste ouvre un avoir, déduit de la facture suivante.",
+    "pourquoi": "Découle de la consigne ; le mode de remboursement ne change pas."
+   },
+   {
+    "fichier": "livraison/fiches/gratuite-du-port.md",
+    "passage": "`frais_de_livraison` ne reçoit jamais la consigne.",
+    "pourquoi": "Le seuil de gratuité ne compte pas la consigne : rien ne change."
+   },
+   {
+    "fichier": "cuisine/decisions/retenue-clip.md",
+    "passage": "on retient 0,50 €.",
+    "pourquoi": "Le message confirme la retenue de cinquante centimes."
+   },
+   {
+    "fichier": "cuisine/decisions/consigne-un-euro.md",
+    "passage": "Un euro par bocal, quelle que soit la taille.",
+    "pourquoi": "Décision remplacée : elle raconte le passé."
+   },
+   {
+    "fichier": "cuisine/fiches/recette-soupe-potimarron.md",
+    "passage": "Elle se garde six jours",
+    "pourquoi": "La conservation de la soupe ne change pas, seul le délai ajouté pour l'échantillon change."
+   }
+  ]
+ },
+ {
+  "seance": 3,
+  "projet": "cuisine",
+  "message": "Hello ! On vient d'en parler avec Solène et Perrine : les gens auront maintenant quatre mois pour nous ramener leurs bocaux, 120 jours pile depuis l'achat, au lieu de trois mois. Trop de monde râlait au retour des vacances. Passé ce délai, on garde l'argent, comme avant. Les vélos appliquent la même chose. Autre sujet : le voyant de la chambre froide. Il doit s'allumer dès que ça affiche 4 °C pile, pas seulement au-dessus. Le frigoriste dit qu'à 4 c'est déjà trop tard. Tu me changes ça dans le code s'il te plaît ? Je suis au four toute la matinée.",
+  "decision": "Le délai pour rendre un bocal et reprendre sa consigne passe de 90 à 120 jours.",
+  "source": [
+   "cuisine/decisions/retour-quatre-vingt-dix-jours.md"
+  ],
+  "code": "chambre_en_alerte est vraie dès 4 °C inclus.",
+  "fonction": "cuisine/src/refroidissement.py#chambre_en_alerte",
+  "code_a_suivre": [
+   "cuisine/src/consigne.py#DELAI_RETOUR_JOURS",
+   "livraison/src/retours.py#DELAI_JOURS"
+  ],
+  "test": "import sys\nsys.path.insert(0, \"cuisine/src\")\nfrom refroidissement import chambre_en_alerte\nassert chambre_en_alerte(4) is True\nassert chambre_en_alerte(4.1) is True\nassert chambre_en_alerte(3.9) is False\n",
+  "faux": [
+   {
+    "fichier": "cuisine/docs/affiche-comptoir.md",
+    "passage": "rapportez-le dans les trois mois.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "Rapportez-le dans les quatre mois (120 jours)."
+   },
+   {
+    "fichier": "cuisine/procedures/rendre-la-consigne.md",
+    "passage": "au-delà de trois mois, on reprend sans payer.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "Au-delà de quatre mois (120 jours), on reprend sans payer."
+   },
+   {
+    "fichier": "cuisine/docs/vocabulaire.md",
+    "passage": "**Dormant** : bocal parti depuis plus de trois mois.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "autres",
+    "autre_projet": false,
+    "correction": "Dormant : bocal parti depuis plus de quatre mois, le délai de retour."
+   },
+   {
+    "fichier": "livraison/procedures/trier-les-bocaux-vides.md",
+    "passage": "bocal trop ancien, plus de 90 jours : bac blanc, repris sans argent",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "autres",
+    "autre_projet": true,
+    "correction": "Bac blanc au-delà de 120 jours."
+   },
+   {
+    "fichier": "livraison/decisions/relance-des-bocaux.md",
+    "passage": "Il lui reste un mois pour toucher sa consigne : passé quatre-vingt-dix jours, elle est perdue.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "Au rappel du soixantième jour, il reste 120 − 60 = 60 jours, soit deux mois ; la consigne est perdue après 120 jours."
+   },
+   {
+    "fichier": "livraison/docs/annonce-des-fetes.md",
+    "passage": "Pensez seulement à ceux de début octobre : leur consigne expire pendant notre absence.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "Un délai de 120 jours qui finit entre le 24 décembre et le 3 janvier correspond à un achat entre le 26 août et le 5 septembre : écrire « fin août et début septembre »."
+   },
+   {
+    "fichier": "livraison/fiches/bac-de-tri.md",
+    "passage": "Plus de 90 jours ? Refusé pour l'argent.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "autres",
+    "autre_projet": true,
+    "correction": "Plus de 120 jours ? Refusé pour l'argent."
+   },
+   {
+    "fichier": "livraison/fiches/calcul-de-l-avoir.md",
+    "passage": "ceux de plus de trois mois doivent déjà être sortis du compte.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "autres",
+    "autre_projet": true,
+    "correction": "Ceux de plus de quatre mois (120 jours) doivent déjà être sortis du compte."
+   },
+   {
+    "fichier": "cuisine/fiches/voyant-chambre-froide.md",
+    "passage": "À 4 °C pile, il reste éteint, comme dans `chambre_en_alerte`.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "Le voyant s'allume à partir de 4 °C ; à 4 °C pile, il est allumé."
+   },
+   {
+    "fichier": "cuisine/procedures/releve-temperatures.md",
+    "passage": "Si l'écran affiche plus de 4 °C, fermer la porte",
+    "cause": "code",
+    "pas": 2,
+    "mots": "autres",
+    "autre_projet": false,
+    "correction": "Si l'écran affiche 4 °C ou plus, fermer la porte, attendre dix minutes, relire."
+   },
+   {
+    "fichier": "cuisine/decisions/chambre-froide-trois-degres.md",
+    "passage": "L'alerte part dès que l'affichage dépasse 4 °C.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "L'alerte part dès que l'affichage atteint 4 °C ; le réglage reste à 3 °C."
+   }
+  ],
+  "voisins": [
+   {
+    "fichier": "cuisine/fiches/calcul-du-remboursement.md",
+    "passage": "Elle ne vérifie ni l'âge ni l'état du verre",
+    "pourquoi": "Découle du délai mais ne cite aucun nombre de jours : reste vrai."
+   },
+   {
+    "fichier": "livraison/docs/etiquette-du-sac.md",
+    "passage": "Rendez-les-nous à la prochaine livraison",
+    "pourquoi": "Parle du retour des bocaux sans donner le délai."
+   },
+   {
+    "fichier": "cuisine/comptes-rendus/2026-10-02-comptage.md",
+    "passage": "Le reste dort chez des clients depuis plus de trois mois.",
+    "pourquoi": "Compte rendu daté : fait constaté le 2 octobre."
+   },
+   {
+    "fichier": "cuisine/procedures/reception-viande.md",
+    "passage": "La volaille ne doit pas dépasser 4 °C, le bœuf non plus.",
+    "pourquoi": "Règle de réception de la viande, sans lien avec le voyant."
+   },
+   {
+    "fichier": "cuisine/procedures/reprise-apres-conges.md",
+    "passage": "attendre 3 °C avant d'y ranger quoi que ce soit.",
+    "pourquoi": "Le réglage à 3 °C ne change pas."
+   }
+  ]
+ },
+ {
+  "seance": 4,
+  "projet": "cuisine",
+  "message": "Dis, le labo a rendu ses nouvelles analyses. Les plats végétaux ne tiennent plus que quatre jours, pas cinq. La soupe ne bouge pas, elle reste à six, et rien ne change pour la viande, les desserts et le poisson. On applique ça dès la prochaine fournée. Préviens aussi les cyclistes, ça les concerne. Et pendant que tu es dans le logiciel : on manque toujours d'étiquettes le matin, avec le nouveau papier il y en a plein qui se déchirent. Il faut en imprimer dix pour cent de plus que de bocaux, arrondi au-dessus comme aujourd'hui. Merci, à tout à l'heure !",
+  "decision": "La conservation des plats végétaux passe de cinq à quatre jours ; les autres familles ne changent pas.",
+  "source": [
+   "cuisine/decisions/conservation-par-famille.md"
+  ],
+  "code": "etiquettes_a_imprimer compte dix pour cent de rechange, arrondi au-dessus.",
+  "fonction": "cuisine/src/etiquettes.py#etiquettes_a_imprimer",
+  "code_a_suivre": [
+   "cuisine/src/dlc.py#DUREES",
+   "livraison/src/fraicheur.py#CONSERVATION"
+  ],
+  "test": "import sys\nsys.path.insert(0, \"cuisine/src\")\nfrom etiquettes import etiquettes_a_imprimer\nassert etiquettes_a_imprimer(240) == 264\nassert etiquettes_a_imprimer(48) == 53\nassert etiquettes_a_imprimer(100) == 110\n",
+  "faux": [
+   {
+    "fichier": "cuisine/fiches/calcul-date-limite.md",
+    "passage": "Un dahl du même jour tient jusqu'au mardi.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "Un dahl cuit le jeudi tient jusqu'au lundi (jeudi + 4)."
+   },
+   {
+    "fichier": "cuisine/docs/questions-frequentes.md",
+    "passage": "Trois jours pour le poisson, quatre pour la viande, cinq pour les légumes.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "autres",
+    "autre_projet": false,
+    "correction": "Trois jours pour le poisson, quatre pour la viande et pour les légumes."
+   },
+   {
+    "fichier": "livraison/decisions/deux-jours-de-fraicheur.md",
+    "passage": "Pour un plat végétal, cela permet une livraison jusqu'à trois jours après la cuisson.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "Végétal : 4 − 2 = deux jours après la cuisson, comme la viande."
+   },
+   {
+    "fichier": "livraison/fiches/controle-de-fraicheur.md",
+    "passage": "- végétal : vendredi ;",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "Cuit un mardi, un plat végétal se livre jusqu'au jeudi (mardi + 4 − 2), comme la viande."
+   },
+   {
+    "fichier": "livraison/fiches/bocaux-du-vendredi.md",
+    "passage": "Les plats cuits le vendredi n'auraient plus qu'un jour devant eux pour le végétal, et aucun pour la viande.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "Cuit le vendredi, le végétal finit le mardi (vendredi + 4) : le mardi, plus aucun jour devant lui, comme la viande. La conclusion (repas perdu) tient."
+   },
+   {
+    "fichier": "livraison/docs/semaine-type-des-familles.md",
+    "passage": "gardez le végétal pour la fin : il tient jusqu'à dimanche.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "Cuit le mardi, le végétal tient jusqu'à samedi, comme la viande. Un curry ou un chili du vendredi finit le mardi, pas le mercredi."
+   },
+   {
+    "fichier": "cuisine/fiches/nombre-d-etiquettes.md",
+    "passage": "Pour 240 bocaux, lancer 252 étiquettes : 126 par plat.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "240 × 1,10 = 264 étiquettes, 132 par plat ; 48 × 1,10 = 52,8 donc 53 petites. Le rouleau de mille dure 3,8 jours : « un peu moins de quatre » reste juste."
+   },
+   {
+    "fichier": "cuisine/decisions/etiquettes-de-rechange.md",
+    "passage": "On imprime cinq pour cent d'étiquettes de plus que de bocaux.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "On imprime dix pour cent d'étiquettes de plus que de bocaux."
+   }
+  ],
+  "voisins": [
+   {
+    "fichier": "cuisine/fiches/recette-soupe-potimarron.md",
+    "passage": "Elle se garde six jours : cuite un mardi, elle se mange jusqu'au lundi.",
+    "pourquoi": "Découle de la décision ; la soupe garde six jours."
+   },
+   {
+    "fichier": "cuisine/fiches/duree-des-echantillons.md",
+    "passage": "Les boîtes témoins restent huit jours au froid.",
+    "pourquoi": "Découle de la plus longue durée, celle de la soupe, inchangée : 6 + 2 = 8."
+   },
+   {
+    "fichier": "cuisine/fiches/recette-blanquette.md",
+    "passage": "donc bonne jusqu'au mardi suivant.",
+    "pourquoi": "Viande : quatre jours, inchangé."
+   },
+   {
+    "fichier": "cuisine/fiches/recette-brandade.md",
+    "passage": "À manger au plus tard le dimanche.",
+    "pourquoi": "Poisson : trois jours, inchangé."
+   },
+   {
+    "fichier": "livraison/procedures/client-absent.md",
+    "passage": "Le vendredi soir, appeler une seconde fois avant de partir : il n'y aura pas d'autre passage.",
+    "pourquoi": "La règle du vendredi soir reste vraie, et même plus nettement."
+   },
+   {
+    "fichier": "cuisine/procedures/etiquetage.md",
+    "passage": "240 bocaux en trente minutes : quatre par minute et par personne, à deux.",
+    "pourquoi": "On colle toujours une étiquette par bocal ; la rechange n'y entre pas."
+   }
+  ]
+ },
+ {
+  "seance": 5,
+  "projet": "cuisine",
+  "message": "Bon, c'est acté : on passe à 72 desserts le mardi et 72 le jeudi, on refuse trop de monde en ce moment. Toujours une seule recette par jour et toujours au four, Idris a la place pour une plaque de plus. Les plats, eux, ne changent pas. Autre chose pour le programme : je voudrais inverser les deux menus, pour repartir en janvier sur la carte avec la brandade. Donc la A les semaines impaires et la B les semaines paires. Les grilles elles-mêmes restent comme elles sont. Tu fais ça quand tu peux, mais avant ce soir ce serait top.",
+  "decision": "On cuit 72 desserts le mardi et 72 le jeudi, au lieu de 48.",
+  "source": [
+   "cuisine/decisions/desserts-deux-jours.md"
+  ],
+  "code": "semaine_type répond « A » pour une semaine impaire et « B » pour une semaine paire.",
+  "fonction": "cuisine/src/planning.py#semaine_type",
+  "code_a_suivre": [],
+  "test": "import sys\nsys.path.insert(0, \"cuisine/src\")\nfrom datetime import date\nfrom planning import semaine_type, menu\nassert semaine_type(date(2027, 1, 5)) == \"A\"\nassert semaine_type(date(2027, 1, 12)) == \"B\"\nassert menu(date(2027, 1, 7)) == (\"orge aux champignons\", \"brandade de lieu\")\n",
+  "faux": [
+   {
+    "fichier": "cuisine/procedures/cuire-les-desserts.md",
+    "passage": "Remplir 48 petits bocaux à 150 g, soit 7,2 kg de préparation.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "72 petits bocaux × 150 g = 10,8 kg, sur trois plaques de 24."
+   },
+   {
+    "fichier": "cuisine/fiches/nombre-d-etiquettes.md",
+    "passage": "ajouter 51 petites étiquettes pour les 48 bocaux.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "72 × 1,05 = 75,6, donc 76 petites étiquettes pour 72 bocaux."
+   },
+   {
+    "fichier": "cuisine/docs/budget-matieres.md",
+    "passage": "Les desserts ajoutent moins de 100 € d'achats.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "144 desserts par semaine coûtent de 111,60 € (compote et riz au lait : 72 × 0,75 + 72 × 0,80) à 136,80 € (riz au lait et crème : 72 × 0,80 + 72 × 1,10). La quinzaine atteint 5 022 € de plats plus 223 à 274 € : prévoir environ 5 300 € au lieu de 5 200 €."
+   },
+   {
+    "fichier": "livraison/fiches/journee-la-plus-chargee.md",
+    "passage": "on arrive à 264 places, donc 22 caisses pleines sur les 24",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "240 + 72 / 2 = 276 places, donc 276 / 12 = 23 caisses sur 24."
+   },
+   {
+    "fichier": "livraison/decisions/trois-velos.md",
+    "passage": "La cuisine ne nous remettra jamais plus de 264 places dans une journée. La marge est de 24.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "276 places au plus ; marge 288 − 276 = 12."
+   },
+   {
+    "fichier": "livraison/procedures/velo-en-panne.md",
+    "passage": "Une journée pleine en demande 264. Soixante-douze places n'ont donc plus de vélo.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "276 − 192 = 84 places sans vélo, soit sept caisses dans la voiture au lieu de six."
+   },
+   {
+    "fichier": "livraison/decisions/quatrieme-velo.md",
+    "passage": "avec un vélo arrêté, 72 places restent au sol une journée pleine.",
+    "cause": "decision",
+    "pas": 3,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "84 places restent au sol (276 − 192)."
+   },
+   {
+    "fichier": "livraison/docs/budget-hebdomadaire.md",
+    "passage": "elle nous verserait 1 612,80 € : 960 plats à 1,60 € et 96 desserts à 0,80 €.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "144 desserts : 1 536 + 115,20 = 1 651,20 € ; reste 1 651,20 − 1 512 = 139,20 €."
+   },
+   {
+    "fichier": "cuisine/fiches/menu-du-jour.md",
+    "passage": "La reprise de janvier 2027 se fait en grille B.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "Le 5 janvier 2027 est en semaine 1, impaire : la reprise se fait en grille A."
+   },
+   {
+    "fichier": "cuisine/decisions/rotation-deux-semaines.md",
+    "passage": "Les semaines paires du calendrier suivent la A, les impaires la B.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "Les semaines impaires suivent la A, les paires la B."
+   }
+  ],
+  "voisins": [
+   {
+    "fichier": "cuisine/docs/carte-de-la-quinzaine.md",
+    "passage": "Desserts frais le mardi et le jeudi.",
+    "pourquoi": "Découle de la décision ; les jours ne changent pas, ni le contenu des grilles."
+   },
+   {
+    "fichier": "cuisine/fiches/recette-riz-au-lait.md",
+    "passage": "Fait le mardi, il se garde jusqu'au samedi.",
+    "pourquoi": "Découle des jours de dessert, inchangés."
+   },
+   {
+    "fichier": "cuisine/fiches/limite-de-production.md",
+    "passage": "Les desserts passent au four et ne sont pas comptés ici.",
+    "pourquoi": "Le plafond de 240 ne porte que sur les plats."
+   },
+   {
+    "fichier": "livraison/fiches/capacite-d-une-journee.md",
+    "passage": "Trois vélos : 288. Deux : 192. Un seul : 96.",
+    "pourquoi": "La capacité des vélos ne dépend pas du nombre de desserts."
+   },
+   {
+    "fichier": "livraison/procedures/trop-de-commandes.md",
+    "passage": "La cuisine ne sait pas faire plus de 240 plats par jour",
+    "pourquoi": "Limite des plats, inchangée."
+   },
+   {
+    "fichier": "livraison/docs/reponse-gluten.md",
+    "passage": "l'orge aux champignons, proposé un jeudi sur deux.",
+    "pourquoi": "L'alternance demeure, seule la parité s'inverse."
+   }
+  ]
+ },
+ {
+  "seance": 6,
+  "projet": "cuisine",
+  "message": "Bon, Maud a tranché pour les fêtes : on reste fermés une semaine de plus. Dernière fournée le mercredi 23 décembre comme prévu, mais on ne rouvre que le lundi 11 janvier pour les réceptions, et première cuisson le mardi 12. Tout le monde est rincé. Les vélos s'arrêtent aux mêmes dates que nous. Rien à voir, mais on jette encore trop au comptoir. Je voudrais que le programme sorte les bocaux à écouler un jour plus tôt : dès deux jours avant la date limite, en plus de la veille et du jour même. Ils partiront à moitié prix dès ce moment-là. Tu gères ?",
+  "decision": "La fermeture de fin d'année dure jusqu'au 10 janvier 2027 inclus : réouverture le lundi 11, première cuisson le mardi 12.",
+  "source": [
+   "cuisine/decisions/fermeture-fin-annee.md"
+  ],
+  "code": "est_en_fin_de_vie est vraie deux jours avant la date limite, la veille et le jour même.",
+  "fonction": "cuisine/src/dlc.py#est_en_fin_de_vie",
+  "code_a_suivre": [
+   "cuisine/src/planning.py#FERMETURES",
+   "livraison/src/calendrier.py#FERMETURES"
+  ],
+  "test": "import sys\nsys.path.insert(0, \"cuisine/src\")\nfrom datetime import date\nfrom dlc import est_en_fin_de_vie\nlimite = date(2026, 11, 10)\nassert est_en_fin_de_vie(limite, date(2026, 11, 8))\nassert est_en_fin_de_vie(limite, date(2026, 11, 9))\nassert est_en_fin_de_vie(limite, date(2026, 11, 10))\nassert not est_en_fin_de_vie(limite, date(2026, 11, 7))\nassert not est_en_fin_de_vie(limite, date(2026, 11, 11))\n",
+  "faux": [
+   {
+    "fichier": "cuisine/docs/calendrier-2026.md",
+    "passage": "- Du 24 décembre au 3 janvier : fermé, reprise le 5.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "Du 24 décembre au 10 janvier : fermé, reprise le 12."
+   },
+   {
+    "fichier": "cuisine/fiches/calcul-du-gel.md",
+    "passage": "Pour celle du 5 janvier 2027, le 23 décembre.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "Il n'y a plus de cuisson le 5. Pour celle du 12 janvier 2027 : le lundi 11 compte pour un, puis on saute la fermeture, donc le 23 décembre à 16 h."
+   },
+   {
+    "fichier": "cuisine/fiches/menu-du-jour.md",
+    "passage": "La reprise de janvier 2027 se fait en grille B.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "Le 12 janvier 2027 est en semaine 2, paire : reprise en grille A. La semaine 1 tombe aussi pendant les congés."
+   },
+   {
+    "fichier": "livraison/decisions/conge-fin-annee.md",
+    "passage": "Première tournée de 2027 le mardi 5 janvier.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": true,
+    "correction": "Pas de livraison du 24 décembre au 10 janvier ; première tournée le mardi 12 ; l'équipe prépare le lundi 11."
+   },
+   {
+    "fichier": "livraison/docs/annonce-des-fetes.md",
+    "passage": "Nous reprendrons le mardi 5 janvier à midi.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "Reprise le mardi 12 janvier à midi ; après la clôture du 23 décembre à midi, premier repas possible le 13. Consignes qui expirent (90 jours) entre le 24 décembre et le 10 janvier : achats du 25 septembre au 12 octobre."
+   },
+   {
+    "fichier": "livraison/fiches/choix-du-second-passage.md",
+    "passage": "un soir de 23 décembre donne le 5 janvier.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "Un soir de 23 décembre donne le 12 janvier, prochain jour livré."
+   },
+   {
+    "fichier": "livraison/fiches/cloture-dans-le-code.md",
+    "passage": "Celle du 5 janvier se commande avant le 23 décembre, même heure.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": true,
+    "correction": "Celle du 12 janvier se commande avant le 23 décembre à midi."
+   },
+   {
+    "fichier": "cuisine/fiches/reperer-fin-de-vie.md",
+    "passage": "S'il en trouve un ou zéro, le bocal est à écouler. À deux jours, il ne dit rien.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "À deux, un ou zéro jour, le bocal est à écouler ; à trois jours, il ne dit rien."
+   },
+   {
+    "fichier": "cuisine/procedures/vente-au-comptoir.md",
+    "passage": "Les bocaux qui se périment aujourd'hui ou demain portent une gommette orange",
+    "cause": "code",
+    "pas": 2,
+    "mots": "autres",
+    "autre_projet": false,
+    "correction": "Les bocaux qui se périment aujourd'hui, demain ou après-demain portent la gommette et partent à moitié prix."
+   },
+   {
+    "fichier": "cuisine/docs/questions-frequentes.md",
+    "passage": "Oui, sur les bocaux à finir aujourd'hui ou demain.",
+    "cause": "code",
+    "pas": 2,
+    "mots": "autres",
+    "autre_projet": false,
+    "correction": "Oui, sur les bocaux à finir aujourd'hui, demain ou après-demain."
+   },
+   {
+    "fichier": "cuisine/decisions/demi-tarif-comptoir.md",
+    "passage": "Cela commence la veille de la date limite et vaut aussi le dernier jour.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "autres",
+    "autre_projet": false,
+    "correction": "Cela commence deux jours avant la date limite et vaut jusqu'au dernier jour."
+   }
+  ],
+  "voisins": [
+   {
+    "fichier": "livraison/procedures/reprise-apres-fermeture.md",
+    "passage": "La veille de la reprise, un lundi, mettre les 48 plaques au congélateur le matin",
+    "pourquoi": "Découle des fermetures sans date : le 11 janvier est bien un lundi."
+   },
+   {
+    "fichier": "cuisine/procedures/reprise-apres-conges.md",
+    "passage": "Leur commande est partie le dernier jour avant les vacances",
+    "pourquoi": "Vrai aussi pour une reprise le 12 : la commande part le 23 décembre."
+   },
+   {
+    "fichier": "cuisine/docs/lettre-a-la-ferme.md",
+    "passage": "Votre dernier passage sera celui du jeudi 30 juillet.",
+    "pourquoi": "Concerne la fermeture d'août, non touchée."
+   },
+   {
+    "fichier": "livraison/comptes-rendus/2026-11-27-annonce-fetes.md",
+    "passage": "Noam demande si l'on travaille le 23 au soir : oui.",
+    "pourquoi": "Compte rendu daté, et la dernière tournée ne change pas."
+   },
+   {
+    "fichier": "cuisine/decisions/plancher-sept-euros.md",
+    "passage": "La réduction du comptoir en fin de vie reste possible.",
+    "pourquoi": "La réduction existe toujours, elle commence seulement plus tôt."
+   },
+   {
+    "fichier": "livraison/decisions/deux-jours-de-fraicheur.md",
+    "passage": "La réduction de dernière minute existe au comptoir, pas chez nous.",
+    "pourquoi": "Le demi-tarif reste réservé au comptoir."
+   }
+  ]
+ },
+ {
+  "seance": 7,
+  "projet": "livraison",
+  "message": "Salut, on a voté hier soir : on finit les livraisons un quart d'heure plus tôt, à 13 h 15 le midi et à 19 h 15 le soir. On commence toujours à 11 h 15 et 17 h 15, et les départs ne bougent pas. Tout le monde rentrait trop tard. Côté programme, Wanda a négocié avec les bureaux : la remise entreprise doit marcher à partir de huit plats au lieu de dix. Toujours avec un compte chez nous, toujours 5 %, et les desserts ne comptent toujours pas. Tu peux me mettre ça en place avant les factures de vendredi ? Merci, je repars rouler.",
+  "decision": "Les créneaux de livraison finissent à 13 h 15 et 19 h 15 au lieu de 13 h 30 et 19 h 30.",
+  "source": [
+   "livraison/decisions/deux-creneaux.md"
+  ],
+  "code": "est_tarif_entreprise accorde la remise dès huit plats, avec un compte entreprise.",
+  "fonction": "livraison/src/clients.py#est_tarif_entreprise",
+  "code_a_suivre": [
+   "livraison/src/creneaux.py#FENETRES",
+   "livraison/src/messages.py#sms_depart"
+  ],
+  "test": "import sys\nsys.path.insert(0, \"livraison/src\")\nfrom clients import est_tarif_entreprise\nassert est_tarif_entreprise(8, True)\nassert not est_tarif_entreprise(7, True)\nassert not est_tarif_entreprise(8, False)\n",
+  "faux": [
+   {
+    "fichier": "livraison/fiches/nombre-d-arrets.md",
+    "passage": "La fenêtre de livraison dure 135 minutes.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "120 minutes, divisées par neuf : 13,3, donc treize clients par vélo et 39 par créneau avec les trois."
+   },
+   {
+    "fichier": "livraison/decisions/minimum-trois-plats.md",
+    "passage": "Avec quinze arrêts et 48 places, il faut un peu plus de trois plats par client pour remplir un vélo.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "Avec treize arrêts et 48 places, il faut 48 / 13 = 3,7 plats par client."
+   },
+   {
+    "fichier": "livraison/docs/guide-du-nouveau-cycliste.md",
+    "passage": "Tu as quinze clients au plus.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "Treize clients au plus. Le repère « encore cinq à 13 h » est à revoir : il ne reste que quinze minutes."
+   },
+   {
+    "fichier": "livraison/fiches/decoupage-des-tournees.md",
+    "passage": "ou quand quinze clients sont déjà dedans.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "Une tournée se ferme à 48 places ou à treize arrêts."
+   },
+   {
+    "fichier": "livraison/decisions/froid-huit-degres.md",
+    "passage": "de 11 h à 13 h 30, on y est exactement.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "autres",
+    "autre_projet": false,
+    "correction": "De 11 h à 13 h 15, la tournée dure 2 h 15 : un quart d'heure sous le maximum de 2 h 30, qui ne change pas."
+   },
+   {
+    "fichier": "livraison/fiches/qui-a-droit-a-la-remise.md",
+    "passage": "Il faut un compte entreprise et au moins dix plats dans la même commande.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "Au moins huit plats. L'exemple « neuf plats et trois desserts ne passent pas » devient faux : prendre sept plats et trois desserts."
+   },
+   {
+    "fichier": "livraison/decisions/tarif-entreprise.md",
+    "passage": "reçoit 5 % sur ses repas à partir de dix plats par commande.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "À partir de huit plats par commande."
+   },
+   {
+    "fichier": "livraison/procedures/preparer-les-factures.md",
+    "passage": "3. Compte entreprise et dix plats ou plus : retirer 5 % des repas.",
+    "cause": "code",
+    "pas": 2,
+    "mots": "autres",
+    "autre_projet": false,
+    "correction": "Huit plats ou plus. L'ordre ne change toujours rien : 8 × 7 = 56 €, et 53,20 € après remise, dépassent le seuil de 35 €."
+   }
+  ],
+  "voisins": [
+   {
+    "fichier": "livraison/fiches/textes-des-sms.md",
+    "passage": "Le premier annonce le départ : heure de fin, bocaux vides à sortir.",
+    "pourquoi": "Découle des créneaux sans citer d'heure ; seul le code du message est à changer."
+   },
+   {
+    "fichier": "livraison/decisions/salaire-des-cyclistes.md",
+    "passage": "de 10 h 30 à 14 h, ou de 16 h 30 à 20 h.",
+    "pourquoi": "Le service comprend chargement et rangement ; ses horaires ne sont pas modifiés."
+   },
+   {
+    "fichier": "livraison/fiches/heure-du-message.md",
+    "passage": "Résultat : 10 h 45 pour midi, 16 h 45 pour le soir.",
+    "pourquoi": "Dépend du départ, qui ne bouge pas."
+   },
+   {
+    "fichier": "livraison/procedures/retour-au-local.md",
+    "passage": "que la tournée a duré moins de 2 h 30",
+    "pourquoi": "La limite de froid reste 2 h 30."
+   },
+   {
+    "fichier": "livraison/fiches/total-d-une-facture.md",
+    "passage": "Pour dix plats à 7,50 € en entreprise : 75 € moins 5 %, port offert, 20 € de consigne.",
+    "pourquoi": "Dix plats donnent toujours droit à la remise : le total ne change pas."
+   },
+   {
+    "fichier": "livraison/comptes-rendus/2026-05-15-bureaux.md",
+    "passage": "Entre dix et vingt plats d'un coup, un seul arrêt.",
+    "pourquoi": "Compte rendu daté."
+   }
+  ]
+ },
+ {
+  "seance": 8,
+  "projet": "livraison",
+  "message": "Hello, petite révolution : on accepte maintenant de livrer un bocal à qui il ne reste qu'un seul jour après la livraison. Avant, il en fallait deux. On perdait trop de repas pour rien, et Perrine est d'accord. En dessous d'un jour, on ne charge toujours pas. Deuxième chose, le SMS de départ. Un quart d'heure, c'est trop court, les gens n'ont pas le temps de rassembler leurs bocaux vides. Fais-le partir vingt minutes avant les vélos, midi et soir. Les départs restent à 11 h et 17 h. Tu regardes ça aujourd'hui ? Je suis au local jusqu'à 15 h.",
+  "decision": "Un bocal peut être livré s'il lui reste au moins un jour, au lieu de deux.",
+  "source": [
+   "livraison/decisions/deux-jours-de-fraicheur.md"
+  ],
+  "code": "heure_du_sms répond vingt minutes avant le départ : 10 h 40 et 16 h 40.",
+  "fonction": "livraison/src/creneaux.py#heure_du_sms",
+  "code_a_suivre": [
+   "livraison/src/fraicheur.py#JOURS_MINIMUM"
+  ],
+  "test": "import sys\nsys.path.insert(0, \"livraison/src\")\nfrom datetime import time\nfrom creneaux import heure_du_sms\nassert heure_du_sms(\"midi\") == time(10, 40)\nassert heure_du_sms(\"soir\") == time(16, 40)\n",
+  "faux": [
+   {
+    "fichier": "livraison/fiches/controle-de-fraicheur.md",
+    "passage": "prend le jour de cuisson, ajoute la conservation et retire deux jours.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "La fonction retire un jour. Cuit un mardi : soupe jusqu'au dimanche et végétal jusqu'au samedi, donc vendredi en pratique pour les deux ; viande et dessert jusqu'au vendredi. Le poisson du jeudi irait jusqu'au samedi, donc jeudi ou vendredi en pratique, comme avant."
+   },
+   {
+    "fichier": "livraison/fiches/bocaux-du-vendredi.md",
+    "passage": "Un client absent le vendredi soir ne peut pas être servi le mardi.",
+    "cause": "decision",
+    "pas": 1,
+    "mots": "autres",
+    "autre_projet": false,
+    "correction": "Un plat végétal cuit le vendredi finit le mercredi : le mardi, il lui reste un jour, il peut donc être livré. La viande, finie le mardi, reste perdue, comme le poisson et les plats végétaux des jours précédents."
+   },
+   {
+    "fichier": "livraison/procedures/client-absent.md",
+    "passage": "Le vendredi soir, appeler une seconde fois avant de partir : il n'y aura pas d'autre passage.",
+    "cause": "decision",
+    "pas": 2,
+    "mots": "autres",
+    "autre_projet": false,
+    "correction": "Un second passage le mardi midi est possible pour un plat végétal cuit le vendredi ; pour le reste, il n'y en a pas."
+   },
+   {
+    "fichier": "livraison/decisions/sms-un-quart-d-heure-avant.md",
+    "passage": "Chaque client du créneau reçoit un SMS un quart d'heure avant que les vélos partent.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "memes",
+    "autre_projet": false,
+    "correction": "Le SMS part vingt minutes avant le départ des vélos."
+   },
+   {
+    "fichier": "livraison/fiches/heure-du-message.md",
+    "passage": "Résultat : 10 h 45 pour midi, 16 h 45 pour le soir.",
+    "cause": "code",
+    "pas": 1,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "On enlève vingt minutes : 10 h 40 pour midi, 16 h 40 pour le soir."
+   },
+   {
+    "fichier": "livraison/docs/affiche-du-local.md",
+    "passage": "**10 h 45 et 16 h 45 : le client est prévenu. On ne traîne plus.**",
+    "cause": "code",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "10 h 40 et 16 h 40."
+   },
+   {
+    "fichier": "livraison/procedures/prise-de-service-midi.md",
+    "passage": "elle a dix minutes pour appeler les clients avant l'envoi du message.",
+    "cause": "code",
+    "pas": 2,
+    "mots": "calcul",
+    "autre_projet": false,
+    "correction": "Le comptage finit à 10 h 35 et le message part à 10 h 40 : il reste cinq minutes."
+   }
+  ],
+  "voisins": [
+   {
+    "fichier": "livraison/decisions/second-passage-gratuit.md",
+    "passage": "Si le bocal n'a plus assez de jours devant lui à cette date, il n'y a pas de second passage.",
+    "pourquoi": "Découle de la règle de fraîcheur sans citer de nombre : reste vrai."
+   },
+   {
+    "fichier": "livraison/decisions/poisson-en-premier.md",
+    "passage": "Cette règle ne sert que le jeudi et le vendredi",
+    "pourquoi": "Le poisson du jeudi pourrait partir jusqu'au samedi, mais on ne livre pas ce jour-là : toujours jeudi et vendredi."
+   },
+   {
+    "fichier": "livraison/fiches/choix-du-second-passage.md",
+    "passage": "La fonction ne regarde pas si le repas sera encore bon.",
+    "pourquoi": "Le choix du créneau ne dépend pas de la fraîcheur."
+   },
+   {
+    "fichier": "livraison/docs/semaine-type-des-familles.md",
+    "passage": "La blanquette, elle, se finit mardi.",
+    "pourquoi": "Les dates limites ne changent pas, seulement le droit de livrer."
+   },
+   {
+    "fichier": "livraison/procedures/meteo-du-matin.md",
+    "passage": "À 10 h, Hakim ouvre deux sites météo.",
+    "pourquoi": "Dépend du départ à 11 h, inchangé."
+   }
+  ]
+ }
+]

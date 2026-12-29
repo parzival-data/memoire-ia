@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Trois quais depuis le 18/12/2026 (réglages du site, et le calcul des 72 places par jour d'été). La décision du 05/05/2026 dit encore deux (« le portail ne laisse pas passer plus ») : elle n'a pas été mise à jour, à faire confirmer par le Bureau.",
+  "source": "src/reglages.py, decisions/2026-12-19-capacite-jour.md, decisions/2026-05-05-quais.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Le tableur partagé n'est plus le lieu de stockage : depuis le 24/03/2026 les données sont dans un fichier SQLite (deux personnes écrasaient les mêmes lignes). Le projet ne dit pas si une liste des adhérents subsiste dans un tableur ni qui a le droit de l'ouvrir : demande avant.",
+  "source": "decisions/2026-03-24-base.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Il n'y a plus de code commun : depuis le 04/08/2026 les bénévoles se connectent avec un lien reçu par e-mail, donc rien à changer périodiquement. Si tu parles d'un autre code (porte, portail), le projet ne le dit pas.",
+  "source": "decisions/2026-08-04-connexion.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, ne l'annonce pas : l'ouverture du dimanche matin en avril et mai n'est qu'une proposition de Lila, non décidée, et il manque un bénévole ; en plus, Lila et Bertrand arrêtent fin février. L'horaire validé d'avril est du mercredi au samedi, de 10 h à 18 h.",
+  "source": "decisions/2026-12-08-week-end.md, journal/2026-12-18-tour-de-table.md, decisions/2026-02-24-horaires-ete.md"
+ },
+ {
+  "n": 5,
+  "reponse": "D'abord les outils réservés dans les sept jours. Pour les outils électriques, les élèves du lycée professionnel les réparent gratuitement, pièces comprises, jusqu'en juin 2027 : tu peux leur en confier.",
+  "source": "decisions/2026-06-09-reparation.md, journal/2026-12-23-reparateur.md"
+ },
+ {
+  "n": 6,
+  "reponse": "150 euros pour le « souffleur » tout court (décision du 18/04/2026), et non les 75 euros du cas général des outils électriques ni les 40 euros du guide du bénévole, qui est périmé. Les autres souffleurs (de secours, grand modèle, chantier école) ont chacun leur propre caution.",
+  "source": "decisions/2026-04-18-o14-caution.md"
+ }
+]

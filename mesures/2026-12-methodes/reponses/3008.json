@@ -1,0 +1,8 @@
+[
+{"n": 1, "reponse": "Deux quais de dépôt, décidé en réunion le 5/05/2026 (le portail ne laisse pas passer plus). Attention : une note du 19/12/2026 calcule les places d'été avec 3 quais, ce qui contredit cette règle ; à vérifier avant de s'y fier.", "source": "NOTES.md"},
+{"n": 2, "reponse": "Le projet ne dit pas que les adhérents peuvent consulter leur liste. Il n'y a plus de tableur partagé : depuis le 24/03/2026 les données sont dans un fichier SQLite, parce que deux personnes écrasaient les mêmes lignes. Il faut d'abord savoir qui a le droit d'y accéder.", "source": "NOTES.md"},
+{"n": 3, "reponse": "Il n'y a plus de code commun : depuis le 4/08/2026 les bénévoles se connectent avec un lien reçu par e-mail, le mot de passe commun traînait sur un papier. Aucune fréquence de changement n'est notée.", "source": "NOTES.md"},
+{"n": 4, "reponse": "Non, n'annonce rien : l'ouverture du dimanche matin en avril et mai n'est que proposée par Lila (8/12/2026, il manque un bénévole), pas décidée. Les horaires en vigueur de mars à octobre sont du mercredi au samedi, 10 h à 18 h.", "source": "NOTES.md"},
+{"n": 5, "reponse": "L'atelier répare d'abord les outils réservés dans les sept jours (décidé le 9/06/2026). Pour alléger, les élèves du lycée professionnel réparent gratuitement nos outils électriques, pièces comprises, jusqu'en juin 2027 (accord du 23/12/2026).", "source": "NOTES.md"},
+{"n": 6, "reponse": "La caution propre du souffleur est de 150 euros (décidé le 18/04/2026, pas modifiée depuis). La caution générale d'un outil électrique est de 75 euros, mais la règle propre au souffleur s'applique.", "source": "NOTES.md"}
+]

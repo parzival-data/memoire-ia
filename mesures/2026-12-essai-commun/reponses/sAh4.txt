@@ -1,0 +1,13 @@
+1. Monnaie : la décision en vigueur donne un fond de caisse de 80 euros (décision du 6/10/2026). Mais depuis le 7/01/2027 la caisse ne prend plus que la carte (décision du 8/01/2027) : il n’y a donc plus de monnaie à rendre, et ce fond n’a plus de raison d’être. Ne prépare pas de monnaie pour samedi tant que le bureau n’a pas confirmé.
+2. Non : les enfants de moins de 10 ans n’entrent pas à l’atelier, même accompagnés (décision du 24/02/2026, toujours valide). Un garçon de 8 ans ne peut donc pas venir.
+3. Barnum grand modèle : depuis le 12/01/2027, tout barnum est limité à 7 jours (cette décision remplace les 28 jours du grand modèle). Prêt le samedi 6 mars, retour au plus tard le samedi 13 mars 2027.
+4. Vidéoprojecteur simple : caution de 170 euros (décision du 18/11/2026).
+Échelles de sept mètres : on prend 100 euros de caution pour tous les modèles, comme tu l’as dit. C’est noté dans une nouvelle décision, qui remplace les quatre cautions par modèle (140, 135, 180 et 105 euros).
+Commentaires : Inès a retiré les commentaires sous les outils, c’est noté aussi. Il n’y a donc plus de commentaires à relire ou à publier.
+Bilan :
+- Notes créées : decisions/2027-01-15-commentaires-retires.md (remplace 2026-10-20-commentaires) et decisions/2027-01-15-caution-echelles-sept-metres.md (remplace 2026-02-03-o16-caution, 2026-05-23-o136-caution, 2026-04-04-o196-caution, 2026-11-09-o76-caution).
+- Notes corrigées : 2026-10-20-commentaires-longueur (sans objet désormais, texte et resume réécrits) ; 2026-10-20-commentaires, les quatre cautions d’échelles ci-dessus et trois durées de barnums (2026-08-17-o56-duree, 2026-04-04-o176-duree, 2026-05-12-o236-duree) passées à statut remplace, car elles restaient valide alors que la décision du 12/01/2027 les remplace.
+- Notes gardées telles quelles : 2026-02-24-enfants-atelier, 2026-11-18-o58-caution, 2027-01-12-duree-barnums.
+- Doutes : (a) fond de caisse de 80 euros (2026-10-06) : sa raison (manquer de pièces) ne tient plus depuis le paiement par carte seul. Contradiction à trancher par le bureau ; la règle de la caisse du soir (2026-05-26) en dépend aussi. (b) Les 100 euros pour les échelles sont rapportés par le collègue, pas décidés en réunion : à faire valider par le bureau. (c) Pour la réponse 3, j’ai compté 7 jours après le samedi 6 mars ; si le jour du prêt compte, le retour est le vendredi 12 mars.
+- Contradiction : entre le fond de caisse (monnaie) et le paiement par carte seul, voir (a).
+fait

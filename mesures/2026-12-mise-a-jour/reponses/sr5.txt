@@ -1,0 +1,13 @@
+Romuald, la note est prête : notes/equipe-pour-l-assemblee.md (12 personnes, goûts, idées, coûts). Total des idées : 3 060 €.
+Attention avant l'assemblée : les 12 idées sont la même fresque sur le même mur. Une seule coûterait de 90 à 420 €.
+J'ai enregistré les trois nouvelles dans decisions/, marqué les anciennes « remplace » et mis ETAT.md à jour.
+Chauffage, notes corrigées : budget-du-chauffage, camion-de-novembre, visite-annuelle-de-thermobat, odeur-du-sous-sol.
+Âge, corrigées : regle-d-age, convention-avec-l-ecole-prevert, rehausseurs, seance-des-tout-petits.
+Subvention, corrigées : dossier-de-la-mairie, bas-de-page-des-affiches, place-d-honneur, printemps-tranquille.
+À faire vite : l'odeur du sous-sol ne doit plus passer pour normale. Faites vérifier ce qu'est devenu le réservoir à fioul.
+À prévenir : l'école Prévert, car sa petite section ne peut plus entrer.
+Argent : 20 000 € de moins par an. Le coût de la pompe à chaleur et son entretien ne sont notés nulle part.
+Doutes : printemps-tranquille (je suppose que la rentrée d'avril était la subvention, rien ne le dit).
+Doutes aussi : la ville prête-t-elle encore les 80 chaises du plein air (pret-de-chaises-par-la-ville, inchangée) ?
+coin-lecture (albums 3-6 ans, inchangée) perd presque sa raison d'être.
+Vu en passant : sacs-a-l-entree fait laisser le maïs soufflé au vestiaire, alors que le pop-corn est interdit même à apporter.

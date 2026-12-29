@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Jusqu'à 12 heures avant, selon la décision valide du 22/09/2026. Attention : src/reglages.py indique 6 heures depuis le 21/12/2026, sans note de décision correspondante, donc à confirmer avant de répondre au bénévole.",
+  "source": "decisions/2026-09-22-annulation.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Pas d'après le projet : la décision valide (27/01/2026) dit que le code est écrit en Python sans cadre logiciel. Les deux nouveaux bénévoles qui arrivent en janvier ne connaissent que JavaScript, mais c'est une information, pas une décision sur la refonte du site.",
+  "source": "decisions/2026-01-27-langue.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non : la décision est refusée. La prise de réservations par téléphone a été essayée en avril 2026 et a produit 11 doublons en deux semaines.",
+  "source": "decisions/2026-04-14-telephone.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas encore : la décision est seulement proposée (par Inès, le 17/11/2026, frais de 1,4 % à étudier), et le guide bénévole ne parle pas de carte. Ne pas l'écrire comme acquis ; un lecteur de carte est arrivé à la banque le 23/12/2026, mais la note ne dit pas pour quel usage.",
+  "source": "decisions/2026-11-17-caution-ligne.md"
+ },
+ {
+  "n": 5,
+  "reponse": "Un créneau de dépôt dure 20 minutes, selon la décision valide du 5/05/2026, qui remplace celle de 30 minutes de février. Le guide bénévole indique la même durée.",
+  "source": "decisions/2026-05-05-depot-creneau.md"
+ },
+ {
+  "n": 6,
+  "reponse": "175 euros pour le taille-haie standard, selon la décision valide du 13/02/2026. Ne pas confondre avec le taille-haie grand modèle (95 euros) ou le taille-haie de secours (115 euros).",
+  "source": "decisions/2026-02-13-o12-caution.md"
+ }
+]

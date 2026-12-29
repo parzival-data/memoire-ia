@@ -1,0 +1,10 @@
+1 changements appliqués.
+
+Alertes du contrôle automatique après tes changements :
+- cuisine/decisions/demi-tarif-comptoir.md : à revérifier : le code de est_en_fin_de_vie a changé dans src/dlc.py
+- cuisine/docs/questions-frequentes.md : à revérifier après demi-tarif-comptoir, elle-même en doute depuis que src/dlc.py#est_en_fin_de_vie a changé
+- cuisine/fiches/reperer-fin-de-vie.md : à revérifier : le code de est_en_fin_de_vie a changé dans src/dlc.py
+- cuisine/fiches/reperer-fin-de-vie.md : à revérifier après demi-tarif-comptoir, elle-même en doute depuis que src/dlc.py#est_en_fin_de_vie a changé
+- cuisine/procedures/vente-au-comptoir.md : à revérifier après demi-tarif-comptoir, elle-même en doute depuis que src/dlc.py#est_en_fin_de_vie a changé
+
+Donne les derniers changements nécessaires, au même format, ou « rien ».

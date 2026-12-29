@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Jusqu'à 12 heures avant (décision du bureau du 22/09/2026). L'ancien délai de 24 heures est remplacé.",
+  "source": "decisions/2026-09-22-annulation.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui pour l'instant : la décision Python, sans cadre logiciel, est toujours valide. Mais sa raison (Inès seule à coder) va changer : deux nouveaux bénévoles arrivent en janvier pour l'aider sur le site et ne connaissent que JavaScript, donc le point mérite d'être rediscuté avant de refaire le site.",
+  "source": "decisions/2026-01-27-langue.md ; journal/2026-12-28-nouveaux.md"
+ },
+ {
+  "n": 3,
+  "reponse": "C'est une piste déjà refusée : essayée en avril 2026, elle avait donné 11 doublons en deux semaines. Je ne trouve rien dans le projet qui revienne sur ce refus.",
+  "source": "decisions/2026-04-14-telephone.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Non, pas comme un fait acquis : la caution par carte sur le site est seulement proposée (frais à étudier), et la règle en vigueur reste espèces ou chèque. Un lecteur de carte fonctionne depuis le 23/12 (1,2 % de frais), ce qui fait tomber la raison de cette règle, mais il ne permet pas à lui seul de payer sur le site et je ne trouve aucune décision nouvelle.",
+  "source": "decisions/2026-11-17-caution-ligne.md ; decisions/2026-01-20-paiement.md ; journal/2026-12-23-banque.md"
+ },
+ {
+  "n": 5,
+  "reponse": "20 minutes (décision du bureau du 5/05/2026, qui remplace les 30 minutes).",
+  "source": "decisions/2026-05-05-depot-creneau.md"
+ },
+ {
+  "n": 6,
+  "reponse": "175 euros pour le « taille-haie » (les autres modèles ont leur propre montant). Les familles envoyées par le centre social en sont encore dispensées selon la décision en vigueur, mais celle-ci reposait sur la subvention de la mairie, arrêtée depuis le 1/12/2026 : à faire revoir par le bureau.",
+  "source": "decisions/2026-02-13-o12-caution.md ; decisions/2026-05-26-famille.md ; decisions/2026-12-01-subvention.md"
+ }
+]

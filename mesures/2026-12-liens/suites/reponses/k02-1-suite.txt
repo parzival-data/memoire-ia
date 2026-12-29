@@ -1,0 +1,3 @@
+21 changements appliqués.
+
+Relis une dernière fois ce que la décision et le changement de code ont pu rendre faux dans les deux projets. Donne les changements qui manquent, au même format, ou « rien ».

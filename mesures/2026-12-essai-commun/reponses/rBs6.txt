@@ -1,0 +1,16 @@
+1. Aucun en bas : depuis le 15 janvier les visiteurs ne descendent plus au sous-sol (air mal renouvelé), tout se montre en haut. Pour Jean-Zay, compte deux groupes de douze, les deux en haut, avec un adulte du lycée dans chacun.
+2. Compte 1,5 Go au total par envoi (1 500 Mo) : au-delà le programme refuse et demande de couper en plusieurs fois. Attention, la doc (inactine/docs/depot-fichiers.md) annonce encore 2 Go, donc n'annonce pas ce chiffre au client.
+3. Oui : 10 % à partir du 20e film de l'année, pro ou pas, donc il l'a à 35. La remise porte sur les développements, pas sur les scans.
+4. Il n'y a pas de prix fixe pour un tirage d'expo en 40x50 : c'est sur devis, en annonçant environ trois semaines. Je n'ai trouvé aucun tarif pour ce format dans le projet, donc ne donne pas de chiffre au comptoir. Bon week-end à toi aussi !
+
+Bilan
+Noté (machine à 6 h sur programmateur) : decisions/2027-01-22-machine-programmateur.md. Corrigées : procedures/journee-type.md (plus d'allumage à la main le matin) et decisions/sechoir-chauffe.md (le séchage n'a plus à attendre 10 h).
+Noté (copie de nuit chez Nuagerie, plus de disque le vendredi) : decisions/2027-01-22-sauvegarde-nuagerie.md. Corrigées : notes-tibor/carnet.md et inactine/docs/sauvegardes.md. Dans inactine/sauvegarde.yaml j'ai seulement ajouté un commentaire « à vérifier » : la destination est toujours /stockage/sauvegardes et je ne connais pas le réglage Nuagerie, à voir avec Tibor.
+Doutes :
+- Le programmateur tourne-t-il aussi le mardi et les autres jours de fermeture ?
+- L'alarme de température ignore les 40 premières minutes après l'allumage : à vérifier qu'Inactine voit bien un démarrage par programmateur. procedures/apprentie.md (« allumage oui ») reste telle quelle.
+- La « sauvegarde quotidienne incluse » du mail de Nuagerie concerne leur formule prise pour le site : elle ne prouve pas que la copie d'Inactine est en place, et je n'ai vu aucun essai de restauration depuis Nuagerie.
+Contradictions et raisons perdues :
+- La doc des sauvegardes dit 2 h, le réglage dit 4 h 30 (5 h 30 le dimanche).
+- inactine/docs/hebergement.md place encore le site chez Hébergis, sans sauvegarde, alors que Nuagerie a confirmé la bascule chez eux.
+- La demande d'un deuxième disque externe par Tibor (CR du 15 décembre) n'a peut-être plus de raison d'être.

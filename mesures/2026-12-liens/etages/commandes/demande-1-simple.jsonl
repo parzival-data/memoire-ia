@@ -1,0 +1,8 @@
+{"cmd": "cat DEMANDE.md", "car": 1374, "code": 0}
+{"cmd": "ls -R . | head -200; echo ---; wc -c $(find . -type f -name \"*.md\") | tail -100", "car": 7980, "code": 0}
+{"cmd": "cd bas; for f in */ETAT.md marketing/tableau-de-bord.md design/ou-en-est-on.md logiciel/decisions/*.md logiciel/journal/2026-1[12]*.md; do echo \"=== $f\"; cat $f; done", "car": 16281, "code": 0}
+{"cmd": "cd bas/marketing; for f in points-hebdo/* calendrier/* offre/* ; do echo \"=== $f\"; cat $f; done", "car": 13034, "code": 0}
+{"cmd": "cd bas/design; for f in seances/2026-1[12]* seances/2026-10* maquettes/* ; do echo \"=== $f\"; cat $f; done", "car": 8228, "code": 0}
+{"cmd": "cd bas; for f in logiciel/src/*.py logiciel/modules/* logiciel/incidents/* logiciel/technique/reseau-faible.md logiciel/technique/essais* logiciel/technique/securite.md logiciel/technique/sauv*; do echo \"=== $f\"; grep -v \"^---\\|^type:\\|^statut: valide\" $f; done", "car": 15189, "code": 0}
+{"cmd": "cd bas; for f in marketing/messages/* marketing/clubs/* marketing/partenaires/* design/mots/*; do echo \"=== $f\"; grep -v \"^---\\|^type:\\|^statut: valide\" $f; done", "car": 16097, "code": 0}
+{"cmd": "cd bas/design; for f in charte/* seances/2026-0* seances/protocole.md; do echo \"=== $f\"; grep -v \"^---\\|^type:\\|^statut: valide\" $f; done", "car": 7239, "code": 0}

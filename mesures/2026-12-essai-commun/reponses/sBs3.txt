@@ -1,0 +1,19 @@
+1. 23,40 € : les totaux sont arrondis aux 10 centimes supérieurs, toujours vers le haut, au comptoir comme sur les factures.
+2. À Noémie : la porte de la cour, c'est elle et Idriss, personne d'autre dans la liste. Attention, on est mardi, jour de fermeture depuis janvier, donc elle n'est peut-être pas là ; et si c'est pour la livraison Valchimie de ce matin (7 h - 9 h), la note de fermeture laissait « qui ouvre la cour » non réglé.
+3. Oui, la règle écrite reste 30 % au-dessus de 300 € pour un pro, avant de lancer le travail. Mais voir plus bas, elle mériterait d'être rediscutée.
+4. Oui : demain mercredi est ouvert (on ferme le mardi maintenant), et 11 h tombe dans le créneau 10 h - 13 h. L'affichette, le répondeur et les annuaires étaient encore à mettre à jour le 4 janvier, le client a pu y lire l'ancien jour.
+
+Bilan
+Noté : decisions/2027-01-12-sms-commande-prete.md et decisions/2027-01-12-scans-standard-tiff.md.
+Corrigé pour le SMS : procedures/commande-prete.md, inactine/docs/emails.md, decisions/negatifs-non-reclames.md (les 12 mois partent du SMS), procedures/accueil-depot.md (demander le portable).
+Corrigé pour le TIFF : procedures/scan-standard.md, procedures/nom-des-fichiers.md (.tif).
+
+À vérifier (je n'ai pas touché au code) :
+- Important : dans cette copie, inactine/notifications.py n'envoie « commande prête » que par mail (CANAUX = ["mail"]), aucun SMS. Il faut que Tibor vérifie ce qui tourne vraiment, sinon les clients risquent de ne rien recevoir.
+- inactine/scans.py sort encore le profil « standard » en JPEG, et à 2400 dpi alors que la note et le dépliant promettent 3000.
+- Doutes : je n'ai pas changé le « mail de livraison » de decisions/05-menage-scans.md (je le prends pour un autre message). Rien ne dit quoi faire si un SMS échoue.
+
+Contradictions et raisons qui tombent :
+- Envoi des scans : depuis le 1er janvier, TransfoLien gratuit ne garde les liens que 3 jours (au lieu de 30) et limite à 10 envois par semaine. decisions/envoi-des-fichiers.md repose sur l'ancienne offre, et les TIFF sont plus lourds. À décider vite (formule à 19 €/mois ou autre).
+- Acompte : en octobre, aucun pro ne nous avait plantés en 2026, Vif-Argent est parti ailleurs à cause de l'acompte (1 100 €) et la mairie n'a pas le droit d'en verser (deux commandes bloquées).
+- Ménage des scans à 60 jours : décidé faute de place, or le nouveau serveur n'était rempli qu'à 18 % en septembre (les TIFF le rempliront plus vite).

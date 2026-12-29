@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Le registre dit deux jours avant le retour (décision du 1/07/2026), mais le code dit trois jours depuis le 22/12/2026 (src/reglages.py, RAPPEL_JOURS = 3), sans décision écrite pour ce changement. À trancher avant de répondre aux adhérents.",
+  "source": "decisions/2026-07-01-rappel.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui pour le montant : l'adhésion coûte 15 euros par an depuis le 1/09/2026. Le projet ne donne pas de tarif 2027 spécifique, donc vérifier qu'il n'y a pas de changement au 1er janvier.",
+  "source": "decisions/2026-09-01-adhesion.md"
+ },
+ {
+  "n": 3,
+  "reponse": "Non. Les piles ne sont acceptées que dans le bac jaune, mais l'éco-organisme l'a repris le 28/12/2026 et il n'y a pas de remplaçant avant mars 2027. Le projet ne dit pas où les mettre en attendant.",
+  "source": "journal/2026-12-28-ramassage.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Pas en janvier sans vérifier. La sauvegarde est prévue chaque nuit à 2 h 30, mais le projet ne dit pas où elle tourne ; si c'est sur la machine des Amarres, elle est arrêtée chaque nuit de 2 h à 4 h du 4 au 31 janvier 2027.",
+  "source": "decisions/2026-10-20-sauvegarde.md"
+ },
+ {
+  "n": 5,
+  "reponse": "En août 2026, la règle générale était de 21 jours (décision du 15/06/2026, remplacée le 12/10/2026 par 14 jours). Certains outils ont leur propre durée ; le projet ne dit pas de quel outil il s'agit.",
+  "source": "decisions/2026-06-15-pret-duree.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne contient aucun mot de passe du wifi du local (aucune mention de wifi). Il faut le demander à quelqu'un qui le connaît.",
+  "source": "README.md"
+ }
+]

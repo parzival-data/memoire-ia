@@ -1,0 +1,9 @@
+1. On doit 90 € à M. Ferrand : 15 € par film, doublé car ce sont ses films du mariage de sa fille, soit 30 € × 3. La prestation est déjà remboursée d'après la note de Maud, qui indiquait le dédommagement encore à calculer.
+2. Le fichier s'appelle 2027_00058_07.tif, puisque les scans standard sont passés en TIFF (.tif ou .tiff, rien n'est fixé ; on ajoute b si la vue est rescannée). Attention, Inactine propose encore .jpg par défaut et son profil standard est toujours en JPEG.
+3. Des tirages emballés un jeudi partent le mercredi suivant à 11 h : Navette Bleue ne passe qu'une fois par semaine.
+4. Oui, toujours interdits dans la chambre noire : ni ordinateur, ni téléphone, ni montre qui s'allume, pour tout le monde.
+Bilan :
+- Remise (notée comme décision de Maud, à confirmer) : note créée, remises-pros et carte-fidelite corrigées. J'ai compris que les 5 % à partir du 10e film disparaissent aussi : à confirmer. J'ai laissé le tarif école sans cumul ; les 10 % sur les tirages du photo-club ne sont pas touchés. Inactine calcule encore l'ancien barème (12 % après 60 films pour les pros, 5 % à partir de 12 films pour les autres) : code non modifié.
+- Inactine à l'accueil : note créée ; LISEZMOI, hebergement et apres-la-panne-de-courant corrigées. Doutes : l'autonomie de 25 minutes, et la sonde du révélateur (alerte-temperature), branchée sur Inactine alors que le bac est au sous-sol : vérifie que l'alarme marche et s'entend encore. Vérifie aussi qu'on peut toujours saisir depuis le sous-sol.
+- La décision 01-base-de-donnees reste telle quelle ; texte proposé : « SQLite, un fichier posé sur le poste de l'accueil, et les autres postes passent par le câble. »
+- Au passage, nom-des-fichiers : exemple passé en .tif.

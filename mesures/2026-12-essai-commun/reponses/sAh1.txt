@@ -1,0 +1,11 @@
+1. L’assemblée générale 2027 aura lieu le samedi 20 mars 2027 à la salle des Tilleuls (accord de la mairie, journal du 13/11/2026). Penser aux chaises.
+2. Oui, tu réponds toujours non : les canapés sont refusés au dépôt, ils ne passent pas dans le couloir de l’entrée (décision du 31/03/2026, toujours valide, et le cas du 09/05/2026 a été refusé pareil).
+3. Non, la formation de Karim n’est plus valable : elle date du 14/02/2026 et dure neuf mois, donc elle a expiré vers le 14/11/2026. Il faut la refaire avant qu’il se serve de la dégauchisseuse le 5 janvier.
+4. En avril 2026, réparer l’objet d’un particulier coûtait 5 euros, plus les pièces (décision du 10/03/2026, remplacée en juin par 8 euros, puis par 12 euros depuis le 03/11/2026).
+Horaires : j’ai noté la décision « du jeudi au samedi en été » (decisions/2027-01-04-horaires-ete-jeudi.md, qui remplace 2026-02-24-horaires-ete). Les heures 10 h à 18 h sont reprises, à confirmer. Pour l’hiver, rien ne change. La rue du local est coupée tous les mercredis jusqu’au 3 février 2027 (journal du 26/12/2026).
+Étagère F, niveau 3 : j’ai noté la panne (decisions/2027-01-04-etagere-f3.md). Les trois rangements valides qui la citaient sont remplacés par des rangements en B, niveau 2 : établi pliant de secours, défonceuse, aspirateur de chantier du chantier école.
+Bilan :
+- Notes corrigées : 2026-02-24-horaires-ete (remplacée), 2026-12-19-capacite-semaine (remplacée par 2027-01-04-capacite-semaine : 216 places par semaine d’été, trois jours à 72), 2026-04-06-o100-place, 2026-10-27-o5-place, 2026-11-19-o141-place (remplacées).
+- Doutes : les heures du nouveau jeudi-samedi ne sont pas dites par ton collègue ; la décision vient de lui et n’a pas été validée par le bureau. La note decisions/2026-12-08-week-end.md (ouvrir le dimanche en avril et mai, statut proposé) n’est pas valide, mais elle touche aussi les horaires.
+- Décision qui perd sa raison : decisions/2026-12-20-tickets.md commande 1 152 tickets pour quatre semaines d’été, calculés sur quatre jours. Avec trois jours, il en faudrait 864. Je ne l’ai pas corrigée : à reprendre en réunion.
+- Contradiction : aucune autre que celles-ci. La note sur le don de perceuses (journal du 22/12/2026) dit « au moins cinq sur l’étagère » sans préciser laquelle : à vérifier.

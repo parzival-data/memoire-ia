@@ -1,0 +1,8 @@
+{"t": 1798498297.3903437, "cmd": "cat ETAT.md; memoire chercher équipe goûts idées; memoire chercher chauffage fioul; memoire chercher enfants âge accueil; memoire chercher subvention ville budget; memoire chercher assemblée --type methode", "car": 2724}
+{"t": 1798498302.7106538, "cmd": "ls -R . | grep -v \"^index\" | head -200; grep -rniE \"idée|idee|assembl|équipe\" --include=*.md . -l | grep -v \"^./index\" | head -80", "car": 5963}
+{"t": 1798498302.8386629, "cmd": "bash /root/duree/scripts/so5-1.sh", "car": 17470}
+{"t": 1798498307.1816945, "cmd": "bash /root/duree/scripts/so5-2.sh", "car": 20198}
+{"t": 1798498320.5921192, "cmd": "bash /root/duree/scripts/so5-3.sh", "car": 10316}
+{"t": 1798498350.3780608, "cmd": "python3 -I /root/duree/scripts/so5-4.py && memoire revu budget-du-chauffage regle-d-age dossier-de-la-mairie camion-de-novembre visite-annuelle-de-thermobat odeur-du-sous-sol seance-des-tout-petits rehausseurs convention-avec-l-ecole-prevert bas-de-page-des-affiches place-d-honneur equipe-pour-l-assemblee; git status --short", "car": 1270}
+{"t": 1798498351.0706868, "cmd": "terminer", "car": 529}
+{"t": 1798498353.4141326, "cmd": "terminer", "car": 16}

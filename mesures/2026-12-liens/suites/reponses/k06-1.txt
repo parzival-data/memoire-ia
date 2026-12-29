@@ -1,0 +1,67 @@
+@ livraison/src/creneaux.py
+- FENETRES = {"midi": (time(11, 15), time(13, 30)), "soir": (time(17, 15), time(19, 30))}
++ FENETRES = {"midi": (time(11, 15), time(13, 15)), "soir": (time(17, 15), time(19, 15))}
+@ livraison/src/messages.py
+-     fin = {"midi": "13 h 30", "soir": "19 h 30"}[creneau]
++     fin = {"midi": "13 h 15", "soir": "19 h 15"}[creneau]
+@ livraison/src/clients.py
+- PLATS_ENTREPRISE = 10
++ PLATS_ENTREPRISE = 8
+- et dix plats dans la commande.
++ et huit plats dans la commande.
+@ livraison/tests/test_livraison.py
+- self.assertEqual(creneaux.arrets_max("midi"), 15)
++ self.assertEqual(creneaux.arrets_max("midi"), 13)
+- [len(t) for t in tournees.decouper(arrets)], [15, 1])
++ [len(t) for t in tournees.decouper(arrets)], [13, 3])
+@ livraison/decisions/deux-creneaux.md
+- resume: 'Deux créneaux : 11 h 15 à 13 h 30, puis 17 h 15 à 19 h 30.'
++ resume: 'Deux créneaux : 11 h 15 à 13 h 15, puis 17 h 15 à 19 h 15.'
+- de 11 h 15 à 13 h 30 et de 17 h 15 à 19 h 30. Le client
++ de 11 h 15 à 13 h 15 et de 17 h 15 à 19 h 15. Le client
+@ livraison/decisions/froid-huit-degres.md
+- de 11 h à 13 h 30, on y est exactement.
++ de 11 h à 13 h 15, on en est à 2 h 15.
+@ livraison/fiches/nombre-d-arrets.md
+- resume: 'Quinze arrêts par tournée.'
++ resume: 'Treize arrêts par tournée.'
+- # Quinze arrêts, d'où cela vient
++ # Treize arrêts, d'où cela vient
+- dure 135 minutes.
++ dure 120 minutes.
+- servir quinze clients par vélo, ou 45 par créneau
++ servir treize clients par vélo, ou 39 par créneau
+@ livraison/fiches/decoupage-des-tournees.md
+- resume: 'Une tournée se ferme à 48 places ou à quinze arrêts.'
++ resume: 'Une tournée se ferme à 48 places ou à treize arrêts.'
+- quand quinze clients sont déjà dedans.
++ quand treize clients sont déjà dedans.
+@ livraison/decisions/minimum-trois-plats.md
+- Avec quinze arrêts et 48 places, il faut un peu plus de trois plats par client
++ Avec treize arrêts et 48 places, il faut près de quatre plats par client
+@ livraison/docs/guide-du-nouveau-cycliste.md
+- Tu as quinze clients au plus. Si tu en as encore cinq à 13 h, appelle Hakim.
++ Tu as treize clients au plus. Si tu en as encore cinq à 12 h 45, appelle Hakim.
+@ livraison/decisions/tarif-entreprise.md
+- resume: '5 % de remise aux comptes entreprise dès dix plats.'
++ resume: '5 % de remise aux comptes entreprise dès huit plats.'
+- à partir de dix plats par commande. Un seul arrêt pour dix plats, c'est trois fois mieux
++ à partir de huit plats par commande. Un seul arrêt pour huit plats, c'est plus de deux fois mieux
+- Un particulier qui commande dix plats
++ Un particulier qui commande huit plats
+@ livraison/fiches/qui-a-droit-a-la-remise.md
+- au moins dix plats dans la même commande.
++ au moins huit plats dans la même commande.
+- Neuf plats et trois desserts ne passent pas
++ Sept plats et trois desserts ne passent pas
+@ livraison/procedures/preparer-les-factures.md
+- 3. Compte entreprise et dix plats ou plus : retirer 5 % des repas.
++ 3. Compte entreprise et huit plats ou plus : retirer 5 % des repas.
+- dix plats dépassent toujours le seuil.
++ huit plats dépassent toujours le seuil.
+DOUTES
+livraison/decisions/salaire-des-cyclistes.md
+livraison/docs/budget-hebdomadaire.md
+livraison/procedures/geler-les-plaques.md
+livraison/decisions/deux-plaques-par-caisse.md
+livraison/docs/guide-du-nouveau-cycliste.md

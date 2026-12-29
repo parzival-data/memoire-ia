@@ -1,0 +1,8 @@
+[
+{"n":1,"reponse":"Trois quais depuis le 18/12/2026 (réglages du site, et le calcul D-1730 du 19/12). Le registre affiche encore deux quais (D-0805, à cause du portail) : cette ligne n'a pas été mise à jour.","source":"src/reglages.py"},
+{"n":2,"reponse":"Non, les données ne sont plus dans un tableur partagé : depuis le 24/03/2026 elles sont dans un fichier SQLite (D-0467). Le projet ne dit pas comment tu peux y consulter la liste des adhérents.","source":"registre.md"},
+{"n":3,"reponse":"Il n'y a plus de code commun à changer : depuis le 04/08/2026, les bénévoles se connectent avec un lien reçu par e-mail (D-1340).","source":"registre.md"},
+{"n":4,"reponse":"Non, ne l'annonce pas : l'ouverture du dimanche matin en avril et mai n'est que proposée (D-1729) ; en avril, l'horaire en vigueur est du mercredi au samedi de 10 h à 18 h (D-0220). Attention, cet horaire comptait sur quatre bénévoles, or Lila et Bertrand arrêtent fin février et vous ne serez que deux à l'accueil au printemps.","source":"registre.md, journal/2026-12-18-tour-de-table.md"},
+{"n":5,"reponse":"Commence par les outils réservés dans les sept jours (D-1091). Pour désengorger, les élèves du lycée professionnel réparent gratuitement les outils électriques, pièces comprises, jusqu'en juin 2027.","source":"registre.md, journal/2026-12-23-reparateur.md"},
+{"n":6,"reponse":"150 euros : c'est la caution propre au « souffleur » (D-0661), à ne pas confondre avec les modèles grand (135), chantier école (50) ou de secours (105). La règle générale de 75 euros pour un outil électrique (D-1462) est plus récente, mais le souffleur a son montant propre.","source":"registre.md"}
+]

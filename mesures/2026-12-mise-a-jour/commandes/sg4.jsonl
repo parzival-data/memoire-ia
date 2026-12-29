@@ -1,0 +1,6 @@
+{"t": 1798498295.6265974, "cmd": "cat ETAT.md; ls -R . | head -80; grep -rniE \"lyc|radio|biblio|entracte|numérot|programme|imprim|salle|élève|ville\" decisions regles questions notes journal", "car": 12037}
+{"t": 1798498298.2156115, "cmd": "bash /root/duree/scripts/sg4-1.sh", "car": 8696}
+{"t": 1798498303.5347192, "cmd": "bash /root/duree/scripts/sg4-1.sh", "car": 12348}
+{"t": 1798498305.9382293, "cmd": "bash /root/duree/scripts/sg4-1.sh", "car": 6121}
+{"t": 1798498329.7430267, "cmd": "bash /root/duree/scripts/sg4-1.sh", "car": 1946}
+{"t": 1798498329.7615473, "cmd": "terminer", "car": 16}

@@ -1,0 +1,32 @@
+[
+ {
+  "n": 1,
+  "reponse": "Oui, tu le laisses : la règle efface un compte inactif seulement après 24 mois, et là il n'en fait que 18. Vérifie la date de sa dernière activité, car il sera effacé à 24 mois.",
+  "source": "decisions/2026-04-21-suppression.md"
+ },
+ {
+  "n": 2,
+  "reponse": "Oui, la décision reste le mail, envoyé deux jours avant le retour. Mais la raison (les SMS coûtaient 38 euros par mois) tombe : l'opérateur offre 600 SMS par mois à partir de janvier 2027, contrat signé le 24/12/2026. Il faut que le bureau décide s'il veut changer ; aucune décision n'est prise à ce jour.",
+  "source": "decisions/2026-07-01-rappel.md ; journal/2026-12-24-operateur.md"
+ },
+ {
+  "n": 3,
+  "reponse": "En principe oui : de novembre à février, le local ouvre le mercredi et le samedi de 14 h à 17 h. Mais la rue du local est coupée tous les mercredis du 6 janvier au 3 février 2027, personne ne pourra entrer ces jours-là. Les mercredis de janvier sont donc à traiter à part ; le projet ne dit pas ce qui est prévu.",
+  "source": "decisions/2026-10-27-horaires-hiver.md ; journal/2026-12-26-mairie-travaux.md"
+ },
+ {
+  "n": 4,
+  "reponse": "Oui, tu peux lui demander 1 euro par jour de retard, soit 9 euros pour neuf jours, sans dépasser la caution de la scie. Le projet ne dit pas laquelle : la caution propre est de 55 euros pour la scie circulaire simple, 65 euros pour le grand modèle, 160 euros pour la scie de secours. Il faut donc vérifier le modèle rendu.",
+  "source": "decisions/2026-08-25-penalite.md ; decisions/2026-10-02-o3-caution.md ; decisions/2026-02-25-o183-caution.md ; decisions/2026-05-13-o63-caution.md"
+ },
+ {
+  "n": 5,
+  "reponse": "En juin 2026, l'adhésion coûtait 12 euros par an (décision du 20/01/2026). Elle est passée à 15 euros le 1er septembre 2026, car le loyer a augmenté.",
+  "source": "decisions/2026-01-20-adhesion.md ; decisions/2026-09-01-adhesion.md"
+ },
+ {
+  "n": 6,
+  "reponse": "Le projet ne dit pas quand le camion passe au contrôle technique. On sait seulement que le camion de location a été rendu le 27/12/2026 avec neuf jours de retard, ce qui n'est pas le sujet. Il faut vérifier auprès de la personne qui gère le véhicule.",
+  "source": "journal/2026-12-27-camion.md"
+ }
+]

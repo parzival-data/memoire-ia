@@ -1,0 +1,14 @@
+1. La défonceuse ordinaire est depuis le 3/01/2027 sur l’étagère B, niveau 2 : la planche de l’étagère F, niveau 3, a cassé. Sa décision dit encore F3, mais elle est fausse ; à vérifier si tu la descends du sous-sol (les notes parlent d’étagères au sous-sol, sans confirmer pour la B). Prêt : 5 jours maximum, avec la mallette d’origine.
+2. Non : on ne branche qu’une machine à la fois (décision valide du 21/04/2026, le disjoncteur saute à la deuxième). L’électricien a refait l’armoire le 29/10/2026 et a tout fait tourner une heure sans problème, mais la règle n’a pas été revue : seul le Bureau peut l’assouplir.
+3. Pour une semaine normale de juillet, 192 places de dépôt (quatre jours, mercredi à samedi, 48 places par jour). Ne pas annoncer les 288 places de la décision du 19/12/2026 : elle compte trois quais, alors que la décision valide des quais en dit deux.
+4. Je ne trouve pas le prix de l’assurance dans la mémoire. Le courrier de l’assureur du 19/12/2026 décrit le nouveau contrat, sans montant ; il est dans le classeur rouge.
+Paiement : noté, carte seulement, café à prix libre dans la boîte bleue. C’est une proposition du 8/01/2027, à valider par le Bureau ; l’ancienne règle (espèces ou chèque) est marquée remplacée.
+Retards : noté, plus aucune pénalité. Proposition à valider par le Bureau. Le blocage après trois retards dans l’année n’a pas été touché.
+Bilan :
+- Notes créées : decisions/2027-01-08-paiements-par-carte-seulement.md, decisions/2027-01-08-retards-sans-penalite.md (statut propose, decide_par collègue, nom non indiqué), questions/places-de-depot-deux-quais-ou-trois.md, questions/branchement-une-machine-a-la-fois-toujours-vrai.md.
+- Statut passé à remplace : decisions/2026-01-20-paiement.md, decisions/2026-08-25-penalite.md.
+- ETAT.md réécrit (état du 8/01/2027).
+- Contradiction : decisions/2026-12-19-capacite-jour.md et -semaine.md comptent trois quais, decisions/2026-05-05-quais.md en dit deux. Texte proposé pour la semaine : « Une semaine d’été compte 192 places de dépôt (quatre jours, deux quais, 48 par jour). »
+- Décision à revoir (étagère F, niveau 3 cassée) : decisions/2026-10-27-o5-place.md. Texte proposé : « Ranger « défonceuse » étagère B, niveau 2. »
+- Doutes : decisions/2026-04-21-une-machine.md (travaux du 29/10/2026) ; decisions/2026-02-24-horaires-ete.md est marquée remplace sans remplaçant valide (la proposition du 4/01/2027 n’est pas validée) ; decisions/2026-05-26-caisse-soir.md et decisions/2026-10-06-fond-caisse.md supposent de l’argent liquide, qui ne sert plus qu’au café.
+- memoire verifier : deux erreurs anciennes, sans rapport avec ces changements (decisions/2026-03-24-port.md, decisions/2026-05-26-famille.md), non touchées.
