@@ -45,6 +45,10 @@ def plat(texte):
     return "".join(c for c in unicodedata.normalize("NFD", texte.lower()) if unicodedata.category(c) != "Mn")
 
 
+def plat_mots(texte):
+    return plat(texte).replace("œ", "oe").replace("æ", "ae")
+
+
 def racine(mot):
     if mot[0].isdigit() or "-" in mot or len(mot) <= 4:
         return mot
@@ -56,7 +60,7 @@ def racine(mot):
 
 def mots(texte):
     sortie = []
-    for mot in MOT.findall(plat(texte)):
+    for mot in MOT.findall(plat_mots(texte)):
         if mot in VIDES or (len(mot) < 2 and not mot.isdigit()):
             continue
         sortie.append(racine(mot))
@@ -81,18 +85,18 @@ def fichiers(dossier):
 def dates_git(dossier):
     """Date du dernier commit de chaque fichier, en un seul appel. Vide si ce n'est pas un dépôt."""
     try:
-        sortie = subprocess.run(["git", "-C", dossier, "log", "--format=@%cs", "--name-only", "--no-renames"],
+        sortie = subprocess.run(["git", "-C", dossier, "-c", "core.quotepath=off", "log", "--format=@%cs", "--name-only", "--no-renames"],
                                 capture_output=True, text=True, timeout=20, encoding="utf-8", errors="replace").stdout
         haut = subprocess.run(["git", "-C", dossier, "rev-parse", "--show-toplevel"],
-                              capture_output=True, text=True, timeout=5).stdout.strip()
+                              capture_output=True, text=True, timeout=5, encoding="utf-8", errors="replace").stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return {}
     dates, jour = {}, ""
     for ligne in sortie.splitlines():
         if ligne.startswith("@"):
             jour = ligne[1:]
-        elif ligne and ligne not in dates:
-            dates[os.path.normpath(os.path.join(haut, ligne))] = jour
+        elif ligne:
+            dates.setdefault(os.path.normpath(os.path.join(haut, ligne)), jour)  # le journal va du plus récent au plus ancien
     return dates
 
 
@@ -111,7 +115,7 @@ def entete(lignes):
     champs = {}
     for i in range(1, min(len(lignes), 80)):
         if lignes[i].strip() == "---":
-            return champs, i + 1
+            return (champs, i + 1) if champs else ({}, 0)  # un simple filet en tête de note n'est pas un en-tête
         cle, deux_points, valeur = lignes[i].partition(":")
         if deux_points and cle.strip() and not cle.startswith((" ", "-")):
             champs[cle.strip().lower()] = valeur.strip().strip("\"'")
@@ -173,44 +177,55 @@ def decouper(lignes, debut):
     yield from vider()
 
 
+def jour_valide(texte):
+    m = DATE.search(texte or "")
+    return m.group(0) if m else ""
+
+
 def lire(dossiers):
-    notes, blocs = [], []
+    """Lit toutes les notes. La date d'une note : son en-tête, sinon le nom du fichier, sinon la dernière date écrite
+    dans son texte qui ne dépasse pas le présent du projet, sinon son dernier commit quand les commits diffèrent."""
+    notes, blocs, en_attente = [], [], []
+    aujourdhui = __import__("datetime").date.today().isoformat()
+    present = aujourdhui
     for dossier in dossiers:
         git = dates_git(dossier)
         git_utile = dates_utiles(git)
-        aujourdhui = max(git.values(), default="") or __import__("datetime").date.today().isoformat()
+        present = max([present] + list(git.values()))
         for chemin in fichiers(dossier):
             try:
-                texte = open(chemin, encoding="utf-8", errors="replace").read()
+                texte = open(chemin, encoding="utf-8-sig", errors="replace").read()
             except OSError:
                 continue
             lignes = texte.splitlines()
             champs, debut = entete(lignes)
             note = Note()
             note.chemin = chemin
-            note.affiche = os.path.relpath(chemin).replace(os.sep, "/")
-            dans_nom = DATE.search(note.affiche)
-            note.date = ""
+            try:
+                note.affiche = os.path.relpath(chemin).replace(os.sep, "/")
+            except ValueError:  # autre lecteur, sous Windows
+                note.affiche = chemin.replace(os.sep, "/")
+            dans_nom = jour_valide(os.path.basename(chemin))
             note.date_nom = bool(dans_nom)
-            for cle in ("maj", "date", "updated", "modifie", "created"):
-                m = DATE.search(champs.get(cle, ""))
-                if m:
-                    note.date = m.group(0)
+            explicite = ""
+            for cle in ("maj", "updated", "modifie", "date", "created"):
+                explicite = jour_valide(champs.get(cle, ""))
+                if explicite:
                     break
-            if not note.date and dans_nom:
-                note.date = dans_nom.group(0)
-            if not note.date:
+            explicite = explicite or dans_nom
+            note.date = explicite
+            if explicite:
+                present = max(present, explicite)
+            else:
                 jours = ["%s-%02d-%02d" % (a, int(m_), int(j)) for j, m_, a in DATE_FR.findall(texte)
                          if 1 <= int(m_) <= 12 and 1 <= int(j) <= 31]
                 jours += [m.group(0) for m in DATE.finditer(texte)]
                 jours += ["%s-%02d-%02d" % (a, MOIS[m_], int(j)) for j, m_, a in DATE_MOIS.findall(plat(texte)) if int(j) <= 31]
-                du_fichier = git.get(os.path.normpath(os.path.abspath(chemin)), "")
-                apres = du_fichier or aujourdhui  # une échéance à venir écrite dans la note n'est pas sa date
-                jours = [j for j in jours if j <= apres]
-                note.date = max(jours) if jours else (du_fichier if git_utile else "")
+                du_fichier = git.get(os.path.normpath(os.path.abspath(chemin)), "") if git_utile else ""
+                en_attente.append((note, jours, du_fichier))
             note.statut = champs.get("statut", champs.get("status", ""))
             note.resume = champs.get("resume", champs.get("description", champs.get("summary", "")))
-            note.remplace = [plat(x) for x in re.findall(r"\[\[([^\]|#]+)", champs.get("remplace", ""))]
+            note.remplace = [plat(x.strip()) for x in re.findall(r"\[\[([^\]|#]+)\]\]", champs.get("remplace", ""))]
             base = os.path.splitext(os.path.basename(chemin))[0]
             note.termes_titre = set(mots(base + " " + note.resume + " " + champs.get("sujets", "") + " " + champs.get("aliases", "")))
             notes.append(note)
@@ -226,6 +241,14 @@ def lire(dossiers):
                 bloc.termes = compte
                 bloc.idents = set(IDENT.findall(corps))
                 blocs.append(bloc)
+    # Une échéance à venir écrite dans une note n'est pas sa date. Mais si beaucoup de notes n'ont que des dates
+    # « à venir », c'est que le projet vit à une autre date que cet ordinateur : on ne plafonne plus.
+    datees = [jours for _, jours, _ in en_attente if jours]
+    if datees and sum(1 for jours in datees if min(jours) > present) > len(datees) / 3:
+        present = "9999"
+    for note, jours, du_fichier in en_attente:
+        jours = [j for j in jours if j <= present]
+        note.date = max(jours) if jours else du_fichier
     return notes, blocs
 
 
@@ -271,7 +294,7 @@ def ligne_titre(bloc, remplacee_par, marque=""):
 def extrait(texte, ident, largeur=450):
     """Les phrases autour de chaque mention de l'identifiant, sans dépasser la largeur."""
     morceaux, fin_precedente = [], -1
-    for m in re.finditer(r"\b%s\b" % re.escape(ident), texte):
+    for m in re.finditer(r"(?<![\w-])%s(?![\w-]|\.\d)" % re.escape(ident), texte):
         a, z = max(0, m.start() - 160), min(len(texte), m.end() + 240)
         if a <= fin_precedente and morceaux:
             morceaux[-1] = (morceaux[-1][0], z)
@@ -284,14 +307,16 @@ def extrait(texte, ident, largeur=450):
 
 def citations(choisis, blocs, par_ident, deja_blocs):
     """Ce qui cite, ailleurs, les identifiants définis dans les passages affichés (D-012, Q48...), le plus récent d'abord."""
-    files, vus = [], set()
+    files, vus, trop = [], set(), []
     for bloc in choisis[:6]:
         for ident in dict.fromkeys(DEBUT_IDENT.findall(bloc.texte)):
             if ident in vus:
                 continue
             vus.add(ident)
             citants = [b for b in par_ident.get(ident, ()) if id(b) not in deja_blocs]
-            if citants and len(citants) <= 150:
+            if len(citants) > 150:
+                trop.append((ident, len(citants)))
+            elif citants:
                 citants.sort(key=lambda b: (b.fichier.date, b.fichier.date_nom, b.fichier.chemin != bloc.fichier.chemin), reverse=True)
                 files.append((ident, citants))
     lignes, reste = [], []
@@ -308,25 +333,41 @@ def citations(choisis, blocs, par_ident, deja_blocs):
                                                     ident, extrait(b.texte, ident)))
             else:
                 reste.append("%s:%d" % (b.fichier.affiche, b.ligne))
-    return lignes, reste
+    return lignes, reste, trop
 
 
 def repondre(question, blocs, frequence, moyenne, remplacee_par, taille, par_ident):
     classes, termes = classer(question, blocs, frequence, moyenne)
     sortie = ["## " + question]
+    if not termes:
+        sortie.append("Ces mots sont trop courants ou trop courts pour être cherchés : rien n'a été cherché. Ajoute des mots précis.")
+        return "\n".join(sortie)
     if not classes:
         sortie.append("Aucun passage ne contient ces mots. Cela ne prouve pas que l'information n'existe pas : "
                       "essaie d'autres mots (synonymes, terme technique) ou `grep`.")
         return "\n".join(sortie)
     seuil = classes[0].score * 0.35
-    choisis, reste, vus = [], taille, {}
+    racines = [t for t in termes if len(t) > 2]
+
+    def montre(bloc, largeur=LONG_BLOC):
+        """Le passage, ou sa partie autour du premier mot cherché quand il est trop long."""
+        if len(bloc.texte) <= largeur:
+            return bloc.texte
+        bas = plat(bloc.texte)
+        places = [bas.find(t) for t in racines if bas.find(t) >= 0] if len(bas) == len(bloc.texte) else []
+        debut = max(0, min(places) - largeur // 4) if places else 0
+        return ("[…] " if debut else "") + bloc.texte[debut:debut + largeur] + " […]"
+
+    choisis, reste, vus, ecartes = [], taille, {}, []
     for bloc in classes:
-        if bloc.score < seuil or reste < 200:
+        if bloc.score < seuil:
             break
-        if vus.get(bloc.fichier.chemin, 0) >= 3:
+        if reste < 200 or vus.get(bloc.fichier.chemin, 0) >= 3:
+            ecartes.append(bloc)
             continue
-        texte = bloc.texte if len(bloc.texte) <= LONG_BLOC else bloc.texte[:LONG_BLOC] + " […]"
+        texte = montre(bloc)
         if len(texte) > reste and choisis:
+            ecartes.append(bloc)
             continue
         choisis.append(bloc)
         vus[bloc.fichier.chemin] = vus.get(bloc.fichier.chemin, 0) + 1
@@ -335,12 +376,13 @@ def repondre(question, blocs, frequence, moyenne, remplacee_par, taille, par_ide
     date_montree = max((b.fichier.date for b in choisis if b.fichier.date), default="")
     recents, deja = [], {b.fichier.chemin for b in choisis}
     meilleur = {}
+    # « Plus récent » se dit seulement d'une note datée après les premiers passages montrés.
+    reference = max((b.fichier.date for b in choisis[:3] if b.fichier.date), default="") or date_montree
     for bloc in classes[:400]:
         if bloc.score < classes[0].score * 0.12:
             break
         c = bloc.fichier.chemin
-        if c not in deja and c not in meilleur and bloc.fichier.date and bloc.fichier.date > min(
-                (b.fichier.date for b in choisis[:3] if b.fichier.date), default=""):
+        if c not in deja and c not in meilleur and reference and bloc.fichier.date > reference:
             meilleur[c] = bloc
     for bloc in sorted(meilleur.values(), key=lambda b: (b.fichier.date, b.score), reverse=True)[:3]:
         recents.append(bloc)
@@ -349,20 +391,28 @@ def repondre(question, blocs, frequence, moyenne, remplacee_par, taille, par_ide
         sortie.append(ligne_titre(bloc, remplacee_par))
         if bloc.titres and not bloc.texte.startswith("#"):
             sortie.append("(%s)" % bloc.titres)
-        sortie.append(bloc.texte if len(bloc.texte) <= LONG_BLOC else bloc.texte[:LONG_BLOC] + " […]")
+        sortie.append(montre(bloc))
     if recents:
         sortie.append("")
         sortie.append("**Plus récent sur le même sujet (à lire avant de conclure) :**")
         for bloc in recents:
             sortie.append(ligne_titre(bloc, remplacee_par, "PLUS RÉCENT · "))
-            sortie.append(bloc.texte if len(bloc.texte) <= 700 else bloc.texte[:700] + " […]")
-    cite, cite_reste = citations(choisis, blocs, par_ident, {id(b) for b in choisis + recents})
+            sortie.append(montre(bloc, 700))
+    cite, cite_reste, trop = citations(choisis, blocs, par_ident, {id(b) for b in choisis + recents})
+    for ident, nombre in trop:
+        sortie.append("")
+        sortie.append("%s est cité dans %d autres passages : trop pour les afficher ici. Cherche-le avec `grep -rn \"%s\"` avant de conclure." % (ident, nombre, ident))
     if cite:
         sortie.append("")
         sortie.append("**Ailleurs, ce qui cite ces passages (une note récente peut les remettre en cause) :**")
         sortie.extend(cite)
         if cite_reste:
             sortie.append("Citations non affichées (%d) : %s" % (len(cite_reste), " ; ".join(cite_reste[:15])))
+    memes = [b for b in ecartes if b.fichier.chemin in deja and b not in recents]
+    if memes:
+        sortie.append("")
+        sortie.append("Autres passages proches dans les fichiers déjà cités, non affichés (%d) : %s" % (
+            len(memes), " ; ".join("%s:%d" % (b.fichier.affiche, b.ligne) for b in memes[:12])))
     autres, comptes = [], {}
     for bloc in classes:
         c = bloc.fichier.chemin
@@ -378,29 +428,50 @@ def repondre(question, blocs, frequence, moyenne, remplacee_par, taille, par_ide
     return "\n".join(sortie)
 
 
+def ecrire(chemin, texte):
+    """Écrit à côté puis remplace : un arrêt en cours de route laisse l'ancien fichier entier."""
+    provisoire = chemin + ".memo-tmp"
+    with open(provisoire, "w", encoding="utf-8", newline="") as f:
+        f.write(texte)
+    os.replace(provisoire, chemin)
+
+
 def installer():
     """Dépose la règle de recherche dans AGENTS.md, sans toucher au reste. Sans question, sans effet la seconde fois."""
-    bloc = "%s\n%s\n%s\n" % (DEBUT_REGLES, REGLE, FIN_REGLES)
-    texte = open("AGENTS.md", encoding="utf-8").read() if os.path.exists("AGENTS.md") else "# Règles pour toute IA\n\n"
+    if __import__("shutil").which("memo"):
+        commande = "memo"
+    else:  # pas de commande `memo` installée : la règle nomme ce fichier
+        ici = os.path.abspath(__file__)
+        try:
+            relatif = os.path.relpath(ici)
+        except ValueError:
+            relatif = ".."
+        commande = "python3 " + (ici if relatif.startswith("..") else relatif).replace(os.sep, "/")
+    regle = REGLE.replace('`memo "', '`%s "' % commande)
+    texte = open("AGENTS.md", encoding="utf-8-sig", newline="").read() if os.path.exists("AGENTS.md") else "# Règles pour toute IA\n\n"
     if DEBUT_REGLES in texte and FIN_REGLES in texte:
         print("Règle de recherche déjà présente dans AGENTS.md.")
         return 0
-    else:
-        lignes = texte.splitlines()
-        ancienne = next((i for i, l in enumerate(lignes) if l.startswith("- Avant de répondre") and "grep" in l), None)
-        if ancienne is not None:  # la règle remplace celle qui demandait de chercher avec grep, et garde la fin de la ligne
-            _, _, suite = lignes[ancienne].partition("notes utiles.")
-            lignes[ancienne:ancienne + 1] = [DEBUT_REGLES, REGLE + suite, FIN_REGLES]
-        else:
-            place = next((i for i, l in enumerate(lignes) if l.startswith("- ")), len(lignes))
-            lignes[place:place] = bloc.rstrip("\n").split("\n")
-        texte = "\n".join(lignes) + "\n"
-    with open("AGENTS.md", "w", encoding="utf-8", newline="\n") as f:
-        f.write(texte)
-    if not os.path.exists("CLAUDE.md"):
-        with open("CLAUDE.md", "w", encoding="utf-8", newline="\n") as f:
-            f.write("@AGENTS.md\n")
+    fin = "\r\n" if "\r\n" in texte else "\n"
+    lignes = texte.split(fin)
+    ancienne = next((i for i, l in enumerate(lignes) if l.startswith("- Avant de répondre") and "grep" in l), None)
+    if ancienne is not None:  # la règle remplace celle qui demandait de chercher avec grep, et garde la fin de la ligne
+        _, coupe, suite = lignes[ancienne].partition("notes utiles.")
+        lignes[ancienne:ancienne + 1] = [DEBUT_REGLES, regle + (suite if coupe else ""), FIN_REGLES]
+    else:  # sinon à la fin : jamais au milieu d'un en-tête ou d'un bloc de code
+        while lignes and not lignes[-1].strip():
+            lignes.pop()
+        lignes += ["", DEBUT_REGLES, regle, FIN_REGLES, ""]
+    try:
+        ecrire("AGENTS.md", fin.join(lignes) if lignes[-1] == "" else fin.join(lignes) + fin)
+    except OSError as erreur:
+        print("AGENTS.md n'a pas pu être écrit (%s). Rien n'est changé." % erreur)
+        return 1
     print("Règle de recherche déposée dans AGENTS.md.")
+    if not os.path.exists("CLAUDE.md"):
+        ecrire("CLAUDE.md", "@AGENTS.md\n")
+    elif "AGENTS.md" not in open("CLAUDE.md", encoding="utf-8", errors="replace").read():
+        print("Attention : CLAUDE.md existe et ne cite pas AGENTS.md. Ajoute-lui la ligne « @AGENTS.md » pour que la règle soit chargée.")
     return 0
 
 
@@ -418,6 +489,9 @@ def main(arguments):
             dossiers.append(arguments[i + 1])
             i += 2
         elif a == "--taille" and i + 1 < len(arguments):
+            if not arguments[i + 1].isdigit():
+                print("--taille attend un nombre de caractères, par exemple --taille 9000.")
+                return 2
             taille = max(1000, int(arguments[i + 1]))
             i += 2
         else:
@@ -430,6 +504,12 @@ def main(arguments):
         if not os.path.isdir(d):
             print("Dossier introuvable : " + d)
             return 2
+    uniques = []  # un dossier déjà contenu dans un autre n'est pas relu
+    for d in dossiers:
+        reel = os.path.realpath(d)
+        if not any(reel == u or reel.startswith(u + os.sep) for u in uniques):
+            uniques = [u for u in uniques if not u.startswith(reel + os.sep)] + [reel]
+    dossiers = uniques
     notes, blocs = lire(dossiers)
     if not blocs:
         print("Aucune note Markdown ici.")
@@ -447,14 +527,14 @@ def main(arguments):
     for bloc in blocs:
         for ident in bloc.idents:
             par_ident.setdefault(ident, []).append(bloc)
-    par_question = max(3000, taille // len(questions)) if len(questions) > 1 else taille
+    par_question = max(1500, min(3000, taille * 8 // (3 * len(questions)))) if len(questions) > 1 else taille
     print("\n\n".join(repondre(q, blocs, frequence, moyenne, remplacee_par, par_question, par_ident) for q in questions))
     return 0
 
 
 if __name__ == "__main__":
     try:
-        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except (AttributeError, ValueError):
         pass
     sys.exit(main(sys.argv[1:]))

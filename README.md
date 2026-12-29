@@ -21,6 +21,12 @@ Un seul fichier Python 3, sans dépendance, sans index écrit sur le disque. Auc
 
 Règles courtes pour un projet qui part de zéro : [consigne.md](consigne.md).
 
+## Ce qu'il lit, ce qu'il ignore
+
+Il lit les fichiers `.md`, `.markdown`, `.qmd` et `.txt` de moins de 3 Mo, en UTF-8. Il ignore les dossiers cachés, `node_modules`, `target`, `venv`, les fichiers de consigne (`AGENTS.md`, `CLAUDE.md`) et tout autre format. Tout est relu à chaque appel : compter une à sept secondes pour 150 à 3 000 notes.
+
+La date d'une note vient de son en-tête (`maj`, `date`), sinon du nom du fichier, sinon de la dernière date écrite dans son texte, sinon de son dernier commit quand les commits ont des dates différentes. Une note peut donc porter la date d'un fait qu'elle cite. Une note sans date n'est jamais dite « plus récente ».
+
 ## Ce que l'outil ne fait pas
 
 Il ne contrôle rien, ne suit aucun lien déclaré, ne valide aucune décision. Il ne dit jamais qu'il a tout montré : une information écrite avec d'autres mots, dans une note que rien ne relie à la décision, peut lui échapper comme elle échappe à `grep`.
