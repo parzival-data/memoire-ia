@@ -21,3 +21,5 @@
 1.0.0 en cb31645ac3
 1.0.0 fr-couche 787094a328
 1.0.0 en-couche 240e74eccf
+1.0.0 fr f9e1780c60
+1.0.0 en 6f2a367db0

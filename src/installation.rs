@@ -228,7 +228,7 @@ pub fn version_fixee(racine: &Path) -> Option<String> {
 /// Vrai si l'outil a été installé ici, et pas seulement réglé par un `memoire.toml`.
 pub fn installee(racine: &Path) -> bool {
     let dit = |nom: &str, mot: &str| lire_texte(&racine.join(nom)).is_ok_and(|t| t.contains(mot));
-    racine.join("index/accueil.md").exists() || dit("AGENTS.md", "memoire chercher") || dit("AGENTS.md", "memoire search")
+    racine.join("index/accueil.md").exists() || ["chercher", "search", "fiche", "card"].iter().any(|m| dit("AGENTS.md", &format!("memoire {m}")))
         || [".claude/settings.json", ".claude/settings.local.json", ".codex/hooks.json"].iter().any(|f| dit(f, "memoire fin"))
 }
 
@@ -236,7 +236,7 @@ pub fn installee(racine: &Path) -> bool {
 pub fn manques(racine: &Path) -> Vec<(&'static str, &'static str)> {
     let sans = |nom: &str, mot: &str| lire_texte(&racine.join(nom)).is_ok_and(|t| !t.contains(mot));
     let mut sortie = vec![];
-    if sans("AGENTS.md", "memoire chercher") && sans("AGENTS.md", "memoire search") {
+    if ["chercher", "search", "fiche", "card"].iter().all(|m| sans("AGENTS.md", &format!("memoire {m}"))) {
         sortie.push(("AGENTS.md", t!("les règles de la mémoire n'y sont pas, donc l'IA ne sait pas s'en servir", "the rules of the memory are missing, so the AI does not know how to use it")));
     }
     if sans("CLAUDE.md", "ETAT.md") {

@@ -152,7 +152,8 @@ fn une_note_nouvelle_fait_relire_une_conclusion() {
     let r = nouveau("Prix de la porte", "La porte se commande chez un artisan.");
     assert!(!r.contains("- cuisson"), "un sujet commun ne suffit pas : {r}");
     e.ecrire("p/notes/mai.md", "---\nresume: Le four chauffe à 140 degrés.\nsujets: [four]\nmaj: 2026-06-01\n---\n# Mesure de mai\n");
-    assert!(session(&e, "p", "a").contains("- cuisson : Cuire"));
+    // Version allégée : `fin` ne devine plus par les mots.
+    assert!(!session(&e, "p", "a").contains("- cuisson : Cuire"));
 }
 
 #[test]

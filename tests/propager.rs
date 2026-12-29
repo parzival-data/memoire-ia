@@ -42,13 +42,12 @@ fn les_textes_du_meme_sujet_sont_proposes_une_fois() {
     assert!(dit.contains("- notes/accueil.md:") && !dit.contains("materiel") && !dit.contains("regles/age"), "{dit}");
     let fin = e.fin("p");
     assert!(!fin.contains("README.md") && fin.contains("budget s'appuie sur age"), "déjà dit à la création : {fin}");
-    // Écrite à la main, la règle est vue à la fin de la réponse.
+    // Écrite à la main : dans la version allégée, `fin` ne cherche pas les textes du même sujet.
     let e = club("documents-main");
     e.note("p/regles/seize", "type: regle\nstatut: propose\n", "Rien.");
     e.ecrire("p/regles/seize.md", &e.lire("p/regles/seize.md").replace("Résumé de seize", "L'inscription au club est ouverte dès 16 ans"));
     let fin = e.fin("p");
-    assert!(fin.contains("README.md:3") && fin.contains("tous en une fois"), "{fin}");
-    assert!(!e.fin("p").contains("README.md"), "un rappel ne se répète pas");
+    assert!(!fin.contains("README.md"), "{fin}");
     // Une note de travail ne déclenche rien, et le réglage éteint tout.
     let e = club("documents-non");
     e.ecrire("p/memoire.toml", &(e.lire("p/memoire.toml") + "[controles]\ndocuments = false\n"));

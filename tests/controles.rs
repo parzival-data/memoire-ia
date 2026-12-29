@@ -42,8 +42,7 @@ fn un_commit_corrige_apres_coup_est_controle() {
     session(&e, "p", "a");
     e.ecrire("p/prix.py", "PRIX = 20\n");
     e.commit("p");
-    assert!(session(&e, "p", "a").contains("Des fichiers ont changé, pas la mémoire"));
-    assert_eq!(session(&e, "p", "a"), "", "un rappel ne se répète pas");
+    assert_eq!(session(&e, "p", "a"), "", "version allégée : aucun rappel quand seul le code change");
 }
 
 #[test]

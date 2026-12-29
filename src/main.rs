@@ -783,6 +783,7 @@ fn montrer_reponse(mem: &Memoire, demande: &str, r: Reponse, bref: usize, lignes
     if let Some(l) = manque(&r) {
         lignes.push(l);
     }
+    lignes.push(t!("Réponse partielle : complète avec grep.", "Partial answer: complete it with grep.").into());
     if r.total == 0 && !r.entendues.is_empty() {
         // Le bon nom est proposé : pas de quoi reformuler.
     } else if r.total == 0 {
@@ -1960,19 +1961,11 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
     }
     raisons.extend(dire_doutes(&mem, &mut suivi, &session, |amont| notes.contains(amont.fichier())));
     raisons.extend(dire_ebranlees(&mem, &mut suivi, |nouvelle| notes.contains(&nouvelle.chemin)));
-    let nouvelles: Vec<&Note> = modifiees.iter().copied().chain(mem.objets().iter().filter(|o| notes.contains(o.fichier())))
-        .filter(|n| propager::engage(&mem, n) && avant.amont(n).is_none_or(|a| (&a.titre, &a.resume) != (&n.titre, &n.resume))).take(5).collect();
-    dire_documents(&mem, &nouvelles, &mut suivi, &noms, false, |l| raisons.push(l));
     let rendus: Vec<&Note> = modifiees.iter().copied().filter(|n| mem.est_journal(n) && recent::suite_non_examinee(n, avant.note(&n.chemin).as_ref())).collect();
     if rendus.len() <= IMPORT {
         raisons.extend(dire_rendus(&mem, &rendus, &session, &mut suivi));
     }
     raisons.extend(dire_appuis(&mem, &modifiees, &mut suivi));
-    let mut creees: Vec<&Note> = modifiees.iter().copied().filter(|n| avant.note(&n.chemin).is_none()).collect();
-    if creees.len() > IMPORT {
-        creees.clear(); // un projet qu'on importe, pas des notes qu'on vient d'écrire
-    }
-    raisons.extend(dire_conclusions(&mem, &creees, &mut suivi));
     raisons.extend(dire_reduites(&avant, &modifiees, &mut suivi));
     raisons.extend(dire_validees(&validees));
     if noms.contains("memoire.toml") {
@@ -1983,13 +1976,6 @@ fn fin(d: &Demande, s: &mut String) -> Resultat<()> {
         raisons.push(f!("Tu travailles dans une couche privée et ces projets ont des changements non enregistrés : {}. \
                               Dis à l'humain ce que tu y as écrit, ce qui vient d'une source privée, et demande son accord avant tout envoi.", "You are working in a private layer and these projects have uncommitted changes: {}. Tell the human what you wrote there, what comes from a private source, and ask for agreement before sending anything.",
                              descendues.join(", ")));
-    }
-    let ecrites = modifiees.iter().any(|n| avant.note(&n.chemin).is_none_or(|a| a.statut() != n.statut() || a.empreinte_validee() != n.empreinte_validee()));
-    if raisons.is_empty() && !ecrites && disparues.is_empty() && !noms.contains("ETAT.md") && noms.iter().any(|n| !n.starts_with("index/") && !notes.contains(n) && n != "memoire.toml")
-        && !session.is_empty() && suivi.premiere_fois(&session)
-    {
-        raisons.push(t!("Des fichiers ont changé, pas la mémoire. Une décision, un fait durable ou un piège est-il apparu ? \
-                      Si oui, note-le maintenant. Sinon, termine sans rien ajouter.", "Files changed, but not the memory. Did a decision, a lasting fact or a pitfall come up? If so, write it down now. Otherwise, finish without adding anything.").into());
     }
     // Le programme vient d'écrire dans des notes déjà enregistrées : sans cette ligne, ces changements resteraient en suspens.
     // Un index juste avant ces écritures doit le rester, sinon il attendrait un `construire` que personne n'a de raison de lancer.

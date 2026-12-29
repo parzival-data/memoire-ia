@@ -235,7 +235,7 @@ fn une_decision_dictee_s_ecrit_sans_commande() {
     e.ecrire("p/decisions/ouverture.md", &e.lire("p/decisions/ouverture.md").replace("statut: valide", "statut: remplace"));
     e.ecrire("p/decisions/soir.md", "---\ntype: decision\nstatut: propose\nresume: L'accueil ferme à 22 heures.\ndecide_par: ana\npreuves: [\"dit par ana le 2026-06-01\"]\nremplace: [\"[[ouverture]]\"]\n---\n# Accueil du soir\n\nL'accueil ferme à 22 heures.\n");
     let fin = e.fin("p");
-    assert!(fin.contains("- notes/accueil.md:") && !fin.contains("grep"), "{fin}");
+    assert!(!fin.contains("- notes/accueil.md:") && !fin.contains("grep"), "{fin}");
     assert!(e.lire("p/decisions/soir.md").contains("maj: "));
     assert!(e.lancer("p", &["verifier"]).1.contains("0 erreur(s), 0 avertissement(s)"));
     // La note corrigée avec la décision n'est pas redemandée.

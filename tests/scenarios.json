@@ -70,7 +70,7 @@
         "chercher couple moteur",
         {
           "code": 0,
-          "sortie": "Journal plus récent que la réponse. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :\n- j1:3 (sans date) : Le couple du moteur, au jour le jour.\nmoteur notes/moteur.md:15 § Équations (~111 tk)\n  Le couple du moteur dépend du courant.\n  > $C = K I$, le couple.\n(42 autres : précise la demande ou ajoute --max)\n",
+          "sortie": "Journal plus récent que la réponse. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :\n- j1:3 (sans date) : Le couple du moteur, au jour le jour.\nmoteur notes/moteur.md:15 § Équations (~111 tk)\n  Le couple du moteur dépend du courant.\n  > $C = K I$, le couple.\n(42 autres : précise la demande ou ajoute --max)\nRéponse partielle : complète avec grep.\n",
           "erreur": ""
         }
       ],
@@ -79,7 +79,7 @@
         "chercher couple --tout",
         {
           "code": 0,
-          "sortie": "j1 journal/j1.md:3 (~14 tk)\n  Journal : Le couple du moteur, au jour le jour.\nmoteur notes/moteur.md:15 § Équations (~111 tk)\n  Le couple du moteur dépend du courant.\n  > $C = K I$, le couple.\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\n",
+          "sortie": "j1 journal/j1.md:3 (~14 tk)\n  Journal : Le couple du moteur, au jour le jour.\nmoteur notes/moteur.md:15 § Équations (~111 tk)\n  Le couple du moteur dépend du courant.\n  > $C = K I$, le couple.\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\nRéponse partielle : complète avec grep.\n",
           "erreur": ""
         }
       ],
@@ -88,7 +88,7 @@
         "chercher tableaux",
         {
           "code": 0,
-          "sortie": "reseau notes/reseau.md:7 (~26 tk)\n  Réseau d'eau : Pertes de charge dans un tableau.\n  ⚠ à revérifier après pompe, elle-même en doute depuis que moteur a changé\nmoteur notes/moteur.md:23 § Détail (~111 tk)\n  Le couple du moteur dépend du courant.\n  > Les tableaux et les travaux.\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\n",
+          "sortie": "reseau notes/reseau.md:7 (~26 tk)\n  Réseau d'eau : Pertes de charge dans un tableau.\n  ⚠ à revérifier après pompe, elle-même en doute depuis que moteur a changé\nmoteur notes/moteur.md:23 § Détail (~111 tk)\n  Le couple du moteur dépend du courant.\n  > Les tableaux et les travaux.\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\nRéponse partielle : complète avec grep.\n",
           "erreur": ""
         }
       ],
@@ -97,7 +97,7 @@
         "chercher choix --type decision",
         {
           "code": 0,
-          "sortie": "choix-a [decision · valide] decisions/choix-a.md:8 (~29 tk)\n  Choisir A.\n  ⚠ remplacement proposé par choix-b, pas encore validé : lis les deux\nchoix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > [[autre:note]]\nchoix-b [decision · propose] decisions/choix-b.md:8 (~38 tk)\n  Choisir B.\n  ⚠ proposition, pas une décision\n  > B, voir [[choix-a]].\n  aussi ligne 10\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\n",
+          "sortie": "choix-a [decision · valide] decisions/choix-a.md:8 (~29 tk)\n  Choisir A.\n  ⚠ remplacement proposé par choix-b, pas encore validé : lis les deux\nchoix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > [[autre:note]]\nchoix-b [decision · propose] decisions/choix-b.md:8 (~38 tk)\n  Choisir B.\n  ⚠ proposition, pas une décision\n  > B, voir [[choix-a]].\n  aussi ligne 10\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\nRéponse partielle : complète avec grep.\n",
           "erreur": ""
         }
       ],
@@ -106,7 +106,7 @@
         "chercher zzzz pomppe",
         {
           "code": 0,
-          "sortie": "« zzzz » n'existe nulle part.\n« pomppe » n'existe nulle part. Proche : pomp\nRien trouvé. Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais. Dans le doute, donne deux mots : « TVA ou taxes ».\nSujets de ce projet : catalogue, notes, decisions, moteurs, analyse, cours, fluides, maths, physique, questions, énergie\n",
+          "sortie": "« zzzz » n'existe nulle part.\n« pomppe » n'existe nulle part. Proche : pomp\nRéponse partielle : complète avec grep.\nRien trouvé. Reformule avec 2 à 4 autres mots avant de conclure : synonyme, terme technique, mot anglais. Dans le doute, donne deux mots : « TVA ou taxes ».\nSujets de ce projet : catalogue, notes, decisions, moteurs, analyse, cours, fluides, maths, physique, questions, énergie\n",
           "erreur": ""
         }
       ],
@@ -115,7 +115,7 @@
         "chercher débit vitesse --max 1",
         {
           "code": 0,
-          "sortie": "Journal plus récent que la réponse. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :\n- j1:3 (sans date) : Le couple du moteur, au jour le jour.\npompe notes/pompe.md:10 (~43 tk)\n  Pompe : Le débit suit la vitesse du moteur.\n  ⚠ à revérifier : moteur a changé le 2026-06-10\n  ⚠ contradiction ouverte avec vanne\n  > Le **débit** suit la vitesse du [moteur](moteur.md#limites).\n(1 autres : précise la demande ou ajoute --max)\n",
+          "sortie": "Journal plus récent que la réponse. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :\n- j1:3 (sans date) : Le couple du moteur, au jour le jour.\npompe notes/pompe.md:10 (~43 tk)\n  Pompe : Le débit suit la vitesse du moteur.\n  ⚠ à revérifier : moteur a changé le 2026-06-10\n  ⚠ contradiction ouverte avec vanne\n  > Le **débit** suit la vitesse du [moteur](moteur.md#limites).\n(1 autres : précise la demande ou ajoute --max)\nRéponse partielle : complète avec grep.\n",
           "erreur": ""
         }
       ],
@@ -133,7 +133,7 @@
         "chercher école été",
         {
           "code": 0,
-          "sortie": "accents notes/accents.md:5 (~25 tk)\n  Œuvre à l'été : ÉCOLE\n  > À l'école, naïf.\n  aussi ligne 7\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\n",
+          "sortie": "accents notes/accents.md:5 (~25 tk)\n  Œuvre à l'été : ÉCOLE\n  > À l'école, naïf.\n  aussi ligne 7\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\nRéponse partielle : complète avec grep.\n",
           "erreur": ""
         }
       ],
@@ -142,7 +142,7 @@
         "chercher catalogue élément",
         {
           "code": 0,
-          "sortie": "Journal plus récent que la réponse. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :\n- j1:3 (sans date) : Le couple du moteur, au jour le jour.\nc00 catalogue/c00.md:5 (~25 tk)\n  Élément numéro 0 du catalogue.\n  > [[moteur]]\nc01 catalogue/c01.md:5 (~25 tk)\n  Élément numéro 1 du catalogue.\n  > [[moteur]]\nc02 catalogue/c02.md:5 (~25 tk)\n  Élément numéro 2 du catalogue.\n  > [[moteur]]\nc03 catalogue/c03.md:5 (~25 tk)\n  Élément numéro 3 du catalogue.\n  > [[moteur]]\nc04 catalogue/c04.md:5 (~25 tk)\n  Élément numéro 4 du catalogue.\n  > [[moteur]]\nc05 catalogue/c05.md:5 (~25 tk)\n  Élément numéro 5 du catalogue.\n  > [[moteur]]\n(34 autres : précise la demande ou ajoute --max)\n",
+          "sortie": "Journal plus récent que la réponse. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :\n- j1:3 (sans date) : Le couple du moteur, au jour le jour.\nc00 catalogue/c00.md:5 (~25 tk)\n  Élément numéro 0 du catalogue.\n  > [[moteur]]\nc01 catalogue/c01.md:5 (~25 tk)\n  Élément numéro 1 du catalogue.\n  > [[moteur]]\nc02 catalogue/c02.md:5 (~25 tk)\n  Élément numéro 2 du catalogue.\n  > [[moteur]]\nc03 catalogue/c03.md:5 (~25 tk)\n  Élément numéro 3 du catalogue.\n  > [[moteur]]\nc04 catalogue/c04.md:5 (~25 tk)\n  Élément numéro 4 du catalogue.\n  > [[moteur]]\nc05 catalogue/c05.md:5 (~25 tk)\n  Élément numéro 5 du catalogue.\n  > [[moteur]]\n(34 autres : précise la demande ou ajoute --max)\nRéponse partielle : complète avec grep.\n",
           "erreur": ""
         }
       ],
@@ -585,7 +585,7 @@
         "chercher choix",
         {
           "code": 0,
-          "sortie": "choix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > [[autre:note]]\nchoix-b [decision · valide] decisions/choix-b.md:11 (~55 tk)\n  Choisir B.\n  > B, voir [[choix-a]].\n  aussi ligne 13\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\n",
+          "sortie": "choix-c [decision] decisions/choix-c.md:8 (~35 tk)\n  Sans statut.\n  > [[autre:note]]\nchoix-b [decision · valide] decisions/choix-b.md:11 (~55 tk)\n  Choisir B.\n  > B, voir [[choix-a]].\n  aussi ligne 13\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\nRéponse partielle : complète avec grep.\n",
           "erreur": ""
         }
       ],
@@ -1031,7 +1031,7 @@
         "chercher charte",
         {
           "code": 0,
-          "sortie": "methode-charte [methode · propose] notes/methode-charte.md:8 (~55 tk)\n  Résumé de Charte de l'entreprise\n  ⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n  ⚠ proposition, pas une décision\n  > Résultat : [[entreprise:charte]].\n  aussi ligne 10\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\nDans d'autres projets (tout voir : --projets) :\n- entreprise:charte (réservé à ana, luc, zoe) : Résumé de Charte graphique\n",
+          "sortie": "methode-charte [methode · propose] notes/methode-charte.md:8 (~55 tk)\n  Résumé de Charte de l'entreprise\n  ⚠ à revérifier : graphisme:couleurs a changé le 2026-06-10\n  ⚠ proposition, pas une décision\n  > Résultat : [[entreprise:charte]].\n  aussi ligne 10\nUne note réunit tous les mots demandés. Une autre peut le dire autrement : reformule si l'enjeu est important.\nRéponse partielle : complète avec grep.\nDans d'autres projets (tout voir : --projets) :\n- entreprise:charte (réservé à ana, luc, zoe) : Résumé de Charte graphique\n",
           "erreur": ""
         }
       ],

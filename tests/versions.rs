@@ -45,7 +45,7 @@ fn mettre_a_jour_passe_un_projet_a_cette_version_sans_toucher_au_reste() {
     let (code, dit) = e.lancer("p", &["mettre-a-jour"]);
     assert!(code == 0 && dit.contains("version 0.5.0 remplacée") && dit.contains("« ## Mémoire » remplacé"), "{dit}");
     let regles = e.lire("p/AGENTS.md");
-    assert!(regles.starts_with("# Mon projet\n\nUne règle à moi.\n\n## Mémoire") && regles.ends_with("\n\n## Style\n\nPhrases courtes.\n") && regles.contains("memoire code"), "{regles}");
+    assert!(regles.starts_with("# Mon projet\n\nUne règle à moi.\n\n## Mémoire") && regles.ends_with("\n\n## Style\n\nPhrases courtes.\n") && regles.contains("memoire fiche"), "{regles}");
     for (f, avant) in &notes {
         assert_eq!(&e.lire(&format!("p/{f}")), avant, "{f}");
     }
@@ -56,7 +56,7 @@ fn mettre_a_jour_passe_un_projet_a_cette_version_sans_toucher_au_reste() {
     let adaptees = regles.replace("## Mémoire\n", "## Mémoire\n\nIci, demande avant d'écrire.\n");
     e.ecrire("p/AGENTS.md", &adaptees);
     let dit = e.lancer("p", &["mettre-a-jour"]).1;
-    assert!(dit.contains("a été adapté à ce projet, il est gardé") && dit.contains("memoire chercher"), "{dit}");
+    assert!(dit.contains("a été adapté à ce projet, il est gardé") && dit.contains("memoire fiche"), "{dit}");
     assert_eq!(e.lire("p/AGENTS.md"), adaptees);
     // Un programme plus ancien que le projet ne le fait pas reculer.
     let suivi = e.lire("p/.github/workflows/memoire.yml").replace(&format!("v{}", env!("CARGO_PKG_VERSION")), "v99.0.0");
