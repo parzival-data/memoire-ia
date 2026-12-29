@@ -26,6 +26,9 @@ FINS = ("issements", "issement", "ements", "ement", "ations", "ation", "ments", 
         "ees", "ee", "es", "er", "ez", "ent", "ait", "e", "s", "x")
 DATE = re.compile(r"(20\d\d)-(\d\d)-(\d\d)")
 DATE_FR = re.compile(r"\b(\d{1,2})/(\d{1,2})/(20\d\d)\b")
+MOIS = {"janvier": 1, "fevrier": 2, "mars": 3, "avril": 4, "mai": 5, "juin": 6, "juillet": 7, "aout": 8, "septembre": 9,
+        "octobre": 10, "novembre": 11, "decembre": 12}
+DATE_MOIS = re.compile(r"\b(\d{1,2})(?:er)?\s+(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\s+(20\d\d)\b")
 MOT = re.compile(r"[a-z0-9]+(?:-\d+)*")
 LONG_BLOC = 1500
 CONSIGNES = {"AGENTS.md", "CLAUDE.md", "GEMINI.md"}
@@ -91,6 +94,14 @@ def dates_git(dossier):
         elif ligne and ligne not in dates:
             dates[os.path.normpath(os.path.join(haut, ligne))] = jour
     return dates
+
+
+def dates_utiles(git):
+    """Les dates de commit ne disent l'âge d'une note que si elles diffèrent : un dossier entré dans Git d'un coup n'apprend rien."""
+    compte = {}
+    for jour in git.values():
+        compte[jour] = compte.get(jour, 0) + 1
+    return bool(git) and max(compte.values()) <= len(git) / 2
 
 
 def entete(lignes):
@@ -166,6 +177,8 @@ def lire(dossiers):
     notes, blocs = [], []
     for dossier in dossiers:
         git = dates_git(dossier)
+        git_utile = dates_utiles(git)
+        aujourdhui = max(git.values(), default="") or __import__("datetime").date.today().isoformat()
         for chemin in fichiers(dossier):
             try:
                 texte = open(chemin, encoding="utf-8", errors="replace").read()
@@ -190,9 +203,11 @@ def lire(dossiers):
                 jours = ["%s-%02d-%02d" % (a, int(m_), int(j)) for j, m_, a in DATE_FR.findall(texte)
                          if 1 <= int(m_) <= 12 and 1 <= int(j) <= 31]
                 jours += [m.group(0) for m in DATE.finditer(texte)]
-                apres = git.get(os.path.normpath(os.path.abspath(chemin)), "")
-                jours = [j for j in jours if not apres or j <= apres]
-                note.date = max(jours) if jours else apres
+                jours += ["%s-%02d-%02d" % (a, MOIS[m_], int(j)) for j, m_, a in DATE_MOIS.findall(plat(texte)) if int(j) <= 31]
+                du_fichier = git.get(os.path.normpath(os.path.abspath(chemin)), "")
+                apres = du_fichier or aujourdhui  # une échéance à venir écrite dans la note n'est pas sa date
+                jours = [j for j in jours if j <= apres]
+                note.date = max(jours) if jours else (du_fichier if git_utile else "")
             note.statut = champs.get("statut", champs.get("status", ""))
             note.resume = champs.get("resume", champs.get("description", champs.get("summary", "")))
             note.remplace = [plat(x) for x in re.findall(r"\[\[([^\]|#]+)", champs.get("remplace", ""))]
