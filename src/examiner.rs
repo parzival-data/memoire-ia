@@ -219,7 +219,8 @@ fn dossiers_de_rendus<'a>(mem: &Memoire, notes: &[&'a Note]) -> Vec<(&'a str, us
         for (fin, _) in n.chemin.match_indices('/') {
             let d = comptes.entry(&n.chemin[..fin]).or_default();
             d.notes += 1;
-            d.datees += crate::recent::date(n).is_some() as usize;
+            // Le champ qui porte la date n'est pas encore déclaré, le plus souvent : toute date de l'en-tête compte.
+            d.datees += (crate::recent::date(n).is_some() || n.champs.0.iter().any(|x| lire_date(&x.1.texte()).is_some())) as usize;
             // Un type ne parle que de son propre dossier : « pilotage » n'est pas un dossier de réunions parce qu'il en contient un.
             d.rendus += (connu(&genre) && !n.chemin[fin + 1..].contains('/')) as usize;
             // Dans un dossier au nom clair, une simple note ou un type inconnu ne gêne pas.

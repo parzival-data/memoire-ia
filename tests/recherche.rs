@@ -274,24 +274,3 @@ fn une_famille_de_mots_n_est_pas_le_mot() {
     let r = e.lancer("p", &["chercher", "règle", "lundi", "transporteur"]).1;
     assert!(r.contains("Il manque à la plus complète : règle"), "{r}");
 }
-
-/// Un changement noté dans une liste « à valider », sans lien vers la règle, ne reste pas caché.
-#[test]
-fn un_changement_a_valider_s_annonce_sous_la_regle() {
-    let e = Essai::nouveau("a-valider");
-    e.projet("p", &[], &[]);
-    e.ecrire("p/decisions/serre.md", "---\ntype: decision\nstatut: valide\nresume: La serre ferme à 17 heures.\nmaj: 2026-05-01\n---\n# Serre\n\nLa serre ferme à 17 heures. Raison : personne ne surveille le soir.\n");
-    let suite = |titre: &str, jour: &str| e.ecrire("p/notes/suite.md", &format!("---\nresume: Suite des travaux.\nmaj: {jour}\n---\n# Suite\n\n## Fait\n\nLa serre est repeinte.\n\n## {titre}\n\n### Horaires\n\n- Nadia surveille le soir.\n"));
-    for i in 0..30 {
-        e.ecrire(&format!("p/notes/n{i}.md"), &format!("---\nresume: Note {i}.\nmaj: 2026-04-01\n---\n# Note {i}\n\nLe jardin pousse, à valider.\n"));
-    }
-    let dit = || e.lancer("p", &["chercher", "serre", "ferme"]).1;
-    suite("À valider", "2026-08-01");
-    let r = dit();
-    assert!(r.contains("Pas encore validé, à dire si cela change la réponse : suite:15 (2026-08-01) : - Nadia surveille le soir."), "{r}");
-    // Rien à annoncer si la partie n'attend rien, ou si elle est plus ancienne que la règle.
-    suite("Fait aussi", "2026-08-01");
-    assert!(!dit().contains("Pas encore validé"), "{}", dit());
-    suite("À valider", "2026-04-02");
-    assert!(!dit().contains("Pas encore validé"), "{}", dit());
-}

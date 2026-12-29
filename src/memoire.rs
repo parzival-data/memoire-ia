@@ -484,17 +484,6 @@ impl Frequences {
     }
 }
 
-/// Les lignes d'une note qui attendent un accord, d'après son statut, son titre, son résumé, ou le titre de la partie qui les contient.
-fn en_attente(n: &Note) -> Vec<(usize, usize)> {
-    static DIT: LazyLock<Regex> = LazyLock::new(|| Regex::new(
-        r"\b(?:a (?:faire )?(?:valider|confirmer|trancher|decider|arbitrer)|en attente|propositions?|propose[es]*|pending|proposals?|proposed|to (?:approve|confirm|decide|validate))\b").unwrap());
-    let dit = |t: &str| DIT.is_match(&sans_accents(t));
-    if n.statut() == "propose" || dit(&n.titre) || dit(&n.resume) {
-        return vec![(0, usize::MAX)];
-    }
-    n.sections.iter().filter(|s| dit(&s.titre)).map(|s| (s.ligne, s.fin)).collect()
-}
-
 /// Combien de notes du journal une recherche montre, quand elles sont plus récentes que la réponse : les plus proches, puis les plus récentes.
 const JOURNAUX_PROCHES: usize = 2;
 const JOURNAUX_RECENTS: usize = 2;
@@ -1401,19 +1390,15 @@ impl Memoire {
         let par_note = crate::recent::sous_les_regles(self, &notes);
         let mut deja = montrees.clone();
         deja.extend(par_note.values().flat_map(|x| &x.0).map(|x| self.notes[x.note].chemin.as_str()));
-        // Une note affichée ne se répète pas, sauf si le passage montré n'est pas celui qui attend un accord.
-        let montre = |x: &&Trouvaille| en_attente(&self.notes[x.note]).iter().any(|(a, b)| (*a..=*b).contains(&x.ligne));
-        let vues: HashSet<&str> = resultats.iter().filter(montre).map(|x| self.notes[x.note].chemin.as_str()).chain(par_note.values().flat_map(|x| &x.0).map(|x| self.notes[x.note].chemin.as_str())).collect();
-        let (demande, attente, autres) = self.plus_recent(&reponses, &voulus, &deja, &vues);
-        let recentes = crate::recent::Recentes { par_note, demande, attente, autres };
+        let (demande, autres) = self.journal_plus_recent(&reponses, &voulus, &deja);
+        let recentes = crate::recent::Recentes { par_note, demande, autres };
         Ok(Reponse { total: scores.len(), absents, entendues, ecartes, ou_ecartes, dehors, autre_type, remplacees, resultats, recentes, valeurs: vec![], faible, sujets, manque, mieux })
     }
 
     /// Un compte rendu récent peut contredire une réponse. La recherche ne montre pas le journal, mais elle ne le tait jamais :
     /// les plus proches de la demande et des notes trouvées, et combien d'autres emploient un mot demandé.
     /// Aucun seuil : un mot rare rapproche plus qu'un mot courant, mais un mot courant suffit.
-    /// À part, la note qui attend une validation et touche le plus une décision ou une règle trouvée : ce qu'elle propose peut la changer.
-    fn plus_recent(&self, trouvees: &[&Note], voulus: &[String], montrees: &HashSet<&str>, vues: &HashSet<&str>) -> (Vec<Trouvaille>, Option<Trouvaille>, usize) {
+    fn journal_plus_recent(&self, trouvees: &[&Note], voulus: &[String], montrees: &HashSet<&str>) -> (Vec<Trouvaille>, usize) {
         let date = crate::recent::date;
         // La réponse la plus ancienne compte : c'est elle que le journal a le plus de chances de démentir. Sans date, tout peut être plus récent.
         let depuis = trouvees.iter().map(|n| date(n)).min().flatten();
@@ -1423,11 +1408,8 @@ impl Memoire {
         let (examinees, recentes): (Vec<&Note>, Vec<&Note>) = recentes.into_iter().partition(|x| trouvees.iter().any(|n| crate::propager::engage(self, n)) && crate::recent::examine(x));
         let demandes_seules: BTreeSet<&String> = voulus.iter().collect();
         let comptees = examinees.iter().filter(|x| termes(x.cherchable()).iter().any(|t| demandes_seules.contains(t))).count();
-        let engagee = trouvees.iter().any(|n| crate::propager::engage(self, n));
-        let attente: Vec<&Note> = self.notes.iter().filter(|x| engagee && !self.est_journal(x) && !x.est_objet() && !x.finie() && !vues.contains(x.chemin.as_str())
-            && date(x).is_some_and(|d| depuis.is_none_or(|a| d >= a)) && !en_attente(x).is_empty()).collect();
-        if recentes.is_empty() && attente.is_empty() || trouvees.is_empty() {
-            return (vec![], None, comptees);
+        if recentes.is_empty() || trouvees.is_empty() {
+            return (vec![], comptees);
         }
         // « surveiller » dans la raison, « surveille » dans le compte rendu : le début du mot suffit, puisqu'on classe sans rien écarter.
         let cle = |t: &str| t.chars().take(7).collect::<String>();
@@ -1452,7 +1434,7 @@ impl Memoire {
         // Une phrase qui ne fait que redire la réponse n'apprend rien : chacune compte selon ce qu'elle dit de neuf, chiffres compris.
         let deja: BTreeSet<String> = trouvees.iter().flat_map(|n| termes(n.cherchable())).map(|t| cle(&t)).collect();
         let forces = |m: &BTreeSet<String>| m.iter().filter_map(|m| poids.get(m.as_str())).sum::<f64>();
-        let noter = |x: &'_ Note| -> f64 {
+        let mut l: Vec<(f64, &Note)> = recentes.into_iter().map(|x| {
             // La meilleure phrase décide : un long compte rendu parle un peu de tout. Son titre ne fait que la situer.
             let titre = cles(x.tete());
             let phrases = x.cherchable().split('\n').skip(x.corps).filter(|l| !l.starts_with("# ")).flat_map(|l| l.split(". ")).chain([x.resume.as_str()]);
@@ -1462,9 +1444,8 @@ impl Memoire {
                 neufs * (forces(&cles(termes(p))) + forces(&titre) / 4.0)
             }).fold(0.0, f64::max);
             // Rien de neuf, mais le même sujet : il reste compté, derrière les autres.
-            meilleure + 0.001 * communs[x.chemin.as_str()].len() as f64
-        };
-        let mut l: Vec<(f64, &Note)> = recentes.into_iter().map(|x| (noter(x), x)).filter(|x| x.0 > 0.0).collect();
+            (meilleure + 0.001 * communs[x.chemin.as_str()].len() as f64, x)
+        }).filter(|x| x.0 > 0.0).collect();
         l.sort_by(|a, b| b.0.total_cmp(&a.0).then(date(b.1).cmp(&date(a.1))).then_with(|| a.1.chemin.cmp(&b.1.chemin)));
         // Les plus ressemblants redisent parfois une règle : les plus récents qui touchent la question gardent leur place.
         let mut suite = l.split_off(l.len().min(JOURNAUX_PROCHES));
@@ -1475,19 +1456,11 @@ impl Memoire {
         let recents = suite.drain(..suite.len().min(JOURNAUX_RECENTS)).collect::<Vec<_>>();
         l.extend(recents);
         let autres = suite.iter().filter(|x| communs[x.1.chemin.as_str()].iter().any(|m| demandes.contains(m))).count();
-        let montrer = |x: &Note| {
+        (l.into_iter().map(|(_, x)| {
             let siens: Vec<String> = corps(x).into_iter().filter(|t| poids.contains_key(cle(t).as_str())).collect::<BTreeSet<_>>().into_iter().collect();
             let forces: Vec<f64> = siens.iter().map(|t| poids[cle(t).as_str()]).collect();
             self.meilleur_passage(x, &siens, &forces, &[], 160)
-        };
-        // Un mot de tous les jours ne suffit pas : une seule ligne s'annonce, elle doit parler du sujet.
-        let rares: BTreeSet<&String> = demandes.iter().filter(|m| communs.values().filter(|c| c.contains(m)).count() <= 3.max(entieres.len() / 20)).collect();
-        let attente = attente.into_iter().filter(|x| communs[x.chemin.as_str()].iter().any(|m| rares.contains(m))).map(|x| (noter(x), x))
-            .max_by(|a, b| a.0.total_cmp(&b.0).then_with(|| b.1.chemin.cmp(&a.1.chemin)));
-        let attente = attente.map(|x| montrer(x.1)).filter(|x| {
-            en_attente(&self.notes[x.note]).iter().any(|(a, b)| (*a..=*b).contains(&x.ligne)) && termes(&x.extrait).iter().any(|t| rares.contains(&cle(t)))
-        });
-        (l.into_iter().map(|x| montrer(x.1)).collect(), attente, autres + comptees)
+        }).collect(), autres + comptees)
     }
 
     /// Les sujets et les thèmes du projet, ceux des notes les plus proches de la demande d'abord.

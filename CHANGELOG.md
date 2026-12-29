@@ -8,7 +8,6 @@ What changes for users, newest first. Update with [this procedure](docs/guide.md
 - Our tests and comparisons are public, with their faults, limits and raw answers: [`mesures/`](mesures/README.md).
 - A project can span several repositories.
 - `memoire examiner` recognises folders of reports or meeting notes kept elsewhere than in `journal/`, and gives the line to put in `memoire.toml`.
-- When a decision or a rule answers a search, a more recent text still awaiting approval on the same subject is announced with it, even without a link.
 - An unknown setting in `memoire.toml` is reported instead of being ignored.
 - `jamais_relu` lists the sources a note cites that nobody has compared with it yet.
 - A report in the journal can say which rules it affects, with a plain line: `Affects [[rule]]: what changes`, or `No rule found`. The AI that writes the report is shown the rules in force and asked once. The line then appears under the rule in `memoire chercher`, `lire` and `fiche`, and `memoire verifier` asks for the rule to be read again. `memoire a-revoir journal` goes through older reports, ten at a time.

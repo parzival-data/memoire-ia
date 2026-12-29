@@ -271,7 +271,7 @@ fn examiner_propose_le_dossier_des_reunions() {
     e.ecrire("p/decisions/tarif.md", "---\ntype: decision\nstatut: valide\nresume: L'entrée coûte 12 euros.\nmaj: 2026-05-01\n---\n# Tarif\n\nL'entrée coûte 12 euros.\n");
     for j in 1..4 {
         e.ecrire(&format!("p/pilotage/reunions/2026-06-0{j}.md"), &format!("---\ntype: note\n---\n# Réunion {j}\n\nLe tarif de l'entrée est remis en cause.\n"));
-        e.ecrire(&format!("p/pilotage/points/2026-06-0{j}-point.md"), "---\ntype: compte-rendu\n---\n# Point\n\nRien.\n");
+        e.ecrire(&format!("p/pilotage/points/p{j}.md"), &format!("---\ntype: compte-rendu\ntenue_le: 2026-06-0{j}\n---\n# Point\n\nRien.\n"));
         e.ecrire(&format!("p/pilotage/minutes/{j}.md"), "---\ntype: decision\nmaj: 2026-06-01\n---\n# Choix\n\nUn choix.\n");
     }
     let ligne = r#"journal = ["journal", "pilotage/points", "pilotage/reunions"]"#;

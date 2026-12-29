@@ -344,7 +344,7 @@ De temps en temps, demande à ton IA : « traite `memoire a-revoir` ». Elle rep
 
 Une recherche répond à une question précise. Elle ne propose pas les notes du dossier `journal`, mais elle ne les tait pas : ceux qui sont plus récents que la réponse et qui emploient tes mots sont annoncés, quatre au plus, et le nombre des autres est dit. [Un compte rendu peut aussi désigner la règle qu'il touche](#dire-quelle-règle-un-compte-rendu-touche), et c'est plus sûr.
 
-Quand une décision ou une règle répond, la recherche annonce aussi, sur une ligne, un texte plus récent qui attend un accord sur le même sujet : une note `propose`, ou une partie titrée « À valider », « Propositions », « En attente ». Un changement écrit ailleurs, sans ces mots ni lien, n'est pas annoncé.
+Un changement noté dans une autre note, sans lien vers la décision, n'est pas annoncé : les mots seuls le confondent trop souvent avec autre chose. Cherche alors avec `grep`, ou ajoute le lien `[[decision]]` dans cette note.
 
 Tes comptes rendus sont dans un autre dossier, comme `reunions/` ? `memoire examiner` le voit et donne la ligne `journal = [...]` à mettre dans `memoire.toml`.
 

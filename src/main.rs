@@ -646,18 +646,12 @@ fn dire_journal(mem: &Memoire, tete: &str, r: &Reponse, max: usize) -> Vec<Strin
     let l = &r.recentes.demande;
     let montres = l.len().min(max);
     let autres = r.recentes.autres + l.len() - montres;
-    let mut sortie = vec![];
-    if montres > 0 {
-        let reste = if autres > 0 { f!(" ({autres} autres : --tout)", " ({autres} others: --all)") } else { String::new() };
-        sortie.push(f!("Journal plus récent que la réponse{reste}. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :", "Journal more recent than the answer{reste}. If it touches the question or the reason for a rule, read it and say so, even if the rule stands:"));
-        sortie.extend(l[..montres].iter().map(|x| ligne_du_journal(mem, tete, x)));
-    } else if autres > 0 && max > 0 {
-        sortie.push(f!("Journal plus récent que la réponse : {autres} autres avec un mot demandé, --tout les montre", "Journal more recent than the answer: {autres} others with a requested word, --all shows them"));
+    if montres == 0 {
+        return if autres > 0 && max > 0 { vec![f!("Journal plus récent que la réponse : {autres} autres avec un mot demandé, --tout les montre", "Journal more recent than the answer: {autres} others with a requested word, --all shows them")] } else { vec![] };
     }
-    if let Some(x) = r.recentes.attente.as_ref().filter(|_| max > 0) {
-        sortie.push([t!("Pas encore validé, à dire si cela change la réponse : ", "Not approved yet, say so if it changes the answer: "), ligne_du_journal(mem, tete, x).trim_start_matches("- ")].concat());
-    }
-    sortie
+    let reste = if autres > 0 { f!(" ({autres} autres : --tout)", " ({autres} others: --all)") } else { String::new() };
+    let annonce = f!("Journal plus récent que la réponse{reste}. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :", "Journal more recent than the answer{reste}. If it touches the question or the reason for a rule, read it and say so, even if the rule stands:");
+    std::iter::once(annonce).chain(l[..montres].iter().map(|x| ligne_du_journal(mem, tete, x))).collect()
 }
 
 fn ligne_du_journal(mem: &Memoire, tete: &str, x: &Trouvaille) -> String {
