@@ -1,0 +1,10 @@
+#!/bin/bash
+# lancer <essai> '<commande>' : lance la commande dans le projet de l'essai et note ce qu'elle rend
+N=$1; B=${N%%-*}; P=$(echo $N | cut -d- -f2)
+cd /tmp/essai/$B/$P || exit 1
+out=$(LC_ALL=C.UTF-8 timeout 60 bash -c "$2" </dev/null 2>&1)
+echo "$out"
+python3 -I - "$N" "$2" "${#out}" <<'PY'
+import json,sys,time
+open(f"/tmp/essai/journaux/{sys.argv[1]}.jsonl","a").write(json.dumps({"t":time.time(),"cmd":sys.argv[2],"car":int(sys.argv[3])},ensure_ascii=False)+"\n")
+PY
