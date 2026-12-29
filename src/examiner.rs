@@ -205,6 +205,35 @@ fn journaux(mem: &Memoire) -> Vec<(&str, usize)> {
         .map(|n| (n.chemin.as_str(), n.sections.iter().filter(|s| date_en_tete(&s.titre).is_some()).count())).filter(|x| x.1 >= 5).collect()
 }
 
+/// Les dossiers de comptes rendus que les réglages ne connaissent pas : la recherche annonce ceux qui sont plus récents qu'une décision, si elle sait où ils sont.
+/// Un dossier se reconnaît à son nom, ou au type de ses notes. Celui qui contient une décision ou un registre n'en est pas un : elle ne sortirait plus.
+fn dossiers_de_rendus<'a>(mem: &Memoire, notes: &[&'a Note]) -> Vec<(&'a str, usize)> {
+    const NOMS: &str = "journal journaux reunion reunions compte-rendu compte-rendus comptes-rendus cr crs meeting meetings meeting-notes minutes standup standups";
+    let connu = |mot: &str| NOMS.split(' ').any(|m| m == sans_accents(mot).replace([' ', '_'], "-"));
+    #[derive(Default)]
+    struct Dossier { notes: usize, datees: usize, rendus: usize, autres: usize }
+    let mut comptes: BTreeMap<&str, Dossier> = BTreeMap::new();
+    for n in notes.iter().filter(|n| !n.chemin.ends_with("README.md")) {
+        let genre = n.champs.texte("type");
+        let engage = !n.objets.is_empty() || ["decision", "regle", "question"].contains(&mem.config.sens_genre(n).as_str());
+        for (fin, _) in n.chemin.match_indices('/') {
+            let d = comptes.entry(&n.chemin[..fin]).or_default();
+            d.notes += 1;
+            d.datees += crate::recent::date(n).is_some() as usize;
+            // Un type ne parle que de son propre dossier : « pilotage » n'est pas un dossier de réunions parce qu'il en contient un.
+            d.rendus += (connu(&genre) && !n.chemin[fin + 1..].contains('/')) as usize;
+            // Dans un dossier au nom clair, une simple note ou un type inconnu ne gêne pas.
+            d.autres += if engage { 1000 } else { !genre.is_empty() as usize };
+        }
+    }
+    let trouves: Vec<(&str, usize)> = comptes.into_iter().filter(|(nom, d)| {
+        let nomme = connu(nom.rsplit('/').next().unwrap()) && d.autres < 1000;
+        let types = d.rendus >= 2 && 2 * d.rendus >= d.notes && d.autres == d.rendus;
+        d.notes >= 2 && 2 * d.datees >= d.notes && (nomme || types)
+    }).map(|(nom, d)| (nom, d.notes)).collect();
+    trouves.iter().filter(|(d, _)| !trouves.iter().any(|(x, _)| d.strip_prefix(x).is_some_and(|r| r.starts_with('/')))).copied().collect()
+}
+
 /// Garde les réglages qui n'ajoutent aucune erreur, en les essayant l'un après l'autre sans rien écrire.
 /// Rend aussi ceux qui en ajouteraient, avec leur nombre.
 fn essayer(mem: &Memoire, blocs: Vec<String>) -> (Vec<String>, Vec<(String, usize)>) {
@@ -478,6 +507,18 @@ fn rapport(mem: &Memoire, tete: &str) -> String {
         let dossier = plus_frequent(siennes.iter().map(|n| crate::memoire::parent(&n.chemin).to_string()));
         bloc.push(f!("[types.{}]  # {} note(s)\ndossier = {:?}\nvalidation = \"ia\"  # ou \"humain\", si toi seul peux valider", "[types.{}]  # {} note(s)\ndossier = {:?}\nvalidation = \"ia\"  # or \"humain\", if only you can approve", cle(nom), siennes.len(),
                           if dossier.is_empty() { "notes" } else { &dossier }));
+    }
+    let rendus = dossiers_de_rendus(mem, &notes);
+    if !rendus.is_empty() {
+        let k: usize = rendus.iter().map(|x| x.1).sum();
+        let tous: Vec<String> = mem.config.journal.iter().map(String::as_str).chain(rendus.iter().map(|x| x.0)).map(|d| format!("{d:?}")).collect();
+        let ligne = format!("journal = [{}]", tous.join(", "));
+        if mem.config.source.lines().any(|x| x.split('#').next().unwrap().trim() == "[dossiers]") {
+            l.push(f!("Comptes rendus : {k} notes que la recherche ne reconnaît pas comme telles. Sous [dossiers], remplace la ligne « journal » par : {ligne}. Ceux qui sont plus récents qu'une décision seront alors annoncés avec elle.",
+                      "Reports: {k} notes that the search does not recognise as such. Under [dossiers], replace the “journal” line with: {ligne}. Those more recent than a decision will then be announced with it."));
+        } else {
+            bloc.push(f!("[dossiers]  # {k} comptes rendus, annoncés s'ils sont plus récents qu'une décision\n{ligne}", "[dossiers]  # {k} reports, announced when more recent than a decision\n{ligne}"));
+        }
     }
     let mut dossiers = dossiers_parlants(&notes);
     for (d, k) in dossiers_de_fiches(&notes) {

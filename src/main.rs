@@ -619,7 +619,7 @@ fn dehors() -> &'static str {
     t!("Lis ", "Read ")
 }
 fn dire_faible() -> &'static str {
-    t!("Résultat faible : aucune note ne réunit l'essentiel de la demande. ", "Weak result: no note gathers the essentials of the request. ")
+    t!("Résultat faible. ", "Weak result. ")
 }
 fn sujets() -> &'static str {
     t!("Sujets de ce projet : ", "Topics of this project: ")
@@ -646,18 +646,24 @@ fn dire_journal(mem: &Memoire, tete: &str, r: &Reponse, max: usize) -> Vec<Strin
     let l = &r.recentes.demande;
     let montres = l.len().min(max);
     let autres = r.recentes.autres + l.len() - montres;
-    if montres == 0 {
-        return if autres > 0 && max > 0 { vec![f!("Journal plus récent que la réponse : {autres} autres avec un mot demandé, --tout les montre", "Journal more recent than the answer: {autres} others with a requested word, --all shows them")] } else { vec![] };
+    let mut sortie = vec![];
+    if montres > 0 {
+        let reste = if autres > 0 { f!(" ({autres} autres : --tout)", " ({autres} others: --all)") } else { String::new() };
+        sortie.push(f!("Journal plus récent que la réponse{reste}. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :", "Journal more recent than the answer{reste}. If it touches the question or the reason for a rule, read it and say so, even if the rule stands:"));
+        sortie.extend(l[..montres].iter().map(|x| ligne_du_journal(mem, tete, x)));
+    } else if autres > 0 && max > 0 {
+        sortie.push(f!("Journal plus récent que la réponse : {autres} autres avec un mot demandé, --tout les montre", "Journal more recent than the answer: {autres} others with a requested word, --all shows them"));
     }
-    let reste = if autres > 0 { f!(" ({autres} autres : --tout)", " ({autres} others: --all)") } else { String::new() };
-    let annonce = f!("Journal plus récent que la réponse{reste}. S'il touche la question ou la raison d'une règle, lis-le et dis-le, même si la règle tient :", "Journal more recent than the answer{reste}. If it touches the question or the reason for a rule, read it and say so, even if the rule stands:");
-    std::iter::once(annonce).chain(l[..montres].iter().map(|x| ligne_du_journal(mem, tete, x))).collect()
+    if let Some(x) = r.recentes.attente.as_ref().filter(|_| max > 0) {
+        sortie.push([t!("Pas encore validé, à dire si cela change la réponse : ", "Not approved yet, say so if it changes the answer: "), ligne_du_journal(mem, tete, x).trim_start_matches("- ")].concat());
+    }
+    sortie
 }
 
 fn ligne_du_journal(mem: &Memoire, tete: &str, x: &Trouvaille) -> String {
     let n = &mem.notes[x.note];
     let dit = if x.extrait.is_empty() { presentation(n, 160) } else { x.extrait.clone() };
-    f!("- {tete}{}:{} ({}) : {dit}", "- {tete}{}:{} ({}): {dit}", n.id, x.ligne, ou_rien(n.maj(), t!("sans date", "no date")))
+    f!("- {tete}{}:{} ({}) : {dit}", "- {tete}{}:{} ({}): {dit}", n.id, x.ligne, ou_rien(recent::date(n), t!("sans date", "no date")))
 }
 
 /// Les comptes rendus qui disent toucher une règle, à montrer juste à côté d'elle.

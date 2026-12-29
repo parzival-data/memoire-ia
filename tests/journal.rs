@@ -262,3 +262,28 @@ fn un_journal_en_anglais_se_lit_aussi() {
     assert!(fiche("2026-01-03-first-name").contains("⚠ remplacée par 2026-01-07-boat-name"), "{}", fiche("2026-01-03-first-name"));
     assert!(fiche("2026-01-08-boat-colour").contains("⚠ proposition, pas une décision"), "{}", fiche("2026-01-08-boat-colour"));
 }
+
+/// Des comptes rendus rangés ailleurs que dans `journal/` : le réglage est proposé, et il suffit à les annoncer.
+#[test]
+fn examiner_propose_le_dossier_des_reunions() {
+    let e = Essai::nouveau("dossier-reunions");
+    e.projet("p", &[], &[]);
+    e.ecrire("p/decisions/tarif.md", "---\ntype: decision\nstatut: valide\nresume: L'entrée coûte 12 euros.\nmaj: 2026-05-01\n---\n# Tarif\n\nL'entrée coûte 12 euros.\n");
+    for j in 1..4 {
+        e.ecrire(&format!("p/pilotage/reunions/2026-06-0{j}.md"), &format!("---\ntype: note\n---\n# Réunion {j}\n\nLe tarif de l'entrée est remis en cause.\n"));
+        e.ecrire(&format!("p/pilotage/points/2026-06-0{j}-point.md"), "---\ntype: compte-rendu\n---\n# Point\n\nRien.\n");
+        e.ecrire(&format!("p/pilotage/minutes/{j}.md"), "---\ntype: decision\nmaj: 2026-06-01\n---\n# Choix\n\nUn choix.\n");
+    }
+    let ligne = r#"journal = ["journal", "pilotage/points", "pilotage/reunions"]"#;
+    assert!(e.lancer("p", &["examiner"]).1.contains(&format!("annoncés s'ils sont plus récents qu'une décision\n{ligne}")));
+    // Le tableau existe déjà, comme dans le modèle : le répéter rendrait le fichier illisible.
+    e.ecrire("p/memoire.toml", &(e.lire("p/memoire.toml") + "[dossiers]\njournal = [\"journal\"]\n"));
+    let dit = e.lancer("p", &["examiner"]).1;
+    assert!(dit.contains(&format!("remplace la ligne « journal » par : {ligne}.")) && dit.contains("6 notes"), "{dit}");
+    let reglages = e.lire("p/memoire.toml");
+    let avant = reglages.lines().find(|l| l.starts_with("journal")).unwrap();
+    e.ecrire("p/memoire.toml", &reglages.replace(avant, ligne));
+    assert!(!e.lancer("p", &["examiner"]).1.contains("Comptes rendus"));
+    let r = e.lancer("p", &["chercher", "tarif", "entrée"]).1;
+    assert!(r.contains("Journal plus récent que la réponse") && r.contains("2026-06-03:6 (2026-06-03)"), "{r}");
+}

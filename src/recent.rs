@@ -40,16 +40,18 @@ pub struct Recentes {
     pub par_note: HashMap<usize, (Vec<Trouvaille>, usize)>,
     /// Les comptes rendus les plus proches de la demande, par leurs mots.
     pub demande: Vec<Trouvaille>,
+    /// Une note plus récente qui attend un accord, si une décision ou une règle répond.
+    pub attente: Option<Trouvaille>,
     /// Les comptes rendus qui emploient un mot demandé et ne sont pas montrés.
     pub autres: usize,
 }
 
 impl Recentes {
     pub fn vide(&self) -> bool {
-        self.par_note.is_empty() && self.demande.is_empty()
+        self.par_note.is_empty() && self.demande.is_empty() && self.attente.is_none()
     }
     pub fn toutes(&self) -> impl Iterator<Item = &Trouvaille> {
-        self.par_note.values().flat_map(|x| &x.0).chain(&self.demande)
+        self.par_note.values().flat_map(|x| &x.0).chain(&self.demande).chain(&self.attente)
     }
 }
 
