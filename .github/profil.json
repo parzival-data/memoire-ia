@@ -1,6 +1,12 @@
 {
   "titre": "Mémoire IA",
-  "description": "Une mémoire de projet en Markdown pour Claude, Codex et les autres IA. Quand une décision change, elle signale les notes à relire.",
-  "etat": "Expérimental, version {version}",
-  "alt": "Logo de Mémoire IA"
+  "description": "Relier les notes de plusieurs projets pour que des IA s’y retrouvent. Dans mes tests, l’outil n’a pas fait mieux que de simples notes et une bonne consigne. Je l’ai donc arrêté, au profit de mon harness.",
+  "etat": "Arrêté",
+  "liens": [
+    {
+      "texte": "Mes mesures",
+      "url": "https://github.com/parzival-data/memoire-ia/blob/main/mesures/README.fr.md"
+    }
+  ],
+  "alt": "Logo de Mémoire IA barré d’un ruban jaune et noir : projet arrêté"
 }

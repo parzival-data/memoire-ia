@@ -1,3 +1,12 @@
+<p align="center"><img src="docs/images/ruban-arrete.svg" width="100%" alt="Ruban jaune et noir : projet arrêté"></p>
+
+> [!CAUTION]
+> **Ce projet est arrêté.** Je l'ai mesuré : dans [mes tests](mesures/README.fr.md), l'outil n'a pas fait mieux que de simples notes Markdown, `grep` et une bonne consigne. Je préfère le dire que continuer à l'allonger.
+>
+> **La suite est plus cohérente : mon propre harness pour agents.** Des programmes déterministes, sans IA, enferment chaque agent dans son projet, contrôlent son travail, le font relire et attendent mon accord. [Comment il marche](https://github.com/parzival-data/parzival-data/blob/main/harness.md).
+>
+> Le code et les tests restent en ligne, tels quels. La page d'origine suit.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/banniere-sombre.png">

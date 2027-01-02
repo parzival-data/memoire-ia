@@ -1,3 +1,12 @@
+<p align="center"><img src="docs/images/tape-stopped.svg" width="100%" alt="Yellow and black tape: project stopped"></p>
+
+> [!CAUTION]
+> **This project is stopped.** I measured it: in [my tests](mesures/README.md), the tool did no better than plain Markdown notes, `grep` and good instructions. I would rather say so than keep adding to it.
+>
+> **What comes next is more coherent: my own agent harness.** Deterministic programs, with no AI inside, confine each agent to its project, check its work, have it reviewed, and wait for my approval. [How it works](https://github.com/parzival-data/parzival-data/blob/main/harness.md) (in French).
+>
+> The code and the tests stay online, as they were. The original page follows.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png">
